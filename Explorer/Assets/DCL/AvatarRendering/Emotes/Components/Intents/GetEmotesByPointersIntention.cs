@@ -23,6 +23,8 @@ namespace DCL.AvatarRendering.Emotes
         public HashSet<URN> SuccessfulPointers { get; }
         public AssetSource PermittedSources { get; }
         public BodyShape BodyShape { get; }
+
+        /// <summary>Resolves body-shape-independent DTOs without acquiring playback assets.</summary>
         public bool MetadataOnly { get; }
 
         public LoadTimeout Timeout;

@@ -26,14 +26,17 @@ namespace DCL.Tests.Editor
         [Test]
         public void ShowASelectableNamedCardBeforeItsThumbnailArrives()
         {
+            // Arrange
             item.FullBackpackItem.SetActive(false);
             item.ItemId = "urn:decentraland:off-chain:base-avatars:clap";
             string? selected = null;
             item.OnSelectItem += (_, id) => selected = id;
 
+            // Act
             item.ShowMetadata("Clap");
             item.OnPointerClick(new PointerEventData(null) { button = PointerEventData.InputButton.Left, clickCount = 1 });
 
+            // Assert
             Assert.That(item.FullBackpackItem.activeSelf, Is.True);
             Assert.That(item.LoadingView.gameObject.activeSelf, Is.False);
             Assert.That(item.ThumbnailName.gameObject.activeInHierarchy, Is.True);
@@ -46,6 +49,7 @@ namespace DCL.Tests.Editor
         [Test]
         public void RestoreTheNameWhenAReusedCardHasNoArtwork()
         {
+            // Arrange
             Sprite sprite = Sprite.Create(Texture2D.whiteTexture, new Rect(0, 0, 1, 1), Vector2.zero);
 
             try
@@ -56,9 +60,12 @@ namespace DCL.Tests.Editor
                 Assert.That(item.WearableThumbnail.enabled, Is.True);
                 Assert.That(item.ThumbnailName.gameObject.activeSelf, Is.False);
 
+                // Act
                 item.ShowMetadata("Wave");
                 Assert.That(item.WearableThumbnail.sprite, Is.Null);
                 item.SetThumbnail(LoadThumbnailsUtils.DEFAULT_THUMBNAIL.Sprite);
+
+                // Assert
                 Assert.That(item.WearableThumbnail.enabled, Is.False);
                 Assert.That(item.ThumbnailName.gameObject.activeInHierarchy, Is.True);
                 Assert.That(item.ThumbnailName.text, Is.EqualTo("Wave"));

@@ -249,7 +249,8 @@ namespace DCL.Backpack.BackpackBus
         {
             try
             {
-                if (emoteStorage.TryGetElement(command.Id, out IEmote cached) && cached.Model.Succeeded)
+                URN requestedUrn = EmoteComponentsUtils.GetEmoteItemUrn(command.Id);
+                if (emoteStorage.TryGetElement(requestedUrn, out IEmote cached) && cached.Model.Succeeded)
                 {
                     backpackEventBus.SendEmoteSelect(cached);
                     return;
@@ -262,7 +263,7 @@ namespace DCL.Backpack.BackpackBus
 
                 if (ct.IsCancellationRequested) return;
 
-                if (emotes.Count == 1)
+                if (emotes.Count == 1 && EmoteComponentsUtils.GetEmoteItemUrn(emotes[0].GetUrn()).Equals(requestedUrn))
                     backpackEventBus.SendEmoteSelect(emotes[0]);
                 else
                     ReportHub.LogWarning(emoteReportData, $"Couldn't fetch metadata for emote {command.Id}");

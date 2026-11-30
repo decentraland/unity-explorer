@@ -16,13 +16,13 @@ namespace DCL.AvatarRendering.Emotes
     {
         private readonly IAppArgs appArgs;
         private readonly IEmoteProvider source;
-        private readonly string builderCatalogUrl;
+        private readonly string builderDTOsUrl;
 
-        public ApplicationParamsEmoteProvider(IAppArgs appArgs, IEmoteProvider source, string builderCatalogUrl)
+        public ApplicationParamsEmoteProvider(IAppArgs appArgs, IEmoteProvider source, string builderDTOsUrl)
         {
             this.appArgs = appArgs;
             this.source = source;
-            this.builderCatalogUrl = builderCatalogUrl;
+            this.builderDTOsUrl = builderDTOsUrl;
         }
 
         public async UniTask<(IReadOnlyList<ITrimmedEmote> results, int totalAmount)> GetTrimmedByParamsAsync(
@@ -59,7 +59,7 @@ namespace DCL.AvatarRendering.Emotes
                     // localBuffer accumulates the loaded emotes
                     await source.GetTrimmedByParamsAsync(requestOptions, ct, localBuffer,
                         loadingArguments: new CommonLoadingArguments(
-                            builderCatalogUrl.Replace(LoadingConstants.BUILDER_DTO_URL_COL_ID_PLACEHOLDER, collections[i]),
+                            builderDTOsUrl.Replace(LoadingConstants.BUILDER_DTO_URL_COL_ID_PLACEHOLDER, collections[i]),
                             cancellationTokenSource: new CancellationTokenSource()
                         ),
                         needsBuilderAPISigning: true);

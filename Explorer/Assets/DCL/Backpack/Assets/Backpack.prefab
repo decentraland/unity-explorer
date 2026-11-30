@@ -9703,7 +9703,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   <BackpackInfoPanelView>k__BackingField: {fileID: 5535795034186601730}
   <GridView>k__BackingField: {fileID: 3261146987923329214}
-  <CatalogRetry>k__BackingField: {fileID: 5418075040657791802}
+  <CatalogRetryButton>k__BackingField: {fileID: 5418075040657791802}
   <BreadCrumb>k__BackingField: {fileID: 2643452964868338285}
   <Slots>k__BackingField:
   - {fileID: 7442891337567819801}

@@ -453,7 +453,11 @@ namespace DCL.CharacterPreview
             view.RawImage.color = profileColor;
         }
 
+#if UNITY_INCLUDE_TESTS
         protected virtual UniTask UpdateAvatarAsync(CharacterPreviewAvatarModel model, CancellationToken ct) =>
+#else
+        private UniTask UpdateAvatarAsync(CharacterPreviewAvatarModel model, CancellationToken ct) =>
+#endif
             previewController?.UpdateAvatarAsync(model, ct) ?? UniTask.CompletedTask;
 
         public void StopEmotes()

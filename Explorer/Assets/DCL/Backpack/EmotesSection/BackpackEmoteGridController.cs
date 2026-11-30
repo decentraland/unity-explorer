@@ -3,6 +3,7 @@ using Cysharp.Threading.Tasks;
 using DCL.AssetsProvision;
 using DCL.AvatarRendering.Emotes;
 using DCL.AvatarRendering.Emotes.Equipped;
+using DCL.AvatarRendering.Loading.Exceptions;
 using DCL.AvatarRendering.Wearables;
 using DCL.AvatarRendering.Wearables.Helpers;
 using DCL.Backpack.BackpackBus;
@@ -26,10 +27,12 @@ namespace DCL.Backpack.EmotesSection
     public class BackpackEmoteGridController : IDisposable
     {
         private const int CURRENT_PAGE_SIZE = 16;
+        /// <summary>Maximum attempts to load artwork for a visible card.</summary>
+        private const int MAX_THUMBNAIL_ATTEMPTS = 2;
         private const string EMOTE_CATEGORY = "emote";
 
         private readonly BackpackGridView view;
-        private readonly Button catalogRetry;
+        private readonly Button catalogRetryButton;
         private readonly BackpackCommandBus commandBus;
         private readonly IBackpackEventBus eventBus;
         private readonly NftTypeIconSO rarityBackgrounds;
@@ -73,8 +76,8 @@ namespace DCL.Backpack.EmotesSection
             IPendingTransferService ownedNftFilter)
         {
             view = emotesView.GridView;
-            catalogRetry = emotesView.CatalogRetry;
-            catalogRetry.onClick.AddListener(RetryPage);
+            catalogRetryButton = emotesView.CatalogRetryButton;
+            catalogRetryButton.onClick.AddListener(RetryPage);
             this.commandBus = commandBus;
             this.eventBus = eventBus;
             this.rarityBackgrounds = rarityBackgrounds;
@@ -117,7 +120,7 @@ namespace DCL.Backpack.EmotesSection
         {
             loadElementsCancellationToken.SafeCancelAndDispose();
             cardBindingsCancellationToken.SafeCancelAndDispose();
-            catalogRetry.onClick.RemoveListener(RetryPage);
+            catalogRetryButton.onClick.RemoveListener(RetryPage);
             pageSelectorController.OnSetPage -= RequestAndFillEmotes;
             eventBus.EquipEmoteEvent -= OnEquip;
             eventBus.UnEquipEmoteEvent -= OnUnequip;
@@ -152,7 +155,7 @@ namespace DCL.Backpack.EmotesSection
             if (reconfigurePageSelector)
                 pageSelectorController.SetActive(false);
 
-            catalogRetry.gameObject.SetActive(false);
+            catalogRetryButton.gameObject.SetActive(false);
             view.NoSearchResults.SetActive(false);
             view.NoCategoryResults.SetActive(false);
             view.RegularResults.SetActive(true);
@@ -237,13 +240,13 @@ namespace DCL.Backpack.EmotesSection
                     baseReady = true;
                     using var knownScope = DictionaryPool<URN, IEmote>.Get(out var known);
                     foreach (var cached in baseEmotes)
-                        known[cached.GetUrn()] = cached;
+                        known[EmoteComponentsUtils.GetEmoteItemUrn(cached.GetUrn())] = cached;
                     foreach (var emote in fetched)
-                        known[emote.GetUrn()] = emote;
+                        known[EmoteComponentsUtils.GetEmoteItemUrn(emote.GetUrn())] = emote;
 
                     baseEmotes.Clear();
                     foreach (URN pointer in pointers)
-                        if (known.TryGetValue(EmoteComponentsUtils.ConvertLegacyEmoteUrnToOnChain(pointer).Shorten(), out var emote))
+                        if (known.TryGetValue(EmoteComponentsUtils.GetEmoteItemUrn(pointer), out var emote))
                             baseEmotes.Add(emote);
 
                     catalogFailed |= !result.Success || baseEmotes.Count < pointers.Count;
@@ -262,13 +265,21 @@ namespace DCL.Backpack.EmotesSection
                     }
 
                     bool complete = ownedReady && baseReady;
+                    int ownedCount = ownedTotal ?? owned.Count;
+                    int total = ownedCount + baseEmotes.Count;
+                    int lastPage = Math.Max(1, (total + CURRENT_PAGE_SIZE - 1) / CURRENT_PAGE_SIZE);
+                    if (complete && !catalogFailed && pageNumber > lastPage)
+                    {
+                        pageSelectorController.Configure(total, CURRENT_PAGE_SIZE, lastPage);
+                        RequestAndFillEmotes(lastPage);
+                        return;
+                    }
+
                     using var pageScope = ListPool<ITrimmedEmote>.Get(out var page);
                     if (ownedReady)
                         for (int i = 0; i < owned.Count && page.Count < CURRENT_PAGE_SIZE; i++)
                             page.Add(owned[i]);
 
-                    int ownedCount = ownedTotal ?? owned.Count;
-                    int total = ownedCount + baseEmotes.Count;
                     int firstBase = Math.Max(0, ((pageNumber - 1) * CURRENT_PAGE_SIZE) - ownedCount);
                     for (int i = firstBase; i < baseEmotes.Count && page.Count < CURRENT_PAGE_SIZE; i++)
                         page.Add(baseEmotes[i]);
@@ -337,7 +348,7 @@ namespace DCL.Backpack.EmotesSection
         {
             ClearPoolElements();
             view.RegularResults.SetActive(false);
-            catalogRetry.gameObject.SetActive(true);
+            catalogRetryButton.gameObject.SetActive(true);
         }
 
         private void SetGridAsLoading()
@@ -456,16 +467,23 @@ namespace DCL.Backpack.EmotesSection
 
         private async UniTaskVoid WaitForThumbnailAsync(ITrimmedEmote emote, BackpackEmoteGridItemView itemView, CancellationToken ct)
         {
-            const int MAX_ATTEMPTS = 2;
-            for (int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++)
+            for (int attempt = 1; attempt <= MAX_THUMBNAIL_ATTEMPTS; attempt++)
             {
-                var result = await thumbnailProvider.GetAsync(emote, ct).SuppressToResultAsync(ReportCategory.THUMBNAILS);
+                try
+                {
+                    var thumbnail = await thumbnailProvider.GetAsync(emote, ct);
+                    if (ct.IsCancellationRequested) return;
+                    itemView.SetThumbnail(thumbnail);
+                }
+                catch (OperationCanceledException) { }
+                catch (ThumbnailLoadFailedException) when (emote.ThumbnailAssetResult is { Cancelled: true })
+                {
+                    // A previous binding owned the canceled request. The current binding can retry it.
+                }
+                catch (Exception e) { ReportHub.LogException(e, ReportCategory.THUMBNAILS); }
 
-                if (result.Success && !ct.IsCancellationRequested)
-                    itemView.SetThumbnail(result.Value);
-
-                if (attempt == MAX_ATTEMPTS || ct.IsCancellationRequested ||
-                    emote.ThumbnailAssetResult is not { IsInitialized: true, Succeeded: false, Cancelled: false })
+                if (attempt == MAX_THUMBNAIL_ATTEMPTS || ct.IsCancellationRequested ||
+                    emote.ThumbnailAssetResult is not { IsInitialized: true, Succeeded: false })
                     return;
 
                 if (await UniTask.DelayFrame(1, PlayerLoopTiming.LastPostLateUpdate, ct).SuppressCancellationThrow())

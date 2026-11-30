@@ -20,6 +20,7 @@ namespace DCL.AvatarRendering.Emotes
     public class EcsEmoteProvider : IEmoteProvider
     {
         private const string COLLECTION_ID = "collectionId";
+        private const int MAX_REQUEST_PARAMETERS = 8;
 
         private readonly World world;
         private readonly IWeb3IdentityCache web3IdentityCache;
@@ -40,7 +41,7 @@ namespace DCL.AvatarRendering.Emotes
         )
         {
             // Each intention keeps its parameters until the ECS request completes.
-            var requestParameters = new List<(string, string)>(8);
+            var requestParameters = new List<(string, string)>(MAX_REQUEST_PARAMETERS);
             requestParameters.Add((IElementsProviderQueryParams.TRIMMED, "true"));
 
             if (requestOptions.PageNum.HasValue)
@@ -106,7 +107,7 @@ namespace DCL.AvatarRendering.Emotes
 
         public async UniTask GetMetadataByPointersAsync(IReadOnlyCollection<URN> pointers, CancellationToken ct, List<IEmote> results)
         {
-            using var intention = EmoteComponentsUtils.CreateGetEmotesByPointersIntention(default, pointers, metadataOnly: true);
+            using var intention = EmoteComponentsUtils.CreateGetEmoteMetadataByPointersIntention(pointers);
             await ResolvePointersAsync(intention, ct, results);
         }
 

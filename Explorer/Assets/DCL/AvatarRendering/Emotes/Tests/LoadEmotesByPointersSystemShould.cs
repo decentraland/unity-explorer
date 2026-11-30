@@ -6,6 +6,7 @@ using DCL.Multiplayer.Connections.DecentralandUrls;
 using DCL.PerformanceAndDiagnostics.Analytics;
 using DCL.WebRequests;
 using ECS.Prioritization.Components;
+using ECS.StreamableLoading;
 using ECS.StreamableLoading.Cache;
 using ECS.StreamableLoading.Common;
 using ECS.StreamableLoading.Common.Components;
@@ -43,7 +44,9 @@ namespace DCL.AvatarRendering.Emotes.Tests
             foreach (URN urn in pointers)
                 storage.Set(urn, EmoteWithMetadata(urn));
 
-            using var intention = EmoteComponentsUtils.CreateGetEmotesByPointersIntention(BodyShape.MALE, pointers, metadataOnly);
+            using var intention = metadataOnly
+                ? EmoteComponentsUtils.CreateGetEmoteMetadataByPointersIntention(pointers)
+                : EmoteComponentsUtils.CreateGetEmotesByPointersIntention(BodyShape.MALE, pointers);
             var promise = AssetPromise<EmotesResolution, GetEmotesByPointersIntention>.Create(world, intention, PartitionComponent.TOP_PRIORITY);
             system.Update(0);
 
@@ -67,12 +70,12 @@ namespace DCL.AvatarRendering.Emotes.Tests
             storage.Set(CLAP, clap);
             storage.Set(CONFETTI, pending);
 
-            using var intention = EmoteComponentsUtils.CreateGetEmotesByPointersIntention(default, new URN[] { CLAP, CONFETTI }, metadataOnly: true);
+            using var intention = EmoteComponentsUtils.CreateGetEmoteMetadataByPointersIntention(new URN[] { CLAP, CONFETTI });
             var promise = AssetPromise<EmotesResolution, GetEmotesByPointersIntention>.Create(world, intention, PartitionComponent.TOP_PRIORITY);
             system.Update(0);
             Assert.That(promise.TryGetResult(world, out _), Is.False);
 
-            system.Update(61);
+            system.Update(StreamableLoadingDefaults.TIMEOUT + 1);
             Assert.That(promise.TryGetResult(world, out var response), Is.True);
             using var emotes = response.Asset.ConsumeEmotes();
             Assert.That(emotes.Value, Is.EqualTo(new[] { clap }));
@@ -85,7 +88,7 @@ namespace DCL.AvatarRendering.Emotes.Tests
             var failure = new StreamableLoadingResult<EmoteDTO>(new ReportData(ReportCategory.EMOTE), new Exception("Catalog unavailable"));
             IEmote failed = new Emote { Model = failure };
             storage.Set(CONFETTI, failed);
-            using var intention = EmoteComponentsUtils.CreateGetEmotesByPointersIntention(default, new URN[] { CONFETTI }, metadataOnly: true);
+            using var intention = EmoteComponentsUtils.CreateGetEmoteMetadataByPointersIntention(new URN[] { CONFETTI });
             var promise = AssetPromise<EmotesResolution, GetEmotesByPointersIntention>.Create(world, intention, PartitionComponent.TOP_PRIORITY);
 
             system.Update(0);
