@@ -38,7 +38,7 @@ namespace DCL.Browser.DecentralandUrls
         // (see GetFeatureFlagsUrl), so the subdomain is shared rather than the whole url.
         private const string FEATURE_FLAGS_SUBDOMAIN = "feature-flags";
 
-        // An abgen source keeps its LOD generation under a single "LOD/" prefix, beside the asset bundles on the
+        // abgen-cdn keeps its LOD generation under a single "LOD/" prefix, beside the asset bundles on the
         // same CDN: LOD/{level}/{sceneId}_{level}_{platform} for the bundles, whose "LOD/{level}" comes from the
         // manifest version, and LOD/lods-unity/manifests/{sceneId}_InitialSceneState.json for the descriptors,
         // whose path carries no such segment — so the descriptor base is the one that takes the prefix.
@@ -54,7 +54,6 @@ namespace DCL.Browser.DecentralandUrls
         private readonly DecentralandEnvironment environment;
         private readonly string? gatekeeperBaseOverride;
         private readonly string? localAbBaseOverride;
-        private readonly bool abgenLodsForced;
         private readonly string? pulseHost;
         private readonly bool useRealmScenePointers;
 
@@ -87,7 +86,6 @@ namespace DCL.Browser.DecentralandUrls
             string? cliGatekeeperUrl = null,
             string? localAbBaseUrl = null,
             string? customBaseDomain = null,
-            bool abgenLodsForced = false,
             string? pulseHost = null,
             bool useRealmScenePointers = false)
         {
@@ -98,9 +96,6 @@ namespace DCL.Browser.DecentralandUrls
             gatekeeperBaseOverride = ResolveGatekeeperOverride(gatekeeperMode, customGatekeeperUrl, cliGatekeeperUrl, out string source);
             ReportHub.Log(ReportCategory.STARTUP, $"Gatekeeper base override: {gatekeeperBaseOverride ?? "(default)"} (source: {source})");
             localAbBaseOverride = localAbBaseUrl?.TrimEnd('/');
-
-            // A running local sidecar outranks the forced abgen LOD source.
-            this.abgenLodsForced = abgenLodsForced && string.IsNullOrEmpty(localAbBaseOverride);
             this.pulseHost = pulseHost;
             this.useRealmScenePointers = useRealmScenePointers;
 
@@ -268,45 +263,13 @@ namespace DCL.Browser.DecentralandUrls
         private UrlData ComposeRegistryUrl(string path) =>
             new (RawUrl(DecentralandUrl.AssetBundleRegistry).Caching, $"{Url(DecentralandUrl.AssetBundleRegistry)}{path}");
 
-        /// <summary>
-        ///     The abgen LOD source. LOD bundles and ISS descriptors flip together: the descriptors and the bundles
-        ///     describe one generation, as the abgen registry and abgen-cdn do for asset bundles. The "--abgen-lods"
-        ///     arg forces it on without the flag.
-        ///     <paramref name="abgenSubPath" /> is appended to the abgen host and left off the regular one, which
-        ///     lays its LOD generation out differently (see <see cref="ABGEN_LODS_DESCRIPTOR_SUBPATH" />).
-        ///     FeatureFlagsDependent defers caching until flags load; the host itself is a subdomain of this
-        ///     deployment, so <see cref="GatewayUrlsSource" /> routes it like the regular ones.
-        /// </summary>
-        private UrlData ResolveAbgenLodsUrl(UrlData regularHost, string abgenSubPath)
-        {
-            string abgenHost = $"https://abgen-cdn.{assetCdnDomain}{abgenSubPath}";
-
-            if (abgenLodsForced)
-                return new UrlData(CacheBehaviour.FeatureFlagsDependent, abgenHost);
-
-            if (!useRemoteAssetFlags)
-                return regularHost;
-
-            FeatureFlagsConfiguration featureFlags = FeatureFlagsConfiguration.Instance;
-
-            if (featureFlags.IsEmpty)
-                return new UrlData(CacheBehaviour.FeatureFlagsDependent, regularHost.Url!);
-
-            return featureFlags.IsEnabled(FeatureFlagsStrings.ABGEN_LODS)
-                ? new UrlData(CacheBehaviour.FeatureFlagsDependent, abgenHost)
-                : regularHost;
-        }
-
-        private bool abgenLodsActive =>
-            abgenLodsForced
-            || (useRemoteAssetFlags && !FeatureFlagsConfiguration.Instance.IsEmpty && FeatureFlagsConfiguration.Instance.IsEnabled(FeatureFlagsStrings.ABGEN_LODS));
-
         /// <inheritdoc />
         public string? AbgenLodsCacheKey
         {
             get
             {
-                if (!abgenLodsActive)
+                // The local sidecar serves its own LODs under the historical cache keys.
+                if (localAbBaseOverride is { Length: > 0 })
                     return null;
 
                 // The resolved base identifies the source; sanitised so it can travel in file names and hash payloads.
@@ -387,11 +350,10 @@ namespace DCL.Browser.DecentralandUrls
                 DecentralandUrl.AssetBundlesCDN => ResolveOptimizedAssetsUrl($"https://abgen-cdn.{assetCdnDomain}"),
 
                 // LOD bundles ({base}/LOD/{level}/{sceneId}_{level}_{platform}) and ISS descriptors
-                // ({base}/lods-unity/manifests/{sceneId}_InitialSceneState.json) come from the regular LOD hosts unless the
-                // abgen-lods flip moves both onto an abgen source, which nests them under ABGEN_LODS_DESCRIPTOR_SUBPATH;
-                // they do not follow the asset-bundle hosts on their own.
-                DecentralandUrl.LodAssetBundlesCDN => ResolveAbgenLodsUrl(ResolveOptimizedAssetsUrl($"https://ab-cdn.{assetCdnDomain}"), string.Empty),
-                DecentralandUrl.LodGeneratorCDN => ResolveAbgenLodsUrl(ResolveOptimizedAssetsUrl($"https://lod-generator-unity-cdn.{assetCdnDomain}"), ABGEN_LODS_DESCRIPTOR_SUBPATH),
+                // ({base}/lods-unity/manifests/{sceneId}_InitialSceneState.json) live on abgen-cdn beside the asset
+                // bundles; the descriptors are nested under ABGEN_LODS_DESCRIPTOR_SUBPATH there.
+                DecentralandUrl.LodAssetBundlesCDN => ResolveOptimizedAssetsUrl($"https://abgen-cdn.{assetCdnDomain}"),
+                DecentralandUrl.LodGeneratorCDN => ResolveOptimizedAssetsUrl($"https://abgen-cdn.{assetCdnDomain}{ABGEN_LODS_DESCRIPTOR_SUBPATH}"),
                 DecentralandUrl.ArchipelagoStatus => $"https://archipelago-ea-stats.{BaseDomain}/status",
                 DecentralandUrl.ArchipelagoHotScenes => $"https://archipelago-ea-stats.{BaseDomain}/hot-scenes",
                 DecentralandUrl.GatekeeperStatus => $"{RawUrl(DecentralandUrl.Gatekeeper).Url!}/status",

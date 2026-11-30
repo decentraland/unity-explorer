@@ -388,8 +388,6 @@ namespace Global.Dynamic
 
             applicationParametersParser.TryGetValue(AppArgsFlags.GATEKEEPER_URL, out string? cliGatekeeperUrl);
 
-            bool cliAbgenLods = DclDevGateway.UseAssetFlag(applicationParametersParser, AppArgsFlags.ABGEN_LODS, cliGatewayPrefix);
-
             // Local scene development: the embedded abgen server becomes the optimized-assets source. It is started to
             // health before the URL sources are built, so the override is set only when it is actually serving.
             // --lsd-raw-gltf, or the alfa-lsd-forced-ab flag not being on, skips the server.
@@ -426,7 +424,6 @@ namespace Global.Dynamic
                 localAbBaseUrl,
                 customBaseDomain,
                 cliGatewayPrefix,
-                cliAbgenLods,
                 pulseHost,
                 useRealmScenePointers);
             DiagnosticInfoUtils.LogEnvironment(decentralandUrlsSource);

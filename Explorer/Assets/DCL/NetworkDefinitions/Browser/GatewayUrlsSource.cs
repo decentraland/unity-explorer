@@ -130,7 +130,7 @@ namespace DCL.Browser
         // deployment's call.
         private bool enabled => cliGatewayPrefix != null || FeatureFlagsConfiguration.Instance.IsEnabled(FeatureFlagsStrings.USE_GATEWAY);
 
-        // Under dcl.dev the launch arguments alone select the asset sources, and the converted-asset hosts are decentraland.org's.
+        // Under dcl.dev the asset flags of the feature-flags document are not read, and the converted-asset hosts are decentraland.org's.
         protected override bool useRemoteAssetFlags => !isDclDevGateway;
         protected override string assetCdnDomain => isDclDevGateway ? IDecentralandUrlsSource.ORG_DOMAIN : BaseDomain;
 
@@ -144,10 +144,9 @@ namespace DCL.Browser
             string? localAbBaseUrl = null,
             string? customBaseDomain = null,
             string? cliGatewayPrefix = null,
-            bool abgenLodsForced = false,
             string? pulseHost = null,
             bool useRealmScenePointers = false)
-            : base(environment, realmData, launchMode, gatekeeperMode, customGatekeeperUrl, cliGatekeeperUrl, localAbBaseUrl, customBaseDomain, abgenLodsForced, pulseHost, useRealmScenePointers)
+            : base(environment, realmData, launchMode, gatekeeperMode, customGatekeeperUrl, cliGatekeeperUrl, localAbBaseUrl, customBaseDomain, pulseHost, useRealmScenePointers)
         {
             this.cliGatewayPrefix = cliGatewayPrefix;
             isDclDevGateway = DclDevGateway.IsOrigin(cliGatewayPrefix);
@@ -233,8 +232,7 @@ namespace DCL.Browser
 
             // FeatureFlagsDependent from base.RawUrl() signals a consolidated / optimized-assets URL that
             // must NOT be gateway-rewritten (it resolves to its own origin). The abgen hosts are the exception:
-            // they carry that caching because flags are still loading or the LOD flip decides them, not because
-            // they are their own origin.
+            // they carry that caching because flags are still loading, not because they are their own origin.
             // Custom hosts also pass through untouched.
             if ((serviceUrl.Caching == CacheBehaviour.FeatureFlagsDependent && !IsAbgenHost(serviceUrl.Url))
                 || !IsGatewayTransformable(serviceUrl.Url))

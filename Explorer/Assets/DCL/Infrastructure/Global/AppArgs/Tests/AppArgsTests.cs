@@ -40,7 +40,6 @@ namespace Global.AppArgs.Tests
             Assert.AreEqual("dcl-one-poc-rt.decentraland.zone", values[AppArgsFlags.PULSE_SERVER]);
             Assert.AreEqual("true", values[AppArgsFlags.PULSE_MULTIPLAYER]);
             Assert.AreEqual("100,100", values[AppArgsFlags.POSITION]);
-            Assert.IsTrue(DclDevGateway.UseAssetFlag(args, AppArgsFlags.ABGEN_LODS, values[AppArgsFlags.GATEWAY]));
             Assert.AreEqual("false", values[AppArgsFlags.LANDSCAPE_TERRAIN_ENABLED]);
             Assert.IsTrue(args.HasFlag(AppArgsFlags.AUTH_BRIDGE_ONLY));
             Assert.IsTrue(args.HasFlag(AppArgsFlags.REALM_SCENE_POINTERS));
@@ -65,14 +64,6 @@ namespace Global.AppArgs.Tests
             var args = new ApplicationParametersParser(false, "--gateway", gateway);
             Assert.IsFalse(args.HasFlag(AppArgsFlags.BASE_DOMAIN));
             Assert.IsFalse(args.HasLaunchDestination());
-            Assert.IsFalse(DclDevGateway.UseAssetFlag(args, AppArgsFlags.ABGEN_LODS, gateway));
-        }
-
-        [Test]
-        public void AllowTheDclDevLodDefaultToBeDisabled()
-        {
-            var args = new ApplicationParametersParser(false, "--gateway", "https://dcl.dev", "--" + AppArgsFlags.ABGEN_LODS, "false");
-            Assert.IsFalse(DclDevGateway.UseAssetFlag(args, AppArgsFlags.ABGEN_LODS, DclDevGateway.ORIGIN));
         }
 
         [TestCase(AppArgsFlags.REALM_SCENE_POINTERS)]
@@ -93,25 +84,6 @@ namespace Global.AppArgs.Tests
         {
             Assert.IsTrue(new ApplicationParametersParser(false, "--" + flag).ResolveFeatureFlagArg(flag, fallback: false, requireDebug: false));
             Assert.IsFalse(new ApplicationParametersParser(false, "--" + flag, "false").ResolveFeatureFlagArg(flag, fallback: false, requireDebug: false));
-        }
-
-        [Test]
-        public void KeepDclDevAssetDefaultsWhenAnAcceptedDeepLinkNamesAnotherGateway()
-        {
-            var args = ApplicationParametersParser.CreateDeferringDeepLinks(new[] { "--gateway", "https://dcl.dev", "--abgen-lods", "false", "decentraland://?gateway=https://gateway.example.test" });
-            string cliGateway = args.Args()[AppArgsFlags.GATEWAY];
-            args.InitializeDeepLinks();
-            args.ApplyDeniedDeepLinkParams();
-
-            Assert.IsFalse(DclDevGateway.IsOrigin(args.Args()[AppArgsFlags.GATEWAY]));
-            Assert.IsFalse(DclDevGateway.UseAssetFlag(args, AppArgsFlags.ABGEN_LODS, cliGateway));
-        }
-
-        [Test]
-        public void PreservePresenceBasedAssetFlagsOnOtherGateways()
-        {
-            var args = new ApplicationParametersParser(false, "--gateway", "https://gateway.localhost", "--abgen-lods", "false");
-            Assert.IsTrue(DclDevGateway.UseAssetFlag(args, AppArgsFlags.ABGEN_LODS, "https://gateway.localhost"));
         }
 
         [Test]
