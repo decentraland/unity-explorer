@@ -14,7 +14,6 @@ using DCL.UI;
 using DCL.Utilities.Extensions;
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Threading;
 using DCL.Diagnostics;
 using UnityEngine.Pool;
@@ -28,8 +27,6 @@ namespace DCL.Backpack.EmotesSection
     {
         private const int CURRENT_PAGE_SIZE = 16;
         private const string EMOTE_CATEGORY = "emote";
-
-        private static readonly bool TRACE_TIMINGS = Environment.GetEnvironmentVariable("DCL_BACKPACK_EMOTE_TIMINGS") == "1";
 
         private readonly BackpackGridView view;
         private readonly Button catalogRetry;
@@ -51,7 +48,7 @@ namespace DCL.Backpack.EmotesSection
         private readonly IPendingTransferService ownedNftFilter;
 
         private CancellationTokenSource? loadElementsCancellationToken;
-        private CancellationTokenSource? cardBindingsCancellationToken;
+        private CancellationTokenSource cardBindingsCancellationToken = new ();
         private string? currentCategory;
         private string? currentSearch;
         private bool onChainEmotesOnly;
@@ -151,10 +148,6 @@ namespace DCL.Backpack.EmotesSection
         {
             loadElementsCancellationToken = loadElementsCancellationToken.SafeRestart();
 
-            var timing = new CatalogTiming(pageNumber);
-            if (TRACE_TIMINGS)
-                timing.Log("page-start", timing.Start, string.Empty);
-
             currentPage = pageNumber;
             if (reconfigurePageSelector)
                 pageSelectorController.SetActive(false);
@@ -175,14 +168,13 @@ namespace DCL.Backpack.EmotesSection
                 bool baseReady = onChainEmotesOnly;
                 bool catalogFailed = false;
                 bool bound = false;
-                int ownedTotal = 0;
+                int? ownedTotal = null;
                 int configuredTotal = -1;
 
                 try
                 {
                     if (!baseReady && pageNumber == 1)
                     {
-                        long start = CatalogTiming.Timestamp();
                         foreach (URN pointer in emoteStorage.BaseEmotesUrns)
                         {
                             if (!emoteStorage.TryGetElement(pointer.Shorten(), out var cached) || !cached.Model.Succeeded || cached.DTO?.Metadata == null)
@@ -195,11 +187,8 @@ namespace DCL.Backpack.EmotesSection
                         }
 
                         FilterAndSortBaseEmotes(baseEmotes);
-                        if (TRACE_TIMINGS)
-                            timing.Log("cached-base", start, $"count={baseEmotes.Count}");
-
                         if (baseEmotes.Count > 0)
-                            Publish("cached-base");
+                            Publish();
                     }
 
                     var ownedRequest = LoadOwnedAsync();
@@ -220,39 +209,32 @@ namespace DCL.Backpack.EmotesSection
 
                 async UniTask LoadOwnedAsync()
                 {
-                    long start = CatalogTiming.Timestamp();
                     var result = await emoteProvider.GetTrimmedByParamsAsync(
                         new IEmoteProvider.OwnedEmotesRequestOptions(pageNum: pageNumber, pageSize: CURRENT_PAGE_SIZE,
                             collectionId: null, orderOperation: currentOrder, name: currentSearch, propagateErrors: true),
                         ct, owned).SuppressToResultAsync(ReportCategory.BACKPACK);
 
-                    if (TRACE_TIMINGS)
-                        timing.Log("owned", start, $"count={owned.Count} success={result.Success} canceled={ct.IsCancellationRequested}");
-
                     if (ct.IsCancellationRequested) return;
                     ownedReady = true;
                     catalogFailed |= !result.Success;
-                    ownedTotal = result.Success ? result.Value.totalAmount : owned.Count;
                     if (result.Success)
+                    {
+                        ownedTotal = result.Value.totalAmount;
                         ownedNftFilter.Prune(GiftableType.Emote);
+                    }
 
-                    Publish("owned");
+                    Publish();
                 }
 
                 async UniTask LoadBaseAsync()
                 {
                     IReadOnlyList<URN> pointers = emoteStorage.BaseEmotesUrns;
-                    long start = CatalogTiming.Timestamp();
                     using var fetchedScope = ListPool<IEmote>.Get(out var fetched);
                     var result = await emoteProvider.GetMetadataByPointersAsync(pointers, ct, fetched)
                                                     .SuppressToResultAsync(ReportCategory.BACKPACK);
 
-                    if (TRACE_TIMINGS)
-                        timing.Log("base-metadata", start, $"count={fetched.Count} requested={pointers.Count} success={result.Success} canceled={ct.IsCancellationRequested}");
-
                     if (ct.IsCancellationRequested) return;
                     baseReady = true;
-                    // A timeout may return only some pointers. Keep any usable cached entries it omitted.
                     using var knownScope = DictionaryPool<URN, IEmote>.Get(out var known);
                     foreach (var cached in baseEmotes)
                         known[cached.GetUrn()] = cached;
@@ -266,19 +248,28 @@ namespace DCL.Backpack.EmotesSection
 
                     catalogFailed |= !result.Success || baseEmotes.Count < pointers.Count;
                     FilterAndSortBaseEmotes(baseEmotes);
-                    Publish("base-metadata");
+                    Publish();
                 }
 
-                void Publish(string phase)
+                void Publish()
                 {
+                    if (pageNumber > 1 && !ownedTotal.HasValue)
+                    {
+                        if (ownedReady)
+                            ShowCatalogError();
+
+                        return;
+                    }
+
                     bool complete = ownedReady && baseReady;
                     using var pageScope = ListPool<ITrimmedEmote>.Get(out var page);
                     if (ownedReady)
                         for (int i = 0; i < owned.Count && page.Count < CURRENT_PAGE_SIZE; i++)
                             page.Add(owned[i]);
 
-                    int total = ownedTotal + baseEmotes.Count;
-                    int firstBase = Math.Max(0, ((pageNumber - 1) * CURRENT_PAGE_SIZE) - ownedTotal);
+                    int ownedCount = ownedTotal ?? owned.Count;
+                    int total = ownedCount + baseEmotes.Count;
+                    int firstBase = Math.Max(0, ((pageNumber - 1) * CURRENT_PAGE_SIZE) - ownedCount);
                     for (int i = firstBase; i < baseEmotes.Count && page.Count < CURRENT_PAGE_SIZE; i++)
                         page.Add(baseEmotes[i]);
 
@@ -290,9 +281,6 @@ namespace DCL.Backpack.EmotesSection
                             if (!bound)
                                 ShowCatalogError();
 
-                            if (TRACE_TIMINGS)
-                                timing.Log("catalog-complete", timing.Start, $"count={usedPoolItems.Count} total={total} partial=True");
-
                             return;
                         }
 
@@ -301,15 +289,13 @@ namespace DCL.Backpack.EmotesSection
                         view.RegularResults.SetActive(string.IsNullOrEmpty(currentSearch) && string.IsNullOrEmpty(currentCategory));
                     }
 
-                    long start = CatalogTiming.Timestamp();
-                    bool rowsChanged = !bound || !HasSameRows(page);
-                    if (rowsChanged)
+                    if (!bound || !HasSameRows(page))
                     {
                         cardBindingsCancellationToken = cardBindingsCancellationToken.SafeRestartLinked(ct);
                         if (bound)
                             SetGridAsLoading();
 
-                        SetGridElements(page, cardBindingsCancellationToken.Token, timing);
+                        SetGridElements(page, cardBindingsCancellationToken.Token);
                         bound = true;
                     }
 
@@ -318,12 +304,6 @@ namespace DCL.Backpack.EmotesSection
                         pageSelectorController.Configure(total, CURRENT_PAGE_SIZE, pageNumber);
                         configuredTotal = total;
                     }
-
-                    if (TRACE_TIMINGS && rowsChanged)
-                        timing.Log("cards-bound", start, $"count={page.Count} total={total} provisional={!complete} phase={phase}");
-
-                    if (TRACE_TIMINGS && complete)
-                        timing.Log("catalog-complete", start, $"count={page.Count} total={total} partial={catalogFailed}");
                 }
             }
         }
@@ -373,7 +353,7 @@ namespace DCL.Backpack.EmotesSection
             }
         }
 
-        private void SetGridElements(IReadOnlyList<ITrimmedEmote> emotes, CancellationToken ct, CatalogTiming timing)
+        private void SetGridElements(IReadOnlyList<ITrimmedEmote> emotes, CancellationToken ct)
         {
             //Disables and sets the empty slots as first children to avoid the grid to be reorganized
             for (int j = emotes.Count; j < CURRENT_PAGE_SIZE; j++)
@@ -418,7 +398,7 @@ namespace DCL.Backpack.EmotesSection
 
                 backpackItemView.SetEquipButtonsState();
                 backpackItemView.ShowMetadata(emotes[i].GetName());
-                WaitForThumbnailAsync(emotes[i], backpackItemView, ct, timing).Forget();
+                WaitForThumbnailAsync(emotes[i], backpackItemView, ct).Forget();
             }
         }
 
@@ -435,7 +415,7 @@ namespace DCL.Backpack.EmotesSection
 
         private Action BeginLoadingSlot(int slot)
         {
-            CancellationToken ct = cardBindingsCancellationToken!.Token;
+            CancellationToken ct = cardBindingsCancellationToken.Token;
             SetLoadingSlot(slot, true);
 
             return () =>
@@ -474,69 +454,22 @@ namespace DCL.Backpack.EmotesSection
             RequestAndFillEmotes(1, true);
         }
 
-        private async UniTaskVoid WaitForThumbnailAsync(ITrimmedEmote emote, BackpackEmoteGridItemView itemView, CancellationToken ct, CatalogTiming timing)
+        private async UniTaskVoid WaitForThumbnailAsync(ITrimmedEmote emote, BackpackEmoteGridItemView itemView, CancellationToken ct)
         {
             const int MAX_ATTEMPTS = 2;
             for (int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++)
             {
-                long stageStart = CatalogTiming.Timestamp();
-                // The ECS provider combines scheduling, cache access, transport and texture extraction in one wait.
-                string source = string.Empty;
-                if (TRACE_TIMINGS)
-                    source = emote.ThumbnailAssetResult switch
-                    {
-                        { IsInitialized: true, Succeeded: true } => "memory",
-                        { IsInitialized: false } => "in-flight",
-                        _ => "load",
-                    };
-
                 var result = await thumbnailProvider.GetAsync(emote, ct).SuppressToResultAsync(ReportCategory.THUMBNAILS);
 
                 if (result.Success && !ct.IsCancellationRequested)
                     itemView.SetThumbnail(result.Value);
 
-                if (TRACE_TIMINGS)
-                {
-                    string outcome;
-                    if (ct.IsCancellationRequested)
-                        outcome = "canceled";
-                    else if (!result.Success)
-                        outcome = "error";
-                    else
-                        outcome = itemView.WearableThumbnail.enabled ? "artwork" : "fallback";
-
-                    timing.Log("thumbnail", stageStart, $"urn={emote.GetUrn()} source={source} attempt={attempt} outcome={outcome}");
-                }
-
                 if (attempt == MAX_ATTEMPTS || ct.IsCancellationRequested ||
                     emote.ThumbnailAssetResult is not { IsInitialized: true, Succeeded: false, Cancelled: false })
                     return;
 
-                // The ECS resolver retires the timed-out promise before a new attempt uses its slot.
                 if (await UniTask.DelayFrame(1, PlayerLoopTiming.LastPostLateUpdate, ct).SuppressCancellationThrow())
                     return;
-            }
-        }
-
-        private readonly struct CatalogTiming
-        {
-            public readonly long Start;
-            private readonly int page;
-
-            public CatalogTiming(int page)
-            {
-                this.page = page;
-                Start = Timestamp();
-            }
-
-            public static long Timestamp() => TRACE_TIMINGS ? Stopwatch.GetTimestamp() : 0;
-
-            public void Log(string stage, long stageStart, string details)
-            {
-                long now = Stopwatch.GetTimestamp();
-                double elapsedMs = (now - Start) * 1000d / Stopwatch.Frequency;
-                double stageMs = (now - stageStart) * 1000d / Stopwatch.Frequency;
-                ReportHub.LogProductionInfo(FormattableString.Invariant($"[BackpackEmoteTiming] request={Start} page={page} stage={stage} elapsedMs={elapsedMs:F3} stageMs={stageMs:F3} {details}"), ReportHandler.DebugLog);
             }
         }
 

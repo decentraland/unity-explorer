@@ -14,6 +14,7 @@ namespace DCL.AvatarRendering.Emotes
     {
         private readonly List<URN> pointers;
         private bool isDisposed;
+        private bool retryFailedMetadata;
 
         public CancellationTokenSource CancellationTokenSource { get; }
 
@@ -23,7 +24,6 @@ namespace DCL.AvatarRendering.Emotes
         public AssetSource PermittedSources { get; }
         public BodyShape BodyShape { get; }
         public bool MetadataOnly { get; }
-        public bool RetryFailedMetadata;
 
         public LoadTimeout Timeout;
 
@@ -39,8 +39,15 @@ namespace DCL.AvatarRendering.Emotes
             PermittedSources = permittedSources;
             BodyShape = bodyShape;
             MetadataOnly = metadataOnly;
-            RetryFailedMetadata = metadataOnly;
+            retryFailedMetadata = metadataOnly;
             Timeout = new LoadTimeout(timeout, 0);
+        }
+
+        public bool ConsumeMetadataRetry()
+        {
+            bool retry = retryFailedMetadata;
+            retryFailedMetadata = false;
+            return retry;
         }
 
         public bool Equals(GetEmotesByPointersIntention other) =>

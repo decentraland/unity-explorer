@@ -40,7 +40,7 @@ namespace DCL.AvatarRendering.Emotes
         )
         {
             // Each intention keeps its parameters until the ECS request completes.
-            var requestParameters = new List<(string, string)>(7);
+            var requestParameters = new List<(string, string)>(8);
             requestParameters.Add((IElementsProviderQueryParams.TRIMMED, "true"));
 
             if (requestOptions.PageNum.HasValue)
@@ -81,11 +81,10 @@ namespace DCL.AvatarRendering.Emotes
 
             ct.ThrowIfCancellationRequested();
 
-            var response = promise.Result!.Value;
-            if (!response.Succeeded)
+            if (promise.Result is not { Succeeded: true } response)
             {
                 if (requestOptions.PropagateErrors)
-                    throw response.Exception!;
+                    throw promise.Result?.Exception ?? new InvalidOperationException("The owned emote request completed without a result or an error.");
 
                 return (results, 0);
             }

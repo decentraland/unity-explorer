@@ -259,7 +259,8 @@ namespace DCL.Backpack.BackpackBus
                 using var resultScope = ListPool<IEmote>.Get(out var emotes);
                 pointers.Add(command.Id);
                 await emotesProvider.GetMetadataByPointersAsync(pointers, ct, emotes);
-                ct.ThrowIfCancellationRequested();
+
+                if (ct.IsCancellationRequested) return;
 
                 if (emotes.Count == 1)
                     backpackEventBus.SendEmoteSelect(emotes[0]);

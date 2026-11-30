@@ -229,6 +229,7 @@ namespace DCL.AvatarRendering.Emotes.Load
             IList<IEmote> resolvedEmotes
         )
         {
+            bool retryFailedMetadata = intention.ConsumeMetadataRetry();
             foreach (URN loadingIntentionPointer in intention.Pointers)
             {
                 if (loadingIntentionPointer.IsNullOrEmpty())
@@ -249,7 +250,7 @@ namespace DCL.AvatarRendering.Emotes.Load
                     emoteStorage.Set(shortenedPointer, emote);
                 }
 
-                if (intention.RetryFailedMetadata && !emote.IsLoading && emote.Model is { IsInitialized: true, Succeeded: false })
+                if (retryFailedMetadata && !emote.IsLoading && emote.Model is { IsInitialized: true, Succeeded: false })
                     emote.Model = default;
 
                 if (emote.Model.IsInitialized)
@@ -260,8 +261,6 @@ namespace DCL.AvatarRendering.Emotes.Load
                     missingPointers.Add(shortenedPointer);
                 }
             }
-
-            intention.RetryFailedMetadata = false;
         }
 
         private bool CreateAssetBundlePromiseIfRequired(IEmote component, in GetEmotesByPointersIntention intention, IPartitionComponent partitionComponent)

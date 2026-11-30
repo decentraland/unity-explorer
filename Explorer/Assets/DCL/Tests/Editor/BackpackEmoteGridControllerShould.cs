@@ -42,7 +42,7 @@ namespace DCL.Tests.Editor
         private IThumbnailProvider thumbnails = null!;
         private int availableBaseCount;
         private bool ownedUnavailable;
-        private IEmote? ownedItem;
+        private readonly List<ITrimmedEmote> ownedEmotes = new ();
         private MemoryEmotesStorage storage = null!;
         private UniTaskCompletionSource? ownedGate;
         private UniTaskCompletionSource? baseGate;
@@ -52,7 +52,7 @@ namespace DCL.Tests.Editor
         {
             availableBaseCount = 0;
             ownedUnavailable = false;
-            ownedItem = null;
+            ownedEmotes.Clear();
             ownedGate = null;
             baseGate = null;
             eventBus = new BackpackEventBus();
@@ -78,7 +78,7 @@ namespace DCL.Tests.Editor
 
             var provider = Substitute.For<IEmoteProvider>();
             provider.GetTrimmedByParamsAsync(Arg.Any<IEmoteProvider.OwnedEmotesRequestOptions>(), Arg.Any<CancellationToken>(), Arg.Any<List<ITrimmedEmote>>())
-                    .Returns(call => GetOwnedAsync(call.Arg<List<ITrimmedEmote>>()));
+                    .Returns(call => GetOwnedAsync(call.Arg<IEmoteProvider.OwnedEmotesRequestOptions>(), call.Arg<List<ITrimmedEmote>>()));
             provider.GetMetadataByPointersAsync(Arg.Any<IReadOnlyCollection<URN>>(), Arg.Any<CancellationToken>(), Arg.Any<List<IEmote>>())
                     .Returns(call => GetBaseAsync(call.Arg<List<IEmote>>()));
 
@@ -145,7 +145,7 @@ namespace DCL.Tests.Editor
             Assert.That(section.GridView.RegularResults.activeSelf, Is.True);
             Assert.That(VisibleItems(), Is.Empty);
 
-            ownedItem = emotes[0];
+            ownedEmotes.Add(emotes[0]);
             sort.collectiblesOnly.onValueChanged.Invoke(true);
             Assert.That(VisibleItems().Single().ThumbnailName.text, Is.EqualTo("Emote 1"));
         }
@@ -172,12 +172,14 @@ namespace DCL.Tests.Editor
             Assert.That(section.GridView.NoSearchResults.activeSelf, Is.True);
         }
 
-        private async UniTask<(IReadOnlyList<ITrimmedEmote>, int)> GetOwnedAsync(List<ITrimmedEmote> results)
+        private async UniTask<(IReadOnlyList<ITrimmedEmote>, int)> GetOwnedAsync(IEmoteProvider.OwnedEmotesRequestOptions options, List<ITrimmedEmote> results)
         {
             if (ownedGate != null) await ownedGate.Task;
             if (ownedUnavailable) throw new OperationCanceledException("Owned request timed out");
-            if (ownedItem != null) results.Add(ownedItem);
-            return (results, results.Count);
+            int pageSize = options.PageSize ?? ownedEmotes.Count;
+            int pageNum = options.PageNum ?? 1;
+            results.AddRange(ownedEmotes.Skip((pageNum - 1) * pageSize).Take(pageSize));
+            return (results, ownedEmotes.Count);
         }
 
         private async UniTask GetBaseAsync(List<IEmote> results)
@@ -228,7 +230,7 @@ namespace DCL.Tests.Editor
         public void ShowOwnedFirstAndIgnoreArtworkFromBindingsDisplacedOnTheSamePage()
         {
             availableBaseCount = 16;
-            ownedItem = emotes[16];
+            ownedEmotes.Add(emotes[16]);
             ownedGate = new UniTaskCompletionSource();
             grid.Activate();
 
@@ -243,21 +245,66 @@ namespace DCL.Tests.Editor
         }
 
         [Test]
-        public void KeepTheSelectedSecondPageWhenItsProvisionalRowsAreFinalized()
+        public void WaitForTheOwnedTotalBeforeShowingBaseCardsOnTheSecondPage()
         {
             availableBaseCount = emotes.Count;
-            ownedGate = new UniTaskCompletionSource();
+            for (int i = 1; i <= 30; i++)
+                ownedEmotes.Add(new TrimmedEmote(new TrimmedEmoteDTO
+                {
+                    metadata = new TrimmedEmoteDTO.EmoteMetadataDto { id = $"urn:decentraland:matic:collections-v2:0x1234:{i}", name = $"Owned {i}" },
+                }));
+
             grid.Activate();
+            ownedGate = new UniTaskCompletionSource();
             section.GridView.PageSelectorView.NextPage.onClick.Invoke();
-            var last = VisibleItems().Single();
-            Assert.That(last.ThumbnailName.text, Is.EqualTo("Emote 17"));
+            Assert.That(VisibleItems(), Is.Empty);
+            Assert.That(SelectedPage(), Is.EqualTo(2));
+            Assert.That(section.CatalogRetry.gameObject.activeSelf, Is.False);
 
             ownedGate.TrySetResult();
-            Assert.That(VisibleItems().Single(), Is.SameAs(last));
-            var selected = section.GridView.PageSelectorView.GetComponentsInChildren<PageButtonView>(true)
-                                  .Single(button => button.gameObject.activeSelf && button.SelectedBackground.activeSelf);
-            Assert.That(selected.PageIndex, Is.EqualTo(2));
-            _ = thumbnails.Received(17).GetAsync(Arg.Any<IThumbnailAttachment>(), Arg.Any<CancellationToken>(), Arg.Any<int>());
+            var expected = Enumerable.Range(17, 14).Select(i => $"Owned {i}").Concat(new[] { "Emote 1", "Emote 2" });
+            Assert.That(VisibleItems().OrderBy(item => item.Slot).Select(item => item.ThumbnailName.text), Is.EqualTo(expected));
+            Assert.That(SelectedPage(), Is.EqualTo(2));
+        }
+
+        [Test]
+        public void RetryTheSecondPageWhenItsOwnedTotalFailsAndAcceptZeroOwnedEmotes()
+        {
+            availableBaseCount = emotes.Count;
+            grid.Activate();
+            ownedGate = new UniTaskCompletionSource();
+            section.GridView.PageSelectorView.NextPage.onClick.Invoke();
+            ownedUnavailable = true;
+            ownedGate.TrySetResult();
+
+            Assert.That(VisibleItems(), Is.Empty);
+            Assert.That(section.CatalogRetry.gameObject.activeSelf, Is.True);
+            Assert.That(section.GridView.NoSearchResults.activeSelf, Is.False);
+            Assert.That(SelectedPage(), Is.EqualTo(2));
+
+            ownedUnavailable = false;
+            section.CatalogRetry.onClick.Invoke();
+            Assert.That(VisibleItems().Single().ThumbnailName.text, Is.EqualTo("Emote 17"));
+            Assert.That(section.CatalogRetry.gameObject.activeSelf, Is.False);
+            Assert.That(SelectedPage(), Is.EqualTo(2));
+        }
+
+        [Test]
+        public void IgnoreALateOwnedResponseAfterNavigatingBackToTheFirstPage()
+        {
+            availableBaseCount = emotes.Count;
+            grid.Activate();
+            var secondPageOwned = new UniTaskCompletionSource();
+            ownedGate = secondPageOwned;
+            section.GridView.PageSelectorView.NextPage.onClick.Invoke();
+            ownedGate = null;
+            section.GridView.PageSelectorView.PreviousPage.onClick.Invoke();
+            var firstPage = VisibleItems().OrderBy(item => item.Slot).ToArray();
+
+            secondPageOwned.TrySetResult();
+            Assert.That(VisibleItems().OrderBy(item => item.Slot), Is.EqualTo(firstPage));
+            Assert.That(firstPage.Select(item => item.ThumbnailName.text), Is.EqualTo(emotes.Take(16).Select(emote => emote.GetName())));
+            Assert.That(SelectedPage(), Is.EqualTo(1));
         }
 
         [TestCase(true)]
@@ -348,6 +395,10 @@ namespace DCL.Tests.Editor
             }
             finally { retryArtwork.TrySetCanceled(); }
         }
+
+        private int SelectedPage() =>
+            section.GridView.PageSelectorView.GetComponentsInChildren<PageButtonView>(true)
+                   .Single(button => button.gameObject.activeSelf && button.SelectedBackground.activeSelf).PageIndex;
 
         private IEnumerable<BackpackEmoteGridItemView> VisibleItems() =>
             section.GridView.GetComponentsInChildren<BackpackEmoteGridItemView>(true).Where(item => item.FullBackpackItem.activeSelf);

@@ -7,7 +7,6 @@ using ECS.StreamableLoading.Common.Components;
 using Global.AppArgs;
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading;
 using UnityEngine.Pool;
 
@@ -35,18 +34,13 @@ namespace DCL.AvatarRendering.Emotes
         {
             if (appArgs.TryGetValue(AppArgsFlags.SELF_PREVIEW_EMOTES, out string? emotesCsv))
             {
-                URN[] pointers = emotesCsv!.Split(',', StringSplitOptions.RemoveEmptyEntries)
-                                           .Select(s => new URN(s))
-                                           .ToArray();
+                URN[] pointers = Array.ConvertAll(emotesCsv!.Split(',', StringSplitOptions.RemoveEmptyEntries), static value => new URN(value));
 
                 results ??= new List<ITrimmedEmote>();
 
                 using var bufferScope = ListPool<IEmote>.Get(out var localBuffer);
                 await source.GetMetadataByPointersAsync(pointers, ct, localBuffer);
-                if (requestOptions is { PageNum: not null, PageSize: not null })
-                    results.AddRange(localBuffer.Skip((requestOptions.PageNum.Value - 1) * requestOptions.PageSize.Value).Take(requestOptions.PageSize.Value));
-                else
-                    results.AddRange(localBuffer);
+                AppendPage(localBuffer, requestOptions, results);
 
                 return (results, localBuffer.Count);
             }
@@ -71,19 +65,8 @@ namespace DCL.AvatarRendering.Emotes
                         needsBuilderAPISigning: true);
                 }
 
-                if (requestOptions is { PageNum: not null, PageSize: not null })
-                {
-                    int pageIndex = requestOptions.PageNum.Value - 1;
-                    results.AddRange(localBuffer.Skip(pageIndex * requestOptions.PageSize.Value).Take(requestOptions.PageSize.Value));
-                }
-                else
-                {
-                    results.AddRange(localBuffer);
-                }
-
-                int count = localBuffer.Count;
-
-                return (results, count);
+                AppendPage(localBuffer, requestOptions, results);
+                return (results, localBuffer.Count);
             }
 
             // Regular path without any "self-preview" element
@@ -95,5 +78,22 @@ namespace DCL.AvatarRendering.Emotes
 
         public async UniTask<IReadOnlyCollection<IEmote>?> GetByPointersAsync(IReadOnlyCollection<URN> emoteIds, BodyShape bodyShape, CancellationToken ct, List<IEmote>? results = null) =>
             await source.GetByPointersAsync(emoteIds, bodyShape, ct, results);
+
+        private static void AppendPage(IReadOnlyList<ITrimmedEmote> emotes, IEmoteProvider.OwnedEmotesRequestOptions options, List<ITrimmedEmote> results)
+        {
+            int start = 0;
+            int count = emotes.Count;
+            if (options.PageNum is int pageNum && options.PageSize is int pageSize)
+            {
+                if (pageSize <= 0) return;
+
+                long offset = (Math.Max(1, pageNum) - 1L) * pageSize;
+                start = (int)Math.Min(offset, count);
+                count = Math.Min(pageSize, count - start);
+            }
+
+            for (int i = 0; i < count; i++)
+                results.Add(emotes[start + i]);
+        }
     }
 }

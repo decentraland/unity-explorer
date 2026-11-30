@@ -4,6 +4,7 @@ using ECS.StreamableLoading.Common.Components;
 using Global.AppArgs;
 using NSubstitute;
 using NUnit.Framework;
+using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -79,8 +80,13 @@ namespace DCL.AvatarRendering.Emotes.Tests
                           Arg.Any<List<ITrimmedEmote>?>(), Arg.Any<CommonLoadingArguments?>(), true);
         }
 
-        [Test]
-        public async Task PageThroughSelfPreviewMetadataWithoutLoadingBothBodyShapes()
+        [TestCase(2, 1, 1, 1)]
+        [TestCase(0, 1, 0, 1)]
+        [TestCase(1, -1, 0, 0)]
+        [TestCase(int.MaxValue, 2, 0, 0)]
+        [TestCase(null, 1, 0, 2)]
+        [TestCase(2, null, 0, 2)]
+        public async Task PageThroughSelfPreviewMetadataWithoutLoadingBothBodyShapes(int? pageNum, int? pageSize, int expectedStart, int expectedCount)
         {
             appArgs.TryGetValue(AppArgsFlags.SELF_PREVIEW_EMOTES, out Arg.Any<string?>())
                    .Returns(call =>
@@ -89,19 +95,18 @@ namespace DCL.AvatarRendering.Emotes.Tests
                         return true;
                     });
 
-            IEmote wave = new Emote();
-            IEmote clap = new Emote();
+            IEmote[] emotes = { new Emote(), new Emote() };
             source.GetMetadataByPointersAsync(Arg.Any<IReadOnlyCollection<URN>>(), Arg.Any<CancellationToken>(), Arg.Any<List<IEmote>>())
                   .Returns(call =>
                    {
-                       call.Arg<List<IEmote>>().AddRange(new[] { wave, clap });
+                       call.Arg<List<IEmote>>().AddRange(emotes);
                        return UniTask.CompletedTask;
                    });
 
-            var options = new IEmoteProvider.OwnedEmotesRequestOptions(2, 1, null, null, null);
+            var options = new IEmoteProvider.OwnedEmotesRequestOptions(pageNum, pageSize, null, null, null);
             var page = await provider.GetTrimmedByParamsAsync(options, CancellationToken.None);
             Assert.That(page.totalAmount, Is.EqualTo(2));
-            Assert.That(page.results, Is.EqualTo(new[] { clap }));
+            Assert.That(page.results, Is.EqualTo(new ArraySegment<IEmote>(emotes, expectedStart, expectedCount)));
         }
 
         private void GivenBuilderCollections(string collectionsCsv)
