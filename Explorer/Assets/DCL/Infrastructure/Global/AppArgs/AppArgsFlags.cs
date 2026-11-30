@@ -218,14 +218,11 @@ namespace Global.AppArgs
         /// </summary>
         public const string LSD_RAW_GLTF = "lsd-raw-gltf";
 
-        /// <summary>Presence forces the abgen pipeline on without waiting for the abgen-pipeline feature flag.</summary>
-        public const string ABGEN_PIPELINE = "abgen-pipeline";
-
         /// <summary>
         ///     Presence forces LOD bundles and ISS descriptors onto the abgen LOD source (abgen-cdn) without waiting
-        ///     for the abgen-lods feature flag. Pair it with <see cref="ABGEN_PIPELINE" />: abgen publishes no LOD_0,
-        ///     level 0 comes from the ISS path instead, and both the descriptor's assets and the manifest that gates
-        ///     it on v49+ are resolved by the pipeline flip.
+        ///     for the abgen-lods feature flag. abgen publishes no LOD_0: level 0 comes from the ISS path instead,
+        ///     and both the descriptor's assets and the manifest that gates it on v49+ are resolved on the abgen
+        ///     asset-bundle hosts.
         /// </summary>
         public const string ABGEN_LODS = "abgen-lods";
 

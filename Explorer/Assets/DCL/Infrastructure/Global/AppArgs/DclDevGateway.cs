@@ -40,7 +40,6 @@ namespace Global.AppArgs
             args.TryAdd(AppArgsFlags.BASE_DOMAIN, DOMAIN);
             args.TryAdd(AppArgsFlags.REALM, ORIGIN);
             args.TryAdd(AppArgsFlags.POSITION, START_POSITION);
-            args.TryAdd(AppArgsFlags.ABGEN_PIPELINE, string.Empty);
             args.TryAdd(AppArgsFlags.ABGEN_LODS, string.Empty);
             args.TryAdd(AppArgsFlags.FeatureFlags.URL, FEATURE_FLAGS_URL);
             args.TryAdd(AppArgsFlags.GATEKEEPER_URL, GATEKEEPER_URL);

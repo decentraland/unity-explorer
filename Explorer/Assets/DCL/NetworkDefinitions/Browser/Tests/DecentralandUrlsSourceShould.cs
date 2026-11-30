@@ -25,8 +25,7 @@ namespace DCL.Browser.DecentralandUrls.Tests
         [TearDown]
         public void TearDown() => FeatureFlagsConfiguration.Reset();
 
-        private static void InitializeFeatureFlags(bool optimizedAssets, string? customBaseUrl = null, bool useGateway = false, bool assetBundleFallback = false, bool abgenPipeline = false,
-            bool abgenLods = false)
+        private static void InitializeFeatureFlags(bool optimizedAssets, string? customBaseUrl = null, bool useGateway = false, bool assetBundleFallback = false, bool abgenLods = false)
         {
             var dto = new FeatureFlagsResultDto
             {
@@ -35,7 +34,6 @@ namespace DCL.Browser.DecentralandUrls.Tests
                     [FeatureFlagsStrings.OPTIMIZED_ASSETS] = optimizedAssets,
                     [FeatureFlagsStrings.USE_GATEWAY] = useGateway,
                     [FeatureFlagsStrings.ASSET_BUNDLE_FALLBACK] = assetBundleFallback,
-                    [FeatureFlagsStrings.ABGEN_PIPELINE] = abgenPipeline,
                     [FeatureFlagsStrings.ABGEN_LODS] = abgenLods,
                 },
                 variants = new Dictionary<string, FeatureFlagVariantDto>(),
@@ -53,8 +51,8 @@ namespace DCL.Browser.DecentralandUrls.Tests
             FeatureFlagsConfiguration.Initialize(new FeatureFlagsConfiguration(dto));
         }
 
-        [TestCase(DecentralandEnvironment.Org, "https://ab-cdn.decentraland.org", "https://lod-generator-unity-cdn.decentraland.org", "https://asset-bundle-registry.decentraland.org")]
-        [TestCase(DecentralandEnvironment.Zone, "https://ab-cdn.decentraland.zone", "https://lod-generator-unity-cdn.decentraland.zone", "https://asset-bundle-registry.decentraland.zone")]
+        [TestCase(DecentralandEnvironment.Org, "https://abgen-cdn.decentraland.org", "https://lod-generator-unity-cdn.decentraland.org", "https://asset-bundle-registry-abgen.decentraland.org")]
+        [TestCase(DecentralandEnvironment.Zone, "https://abgen-cdn.decentraland.zone", "https://lod-generator-unity-cdn.decentraland.zone", "https://asset-bundle-registry-abgen.decentraland.zone")]
         public void UseDedicatedHostsWhenOptimizedAssetsDisabled(DecentralandEnvironment environment, string expectedAssetBundles, string expectedLods, string expectedRegistry)
         {
             InitializeFeatureFlags(optimizedAssets: false);
@@ -119,7 +117,7 @@ namespace DCL.Browser.DecentralandUrls.Tests
         [Test]
         public void PinProfilesToTheRegularRegistryRegardlessOfAssetFlags()
         {
-            InitializeFeatureFlags(optimizedAssets: true, assetBundleFallback: true, abgenPipeline: true);
+            InitializeFeatureFlags(optimizedAssets: true, assetBundleFallback: true);
             DecentralandUrlsSource urlsSource = DecentralandUrlsSource.CreateForTest(DecentralandEnvironment.Org, ILaunchMode.PLAY);
 
             Assert.AreEqual("https://asset-bundle-registry.decentraland.org/profiles", urlsSource.Url(DecentralandUrl.Profiles));
@@ -185,7 +183,7 @@ namespace DCL.Browser.DecentralandUrls.Tests
             FeatureFlagsConfiguration.Initialize(new FeatureFlagsConfiguration(FeatureFlagsResultDto.Empty));
             DecentralandUrlsSource urlsSource = DecentralandUrlsSource.CreateForTest(DecentralandEnvironment.Org, ILaunchMode.PLAY);
 
-            Assert.AreEqual("https://asset-bundle-registry.decentraland.org/entities/active", urlsSource.Url(DecentralandUrl.EntitiesActiveElements));
+            Assert.AreEqual("https://asset-bundle-registry-abgen.decentraland.org/entities/active", urlsSource.Url(DecentralandUrl.EntitiesActiveElements));
 
             InitializeFeatureFlags(optimizedAssets: true);
 
@@ -194,9 +192,9 @@ namespace DCL.Browser.DecentralandUrls.Tests
 
         [TestCase(DecentralandEnvironment.Org)]
         [TestCase(DecentralandEnvironment.Zone)]
-        public void FlipCdnAndRegistryTogetherWhenAbgenPipelineEnabled(DecentralandEnvironment environment)
+        public void ResolveAssetBundlesAndTheirRegistryOnTheAbgenHosts(DecentralandEnvironment environment)
         {
-            InitializeFeatureFlags(optimizedAssets: false, abgenPipeline: true);
+            InitializeFeatureFlags(optimizedAssets: false);
             DecentralandUrlsSource urlsSource = DecentralandUrlsSource.CreateForTest(environment, ILaunchMode.PLAY);
             string env = environment.ToString().ToLower();
 
@@ -204,18 +202,8 @@ namespace DCL.Browser.DecentralandUrls.Tests
             Assert.AreEqual($"https://asset-bundle-registry-abgen.decentraland.{env}", urlsSource.Url(DecentralandUrl.AssetBundleRegistry));
             Assert.AreEqual($"https://asset-bundle-registry-abgen.decentraland.{env}/entities/versions", urlsSource.Url(DecentralandUrl.AssetBundleRegistryVersion));
 
-            // LOD bundles are only produced by the regular pipeline
+            // LOD bundles follow the abgen-lods flip, not the asset-bundle hosts
             Assert.AreEqual($"https://ab-cdn.decentraland.{env}", urlsSource.Url(DecentralandUrl.LodAssetBundlesCDN));
-        }
-
-        [Test]
-        public void ForceTheAbgenPipelineOnWithTheLaunchArg()
-        {
-            InitializeFeatureFlags(optimizedAssets: false, abgenPipeline: false);
-            var forcedOn = new DecentralandUrlsSource(DecentralandEnvironment.Org, new IRealmData.Fake(), ILaunchMode.PLAY, abgenPipelineForced: true);
-
-            Assert.AreEqual("https://abgen-cdn.decentraland.org", forcedOn.Url(DecentralandUrl.AssetBundlesCDN));
-            Assert.AreEqual("https://asset-bundle-registry-abgen.decentraland.org", forcedOn.Url(DecentralandUrl.AssetBundleRegistry));
         }
 
         [TestCase(DecentralandEnvironment.Org)]
@@ -232,9 +220,9 @@ namespace DCL.Browser.DecentralandUrls.Tests
             Assert.AreEqual($"https://abgen-cdn.decentraland.{env}/LOD", urlsSource.Url(DecentralandUrl.LodGeneratorCDN));
             Assert.AreEqual($"abgen-lods-https---abgen-cdn-decentraland-{env}", urlsSource.AbgenLodsCacheKey);
 
-            // Asset bundles and the registry do not follow the LOD flip
-            Assert.AreEqual($"https://ab-cdn.decentraland.{env}", urlsSource.Url(DecentralandUrl.AssetBundlesCDN));
-            Assert.AreEqual($"https://asset-bundle-registry.decentraland.{env}", urlsSource.Url(DecentralandUrl.AssetBundleRegistry));
+            // Asset bundles and the registry do not depend on the LOD flip
+            Assert.AreEqual($"https://abgen-cdn.decentraland.{env}", urlsSource.Url(DecentralandUrl.AssetBundlesCDN));
+            Assert.AreEqual($"https://asset-bundle-registry-abgen.decentraland.{env}", urlsSource.Url(DecentralandUrl.AssetBundleRegistry));
         }
 
         [Test]
@@ -264,7 +252,7 @@ namespace DCL.Browser.DecentralandUrls.Tests
         [Test]
         public void KeepTheRegularLodHostsAndCacheKeyWhenAbgenLodsIsOff()
         {
-            InitializeFeatureFlags(optimizedAssets: false, abgenPipeline: true);
+            InitializeFeatureFlags(optimizedAssets: false);
             DecentralandUrlsSource urlsSource = DecentralandUrlsSource.CreateForTest(DecentralandEnvironment.Org, ILaunchMode.PLAY);
 
             Assert.AreEqual("https://ab-cdn.decentraland.org", urlsSource.Url(DecentralandUrl.LodAssetBundlesCDN));
@@ -272,12 +260,11 @@ namespace DCL.Browser.DecentralandUrls.Tests
             Assert.IsNull(urlsSource.AbgenLodsCacheKey);
         }
 
-        // The abgen hosts are subdomains of this deployment like the regular ones, so the flip changes which
-        // service the gateway fronts, not whether it is fronted at all.
+        // The abgen hosts are subdomains of this deployment like the regular ones, so the gateway fronts them too.
         [Test]
         public void RouteAbgenHostsThroughTheGatewayAlongsideLodsAndProfiles()
         {
-            InitializeFeatureFlags(optimizedAssets: false, useGateway: true, abgenPipeline: true);
+            InitializeFeatureFlags(optimizedAssets: false, useGateway: true);
             GatewayUrlsSource urlsSource = GatewayUrlsSource.CreateForTest(DecentralandEnvironment.Org, ILaunchMode.PLAY);
 
             Assert.AreEqual("https://gateway.decentraland.org/abgen-cdn", urlsSource.Url(DecentralandUrl.AssetBundlesCDN));
@@ -289,18 +276,6 @@ namespace DCL.Browser.DecentralandUrls.Tests
 
             Assert.AreEqual("https://gateway.decentraland.org/ab-cdn", urlsSource.Url(DecentralandUrl.LodAssetBundlesCDN));
             Assert.AreEqual("https://gateway.decentraland.org/asset-bundle-registry/profiles", urlsSource.Url(DecentralandUrl.Profiles));
-        }
-
-        // Consolidation outranks the abgen flip, and the consolidated host is its own origin - never the gateway's.
-        [Test]
-        public void KeepTheConsolidatedHostOffTheGatewayThroughTheAbgenFlip()
-        {
-            InitializeFeatureFlags(optimizedAssets: true, useGateway: true, abgenPipeline: true);
-            GatewayUrlsSource urlsSource = GatewayUrlsSource.CreateForTest(DecentralandEnvironment.Org, ILaunchMode.PLAY);
-
-            Assert.AreEqual("https://abcdn.decentraland.org", urlsSource.Url(DecentralandUrl.AssetBundlesCDN));
-            Assert.AreEqual("https://abcdn.decentraland.org", urlsSource.Url(DecentralandUrl.AssetBundleRegistry));
-            Assert.AreEqual("https://abcdn.decentraland.org/entities/versions", urlsSource.Url(DecentralandUrl.AssetBundleRegistryVersion));
         }
 
         [Test]
@@ -325,7 +300,6 @@ namespace DCL.Browser.DecentralandUrls.Tests
             realm.Ipfs.EntitiesActiveEndpoint.Returns(URLDomain.FromString("https://dcl.dev/content/entities/active"));
             var urls = new GatewayUrlsSource(DecentralandEnvironment.Custom, realm, ILaunchMode.PLAY,
                 customBaseDomain: args.Args()[AppArgsFlags.BASE_DOMAIN], cliGatewayPrefix: "https://dcl.dev/",
-                abgenPipelineForced: DclDevGateway.UseAssetFlag(args, AppArgsFlags.ABGEN_PIPELINE, DclDevGateway.ORIGIN),
                 abgenLodsForced: DclDevGateway.UseAssetFlag(args, AppArgsFlags.ABGEN_LODS, DclDevGateway.ORIGIN),
                 useRealmScenePointers: args.ResolveFeatureFlagArg(AppArgsFlags.REALM_SCENE_POINTERS, fallback: false, requireDebug: false));
 
@@ -357,21 +331,20 @@ namespace DCL.Browser.DecentralandUrls.Tests
         {
             InitializeFeatureFlags(optimizedAssets: false);
             var local = new GatewayUrlsSource(DecentralandEnvironment.Custom, new IRealmData.Fake(), ILaunchMode.PLAY, customBaseDomain: "dcl.dev", cliGatewayPrefix: "https://dcl.dev/",
-                abgenPipelineForced: true, abgenLodsForced: true, localAbBaseUrl: "http://127.0.0.1:5147");
+                abgenLodsForced: true, localAbBaseUrl: "http://127.0.0.1:5147");
             Assert.AreEqual("http://127.0.0.1:5147", local.Url(DecentralandUrl.AssetBundlesCDN));
             Assert.AreEqual("http://127.0.0.1:5147", local.Url(DecentralandUrl.AssetBundleRegistry));
             Assert.AreEqual("http://127.0.0.1:5147", local.Url(DecentralandUrl.LodAssetBundlesCDN));
             Assert.AreEqual("http://127.0.0.1:5147", local.Url(DecentralandUrl.LodGeneratorCDN));
             Assert.IsNull(local.AbgenLodsCacheKey);
 
-            var args = new ApplicationParametersParser(false, "--gateway", "https://dcl.dev", "--abgen-pipeline", "false", "--abgen-lods", "false");
-            var legacy = new GatewayUrlsSource(DecentralandEnvironment.Custom, new IRealmData.Fake(), ILaunchMode.PLAY, customBaseDomain: "dcl.dev", cliGatewayPrefix: "https://dcl.dev/",
-                abgenPipelineForced: DclDevGateway.UseAssetFlag(args, AppArgsFlags.ABGEN_PIPELINE, DclDevGateway.ORIGIN),
+            var args = new ApplicationParametersParser(false, "--gateway", "https://dcl.dev", "--abgen-lods", "false");
+            var regularLods = new GatewayUrlsSource(DecentralandEnvironment.Custom, new IRealmData.Fake(), ILaunchMode.PLAY, customBaseDomain: "dcl.dev", cliGatewayPrefix: "https://dcl.dev/",
                 abgenLodsForced: DclDevGateway.UseAssetFlag(args, AppArgsFlags.ABGEN_LODS, DclDevGateway.ORIGIN));
-            Assert.AreEqual("https://dcl.dev/asset-bundle-registry", legacy.Url(DecentralandUrl.AssetBundleRegistry));
-            Assert.AreEqual("https://ab-cdn.decentraland.org", legacy.Url(DecentralandUrl.AssetBundlesCDN));
-            Assert.AreEqual("https://lod-generator-unity-cdn.decentraland.org", legacy.Url(DecentralandUrl.LodGeneratorCDN));
-            Assert.IsNull(legacy.AbgenLodsCacheKey);
+            Assert.AreEqual("https://asset-bundle-registry-abgen.decentraland.org", regularLods.Url(DecentralandUrl.AssetBundleRegistry));
+            Assert.AreEqual("https://abgen-cdn.decentraland.org", regularLods.Url(DecentralandUrl.AssetBundlesCDN));
+            Assert.AreEqual("https://lod-generator-unity-cdn.decentraland.org", regularLods.Url(DecentralandUrl.LodGeneratorCDN));
+            Assert.IsNull(regularLods.AbgenLodsCacheKey);
         }
 
         // Naming a gateway forces routing on, so the flag has no say either way.
@@ -460,9 +433,9 @@ namespace DCL.Browser.DecentralandUrls.Tests
             InitializeFeatureFlags(optimizedAssets: false, useGateway: true);
             GatewayUrlsSource urlsSource = GatewayUrlsSource.CreateForTest(DecentralandEnvironment.Org, ILaunchMode.PLAY);
 
-            Assert.AreEqual("https://gateway.decentraland.org/ab-cdn", urlsSource.Url(DecentralandUrl.AssetBundlesCDN));
-            Assert.AreEqual("https://gateway.decentraland.org/asset-bundle-registry", urlsSource.Url(DecentralandUrl.AssetBundleRegistry));
-            Assert.AreEqual("https://gateway.decentraland.org/asset-bundle-registry/entities/versions", urlsSource.Url(DecentralandUrl.AssetBundleRegistryVersion));
+            Assert.AreEqual("https://gateway.decentraland.org/abgen-cdn", urlsSource.Url(DecentralandUrl.AssetBundlesCDN));
+            Assert.AreEqual("https://gateway.decentraland.org/asset-bundle-registry-abgen", urlsSource.Url(DecentralandUrl.AssetBundleRegistry));
+            Assert.AreEqual("https://gateway.decentraland.org/asset-bundle-registry-abgen/entities/versions", urlsSource.Url(DecentralandUrl.AssetBundleRegistryVersion));
         }
 
         [Test]
@@ -650,7 +623,7 @@ namespace DCL.Browser.DecentralandUrls.Tests
         [TestCase(true, "http://127.0.0.1:8000/content/entities/active")]
         public void ResolveScenePointersIndependentlyOfStagingAssets(bool useRealmScenePointers, string expectedSceneUrl)
         {
-            InitializeFeatureFlags(optimizedAssets: false, useGateway: true, assetBundleFallback: true, abgenPipeline: true);
+            InitializeFeatureFlags(optimizedAssets: false, useGateway: true, assetBundleFallback: true);
             IRealmData realm = RealmOfKind(RealmKind.GenesisCity);
             realm.Ipfs.EntitiesActiveEndpoint.Returns(URLDomain.FromString("http://127.0.0.1:8000/content/entities/active"));
             var urls = new GatewayUrlsSource(DecentralandEnvironment.Zone, realm, ILaunchMode.PLAY, useRealmScenePointers: useRealmScenePointers);

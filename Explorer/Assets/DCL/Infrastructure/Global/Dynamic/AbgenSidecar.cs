@@ -25,7 +25,7 @@ namespace Global.Dynamic
     /// <summary>
     ///     Runs the abgen JIT asset-bundle server as a supervised localhost sidecar. The client's unchanged
     ///     loading path consumes its base URL as the optimized-assets source; the server JIT-converts the
-    ///     local scene and answers everything else from the production upstream (ab-cdn read-through and
+    ///     local scene and answers everything else from the production upstream (abgen-cdn read-through and
     ///     registry pass-through), caching converted bundles on disk.
     ///     Two-step lifecycle: <see cref="ReserveBaseUrl" /> (synchronous — a loopback port only, so the
     ///     URL can seed the URL sources built early in startup), then <see cref="AbgenSidecarBootstrap" />
@@ -133,7 +133,7 @@ namespace Global.Dynamic
             return new AbgenSidecar(baseUrl,
                 exe,
                 realmRootOverride?.TrimEnd('/') ?? $"https://peer.{baseDomain}",
-                $"https://ab-cdn.{baseDomain}",
+                $"https://abgen-cdn.{baseDomain}",
                 cacheRoot ?? Path.Combine(Application.persistentDataPath, realmRootOverride == null ? AbgenBundleDiskCache.SIDECAR_DIR : AbgenBundleDiskCache.SIDECAR_LSD_DIR),
                 jitContentDigest,
                 metrics);

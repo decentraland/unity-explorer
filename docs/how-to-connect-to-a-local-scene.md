@@ -118,7 +118,7 @@ With the `alfa-lsd-forced-ab` feature flag on, a local scene is previewed with r
 checksum-verified binary — no abgen installation or `ABGEN_*` environment setup is needed), fetches
 the scene's asset-bundle manifest from it (the sidecar converts the scene's GLBs just-in-time) and
 downloads bundles from the same server. Wearables/emotes keep working — the sidecar answers with
-the production registry's records and streams their bundles from the production ab-cdn. See
+the production registry's records and streams their bundles from the production abgen-cdn. See
 [`abgen-sidecar.md`](abgen-sidecar.md) for the architecture.
 
 **Every failure degrades the scene to raw GLTFs, never to a broken scene.** If the binary cannot

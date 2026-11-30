@@ -106,9 +106,9 @@ namespace DCL.Browser
         };
 
         /// <summary>
-        ///     The abgen pipeline's hosts, spelled as <see cref="DecentralandUrlsSource" /> composes them. They are
-        ///     this deployment's subdomains like the regular ones, so <see cref="RawUrl" /> routes them despite the
-        ///     flag-dependent caching the flip gives them.
+        ///     The abgen hosts, spelled as <see cref="DecentralandUrlsSource" /> composes them. They are this
+        ///     deployment's subdomains like the regular ones, so <see cref="RawUrl" /> routes them even while they
+        ///     carry flag-dependent caching.
         /// </summary>
         private static readonly string[] ABGEN_SUBDOMAINS =
         {
@@ -143,12 +143,11 @@ namespace DCL.Browser
             string? cliGatekeeperUrl = null,
             string? localAbBaseUrl = null,
             string? customBaseDomain = null,
-            bool abgenPipelineForced = false,
             string? cliGatewayPrefix = null,
             bool abgenLodsForced = false,
             string? pulseHost = null,
             bool useRealmScenePointers = false)
-            : base(environment, realmData, launchMode, gatekeeperMode, customGatekeeperUrl, cliGatekeeperUrl, localAbBaseUrl, customBaseDomain, abgenPipelineForced, abgenLodsForced, pulseHost, useRealmScenePointers)
+            : base(environment, realmData, launchMode, gatekeeperMode, customGatekeeperUrl, cliGatekeeperUrl, localAbBaseUrl, customBaseDomain, abgenLodsForced, pulseHost, useRealmScenePointers)
         {
             this.cliGatewayPrefix = cliGatewayPrefix;
             isDclDevGateway = DclDevGateway.IsOrigin(cliGatewayPrefix);
@@ -234,7 +233,8 @@ namespace DCL.Browser
 
             // FeatureFlagsDependent from base.RawUrl() signals a consolidated / optimized-assets URL that
             // must NOT be gateway-rewritten (it resolves to its own origin). The abgen hosts are the exception:
-            // they carry that caching because the flip decides them, not because they are their own origin.
+            // they carry that caching because flags are still loading or the LOD flip decides them, not because
+            // they are their own origin.
             // Custom hosts also pass through untouched.
             if ((serviceUrl.Caching == CacheBehaviour.FeatureFlagsDependent && !IsAbgenHost(serviceUrl.Url))
                 || !IsGatewayTransformable(serviceUrl.Url))

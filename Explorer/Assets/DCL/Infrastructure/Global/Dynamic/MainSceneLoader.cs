@@ -388,7 +388,6 @@ namespace Global.Dynamic
 
             applicationParametersParser.TryGetValue(AppArgsFlags.GATEKEEPER_URL, out string? cliGatekeeperUrl);
 
-            bool cliAbgenPipeline = DclDevGateway.UseAssetFlag(applicationParametersParser, AppArgsFlags.ABGEN_PIPELINE, cliGatewayPrefix);
             bool cliAbgenLods = DclDevGateway.UseAssetFlag(applicationParametersParser, AppArgsFlags.ABGEN_LODS, cliGatewayPrefix);
 
             // Local scene development: the embedded abgen server becomes the optimized-assets source. It is started to
@@ -426,7 +425,6 @@ namespace Global.Dynamic
                 cliGatekeeperUrl,
                 localAbBaseUrl,
                 customBaseDomain,
-                cliAbgenPipeline,
                 cliGatewayPrefix,
                 cliAbgenLods,
                 pulseHost,
