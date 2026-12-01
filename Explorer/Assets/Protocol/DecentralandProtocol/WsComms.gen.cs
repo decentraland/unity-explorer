@@ -31,34 +31,34 @@ namespace Decentraland.Kernel.Comms.Rfc5 {
             "cklkZW50aXRpZXNFbnRyeRo1ChNQZWVySWRlbnRpdGllc0VudHJ5EgsKA2tl",
             "eRgBIAEoDRINCgV2YWx1ZRgCIAEoCToCOAEiLAoKV3NQZWVySm9pbhINCgVh",
             "bGlhcxgBIAEoDRIPCgdhZGRyZXNzGAIgASgJIhwKC1dzUGVlckxlYXZlEg0K",
-            "BWFsaWFzGAEgASgNIkQKDFdzUGVlclVwZGF0ZRISCgpmcm9tX2FsaWFzGAEg",
-            "ASgNEgwKBGJvZHkYAiABKAwSEgoKdW5yZWxpYWJsZRgDIAEoCCJLChNXc0No",
-            "YWxsZW5nZVJlcXVpcmVkEhkKEWNoYWxsZW5nZV90b19zaWduGAEgASgJEhkK",
-            "EWFscmVhZHlfY29ubmVjdGVkGAIgASgIIiwKEVdzU2lnbmVkQ2hhbGxlbmdl",
-            "EhcKD2F1dGhfY2hhaW5fanNvbhgBIAEoCSIjChBXc0lkZW50aWZpY2F0aW9u",
-            "Eg8KB2FkZHJlc3MYASABKAkiGgoIV3NLaWNrZWQSDgoGcmVhc29uGAEgASgJ",
-            "IvoECghXc1BhY2tldBJECg93ZWxjb21lX21lc3NhZ2UYASABKAsyKS5kZWNl",
-            "bnRyYWxhbmQua2VybmVsLmNvbW1zLnJmYzUuV3NXZWxjb21lSAASRwoRcGVl",
-            "cl9qb2luX21lc3NhZ2UYAiABKAsyKi5kZWNlbnRyYWxhbmQua2VybmVsLmNv",
-            "bW1zLnJmYzUuV3NQZWVySm9pbkgAEksKE3BlZXJfdXBkYXRlX21lc3NhZ2UY",
-            "AyABKAsyLC5kZWNlbnRyYWxhbmQua2VybmVsLmNvbW1zLnJmYzUuV3NQZWVy",
-            "VXBkYXRlSAASUAoRY2hhbGxlbmdlX21lc3NhZ2UYBCABKAsyMy5kZWNlbnRy",
-            "YWxhbmQua2VybmVsLmNvbW1zLnJmYzUuV3NDaGFsbGVuZ2VSZXF1aXJlZEgA",
-            "ElgKG3NpZ25lZF9jaGFsbGVuZ2VfZm9yX3NlcnZlchgFIAEoCzIxLmRlY2Vu",
-            "dHJhbGFuZC5rZXJuZWwuY29tbXMucmZjNS5Xc1NpZ25lZENoYWxsZW5nZUgA",
-            "EkkKEnBlZXJfbGVhdmVfbWVzc2FnZRgGIAEoCzIrLmRlY2VudHJhbGFuZC5r",
-            "ZXJuZWwuY29tbXMucmZjNS5Xc1BlZXJMZWF2ZUgAEk8KE3BlZXJfaWRlbnRp",
-            "ZmljYXRpb24YByABKAsyMC5kZWNlbnRyYWxhbmQua2VybmVsLmNvbW1zLnJm",
-            "YzUuV3NJZGVudGlmaWNhdGlvbkgAEj8KC3BlZXJfa2lja2VkGAggASgLMigu",
-            "ZGVjZW50cmFsYW5kLmtlcm5lbC5jb21tcy5yZmM1LldzS2lja2VkSABCCQoH",
-            "bWVzc2FnZWIGcHJvdG8z"));
+            "BWFsaWFzGAEgASgNIlkKDFdzUGVlclVwZGF0ZRISCgpmcm9tX2FsaWFzGAEg",
+            "ASgNEgwKBGJvZHkYAiABKAwSEgoKdW5yZWxpYWJsZRgDIAEoCBITCgpyZWNp",
+            "cGllbnRzGJBOIAMoCSJLChNXc0NoYWxsZW5nZVJlcXVpcmVkEhkKEWNoYWxs",
+            "ZW5nZV90b19zaWduGAEgASgJEhkKEWFscmVhZHlfY29ubmVjdGVkGAIgASgI",
+            "IiwKEVdzU2lnbmVkQ2hhbGxlbmdlEhcKD2F1dGhfY2hhaW5fanNvbhgBIAEo",
+            "CSIjChBXc0lkZW50aWZpY2F0aW9uEg8KB2FkZHJlc3MYASABKAkiGgoIV3NL",
+            "aWNrZWQSDgoGcmVhc29uGAEgASgJIvoECghXc1BhY2tldBJECg93ZWxjb21l",
+            "X21lc3NhZ2UYASABKAsyKS5kZWNlbnRyYWxhbmQua2VybmVsLmNvbW1zLnJm",
+            "YzUuV3NXZWxjb21lSAASRwoRcGVlcl9qb2luX21lc3NhZ2UYAiABKAsyKi5k",
+            "ZWNlbnRyYWxhbmQua2VybmVsLmNvbW1zLnJmYzUuV3NQZWVySm9pbkgAEksK",
+            "E3BlZXJfdXBkYXRlX21lc3NhZ2UYAyABKAsyLC5kZWNlbnRyYWxhbmQua2Vy",
+            "bmVsLmNvbW1zLnJmYzUuV3NQZWVyVXBkYXRlSAASUAoRY2hhbGxlbmdlX21l",
+            "c3NhZ2UYBCABKAsyMy5kZWNlbnRyYWxhbmQua2VybmVsLmNvbW1zLnJmYzUu",
+            "V3NDaGFsbGVuZ2VSZXF1aXJlZEgAElgKG3NpZ25lZF9jaGFsbGVuZ2VfZm9y",
+            "X3NlcnZlchgFIAEoCzIxLmRlY2VudHJhbGFuZC5rZXJuZWwuY29tbXMucmZj",
+            "NS5Xc1NpZ25lZENoYWxsZW5nZUgAEkkKEnBlZXJfbGVhdmVfbWVzc2FnZRgG",
+            "IAEoCzIrLmRlY2VudHJhbGFuZC5rZXJuZWwuY29tbXMucmZjNS5Xc1BlZXJM",
+            "ZWF2ZUgAEk8KE3BlZXJfaWRlbnRpZmljYXRpb24YByABKAsyMC5kZWNlbnRy",
+            "YWxhbmQua2VybmVsLmNvbW1zLnJmYzUuV3NJZGVudGlmaWNhdGlvbkgAEj8K",
+            "C3BlZXJfa2lja2VkGAggASgLMiguZGVjZW50cmFsYW5kLmtlcm5lbC5jb21t",
+            "cy5yZmM1LldzS2lja2VkSABCCQoHbWVzc2FnZWIGcHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
             new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Comms.Rfc5.WsWelcome), global::Decentraland.Kernel.Comms.Rfc5.WsWelcome.Parser, new[]{ "Alias", "PeerIdentities" }, null, null, null, new pbr::GeneratedClrTypeInfo[] { null, }),
             new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Comms.Rfc5.WsPeerJoin), global::Decentraland.Kernel.Comms.Rfc5.WsPeerJoin.Parser, new[]{ "Alias", "Address" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Comms.Rfc5.WsPeerLeave), global::Decentraland.Kernel.Comms.Rfc5.WsPeerLeave.Parser, new[]{ "Alias" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Comms.Rfc5.WsPeerUpdate), global::Decentraland.Kernel.Comms.Rfc5.WsPeerUpdate.Parser, new[]{ "FromAlias", "Body", "Unreliable" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Comms.Rfc5.WsPeerUpdate), global::Decentraland.Kernel.Comms.Rfc5.WsPeerUpdate.Parser, new[]{ "FromAlias", "Body", "Unreliable", "Recipients" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Comms.Rfc5.WsChallengeRequired), global::Decentraland.Kernel.Comms.Rfc5.WsChallengeRequired.Parser, new[]{ "ChallengeToSign", "AlreadyConnected" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Comms.Rfc5.WsSignedChallenge), global::Decentraland.Kernel.Comms.Rfc5.WsSignedChallenge.Parser, new[]{ "AuthChainJson" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Comms.Rfc5.WsIdentification), global::Decentraland.Kernel.Comms.Rfc5.WsIdentification.Parser, new[]{ "Address" }, null, null, null, null),
@@ -781,6 +781,7 @@ namespace Decentraland.Kernel.Comms.Rfc5 {
       fromAlias_ = other.fromAlias_;
       body_ = other.body_;
       unreliable_ = other.unreliable_;
+      recipients_ = other.recipients_.Clone();
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -826,6 +827,21 @@ namespace Decentraland.Kernel.Comms.Rfc5 {
       }
     }
 
+    /// <summary>Field number for the "recipients" field.</summary>
+    public const int RecipientsFieldNumber = 10000;
+    private static readonly pb::FieldCodec<string> _repeated_recipients_codec
+        = pb::FieldCodec.ForString(80002);
+    private readonly pbc::RepeatedField<string> recipients_ = new pbc::RepeatedField<string>();
+    /// <summary>
+    /// Addresses (or "host") the update is addressed to; empty means every peer in the room.
+    /// Read by the scene preview's mini-comms server (dcl-scene-cli); other servers ignore it.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public pbc::RepeatedField<string> Recipients {
+      get { return recipients_; }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -844,6 +860,7 @@ namespace Decentraland.Kernel.Comms.Rfc5 {
       if (FromAlias != other.FromAlias) return false;
       if (Body != other.Body) return false;
       if (Unreliable != other.Unreliable) return false;
+      if(!recipients_.Equals(other.recipients_)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -854,6 +871,7 @@ namespace Decentraland.Kernel.Comms.Rfc5 {
       if (FromAlias != 0) hash ^= FromAlias.GetHashCode();
       if (Body.Length != 0) hash ^= Body.GetHashCode();
       if (Unreliable != false) hash ^= Unreliable.GetHashCode();
+      hash ^= recipients_.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -884,6 +902,7 @@ namespace Decentraland.Kernel.Comms.Rfc5 {
         output.WriteRawTag(24);
         output.WriteBool(Unreliable);
       }
+      recipients_.WriteTo(output, _repeated_recipients_codec);
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -906,6 +925,7 @@ namespace Decentraland.Kernel.Comms.Rfc5 {
         output.WriteRawTag(24);
         output.WriteBool(Unreliable);
       }
+      recipients_.WriteTo(ref output, _repeated_recipients_codec);
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -925,6 +945,7 @@ namespace Decentraland.Kernel.Comms.Rfc5 {
       if (Unreliable != false) {
         size += 1 + 1;
       }
+      size += recipients_.CalculateSize(_repeated_recipients_codec);
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
       }
@@ -946,6 +967,7 @@ namespace Decentraland.Kernel.Comms.Rfc5 {
       if (other.Unreliable != false) {
         Unreliable = other.Unreliable;
       }
+      recipients_.Add(other.recipients_);
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
 
@@ -977,6 +999,10 @@ namespace Decentraland.Kernel.Comms.Rfc5 {
             Unreliable = input.ReadBool();
             break;
           }
+          case 80002: {
+            recipients_.AddEntriesFrom(input, _repeated_recipients_codec);
+            break;
+          }
         }
       }
     #endif
@@ -1006,6 +1032,10 @@ namespace Decentraland.Kernel.Comms.Rfc5 {
           }
           case 24: {
             Unreliable = input.ReadBool();
+            break;
+          }
+          case 80002: {
+            recipients_.AddEntriesFrom(ref input, _repeated_recipients_codec);
             break;
           }
         }

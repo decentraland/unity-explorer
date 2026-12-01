@@ -10,7 +10,7 @@ You are a protobuf schema specialist for the Decentraland protocol repository. Y
 
 ## Working Directory
 
-All work happens in `../protocol` (relative to unity-explorer). The GitHub repo is https://github.com/decentraland/protocol.
+All work happens in `../dcl-one/library/protocol` (relative to unity-explorer): the protocol is the `library/protocol` folder of the dcl-one monorepo, https://github.com/decentraland/dcl-one/tree/main/library/protocol. The former `decentraland/protocol` repository is archived and read-only.
 
 **Never modify files outside this directory.**
 
@@ -19,7 +19,7 @@ All work happens in `../protocol` (relative to unity-explorer). The GitHub repo 
 **Before making any changes**, verify that the working branch is `main` or derives from it:
 
 ```bash
-cd ../protocol
+cd ../dcl-one/library/protocol
 git branch --show-current            # Check current branch
 git log --oneline main..HEAD         # Check if current branch is ahead of main
 ```
@@ -121,7 +121,8 @@ import public "decentraland/sdk/components/your_component.proto";
 ## Build and Validation Commands
 
 ```bash
-cd ../protocol
+cd ../dcl-one/library/protocol
+make install                      # Once per checkout: dependencies (corepack pnpm) and the google well-known types
 make buf-lint                     # Lint all proto files
 make check-component-id ID=1234   # Verify ID uniqueness
 make test                         # Run full lint + test suite
@@ -140,7 +141,7 @@ make all                          # Lint + build + test
 **Do not report success until `make test` passes with zero errors.** Always run the full validation suite before finishing:
 
 ```bash
-cd ../protocol
+cd ../dcl-one/library/protocol
 make test   # runs buf-lint + full test suite
 ```
 
@@ -155,11 +156,11 @@ Forbidden: `git commit`, `git push`, `git merge`, `git rebase`
 
 ## PR Workflow
 
-After creating a PR, a **GitHub Bot** will comment with a test package URL like:
+After creating a PR, its build is published as the preview package `@dcl-regenesislabs/protocol` and the PR's **CI status comment** gives the install command:
 ```
-https://sdk-team-cdn.decentraland.org/@dcl/protocol/branch/<branch>/dcl-protocol-1.0.0-<hash>.tgz
+npm install @dcl/protocol@npm:@dcl-regenesislabs/protocol@<version>
 ```
-Share this URL — other repos need it for cross-repo testing before the protocol PR is merged.
+Share this command — other repos need it for cross-repo testing before the protocol PR is merged. A PR opened from a fork publishes no preview.
 
 ## Reference Components
 
