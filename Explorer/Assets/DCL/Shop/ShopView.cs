@@ -56,13 +56,14 @@ namespace DCL.Shop
         [field: SerializeField] public GameObject LandsRoot { get; private set; } = null!;
         [field: SerializeField] public ShopGridSectionView FavoritesView { get; private set; } = null!;
 
-        [field: Header("Jollydays toggle")]
-        [field: SerializeField] private GameObject JollydaysToggleRoot { get; set; } = null!;
-        [field: SerializeField] private ToggleView JollydaysToggle { get; set; } = null!;
-        [field: SerializeField] private TMP_Text JollydaysLabel { get; set; } = null!;
-        [field: SerializeField] private Color JollydaysFirstColor { get; set; } = new (1f, 0.302f, 0.369f);
-        [field: SerializeField] private Color JollydaysSecondColor { get; set; } = new (0.239f, 0.863f, 0.518f);
-        [field: SerializeField] private float JollydaysCycleDuration { get; set; } = 5f;
+        [field: Header("Jollydays")]
+        [field: SerializeField] public ShopJollydaysBackdropView JollydaysBackdrop { get; private set; } = null!;
+        [field: SerializeField] public GameObject JollydaysToggleRoot { get; private set; } = null!;
+        [field: SerializeField] public ToggleView JollydaysToggle { get; private set; } = null!;
+        [field: SerializeField] public TMP_Text JollydaysLabel { get; private set; } = null!;
+        [field: SerializeField] public Color JollydaysFirstColor { get; private set; } = new (1f, 0.302f, 0.369f);
+        [field: SerializeField] public Color JollydaysSecondColor { get; private set; } = new (0.239f, 0.863f, 0.518f);
+        [field: SerializeField] public float JollydaysCycleDuration { get; private set; } = 5f;
 
         [field: Header("Animators")]
         [field: SerializeField] public Animator PanelAnimator { get; private set; } = null!;

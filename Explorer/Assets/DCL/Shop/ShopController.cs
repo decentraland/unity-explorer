@@ -411,8 +411,13 @@ namespace DCL.Shop
                 view.SetSort(NamesController.Resale.Sort);
             }
 
+            RefreshJollydaysBackdrop();
             RefreshFilters();
         }
+
+        // The winter backdrop is on wherever the Jollydays toggle is shown and turned on
+        private void RefreshJollydaysBackdrop() =>
+            view.JollydaysBackdrop.SetVisible(isJollydaysEnabled && FilteredGridFor(CurrentSection) is { Filters: { JollydaysOnly: true } });
 
         private void RefreshFilters()
         {
@@ -503,6 +508,7 @@ namespace DCL.Shop
         {
             WearablesController.SetJollydaysOnly(jollydaysOnly);
             EmotesController.SetJollydaysOnly(jollydaysOnly);
+            RefreshJollydaysBackdrop();
 
             // The filter pins the status, which the panel shows
             RefreshFilters();
