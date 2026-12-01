@@ -1,6 +1,6 @@
 # Local asset bundles via the abgen sidecar
 
-**Pinned:** abgen v0.21.0 · **Gated** by the `alfa-lsd-forced-ab` feature flag, read at startup
+**Pinned:** abgen v0.28.2 · **Gated** by the `alfa-lsd-forced-ab` feature flag, read at startup
 (off or unreachable means raw GLTFs and no sidecar); no Editor switch, no opt-in argument (Creator
 Hub's legacy `local-ab=true` is accepted and ignored); `--lsd-raw-gltf` is the opt-out and skips the
 sidecar entirely · **Guarantee:** every scene-model failure — install, launch, manifest, a single

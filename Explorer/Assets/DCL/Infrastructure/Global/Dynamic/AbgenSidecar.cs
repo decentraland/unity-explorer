@@ -40,7 +40,7 @@ namespace Global.Dynamic
     /// </summary>
     public sealed class AbgenSidecar : IDisposable
     {
-        private const string PINNED_VERSION = "0.21.0";
+        private const string PINNED_VERSION = "0.28.2";
         private const int MAX_RESTARTS = 3;
         private const int HEALTH_TIMEOUT_MS = 15000;
         private const int HEALTH_POLL_MS = 250;
@@ -559,11 +559,11 @@ namespace Global.Dynamic
         private static (string target, string sha256)? Platform() =>
             Application.platform switch
             {
-                RuntimePlatform.WindowsPlayer or RuntimePlatform.WindowsEditor => ("x86_64-pc-windows-gnu", "b02f2711f4fcababf4afd6d2b4edc4a691a6685310897989428103d89ab0abec"),
+                RuntimePlatform.WindowsPlayer or RuntimePlatform.WindowsEditor => ("x86_64-pc-windows-gnu", "63827980bfd8b5615aebada707468a9d25ef1bd23c4ea5bd854e0e1e75aa68b1"),
                 RuntimePlatform.OSXPlayer or RuntimePlatform.OSXEditor => RuntimeInformation.ProcessArchitecture == Architecture.Arm64
-                    ? ("aarch64-apple-darwin", "ed1342fac6ea7db15467ad6946fcf4844f4b58b0ee539fc8c4a3973aee61c7fe")
-                    : ("x86_64-apple-darwin", "a02ac38a9c4c93a2627bbb34431e47f0fff561bd1bd4f6912ea7a7e13a4219f8"),
-                RuntimePlatform.LinuxPlayer or RuntimePlatform.LinuxEditor => ("x86_64-unknown-linux-gnu", "5c3f01ac22cbd44c665b188de2ad101463fc159d576a3ce7a04806dcda9093f1"),
+                    ? ("aarch64-apple-darwin", "3bcb23bedf610965edeaa7b0edbc9b54a2677dc9bb147c0800221cb52d1b255d")
+                    : ("x86_64-apple-darwin", "5db73b3393786311fa8807c0759f2c2f7f2f2231865dd3717ec4773162d81348"),
+                RuntimePlatform.LinuxPlayer or RuntimePlatform.LinuxEditor => ("x86_64-unknown-linux-gnu", "0671e259110c05383ad91120fb0ab364aa749dfed5e95e00633f061017f401d2"),
                 _ => null,
             };
 
