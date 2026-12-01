@@ -16,8 +16,7 @@ using Utility;
 namespace DCL.Shop
 {
     /// <summary>
-    ///     One paged grid of an item category, optionally narrowed to a fixed item set; search and sort come from
-    ///     the shop header.
+    ///     One paged grid of a single item category (wearables or emotes); search and sort come from the shop header.
     /// </summary>
     public class ShopGridSectionController : IShopGridSection, IDisposable
     {
@@ -59,15 +58,13 @@ namespace DCL.Shop
             ShopItemCardPresenter cards,
             ShopCreatorCache creatorNames,
             IWearableStylingCatalog styling,
-            string category,
-            IReadOnlyList<string>? contractAddresses = null,
-            IReadOnlyList<string>? itemIds = null)
+            string category)
         {
             this.view = view;
             this.api = api;
             this.cards = cards;
             this.creatorNames = creatorNames;
-            Filters = new ShopGridFilters(category, contractAddresses, itemIds);
+            Filters = new ShopGridFilters(category);
 
             view.CategoryPills?.Initialize(styling);
             view.InitializeGrid(ModelAt, BindCard);
@@ -197,6 +194,15 @@ namespace DCL.Shop
                 return;
 
             Filters.Deals = deals;
+            RequestFirstPage();
+        }
+
+        public void SetJollydaysOnly(bool jollydaysOnly)
+        {
+            if (Filters.JollydaysOnly == jollydaysOnly)
+                return;
+
+            Filters.JollydaysOnly = jollydaysOnly;
             RequestFirstPage();
         }
 

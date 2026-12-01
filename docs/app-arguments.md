@@ -367,7 +367,7 @@ Enabling it requires [`--debug`](#debug); `--mana-payments false` disables it in
 
 ### `shop-jollydays`
 **Type:** Boolean (`true` / `false`)
-**Description:** Overrides the `alfa-shop-jollydays` feature flag: enabled, the in-game shop shows the Jollydays banner at the top of the All section and the Jollydays tab next to it; disabled, the shop has neither. On by default in the Editor.
+**Description:** Overrides the `alfa-shop-jollydays` feature flag: enabled, the in-game shop shows the Jollydays banner at the top of the All section and the Jollydays toggle in the header of the Wearables and Emotes sections, which lists only the Jollydays items; disabled, the shop has neither. On by default in the Editor.
 
 Enabling it requires [`--debug`](#debug); `--shop-jollydays false` disables it in any build.
 

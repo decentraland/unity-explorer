@@ -20,17 +20,13 @@ namespace DCL.Shop
     }
 
     /// <summary>
-    ///     The query state of one grid section; the item category and the optional item set are fixed per section
-    ///     and survive every reset.
+    ///     The query state of one grid section; the item category is fixed per section and survives every reset.
     /// </summary>
     public class ShopGridFilters
     {
         private static readonly Comparison<string> CANONICAL_RARITY_ORDER = static (a, b) => CanonicalRarityIndex(a).CompareTo(CanonicalRarityIndex(b));
 
         private readonly string fixedCategory;
-
-        public readonly IReadOnlyList<string>? ContractAddresses;
-        public readonly IReadOnlyList<string>? ItemIds;
 
         public string Category;
         public string? SubCategoryKey;
@@ -40,19 +36,20 @@ namespace DCL.Shop
         public ShopStatusFilter? ExplicitStatus;
         public bool Smart;
         public bool Deals;
+
+        /// <summary>
+        ///     Lists only the Jollydays items. Only the on-sale feed can be narrowed to an item set, so the status
+        ///     stays on sale while this is on.
+        /// </summary>
+        public bool JollydaysOnly;
         public ShopSortOption Sort = ShopSortOption.Newest;
         public string SearchText = string.Empty;
 
         public bool IsSearching => !string.IsNullOrWhiteSpace(SearchText);
 
-        /// <summary>
-        ///     Only the on-sale feed can be narrowed to an item set, so a section with one lists nothing else.
-        /// </summary>
-        public bool IsOnSaleOnly => ContractAddresses != null || ItemIds != null;
+        public ShopStatusFilter DefaultStatus => IsSearching && !JollydaysOnly ? ShopStatusFilter.All : ShopStatusFilter.OnSale;
 
-        public ShopStatusFilter DefaultStatus => IsSearching && !IsOnSaleOnly ? ShopStatusFilter.All : ShopStatusFilter.OnSale;
-
-        public ShopStatusFilter EffectiveStatus => IsOnSaleOnly ? ShopStatusFilter.OnSale : ExplicitStatus ?? DefaultStatus;
+        public ShopStatusFilter EffectiveStatus => JollydaysOnly ? ShopStatusFilter.OnSale : ExplicitStatus ?? DefaultStatus;
 
         public bool UsesUnifiedFeed => EffectiveStatus == ShopStatusFilter.OnSale;
 
@@ -60,12 +57,10 @@ namespace DCL.Shop
 
         public bool HasPriceRange => MinPriceCredits.HasValue || MaxPriceCredits.HasValue;
 
-        public ShopGridFilters(string category = ShopCategoryTree.ALL, IReadOnlyList<string>? contractAddresses = null, IReadOnlyList<string>? itemIds = null)
+        public ShopGridFilters(string category = ShopCategoryTree.ALL)
         {
             fixedCategory = category;
             Category = category;
-            ContractAddresses = contractAddresses;
-            ItemIds = itemIds;
         }
 
         public void Reset()
@@ -78,6 +73,7 @@ namespace DCL.Shop
             ExplicitStatus = null;
             Smart = false;
             Deals = false;
+            JollydaysOnly = false;
             Sort = ShopSortOption.Newest;
             SearchText = string.Empty;
         }
@@ -126,7 +122,7 @@ namespace DCL.Shop
                 sb.Append(rarity).Append(',');
 
             sb.Append('|').Append(MinPriceCredits).Append('|').Append(MaxPriceCredits).Append('|')
-              .Append(EffectiveStatus).Append('|').Append(Smart).Append('|').Append(Deals).Append('|').Append(Sort);
+              .Append(EffectiveStatus).Append('|').Append(Smart).Append('|').Append(Deals).Append('|').Append(JollydaysOnly).Append('|').Append(Sort);
 
             return sb.ToString();
         }

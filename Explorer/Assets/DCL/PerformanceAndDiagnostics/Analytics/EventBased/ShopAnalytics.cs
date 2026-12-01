@@ -28,8 +28,6 @@ namespace DCL.PerformanceAndDiagnostics.Analytics.EventBased
             shopController.WearablesController.FilterApplied += OnFilterApplied;
             shopController.EmotesController.Searched += OnSearched;
             shopController.EmotesController.FilterApplied += OnFilterApplied;
-            shopController.JollydaysController.Searched += OnSearched;
-            shopController.JollydaysController.FilterApplied += OnFilterApplied;
             shopController.OverviewController.OutfitAddedToCart += OnOutfitAddedToCart;
             shopController.Cart.ItemAdded += OnItemAddedToCart;
             shopController.Cart.ItemRemoved += OnItemRemovedFromCart;
@@ -44,8 +42,6 @@ namespace DCL.PerformanceAndDiagnostics.Analytics.EventBased
             shopController.WearablesController.FilterApplied -= OnFilterApplied;
             shopController.EmotesController.Searched -= OnSearched;
             shopController.EmotesController.FilterApplied -= OnFilterApplied;
-            shopController.JollydaysController.Searched -= OnSearched;
-            shopController.JollydaysController.FilterApplied -= OnFilterApplied;
             shopController.OverviewController.OutfitAddedToCart -= OnOutfitAddedToCart;
             shopController.Cart.ItemAdded -= OnItemAddedToCart;
             shopController.Cart.ItemRemoved -= OnItemRemovedFromCart;
@@ -88,6 +84,7 @@ namespace DCL.PerformanceAndDiagnostics.Analytics.EventBased
                         { "status", ShopQueryMapper.ToAnalyticsStatus(filters.EffectiveStatus) },
                         { "smart", filters.Smart },
                         { "deals", filters.Deals },
+                        { "jollydays", filters.JollydaysOnly },
                         { "sort", ShopQueryMapper.ToAnalyticsSort(filters.Sort) },
                     }
                 },
@@ -169,7 +166,6 @@ namespace DCL.PerformanceAndDiagnostics.Analytics.EventBased
                 ShopSection.Names => AnalyticsEvents.Shop.PAGE_NAMES,
                 ShopSection.Lands => AnalyticsEvents.Shop.PAGE_LANDS,
                 ShopSection.Favorites => AnalyticsEvents.Shop.PAGE_FAVORITES,
-                ShopSection.Jollydays => AnalyticsEvents.Shop.PAGE_EVENT,
                 _ => AnalyticsEvents.Shop.PAGE_OVERVIEW,
             };
 

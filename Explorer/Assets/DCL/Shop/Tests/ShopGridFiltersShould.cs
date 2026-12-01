@@ -67,24 +67,25 @@ namespace DCL.Shop.Tests
         }
 
         [Test]
-        public void KeepTheItemSetThroughResetsAndListOnlyWhatIsOnSale()
+        public void ListOnlyWhatIsOnSaleWhileJollydaysOnlyAndClearItOnReset()
         {
             // Arrange
-            string[] collections = { "0xc0ffee" };
-            string[] items = { "0xbeef-1" };
-            var filters = new ShopGridFilters(ShopCategoryTree.ALL, collections, items) { SearchText = "hat", ExplicitStatus = ShopStatusFilter.All };
+            var filters = new ShopGridFilters(ShopCategoryTree.WEARABLE) { SearchText = "hat", ExplicitStatus = ShopStatusFilter.All, JollydaysOnly = true };
 
             // Act
-            ShopStatusFilter whileSearching = filters.EffectiveStatus;
-            filters.ClearFilters();
+            ShopStatusFilter whileOn = filters.EffectiveStatus;
+            string signatureWhileOn = filters.BuildAnalyticsSignature();
+            filters.JollydaysOnly = false;
+            ShopStatusFilter whileOff = filters.EffectiveStatus;
+            string signatureWhileOff = filters.BuildAnalyticsSignature();
+            filters.JollydaysOnly = true;
             filters.Reset();
 
             // Assert
-            Assert.IsTrue(filters.IsOnSaleOnly);
-            Assert.AreEqual(ShopStatusFilter.OnSale, whileSearching, "neither a search nor a picked status leaves the on-sale feed");
-            Assert.AreSame(collections, filters.ContractAddresses);
-            Assert.AreSame(items, filters.ItemIds);
-            Assert.IsFalse(new ShopGridFilters(ShopCategoryTree.WEARABLE).IsOnSaleOnly);
+            Assert.AreEqual(ShopStatusFilter.OnSale, whileOn, "neither a search nor a picked status leaves the on-sale feed");
+            Assert.AreEqual(ShopStatusFilter.All, whileOff, "the picked status is back once the filter is off");
+            Assert.AreNotEqual(signatureWhileOn, signatureWhileOff, "the Jollydays filter is part of the analytics signature");
+            Assert.IsFalse(filters.JollydaysOnly);
         }
     }
 }

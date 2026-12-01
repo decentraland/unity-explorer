@@ -22,7 +22,7 @@ namespace DCL.Shop
         private const float CART_BUMP_SCALE = 0.25f;
         private const float CART_BUMP_DURATION = 0.3f;
 
-        // Shares of the Jollydays tab colour cycle: each colour is held, then blended into the other
+        // Shares of the Jollydays label colour cycle: each colour is held, then blended into the other
         private const float JOLLYDAYS_HOLD_SHARE = 0.4f;
         private const float JOLLYDAYS_BLEND_SHARE = 0.1f;
 
@@ -55,9 +55,11 @@ namespace DCL.Shop
         [field: SerializeField] public ShopNamesSectionView NamesView { get; private set; } = null!;
         [field: SerializeField] public GameObject LandsRoot { get; private set; } = null!;
         [field: SerializeField] public ShopGridSectionView FavoritesView { get; private set; } = null!;
-        [field: SerializeField] public ShopGridSectionView JollydaysView { get; private set; } = null!;
 
-        [field: Header("Jollydays tab")]
+        [field: Header("Jollydays toggle")]
+        [field: SerializeField] private GameObject JollydaysToggleRoot { get; set; } = null!;
+        [field: SerializeField] private ToggleView JollydaysToggle { get; set; } = null!;
+        [field: SerializeField] private TMP_Text JollydaysLabel { get; set; } = null!;
         [field: SerializeField] private Color JollydaysFirstColor { get; set; } = new (1f, 0.302f, 0.369f);
         [field: SerializeField] private Color JollydaysSecondColor { get; set; } = new (0.239f, 0.863f, 0.518f);
         [field: SerializeField] private float JollydaysCycleDuration { get; set; } = 5f;
@@ -69,8 +71,6 @@ namespace DCL.Shop
         private CancellationTokenSource? searchCts;
         private Tweener? cartBumpTween;
         private Sequence? jollydaysTween;
-        private ButtonWithSelectableStateView? jollydaysTab;
-        private Color jollydaysColor;
         private float mainRightInset;
         private List<TMP_Dropdown.OptionData>? allSortOptions;
 
@@ -82,6 +82,7 @@ namespace DCL.Shop
         public event Action? SearchBarDeselected;
         public event Action<string>? SearchChanged;
         public event Action<ShopSortOption>? SortChanged;
+        public event Action<bool>? JollydaysToggleChanged;
 
         [JetBrains.Annotations.UsedImplicitly] // Unity event function
         private void Awake()
@@ -99,6 +100,7 @@ namespace DCL.Shop
             SearchBar.inputField.onSelect.AddListener(_ => SearchBarSelected?.Invoke());
             SearchBar.inputField.onDeselect.AddListener(_ => SearchBarDeselected?.Invoke());
             SortDropdown.Dropdown.onValueChanged.AddListener(index => SortChanged?.Invoke((ShopSortOption)index));
+            JollydaysToggle.Toggle.onValueChanged.AddListener(isOn => JollydaysToggleChanged?.Invoke(isOn));
             mainRightInset = -Main.offsetMax.x;
         }
 
@@ -106,9 +108,7 @@ namespace DCL.Shop
         private void OnDisable()
         {
             ResetCartBump();
-            jollydaysTween?.Kill();
-            jollydaysTween = null;
-            jollydaysTab = null;
+            StopJollydaysCycle();
         }
 
         [JetBrains.Annotations.UsedImplicitly] // Unity event function
@@ -138,15 +138,7 @@ namespace DCL.Shop
         public void ShowSection(ShopSection section)
         {
             foreach (SectionTab tab in SectionTabs)
-            {
                 tab.Tab.SetSelected(tab.Section == section);
-
-                if (tab.Section == ShopSection.Jollydays && jollydaysTween == null && tab.Tab.gameObject.activeSelf)
-                    StartJollydaysCycle(tab.Tab);
-            }
-
-            // Selecting a tab puts its authored colours back
-            ApplyJollydaysColor(jollydaysColor);
 
             LandsRoot.SetActive(section == ShopSection.Lands);
         }
@@ -196,6 +188,26 @@ namespace DCL.Shop
 
         public void SetFiltersVisible(bool visible) =>
             Filters.gameObject.SetActive(visible);
+
+        /// <summary>
+        ///     Shows the Jollydays toggle, whose label cycles between its two colours while it is on screen.
+        /// </summary>
+        public void SetJollydaysToggleVisible(bool visible)
+        {
+            JollydaysToggleRoot.SetActive(visible);
+
+            if (!visible)
+                StopJollydaysCycle();
+            else if (jollydaysTween == null)
+                StartJollydaysCycle();
+        }
+
+        /// <summary>Sets the Jollydays toggle without raising JollydaysToggleChanged.</summary>
+        public void SetJollydaysToggle(bool isOn)
+        {
+            JollydaysToggle.Toggle.SetIsOnWithoutNotify(isOn);
+            JollydaysToggle.SetToggleGraphics(isOn);
+        }
 
         /// <summary>
         ///     Offers only the first sort options of the dropdown, or all of them when no limit is given.
@@ -254,38 +266,28 @@ namespace DCL.Shop
                 ShopSection.Wearables => WearablesView,
                 ShopSection.Emotes => EmotesView,
                 ShopSection.Favorites => FavoritesView,
-                ShopSection.Jollydays => JollydaysView,
                 _ => null,
             };
 
-        private void StartJollydaysCycle(ButtonWithSelectableStateView tab)
+        private void StartJollydaysCycle()
         {
             float hold = JollydaysCycleDuration * JOLLYDAYS_HOLD_SHARE;
             float blend = JollydaysCycleDuration * JOLLYDAYS_BLEND_SHARE;
 
-            jollydaysTab = tab;
-            jollydaysColor = JollydaysFirstColor;
+            JollydaysLabel.color = JollydaysFirstColor;
 
             jollydaysTween = DOTween.Sequence()
                                     .AppendInterval(hold)
-                                    .Append(DOTween.To(() => jollydaysColor, ApplyJollydaysColor, JollydaysSecondColor, blend))
+                                    .Append(DOTween.To(() => JollydaysLabel.color, color => JollydaysLabel.color = color, JollydaysSecondColor, blend))
                                     .AppendInterval(hold)
-                                    .Append(DOTween.To(() => jollydaysColor, ApplyJollydaysColor, JollydaysFirstColor, blend))
+                                    .Append(DOTween.To(() => JollydaysLabel.color, color => JollydaysLabel.color = color, JollydaysFirstColor, blend))
                                     .SetLoops(-1);
         }
 
-        // The cycling colour tints the label of the tab, or its background while the tab is selected
-        private void ApplyJollydaysColor(Color color)
+        private void StopJollydaysCycle()
         {
-            jollydaysColor = color;
-
-            if (jollydaysTab == null)
-                return;
-
-            if (jollydaysTab.Selected)
-                jollydaysTab.BackgroundImage.color = color;
-            else
-                jollydaysTab.Text.color = color;
+            jollydaysTween?.Kill();
+            jollydaysTween = null;
         }
 
         private void ResetCartBump()

@@ -278,7 +278,6 @@ namespace DCL.PerformanceAndDiagnostics.Analytics
             public const string PAGE_NAMES = "names";
             public const string PAGE_LANDS = "lands";
             public const string PAGE_FAVORITES = "favorites";
-            public const string PAGE_EVENT = "event";
 
             // Client-only moments with no web counterpart.
             public const string SHOP_SECTION_OPENED = "shop_section_opened";

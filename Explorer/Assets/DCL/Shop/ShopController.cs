@@ -79,8 +79,6 @@ namespace DCL.Shop
 
         public ShopGridSectionController EmotesController { get; }
 
-        public ShopGridSectionController JollydaysController { get; }
-
         public ShopFavoritesSectionController FavoritesController { get; }
 
         public ShopNamesSectionController NamesController { get; }
@@ -145,7 +143,6 @@ namespace DCL.Shop
             OverviewController = new ShopOverviewController(view.OverviewView, catalog, presenter, creators, thumbnailLoader, api, cart);
             WearablesController = new ShopGridSectionController(view.WearablesView, api, presenter, creators, styling, ShopCategoryTree.WEARABLE);
             EmotesController = new ShopGridSectionController(view.EmotesView, api, presenter, creators, styling, ShopCategoryTree.EMOTE);
-            JollydaysController = new ShopGridSectionController(view.JollydaysView, api, presenter, creators, styling, ShopCategoryTree.ALL, ShopJollydays.COLLECTIONS, ShopJollydays.ITEMS);
             FavoritesController = new ShopFavoritesSectionController(view.FavoritesView, api, presenter, creators, Favorites);
             NamesController = new ShopNamesSectionController(view.NamesView, view.PreviewNametagRoot, view.PreviewNametag, nameClaimService, api, selfProfile, mvcManager, webBrowser, urlsSource);
             Preview = new ShopCharacterPreviewController(view.CharacterPreview, characterPreviewFactory, world, characterPreviewEventBus, wearableStorage, selfProfile);
@@ -157,6 +154,7 @@ namespace DCL.Shop
             view.SearchBarDeselected += RestoreShortcutsInput;
             view.SearchChanged += OnSearchChanged;
             view.SortChanged += OnSortChanged;
+            view.JollydaysToggleChanged += SetJollydaysOnly;
             view.Filters.Initialize(styling);
             view.Filters.PriceRangeChanged += OnFilterPriceRangeChanged;
             view.Filters.RaritySelected += OnFilterRaritySelected;
@@ -176,8 +174,6 @@ namespace DCL.Shop
             WearablesController.ItemClicked += OnGridItemClicked;
             EmotesController.BrowseClicked += OnBrowseClicked;
             EmotesController.ItemClicked += OnGridItemClicked;
-            JollydaysController.BrowseClicked += OnBrowseClicked;
-            JollydaysController.ItemClicked += OnGridItemClicked;
             FavoritesController.BrowseClicked += OnBrowseClicked;
             FavoritesController.ItemClicked += OnGridItemClicked;
             Favorites.ToggleFailed += OnFavoriteToggleFailed;
@@ -199,7 +195,6 @@ namespace DCL.Shop
                 view.SetSectionTabVisible(section, false);
 
             isJollydaysEnabled = FeaturesRegistry.Instance.IsEnabled(FeatureId.ShopJollydays);
-            view.SetSectionTabVisible(ShopSection.Jollydays, isJollydaysEnabled);
             view.OverviewView.SetJollydaysBannerVisible(isJollydaysEnabled);
         }
 
@@ -211,6 +206,7 @@ namespace DCL.Shop
             view.SearchBarDeselected -= RestoreShortcutsInput;
             view.SearchChanged -= OnSearchChanged;
             view.SortChanged -= OnSortChanged;
+            view.JollydaysToggleChanged -= SetJollydaysOnly;
             view.Filters.PriceRangeChanged -= OnFilterPriceRangeChanged;
             view.Filters.RaritySelected -= OnFilterRaritySelected;
             view.Filters.StatusChanged -= OnFilterStatusChanged;
@@ -228,8 +224,6 @@ namespace DCL.Shop
             WearablesController.ItemClicked -= OnGridItemClicked;
             EmotesController.BrowseClicked -= OnBrowseClicked;
             EmotesController.ItemClicked -= OnGridItemClicked;
-            JollydaysController.BrowseClicked -= OnBrowseClicked;
-            JollydaysController.ItemClicked -= OnGridItemClicked;
             FavoritesController.BrowseClicked -= OnBrowseClicked;
             FavoritesController.ItemClicked -= OnGridItemClicked;
             Favorites.ToggleFailed -= OnFavoriteToggleFailed;
@@ -247,7 +241,6 @@ namespace DCL.Shop
             OverviewController.Dispose();
             WearablesController.Dispose();
             EmotesController.Dispose();
-            JollydaysController.Dispose();
             FavoritesController.Dispose();
             NamesController.Dispose();
             ItemPanel.Dispose();
@@ -277,7 +270,6 @@ namespace DCL.Shop
 
             WearablesController.ResetFilters();
             EmotesController.ResetFilters();
-            JollydaysController.ResetFilters();
             isSectionShown = false;
             Favorites.Reload();
             Preview.Show();
@@ -300,7 +292,6 @@ namespace DCL.Shop
             OverviewController.Deactivate();
             WearablesController.Deactivate();
             EmotesController.Deactivate();
-            JollydaysController.Deactivate();
             FavoritesController.Deactivate();
             DeactivateNames();
             countdownCts.SafeCancelAndDispose();
@@ -323,9 +314,6 @@ namespace DCL.Shop
                 return;
 
             if (Array.IndexOf(UNRELEASED_SECTIONS, section) >= 0)
-                return;
-
-            if (section == ShopSection.Jollydays && !isJollydaysEnabled)
                 return;
 
             if (isSectionShown)
@@ -372,7 +360,6 @@ namespace DCL.Shop
             OverviewController.SetSelected(model.Key);
             WearablesController.SetSelected(model.Key);
             EmotesController.SetSelected(model.Key);
-            JollydaysController.SetSelected(model.Key);
             FavoritesController.SetSelected(model.Key);
 
             // A wearable dresses the avatar once its entity resolves (see WearableResolved); until then an emote must not keep playing
@@ -399,7 +386,6 @@ namespace DCL.Shop
             {
                 ShopSection.Wearables => WearablesController,
                 ShopSection.Emotes => EmotesController,
-                ShopSection.Jollydays => JollydaysController,
                 ShopSection.Favorites => FavoritesController,
                 _ => null,
             };
@@ -410,12 +396,14 @@ namespace DCL.Shop
             bool resaleNames = CurrentSection == ShopSection.Names && NamesController.IsResaleShown;
 
             view.SetSearchAndSortVisible(filteredGrid != null || resaleNames);
+            view.SetJollydaysToggleVisible(isJollydaysEnabled && filteredGrid != null);
             view.LimitSortOptions(resaleNames ? ShopNamesResaleController.SORT_OPTION_COUNT : null);
 
             if (filteredGrid != null)
             {
                 view.SetSearchText(filteredGrid.Filters.SearchText);
                 view.SetSort(filteredGrid.Filters.Sort);
+                view.SetJollydaysToggle(filteredGrid.Filters.JollydaysOnly);
             }
             else if (resaleNames)
             {
@@ -451,7 +439,6 @@ namespace DCL.Shop
             {
                 ShopSection.Wearables => WearablesController,
                 ShopSection.Emotes => EmotesController,
-                ShopSection.Jollydays => JollydaysController,
                 _ => null,
             };
 
@@ -476,7 +463,6 @@ namespace DCL.Shop
             OverviewController.SetSelected(null);
             WearablesController.SetSelected(null);
             EmotesController.SetSelected(null);
-            JollydaysController.SetSelected(null);
             FavoritesController.SetSelected(null);
 
             if (restoreAvatar)
@@ -488,7 +474,6 @@ namespace DCL.Shop
             OverviewController.SetCompact(compact);
             WearablesController.SetCompact(compact);
             EmotesController.SetCompact(compact);
-            JollydaysController.SetCompact(compact);
             FavoritesController.SetCompact(compact);
         }
 
@@ -506,8 +491,22 @@ namespace DCL.Shop
         private void OnBrowseClicked() =>
             ShowSection(ShopSection.Wearables);
 
-        private void OnJollydaysBannerClicked() =>
-            ShowSection(ShopSection.Jollydays);
+        // The filter is set before the section opens, so its first page is already the filtered one
+        private void OnJollydaysBannerClicked()
+        {
+            SetJollydaysOnly(true);
+            ShowSection(ShopSection.Wearables);
+        }
+
+        // Wearables and emotes share the Jollydays filter
+        private void SetJollydaysOnly(bool jollydaysOnly)
+        {
+            WearablesController.SetJollydaysOnly(jollydaysOnly);
+            EmotesController.SetJollydaysOnly(jollydaysOnly);
+
+            // The filter pins the status, which the panel shows
+            RefreshFilters();
+        }
 
         private void OnFavoriteToggleFailed() =>
             NotificationsBusController.Instance.AddNotification(new ServerErrorNotification(FAVORITE_ERROR_MESSAGE));
