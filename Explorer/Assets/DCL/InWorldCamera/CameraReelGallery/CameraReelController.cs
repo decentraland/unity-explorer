@@ -22,6 +22,10 @@ namespace DCL.InWorldCamera.CameraReelGallery
         private const int COMPACT_GRID_COLUMNS = 5;
         private const int COMPACT_THUMBNAIL_WIDTH = 292;
         private const int COMPACT_THUMBNAIL_HEIGHT = 219;
+        private const string STORAGE_FULL_TOAST_FORMAT = "Your Gallery is full: {0}/{0}. Please download/delete some photos to restore Camera access.";
+
+        // Without a positive limit there is no gallery size to show
+        private const string STORAGE_FULL_TOAST_NO_LIMIT = "Your Gallery is full. Please download/delete some photos to restore Camera access.";
 
         public event Action? Activated;
         public readonly CameraReelGalleryController CameraReelGalleryController;
@@ -109,12 +113,16 @@ namespace DCL.InWorldCamera.CameraReelGallery
         {
             view.storageProgressBar.SetPercentageValue(storageStatus.ScreenshotsAmount * 1.0f / storageStatus.MaxScreenshots * 100, 0 , storageStatus.MaxScreenshots);
             view.storageFullIcon.SetActive(!storageStatus.HasFreeSpace);
+            view.storageFullToastText.text = StorageFullToastText(storageStatus.MaxScreenshots);
 
             if (storageStatus.ScreenshotsAmount == 0)
                 view.emptyState.SetActive(true);
 
             view.CameraReelGalleryView.gameObject.SetActive(storageStatus.ScreenshotsAmount > 0);
         }
+
+        internal static string StorageFullToastText(int maxScreenshots) =>
+            maxScreenshots > 0 ? string.Format(STORAGE_FULL_TOAST_FORMAT, maxScreenshots) : STORAGE_FULL_TOAST_NO_LIMIT;
 
         public void Activate()
         {

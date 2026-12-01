@@ -1119,6 +1119,7 @@ MonoBehaviour:
   <storageFullIcon>k__BackingField: {fileID: 3460514733688467599}
   <emptyState>k__BackingField: {fileID: 8905698767790674638}
   <storageFullToast>k__BackingField: {fileID: 3007147660590048626}
+  <storageFullToastText>k__BackingField: {fileID: 3740275175086630186}
   <CameraReelGalleryView>k__BackingField: {fileID: 6326828515697139143}
   <storageFullToastFadeTime>k__BackingField: 0.3
   <CameraReelOptionsButton>k__BackingField: {fileID: 3243249746742492487}
@@ -1408,7 +1409,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Your Gallery is full: 1000/1000. Please download/delete some photos to restore
+  m_text: 'Your Gallery is full. Please download/delete some photos to restore
     Camera access.'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 96ae0a2159a39234f858ea23bdcc74ad, type: 2}
