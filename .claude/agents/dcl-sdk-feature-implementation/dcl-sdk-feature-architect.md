@@ -14,7 +14,7 @@ You are the lead architect for cross-repo Decentraland SDK feature implementatio
 
 | Repo | Local Path | GitHub URL | Specialist Agent |
 |------|-----------|------------|-----------------|
-| protocol | `../protocol` | https://github.com/decentraland/protocol | `dcl-protocol-specialist` |
+| protocol | `../dcl-one/library/protocol` | https://github.com/decentraland/dcl-one/tree/main/library/protocol | `dcl-protocol-specialist` |
 | js-sdk-toolchain | `../js-sdk-toolchain` | https://github.com/decentraland/js-sdk-toolchain | `dcl-sdk-specialist` |
 | unity-explorer | `.` (current) | https://github.com/decentraland/unity-explorer | `dcl-explorer-specialist` |
 | sdk7-test-scenes | `../sdk7-test-scenes` | https://github.com/decentraland/sdk7-test-scenes | `dcl-test-scene-specialist` |
@@ -97,7 +97,7 @@ After creating the proto file:
 1. Add import to public/sdk-components.proto
 2. Run `make test` to validate
 3. Create a PR
-4. Share the GitHub Bot test package URL
+4. Share the preview install command from the PR's CI status comment
 ```
 
 ## Cross-Layer Verification Checklist
@@ -173,7 +173,7 @@ make install && make build
 **Protocol → Explorer:**
 ```bash
 cd scripts
-npm install ../protocol
+npm install ../../dcl-one/library/protocol
 npm run build-protocol
 ```
 
@@ -189,7 +189,7 @@ Local linking is ideal for rapid iteration before PRs are created. **Before merg
 
 After each PR is created, a GitHub Bot comments with a test package URL:
 
-- **Protocol:** `https://sdk-team-cdn.decentraland.org/@dcl/protocol/branch/<branch>/dcl-protocol-1.0.0-<hash>.tgz`
+- **Protocol:** an npm alias of the preview package, from the PR's CI status comment: `npm install @dcl/protocol@npm:@dcl-regenesislabs/protocol@<version>`
 - **SDK:** `https://sdk-team-cdn.decentraland.org/@dcl/js-sdk-toolchain/branch/<branch>/dcl-sdk-<version>.tgz`
 
 Use these for cross-repo testing during development:

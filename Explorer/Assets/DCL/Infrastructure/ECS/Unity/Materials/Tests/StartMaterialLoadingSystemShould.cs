@@ -110,6 +110,25 @@ namespace ECS.Unity.Materials.Tests
             AssertTexturePromise(materialComponent.AlbedoTexPromise, tex1);
         }
 
+        [Test]
+        public void TreatUiCanvasTextureAsNoTexture()
+        {
+            // Arrange
+            PBMaterial material = CreatePBRMaterial1();
+            material.Pbr.AlphaTexture = new TextureUnion { UiTexture = new UiCanvasTexture { UiCanvasEntity = 512 } };
+
+            Entity e = world.Create(material, PartitionComponent.TOP_PRIORITY, new PrimitiveMeshRendererComponent());
+
+            // Act
+            system.Update(0);
+
+            // Assert
+            Assert.IsTrue(world.TryGet(e, out MaterialComponent materialComponent));
+            Assert.IsFalse(materialComponent.Data.Textures.AlphaTexture.HasValue);
+            Assert.IsFalse(materialComponent.AlphaTexPromise.HasValue);
+            AssertTexturePromise(materialComponent.AlbedoTexPromise, tex1);
+        }
+
         private static void AssertBasicMaterial(PBMaterial expected, MaterialComponent actual)
         {
             Assert.AreEqual(expected.GetAlphaTest(), actual.Data.AlphaTest);

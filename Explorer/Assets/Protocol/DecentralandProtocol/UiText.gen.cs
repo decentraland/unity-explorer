@@ -27,21 +27,24 @@ namespace DCL.ECSComponents {
             "CilkZWNlbnRyYWxhbmQvc2RrL2NvbXBvbmVudHMvdWlfdGV4dC5wcm90bxIb",
             "ZGVjZW50cmFsYW5kLnNkay5jb21wb25lbnRzGiBkZWNlbnRyYWxhbmQvY29t",
             "bW9uL2NvbG9ycy5wcm90bxouZGVjZW50cmFsYW5kL3Nkay9jb21wb25lbnRz",
-            "L2NvbW1vbi90ZXh0cy5wcm90byKMAwoIUEJVaVRleHQSDQoFdmFsdWUYASAB",
+            "L2NvbW1vbi90ZXh0cy5wcm90byKFBAoIUEJVaVRleHQSDQoFdmFsdWUYASAB",
             "KAkSLwoFY29sb3IYAiABKAsyGy5kZWNlbnRyYWxhbmQuY29tbW9uLkNvbG9y",
             "NEgAiAEBEkoKCnRleHRfYWxpZ24YAyABKA4yMS5kZWNlbnRyYWxhbmQuc2Rr",
             "LmNvbXBvbmVudHMuY29tbW9uLlRleHRBbGlnbk1vZGVIAYgBARI7CgRmb250",
             "GAQgASgOMiguZGVjZW50cmFsYW5kLnNkay5jb21wb25lbnRzLmNvbW1vbi5G",
             "b250SAKIAQESFgoJZm9udF9zaXplGAUgASgFSAOIAQESPQoJdGV4dF93cmFw",
             "GAYgASgOMiUuZGVjZW50cmFsYW5kLnNkay5jb21wb25lbnRzLlRleHRXcmFw",
-            "SASIAQESFQoIZm9udF9zcmMYCSABKAlIBYgBAUIICgZfY29sb3JCDQoLX3Rl",
-            "eHRfYWxpZ25CBwoFX2ZvbnRCDAoKX2ZvbnRfc2l6ZUIMCgpfdGV4dF93cmFw",
-            "QgsKCV9mb250X3NyYyonCghUZXh0V3JhcBILCgdUV19XUkFQEAASDgoKVFdf",
-            "Tk9fV1JBUBABQhSqAhFEQ0wuRUNTQ29tcG9uZW50c2IGcHJvdG8z"));
+            "SASIAQESGgoNb3V0bGluZV93aWR0aBgHIAEoAkgFiAEBEjcKDW91dGxpbmVf",
+            "Y29sb3IYCCABKAsyGy5kZWNlbnRyYWxhbmQuY29tbW9uLkNvbG9yNEgGiAEB",
+            "EhUKCGZvbnRfc3JjGAkgASgJSAeIAQFCCAoGX2NvbG9yQg0KC190ZXh0X2Fs",
+            "aWduQgcKBV9mb250QgwKCl9mb250X3NpemVCDAoKX3RleHRfd3JhcEIQCg5f",
+            "b3V0bGluZV93aWR0aEIQCg5fb3V0bGluZV9jb2xvckILCglfZm9udF9zcmMq",
+            "JwoIVGV4dFdyYXASCwoHVFdfV1JBUBAAEg4KClRXX05PX1dSQVAQAUIUqgIR",
+            "RENMLkVDU0NvbXBvbmVudHNiBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Decentraland.Common.ColorsReflection.Descriptor, global::DCL.ECSComponents.TextsReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::DCL.ECSComponents.TextWrap), }, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::DCL.ECSComponents.PBUiText), global::DCL.ECSComponents.PBUiText.Parser, new[]{ "Value", "Color", "TextAlign", "Font", "FontSize", "TextWrap", "FontSrc" }, new[]{ "Color", "TextAlign", "Font", "FontSize", "TextWrap", "FontSrc" }, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::DCL.ECSComponents.PBUiText), global::DCL.ECSComponents.PBUiText.Parser, new[]{ "Value", "Color", "TextAlign", "Font", "FontSize", "TextWrap", "OutlineWidth", "OutlineColor", "FontSrc" }, new[]{ "Color", "TextAlign", "Font", "FontSize", "TextWrap", "OutlineWidth", "OutlineColor", "FontSrc" }, null, null, null)
           }));
     }
     #endregion
@@ -99,6 +102,8 @@ namespace DCL.ECSComponents {
       font_ = other.font_;
       fontSize_ = other.fontSize_;
       textWrap_ = other.textWrap_;
+      outlineWidth_ = other.outlineWidth_;
+      outlineColor_ = other.outlineColor_ != null ? other.outlineColor_.Clone() : null;
       fontSrc_ = other.fontSrc_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
@@ -145,7 +150,8 @@ namespace DCL.ECSComponents {
 
     private global::DCL.ECSComponents.TextAlignMode textAlign_;
     /// <summary>
-    /// alignment within the bounds (default: center)
+    /// alignment of the text within its box (default: middle-center). The box is the entity's,
+    /// unless an axis of the entity's size is auto: then it is the text's own, placed by the entity's layout
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -259,6 +265,51 @@ namespace DCL.ECSComponents {
       _hasBits0 &= ~8;
     }
 
+    /// <summary>Field number for the "outline_width" field.</summary>
+    public const int OutlineWidthFieldNumber = 7;
+    private readonly static float OutlineWidthDefaultValue = 0F;
+
+    private float outlineWidth_;
+    /// <summary>
+    /// width of the outline (default: 0)
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public float OutlineWidth {
+      get { if ((_hasBits0 & 16) != 0) { return outlineWidth_; } else { return OutlineWidthDefaultValue; } }
+      set {
+        _hasBits0 |= 16;
+        outlineWidth_ = value;
+      }
+    }
+    /// <summary>Gets whether the "outline_width" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasOutlineWidth {
+      get { return (_hasBits0 & 16) != 0; }
+    }
+    /// <summary>Clears the value of the "outline_width" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearOutlineWidth() {
+      _hasBits0 &= ~16;
+    }
+
+    /// <summary>Field number for the "outline_color" field.</summary>
+    public const int OutlineColorFieldNumber = 8;
+    private global::Decentraland.Common.Color4 outlineColor_;
+    /// <summary>
+    /// RGBA color of the outline (default: opaque black)
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Decentraland.Common.Color4 OutlineColor {
+      get { return outlineColor_; }
+      set {
+        outlineColor_ = value;
+      }
+    }
+
     /// <summary>Field number for the "font_src" field.</summary>
     public const int FontSrcFieldNumber = 9;
     private readonly static string FontSrcDefaultValue = "";
@@ -309,6 +360,8 @@ namespace DCL.ECSComponents {
       if (Font != other.Font) return false;
       if (FontSize != other.FontSize) return false;
       if (TextWrap != other.TextWrap) return false;
+      if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(OutlineWidth, other.OutlineWidth)) return false;
+      if (!object.Equals(OutlineColor, other.OutlineColor)) return false;
       if (FontSrc != other.FontSrc) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
@@ -323,6 +376,8 @@ namespace DCL.ECSComponents {
       if (HasFont) hash ^= Font.GetHashCode();
       if (HasFontSize) hash ^= FontSize.GetHashCode();
       if (HasTextWrap) hash ^= TextWrap.GetHashCode();
+      if (HasOutlineWidth) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(OutlineWidth);
+      if (outlineColor_ != null) hash ^= OutlineColor.GetHashCode();
       if (HasFontSrc) hash ^= FontSrc.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
@@ -366,6 +421,14 @@ namespace DCL.ECSComponents {
         output.WriteRawTag(48);
         output.WriteEnum((int) TextWrap);
       }
+      if (HasOutlineWidth) {
+        output.WriteRawTag(61);
+        output.WriteFloat(OutlineWidth);
+      }
+      if (outlineColor_ != null) {
+        output.WriteRawTag(66);
+        output.WriteMessage(OutlineColor);
+      }
       if (HasFontSrc) {
         output.WriteRawTag(74);
         output.WriteString(FontSrc);
@@ -404,6 +467,14 @@ namespace DCL.ECSComponents {
         output.WriteRawTag(48);
         output.WriteEnum((int) TextWrap);
       }
+      if (HasOutlineWidth) {
+        output.WriteRawTag(61);
+        output.WriteFloat(OutlineWidth);
+      }
+      if (outlineColor_ != null) {
+        output.WriteRawTag(66);
+        output.WriteMessage(OutlineColor);
+      }
       if (HasFontSrc) {
         output.WriteRawTag(74);
         output.WriteString(FontSrc);
@@ -435,6 +506,12 @@ namespace DCL.ECSComponents {
       }
       if (HasTextWrap) {
         size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) TextWrap);
+      }
+      if (HasOutlineWidth) {
+        size += 1 + 4;
+      }
+      if (outlineColor_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(OutlineColor);
       }
       if (HasFontSrc) {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(FontSrc);
@@ -471,6 +548,15 @@ namespace DCL.ECSComponents {
       }
       if (other.HasTextWrap) {
         TextWrap = other.TextWrap;
+      }
+      if (other.HasOutlineWidth) {
+        OutlineWidth = other.OutlineWidth;
+      }
+      if (other.outlineColor_ != null) {
+        if (outlineColor_ == null) {
+          OutlineColor = new global::Decentraland.Common.Color4();
+        }
+        OutlineColor.MergeFrom(other.OutlineColor);
       }
       if (other.HasFontSrc) {
         FontSrc = other.FontSrc;
@@ -521,6 +607,17 @@ namespace DCL.ECSComponents {
             TextWrap = (global::DCL.ECSComponents.TextWrap) input.ReadEnum();
             break;
           }
+          case 61: {
+            OutlineWidth = input.ReadFloat();
+            break;
+          }
+          case 66: {
+            if (outlineColor_ == null) {
+              OutlineColor = new global::Decentraland.Common.Color4();
+            }
+            input.ReadMessage(OutlineColor);
+            break;
+          }
           case 74: {
             FontSrc = input.ReadString();
             break;
@@ -569,6 +666,17 @@ namespace DCL.ECSComponents {
           }
           case 48: {
             TextWrap = (global::DCL.ECSComponents.TextWrap) input.ReadEnum();
+            break;
+          }
+          case 61: {
+            OutlineWidth = input.ReadFloat();
+            break;
+          }
+          case 66: {
+            if (outlineColor_ == null) {
+              OutlineColor = new global::Decentraland.Common.Color4();
+            }
+            input.ReadMessage(OutlineColor);
             break;
           }
           case 74: {

@@ -1,5 +1,5 @@
 // Responses should always correspond to the protocol definitions at
-// https://github.com/decentraland/protocol/blob/main/proto/decentraland/kernel/apis/communications_controller.proto
+// https://github.com/decentraland/dcl-one/blob/main/library/protocol/proto/decentraland/kernel/apis/communications_controller.proto
 
 module.exports.sendBinary = async function(message) {
     var peerData = message.peerData

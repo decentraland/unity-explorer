@@ -41,22 +41,29 @@ namespace Decentraland.Common {
             "eRgBIAEoDRI8Cgl3cmFwX21vZGUYAiABKA4yJC5kZWNlbnRyYWxhbmQuY29t",
             "bW9uLlRleHR1cmVXcmFwTW9kZUgAiAEBEkAKC2ZpbHRlcl9tb2RlGAMgASgO",
             "MiYuZGVjZW50cmFsYW5kLmNvbW1vbi5UZXh0dXJlRmlsdGVyTW9kZUgBiAEB",
-            "QgwKCl93cmFwX21vZGVCDgoMX2ZpbHRlcl9tb2RlIsABCgxUZXh0dXJlVW5p",
-            "b24SLwoHdGV4dHVyZRgBIAEoCzIcLmRlY2VudHJhbGFuZC5jb21tb24uVGV4",
-            "dHVyZUgAEjwKDmF2YXRhcl90ZXh0dXJlGAIgASgLMiIuZGVjZW50cmFsYW5k",
-            "LmNvbW1vbi5BdmF0YXJUZXh0dXJlSAASOgoNdmlkZW9fdGV4dHVyZRgDIAEo",
-            "CzIhLmRlY2VudHJhbGFuZC5jb21tb24uVmlkZW9UZXh0dXJlSABCBQoDdGV4",
-            "KkAKD1RleHR1cmVXcmFwTW9kZRIOCgpUV01fUkVQRUFUEAASDQoJVFdNX0NM",
-            "QU1QEAESDgoKVFdNX01JUlJPUhACKkcKEVRleHR1cmVGaWx0ZXJNb2RlEg0K",
-            "CVRGTV9QT0lOVBAAEhAKDFRGTV9CSUxJTkVBUhABEhEKDVRGTV9UUklMSU5F",
-            "QVIQAmIGcHJvdG8z"));
+            "QgwKCl93cmFwX21vZGVCDgoMX2ZpbHRlcl9tb2RlIskBCg9VaUNhbnZhc1Rl",
+            "eHR1cmUSGAoQdWlfY2FudmFzX2VudGl0eRgBIAEoDRI8Cgl3cmFwX21vZGUY",
+            "AiABKA4yJC5kZWNlbnRyYWxhbmQuY29tbW9uLlRleHR1cmVXcmFwTW9kZUgA",
+            "iAEBEkAKC2ZpbHRlcl9tb2RlGAMgASgOMiYuZGVjZW50cmFsYW5kLmNvbW1v",
+            "bi5UZXh0dXJlRmlsdGVyTW9kZUgBiAEBQgwKCl93cmFwX21vZGVCDgoMX2Zp",
+            "bHRlcl9tb2RlIvwBCgxUZXh0dXJlVW5pb24SLwoHdGV4dHVyZRgBIAEoCzIc",
+            "LmRlY2VudHJhbGFuZC5jb21tb24uVGV4dHVyZUgAEjwKDmF2YXRhcl90ZXh0",
+            "dXJlGAIgASgLMiIuZGVjZW50cmFsYW5kLmNvbW1vbi5BdmF0YXJUZXh0dXJl",
+            "SAASOgoNdmlkZW9fdGV4dHVyZRgDIAEoCzIhLmRlY2VudHJhbGFuZC5jb21t",
+            "b24uVmlkZW9UZXh0dXJlSAASOgoKdWlfdGV4dHVyZRgEIAEoCzIkLmRlY2Vu",
+            "dHJhbGFuZC5jb21tb24uVWlDYW52YXNUZXh0dXJlSABCBQoDdGV4KkAKD1Rl",
+            "eHR1cmVXcmFwTW9kZRIOCgpUV01fUkVQRUFUEAASDQoJVFdNX0NMQU1QEAES",
+            "DgoKVFdNX01JUlJPUhACKkcKEVRleHR1cmVGaWx0ZXJNb2RlEg0KCVRGTV9Q",
+            "T0lOVBAAEhAKDFRGTV9CSUxJTkVBUhABEhEKDVRGTV9UUklMSU5FQVIQAmIG",
+            "cHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Decentraland.Common.VectorsReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Decentraland.Common.TextureWrapMode), typeof(global::Decentraland.Common.TextureFilterMode), }, null, new pbr::GeneratedClrTypeInfo[] {
             new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Common.Texture), global::Decentraland.Common.Texture.Parser, new[]{ "Src", "WrapMode", "FilterMode", "Offset", "Tiling" }, new[]{ "WrapMode", "FilterMode", "Offset", "Tiling" }, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Common.AvatarTexture), global::Decentraland.Common.AvatarTexture.Parser, new[]{ "UserId", "WrapMode", "FilterMode" }, new[]{ "WrapMode", "FilterMode" }, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Common.VideoTexture), global::Decentraland.Common.VideoTexture.Parser, new[]{ "VideoPlayerEntity", "WrapMode", "FilterMode" }, new[]{ "WrapMode", "FilterMode" }, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Common.TextureUnion), global::Decentraland.Common.TextureUnion.Parser, new[]{ "Texture", "AvatarTexture", "VideoTexture" }, new[]{ "Tex" }, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Common.UiCanvasTexture), global::Decentraland.Common.UiCanvasTexture.Parser, new[]{ "UiCanvasEntity", "WrapMode", "FilterMode" }, new[]{ "WrapMode", "FilterMode" }, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Common.TextureUnion), global::Decentraland.Common.TextureUnion.Parser, new[]{ "Texture", "AvatarTexture", "VideoTexture", "UiTexture" }, new[]{ "Tex" }, null, null, null)
           }));
     }
     #endregion
@@ -1107,6 +1114,316 @@ namespace Decentraland.Common {
   }
 
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class UiCanvasTexture : pb::IMessage<UiCanvasTexture>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<UiCanvasTexture> _parser = new pb::MessageParser<UiCanvasTexture>(() => new UiCanvasTexture());
+    private pb::UnknownFieldSet _unknownFields;
+    private int _hasBits0;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<UiCanvasTexture> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Decentraland.Common.TextureReflection.Descriptor.MessageTypes[3]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public UiCanvasTexture() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public UiCanvasTexture(UiCanvasTexture other) : this() {
+      _hasBits0 = other._hasBits0;
+      uiCanvasEntity_ = other.uiCanvasEntity_;
+      wrapMode_ = other.wrapMode_;
+      filterMode_ = other.filterMode_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public UiCanvasTexture Clone() {
+      return new UiCanvasTexture(this);
+    }
+
+    /// <summary>Field number for the "ui_canvas_entity" field.</summary>
+    public const int UiCanvasEntityFieldNumber = 1;
+    private uint uiCanvasEntity_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint UiCanvasEntity {
+      get { return uiCanvasEntity_; }
+      set {
+        uiCanvasEntity_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "wrap_mode" field.</summary>
+    public const int WrapModeFieldNumber = 2;
+    private readonly static global::Decentraland.Common.TextureWrapMode WrapModeDefaultValue = global::Decentraland.Common.TextureWrapMode.TwmRepeat;
+
+    private global::Decentraland.Common.TextureWrapMode wrapMode_;
+    /// <summary>
+    /// default = TextureWrapMode.Clamp
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Decentraland.Common.TextureWrapMode WrapMode {
+      get { if ((_hasBits0 & 1) != 0) { return wrapMode_; } else { return WrapModeDefaultValue; } }
+      set {
+        _hasBits0 |= 1;
+        wrapMode_ = value;
+      }
+    }
+    /// <summary>Gets whether the "wrap_mode" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasWrapMode {
+      get { return (_hasBits0 & 1) != 0; }
+    }
+    /// <summary>Clears the value of the "wrap_mode" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearWrapMode() {
+      _hasBits0 &= ~1;
+    }
+
+    /// <summary>Field number for the "filter_mode" field.</summary>
+    public const int FilterModeFieldNumber = 3;
+    private readonly static global::Decentraland.Common.TextureFilterMode FilterModeDefaultValue = global::Decentraland.Common.TextureFilterMode.TfmPoint;
+
+    private global::Decentraland.Common.TextureFilterMode filterMode_;
+    /// <summary>
+    /// default = FilterMode.Bilinear
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Decentraland.Common.TextureFilterMode FilterMode {
+      get { if ((_hasBits0 & 2) != 0) { return filterMode_; } else { return FilterModeDefaultValue; } }
+      set {
+        _hasBits0 |= 2;
+        filterMode_ = value;
+      }
+    }
+    /// <summary>Gets whether the "filter_mode" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasFilterMode {
+      get { return (_hasBits0 & 2) != 0; }
+    }
+    /// <summary>Clears the value of the "filter_mode" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearFilterMode() {
+      _hasBits0 &= ~2;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as UiCanvasTexture);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(UiCanvasTexture other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (UiCanvasEntity != other.UiCanvasEntity) return false;
+      if (WrapMode != other.WrapMode) return false;
+      if (FilterMode != other.FilterMode) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (UiCanvasEntity != 0) hash ^= UiCanvasEntity.GetHashCode();
+      if (HasWrapMode) hash ^= WrapMode.GetHashCode();
+      if (HasFilterMode) hash ^= FilterMode.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (UiCanvasEntity != 0) {
+        output.WriteRawTag(8);
+        output.WriteUInt32(UiCanvasEntity);
+      }
+      if (HasWrapMode) {
+        output.WriteRawTag(16);
+        output.WriteEnum((int) WrapMode);
+      }
+      if (HasFilterMode) {
+        output.WriteRawTag(24);
+        output.WriteEnum((int) FilterMode);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (UiCanvasEntity != 0) {
+        output.WriteRawTag(8);
+        output.WriteUInt32(UiCanvasEntity);
+      }
+      if (HasWrapMode) {
+        output.WriteRawTag(16);
+        output.WriteEnum((int) WrapMode);
+      }
+      if (HasFilterMode) {
+        output.WriteRawTag(24);
+        output.WriteEnum((int) FilterMode);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (UiCanvasEntity != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(UiCanvasEntity);
+      }
+      if (HasWrapMode) {
+        size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) WrapMode);
+      }
+      if (HasFilterMode) {
+        size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) FilterMode);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(UiCanvasTexture other) {
+      if (other == null) {
+        return;
+      }
+      if (other.UiCanvasEntity != 0) {
+        UiCanvasEntity = other.UiCanvasEntity;
+      }
+      if (other.HasWrapMode) {
+        WrapMode = other.WrapMode;
+      }
+      if (other.HasFilterMode) {
+        FilterMode = other.FilterMode;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 8: {
+            UiCanvasEntity = input.ReadUInt32();
+            break;
+          }
+          case 16: {
+            WrapMode = (global::Decentraland.Common.TextureWrapMode) input.ReadEnum();
+            break;
+          }
+          case 24: {
+            FilterMode = (global::Decentraland.Common.TextureFilterMode) input.ReadEnum();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 8: {
+            UiCanvasEntity = input.ReadUInt32();
+            break;
+          }
+          case 16: {
+            WrapMode = (global::Decentraland.Common.TextureWrapMode) input.ReadEnum();
+            break;
+          }
+          case 24: {
+            FilterMode = (global::Decentraland.Common.TextureFilterMode) input.ReadEnum();
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class TextureUnion : pb::IMessage<TextureUnion>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
       , pb::IBufferMessage
@@ -1121,7 +1438,7 @@ namespace Decentraland.Common {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Decentraland.Common.TextureReflection.Descriptor.MessageTypes[3]; }
+      get { return global::Decentraland.Common.TextureReflection.Descriptor.MessageTypes[4]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -1150,6 +1467,9 @@ namespace Decentraland.Common {
           break;
         case TexOneofCase.VideoTexture:
           VideoTexture = other.VideoTexture.Clone();
+          break;
+        case TexOneofCase.UiTexture:
+          UiTexture = other.UiTexture.Clone();
           break;
       }
 
@@ -1207,6 +1527,18 @@ namespace Decentraland.Common {
       }
     }
 
+    /// <summary>Field number for the "ui_texture" field.</summary>
+    public const int UiTextureFieldNumber = 4;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Decentraland.Common.UiCanvasTexture UiTexture {
+      get { return texCase_ == TexOneofCase.UiTexture ? (global::Decentraland.Common.UiCanvasTexture) tex_ : null; }
+      set {
+        tex_ = value;
+        texCase_ = value == null ? TexOneofCase.None : TexOneofCase.UiTexture;
+      }
+    }
+
     private object tex_;
     /// <summary>Enum of possible cases for the "tex" oneof.</summary>
     public enum TexOneofCase {
@@ -1214,6 +1546,7 @@ namespace Decentraland.Common {
       Texture = 1,
       AvatarTexture = 2,
       VideoTexture = 3,
+      UiTexture = 4,
     }
     private TexOneofCase texCase_ = TexOneofCase.None;
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -1247,6 +1580,7 @@ namespace Decentraland.Common {
       if (!object.Equals(Texture, other.Texture)) return false;
       if (!object.Equals(AvatarTexture, other.AvatarTexture)) return false;
       if (!object.Equals(VideoTexture, other.VideoTexture)) return false;
+      if (!object.Equals(UiTexture, other.UiTexture)) return false;
       if (TexCase != other.TexCase) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
@@ -1258,6 +1592,7 @@ namespace Decentraland.Common {
       if (texCase_ == TexOneofCase.Texture) hash ^= Texture.GetHashCode();
       if (texCase_ == TexOneofCase.AvatarTexture) hash ^= AvatarTexture.GetHashCode();
       if (texCase_ == TexOneofCase.VideoTexture) hash ^= VideoTexture.GetHashCode();
+      if (texCase_ == TexOneofCase.UiTexture) hash ^= UiTexture.GetHashCode();
       hash ^= (int) texCase_;
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
@@ -1289,6 +1624,10 @@ namespace Decentraland.Common {
         output.WriteRawTag(26);
         output.WriteMessage(VideoTexture);
       }
+      if (texCase_ == TexOneofCase.UiTexture) {
+        output.WriteRawTag(34);
+        output.WriteMessage(UiTexture);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -1311,6 +1650,10 @@ namespace Decentraland.Common {
         output.WriteRawTag(26);
         output.WriteMessage(VideoTexture);
       }
+      if (texCase_ == TexOneofCase.UiTexture) {
+        output.WriteRawTag(34);
+        output.WriteMessage(UiTexture);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -1329,6 +1672,9 @@ namespace Decentraland.Common {
       }
       if (texCase_ == TexOneofCase.VideoTexture) {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(VideoTexture);
+      }
+      if (texCase_ == TexOneofCase.UiTexture) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(UiTexture);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -1360,6 +1706,12 @@ namespace Decentraland.Common {
             VideoTexture = new global::Decentraland.Common.VideoTexture();
           }
           VideoTexture.MergeFrom(other.VideoTexture);
+          break;
+        case TexOneofCase.UiTexture:
+          if (UiTexture == null) {
+            UiTexture = new global::Decentraland.Common.UiCanvasTexture();
+          }
+          UiTexture.MergeFrom(other.UiTexture);
           break;
       }
 
@@ -1409,6 +1761,15 @@ namespace Decentraland.Common {
             VideoTexture = subBuilder;
             break;
           }
+          case 34: {
+            global::Decentraland.Common.UiCanvasTexture subBuilder = new global::Decentraland.Common.UiCanvasTexture();
+            if (texCase_ == TexOneofCase.UiTexture) {
+              subBuilder.MergeFrom(UiTexture);
+            }
+            input.ReadMessage(subBuilder);
+            UiTexture = subBuilder;
+            break;
+          }
         }
       }
     #endif
@@ -1453,6 +1814,15 @@ namespace Decentraland.Common {
             }
             input.ReadMessage(subBuilder);
             VideoTexture = subBuilder;
+            break;
+          }
+          case 34: {
+            global::Decentraland.Common.UiCanvasTexture subBuilder = new global::Decentraland.Common.UiCanvasTexture();
+            if (texCase_ == TexOneofCase.UiTexture) {
+              subBuilder.MergeFrom(UiTexture);
+            }
+            input.ReadMessage(subBuilder);
+            UiTexture = subBuilder;
             break;
           }
         }

@@ -58,10 +58,10 @@ npm run build-protocol
 **Protocol package installation:**
 ```bash
 cd scripts
-# Always use @next (published from the protocol `main` branch):
+# Always use @next (published from dcl-one's `main` branch, `library/protocol`):
 npm install @dcl/protocol@next
-# Or use a PR test package for cross-repo testing:
-npm install "https://sdk-team-cdn.decentraland.org/@dcl/protocol/branch/<branch>/dcl-protocol-1.0.0-<hash>.tgz"
+# Or use a PR preview package for cross-repo testing (the command is in the protocol PR's CI status comment):
+npm install "@dcl/protocol@npm:@dcl-regenesislabs/protocol@<version>"
 npm run build-protocol
 ```
 
