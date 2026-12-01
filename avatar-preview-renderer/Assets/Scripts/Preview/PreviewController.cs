@@ -555,8 +555,6 @@ namespace Preview
                 }
                 else if (config.Mode is PreviewMode.Builder)
                 {
-                    avatarRotator.DragSpeed = 2f;
-
                     // Fitted like the marketplace avatar view, so a tall item is never cut off.
                     previewCameraController.FitBuilderView(avatarLoader.transform);
                 }

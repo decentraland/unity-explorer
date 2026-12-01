@@ -8,6 +8,7 @@ namespace Tests
     {
         // The rotator's serialized default.
         private const float MAX_PITCH = 30f;
+        private const float DEGREES_PER_PANEL_HEIGHT = 180f;
         private const float TOLERANCE = 0.01f;
 
         private GameObject _subject;
@@ -94,13 +95,24 @@ namespace Tests
         }
 
         [Test]
-        public void DropTheInertiaOfADragWhenInputIsDisabled()
+        public void FollowADragAtOnceWithoutCoastingDuringIt()
         {
-            // Arrange: a flick leaves velocity behind.
-            _rotator.OnDrag(new Vector2(200f, 50f), 0.016f);
+            // Act: a quarter of the panel height.
+            _rotator.OnDrag(new Vector2(0.25f, 0f), 0.016f);
+            UnityMessages.Invoke(_rotator, "Update");
+
+            // Assert
+            Assert.AreEqual(DEGREES_PER_PANEL_HEIGHT * 0.25f, Angle(), TOLERANCE);
+        }
+
+        [Test]
+        public void IgnoreADragWhenInputIsDisabled()
+        {
+            // Arrange
+            _rotator.InputEnabled = false;
 
             // Act
-            _rotator.InputEnabled = false;
+            _rotator.OnDrag(new Vector2(0.25f, 0.1f), 0.016f);
             UnityMessages.Invoke(_rotator, "Update");
 
             // Assert
@@ -108,16 +120,34 @@ namespace Tests
         }
 
         [Test]
-        public void KeepTurningFromADragWhileInputIsEnabled()
+        public void CoastOnOnceTheDragStops()
         {
             // Arrange
-            _rotator.OnDrag(new Vector2(200f, 0f), 0.016f);
+            _rotator.OnDrag(new Vector2(0.05f, 0f), 0.016f);
+            UnityMessages.Invoke(_rotator, "Update");
+            var dragged = Angle();
 
             // Act
             UnityMessages.Invoke(_rotator, "Update");
 
             // Assert
-            Assert.Greater(Angle(), 0f);
+            Assert.Greater(Angle(), dragged);
+        }
+
+        [Test]
+        public void DropTheCoastWhenInputIsDisabled()
+        {
+            // Arrange
+            _rotator.OnDrag(new Vector2(0.05f, 0f), 0.016f);
+            UnityMessages.Invoke(_rotator, "Update");
+            var dragged = Angle();
+
+            // Act
+            _rotator.InputEnabled = false;
+            UnityMessages.Invoke(_rotator, "Update");
+
+            // Assert
+            Assert.AreEqual(dragged, Angle(), TOLERANCE);
         }
 
         [Test]

@@ -277,7 +277,7 @@ namespace Preview
 
         /// <summary>
         /// Pans the camera by a drag, as a fraction of the panel height (see
-        /// <see cref="PreviewUIPresenter"/>). Unsmoothed, so the subject stays glued to the cursor.
+        /// <see cref="UI.Manipulators.DragManipulator"/>). Unsmoothed, so the subject stays glued to the cursor.
         /// <paramref name="deltaTime"/> is unused: the offset tracks distance dragged, not time.
         /// </summary>
         public void Pan(Vector2 normalizedDelta, float deltaTime)
