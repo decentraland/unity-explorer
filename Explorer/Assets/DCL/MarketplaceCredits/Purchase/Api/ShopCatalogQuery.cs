@@ -31,6 +31,17 @@ namespace DCL.MarketplaceCredits.Purchase
         public bool SmartOnly;
         public bool DealsOnly;
         public bool? IsOnSale;
+
+        /// <summary>
+        ///     Narrows the on-sale feed to these collections; together with <see cref="ItemIds" /> the server
+        ///     returns the union of both.
+        /// </summary>
+        public IReadOnlyList<string>? ContractAddresses;
+
+        /// <summary>
+        ///     Narrows the on-sale feed to these items, each written as "contract-itemId".
+        /// </summary>
+        public IReadOnlyList<string>? ItemIds;
     }
 
     public enum NamesSort

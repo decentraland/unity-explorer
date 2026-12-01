@@ -8,5 +8,8 @@ namespace DCL.Shop
         Names,
         Lands,
         Favorites,
+
+        // Shop.prefab stores these values as numbers, so new sections go at the end.
+        Jollydays,
     }
 }

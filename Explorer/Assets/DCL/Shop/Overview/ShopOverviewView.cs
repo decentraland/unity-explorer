@@ -27,6 +27,7 @@ namespace DCL.Shop
         [field: SerializeField] public ShopOutfitCardView OutfitCardPrefab { get; private set; } = null!;
         [field: SerializeField] public GameObject EmptyContainer { get; private set; } = null!;
         [field: SerializeField] public Button EmptyBrowseButton { get; private set; } = null!;
+        [field: SerializeField] public Button JollydaysBanner { get; private set; } = null!;
 
         private readonly List<ShopItemCardView> activeItemCards = new ();
         private readonly List<ShopOutfitCardView> activeOutfitCards = new ();
@@ -42,6 +43,7 @@ namespace DCL.Shop
         public event Action<ShopItemCardView>? ItemClicked;
         public event Action<ShopOutfitCardView>? OutfitAddClicked;
         public event Action? ViewAllClicked;
+        public event Action? JollydaysBannerClicked;
 
         [JetBrains.Annotations.UsedImplicitly] // Unity event function
         private void Awake()
@@ -65,6 +67,7 @@ namespace DCL.Shop
             TrendingCarousel.ViewAllClicked += OnViewAllClicked;
             NewCreationsCarousel.ViewAllClicked += OnViewAllClicked;
             EmptyBrowseButton.onClick.AddListener(OnViewAllClicked);
+            JollydaysBanner.onClick.AddListener(OnJollydaysBannerClicked);
             SetCompact(false);
         }
 
@@ -74,6 +77,7 @@ namespace DCL.Shop
             TrendingCarousel.ViewAllClicked -= OnViewAllClicked;
             NewCreationsCarousel.ViewAllClicked -= OnViewAllClicked;
             EmptyBrowseButton.onClick.RemoveListener(OnViewAllClicked);
+            JollydaysBanner.onClick.RemoveListener(OnJollydaysBannerClicked);
         }
 
         public ShopItemCardView RentItemCard(ShopCarouselView row)
@@ -138,6 +142,9 @@ namespace DCL.Shop
         public void SetEmptyVisible(bool visible) =>
             EmptyContainer.SetActive(visible);
 
+        public void SetJollydaysBannerVisible(bool visible) =>
+            JollydaysBanner.gameObject.SetActive(visible);
+
         public void ResetScroll() =>
             Scroll.verticalNormalizedPosition = 1f;
 
@@ -159,5 +166,8 @@ namespace DCL.Shop
 
         private void OnViewAllClicked() =>
             ViewAllClicked?.Invoke();
+
+        private void OnJollydaysBannerClicked() =>
+            JollydaysBannerClicked?.Invoke();
     }
 }

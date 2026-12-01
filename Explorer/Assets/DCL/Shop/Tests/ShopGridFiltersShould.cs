@@ -65,5 +65,26 @@ namespace DCL.Shop.Tests
             Assert.AreEqual("dance", emotes.SearchText);
             Assert.AreEqual(ShopSortOption.Newest, emotes.Sort);
         }
+
+        [Test]
+        public void KeepTheItemSetThroughResetsAndListOnlyWhatIsOnSale()
+        {
+            // Arrange
+            string[] collections = { "0xc0ffee" };
+            string[] items = { "0xbeef-1" };
+            var filters = new ShopGridFilters(ShopCategoryTree.ALL, collections, items) { SearchText = "hat", ExplicitStatus = ShopStatusFilter.All };
+
+            // Act
+            ShopStatusFilter whileSearching = filters.EffectiveStatus;
+            filters.ClearFilters();
+            filters.Reset();
+
+            // Assert
+            Assert.IsTrue(filters.IsOnSaleOnly);
+            Assert.AreEqual(ShopStatusFilter.OnSale, whileSearching, "neither a search nor a picked status leaves the on-sale feed");
+            Assert.AreSame(collections, filters.ContractAddresses);
+            Assert.AreSame(items, filters.ItemIds);
+            Assert.IsFalse(new ShopGridFilters(ShopCategoryTree.WEARABLE).IsOnSaleOnly);
+        }
     }
 }

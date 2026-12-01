@@ -22,6 +22,10 @@ namespace DCL.Shop
         private const float CART_BUMP_SCALE = 0.25f;
         private const float CART_BUMP_DURATION = 0.3f;
 
+        // Shares of the Jollydays tab colour cycle: each colour is held, then blended into the other
+        private const float JOLLYDAYS_HOLD_SHARE = 0.4f;
+        private const float JOLLYDAYS_BLEND_SHARE = 0.1f;
+
         private static readonly Vector3[] CORNERS = new Vector3[4];
 
         [field: Header("Header")]
@@ -51,6 +55,12 @@ namespace DCL.Shop
         [field: SerializeField] public ShopNamesSectionView NamesView { get; private set; } = null!;
         [field: SerializeField] public GameObject LandsRoot { get; private set; } = null!;
         [field: SerializeField] public ShopGridSectionView FavoritesView { get; private set; } = null!;
+        [field: SerializeField] public ShopGridSectionView JollydaysView { get; private set; } = null!;
+
+        [field: Header("Jollydays tab")]
+        [field: SerializeField] private Color JollydaysFirstColor { get; set; } = new (1f, 0.302f, 0.369f);
+        [field: SerializeField] private Color JollydaysSecondColor { get; set; } = new (0.239f, 0.863f, 0.518f);
+        [field: SerializeField] private float JollydaysCycleDuration { get; set; } = 5f;
 
         [field: Header("Animators")]
         [field: SerializeField] public Animator PanelAnimator { get; private set; } = null!;
@@ -58,6 +68,9 @@ namespace DCL.Shop
 
         private CancellationTokenSource? searchCts;
         private Tweener? cartBumpTween;
+        private Sequence? jollydaysTween;
+        private ButtonWithSelectableStateView? jollydaysTab;
+        private Color jollydaysColor;
         private float mainRightInset;
         private List<TMP_Dropdown.OptionData>? allSortOptions;
 
@@ -90,8 +103,13 @@ namespace DCL.Shop
         }
 
         [JetBrains.Annotations.UsedImplicitly] // Unity event function
-        private void OnDisable() =>
+        private void OnDisable()
+        {
             ResetCartBump();
+            jollydaysTween?.Kill();
+            jollydaysTween = null;
+            jollydaysTab = null;
+        }
 
         [JetBrains.Annotations.UsedImplicitly] // Unity event function
         private void OnDestroy() =>
@@ -120,7 +138,15 @@ namespace DCL.Shop
         public void ShowSection(ShopSection section)
         {
             foreach (SectionTab tab in SectionTabs)
+            {
                 tab.Tab.SetSelected(tab.Section == section);
+
+                if (tab.Section == ShopSection.Jollydays && jollydaysTween == null && tab.Tab.gameObject.activeSelf)
+                    StartJollydaysCycle(tab.Tab);
+            }
+
+            // Selecting a tab puts its authored colours back
+            ApplyJollydaysColor(jollydaysColor);
 
             LandsRoot.SetActive(section == ShopSection.Lands);
         }
@@ -228,8 +254,39 @@ namespace DCL.Shop
                 ShopSection.Wearables => WearablesView,
                 ShopSection.Emotes => EmotesView,
                 ShopSection.Favorites => FavoritesView,
+                ShopSection.Jollydays => JollydaysView,
                 _ => null,
             };
+
+        private void StartJollydaysCycle(ButtonWithSelectableStateView tab)
+        {
+            float hold = JollydaysCycleDuration * JOLLYDAYS_HOLD_SHARE;
+            float blend = JollydaysCycleDuration * JOLLYDAYS_BLEND_SHARE;
+
+            jollydaysTab = tab;
+            jollydaysColor = JollydaysFirstColor;
+
+            jollydaysTween = DOTween.Sequence()
+                                    .AppendInterval(hold)
+                                    .Append(DOTween.To(() => jollydaysColor, ApplyJollydaysColor, JollydaysSecondColor, blend))
+                                    .AppendInterval(hold)
+                                    .Append(DOTween.To(() => jollydaysColor, ApplyJollydaysColor, JollydaysFirstColor, blend))
+                                    .SetLoops(-1);
+        }
+
+        // The cycling colour tints the label of the tab, or its background while the tab is selected
+        private void ApplyJollydaysColor(Color color)
+        {
+            jollydaysColor = color;
+
+            if (jollydaysTab == null)
+                return;
+
+            if (jollydaysTab.Selected)
+                jollydaysTab.BackgroundImage.color = color;
+            else
+                jollydaysTab.Text.color = color;
+        }
 
         private void ResetCartBump()
         {

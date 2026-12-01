@@ -74,6 +74,28 @@ namespace DCL.Shop.Tests
             Assert.AreEqual("hat", query.Search);
         }
 
+        [Test]
+        public void NarrowTheUnifiedFeedToTheItemSetOfTheSection()
+        {
+            // Arrange
+            string[] collections = { "0xc0ffee" };
+            string[] items = { "0xbeef-1" };
+            var filters = new ShopGridFilters(ShopCategoryTree.ALL, collections, items) { SearchText = "hat" };
+
+            // Act
+            ShopCatalogQuery query = ShopQueryMapper.ToQuery(filters, 0);
+            ShopCatalogQuery unrestricted = ShopQueryMapper.ToQuery(new ShopGridFilters(ShopCategoryTree.WEARABLE), 0);
+
+            // Assert
+            Assert.IsTrue(filters.UsesUnifiedFeed);
+            Assert.AreEqual(ShopItemCategory.Any, query.Category);
+            Assert.AreSame(collections, query.ContractAddresses);
+            Assert.AreSame(items, query.ItemIds);
+            Assert.AreEqual("hat", query.Search);
+            Assert.IsNull(unrestricted.ContractAddresses);
+            Assert.IsNull(unrestricted.ItemIds);
+        }
+
         [TestCase(ShopSortOption.Newest, "newest")]
         [TestCase(ShopSortOption.Cheapest, "price-asc")]
         [TestCase(ShopSortOption.MostExpensive, "price-desc")]

@@ -365,6 +365,20 @@ Enabling it requires [`--debug`](#debug); `--mana-payments false` disables it in
 
 ---
 
+### `shop-jollydays`
+**Type:** Boolean (`true` / `false`)
+**Description:** Overrides the `alfa-shop-jollydays` feature flag: enabled, the in-game shop shows the Jollydays banner at the top of the All section and the Jollydays tab next to it; disabled, the shop has neither. On by default in the Editor.
+
+Enabling it requires [`--debug`](#debug); `--shop-jollydays false` disables it in any build.
+
+**Usage:**
+```bash
+--debug --shop-jollydays true
+--shop-jollydays false
+```
+
+---
+
 ## Performance & Caching Flags
 
 ### `disable-disk-cache`

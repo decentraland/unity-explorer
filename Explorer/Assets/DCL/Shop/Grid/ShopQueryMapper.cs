@@ -18,6 +18,8 @@ namespace DCL.Shop
                 Search = filters.IsSearching ? filters.SearchText.Trim() : null,
                 Sort = ToShopSort(filters.Sort),
                 SmartOnly = filters.Smart,
+                ContractAddresses = filters.ContractAddresses,
+                ItemIds = filters.ItemIds,
             };
 
             if (filters.UsesUnifiedFeed)

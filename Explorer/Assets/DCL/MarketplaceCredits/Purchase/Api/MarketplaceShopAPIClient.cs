@@ -226,6 +226,8 @@ namespace DCL.MarketplaceCredits.Purchase
             AppendCategory(urlBuilder, query.Category);
             AppendCsv(urlBuilder, "wearableCategory", query.WearableCategories);
             AppendCsv(urlBuilder, "rarity", query.Rarities);
+            AppendCsv(urlBuilder, "contractAddress", query.ContractAddresses);
+            AppendCsv(urlBuilder, "items", query.ItemIds);
 
             if (query.MinPriceCredits.HasValue)
                 urlBuilder.AppendParameter(new URLParameter("minPriceCredits", query.MinPriceCredits.Value.ToString()));

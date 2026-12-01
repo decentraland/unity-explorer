@@ -20,13 +20,17 @@ namespace DCL.Shop
     }
 
     /// <summary>
-    ///     The query state of one grid section; the item category is fixed per section and survives every reset.
+    ///     The query state of one grid section; the item category and the optional item set are fixed per section
+    ///     and survive every reset.
     /// </summary>
     public class ShopGridFilters
     {
         private static readonly Comparison<string> CANONICAL_RARITY_ORDER = static (a, b) => CanonicalRarityIndex(a).CompareTo(CanonicalRarityIndex(b));
 
         private readonly string fixedCategory;
+
+        public readonly IReadOnlyList<string>? ContractAddresses;
+        public readonly IReadOnlyList<string>? ItemIds;
 
         public string Category;
         public string? SubCategoryKey;
@@ -41,9 +45,14 @@ namespace DCL.Shop
 
         public bool IsSearching => !string.IsNullOrWhiteSpace(SearchText);
 
-        public ShopStatusFilter DefaultStatus => IsSearching ? ShopStatusFilter.All : ShopStatusFilter.OnSale;
+        /// <summary>
+        ///     Only the on-sale feed can be narrowed to an item set, so a section with one lists nothing else.
+        /// </summary>
+        public bool IsOnSaleOnly => ContractAddresses != null || ItemIds != null;
 
-        public ShopStatusFilter EffectiveStatus => ExplicitStatus ?? DefaultStatus;
+        public ShopStatusFilter DefaultStatus => IsSearching && !IsOnSaleOnly ? ShopStatusFilter.All : ShopStatusFilter.OnSale;
+
+        public ShopStatusFilter EffectiveStatus => IsOnSaleOnly ? ShopStatusFilter.OnSale : ExplicitStatus ?? DefaultStatus;
 
         public bool UsesUnifiedFeed => EffectiveStatus == ShopStatusFilter.OnSale;
 
@@ -51,10 +60,12 @@ namespace DCL.Shop
 
         public bool HasPriceRange => MinPriceCredits.HasValue || MaxPriceCredits.HasValue;
 
-        public ShopGridFilters(string category = ShopCategoryTree.ALL)
+        public ShopGridFilters(string category = ShopCategoryTree.ALL, IReadOnlyList<string>? contractAddresses = null, IReadOnlyList<string>? itemIds = null)
         {
             fixedCategory = category;
             Category = category;
+            ContractAddresses = contractAddresses;
+            ItemIds = itemIds;
         }
 
         public void Reset()
