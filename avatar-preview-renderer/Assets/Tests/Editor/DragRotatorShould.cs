@@ -120,6 +120,36 @@ namespace Tests
             Assert.Greater(Angle(), 0f);
         }
 
+        [Test]
+        public void ClampTheTiltToASetRange()
+        {
+            // Arrange
+            _rotator.SetPitchRange(-10f, 40f);
+
+            // Act
+            _rotator.Rotate(0f, 90f);
+            var above = _rotator.Pitch;
+            _rotator.Rotate(0f, -180f);
+
+            // Assert
+            Assert.AreEqual(40f, above, TOLERANCE);
+            Assert.AreEqual(-10f, _rotator.Pitch, TOLERANCE);
+        }
+
+        [Test]
+        public void TrackTheTiltWithoutTiltingTheSubject()
+        {
+            // Arrange
+            _rotator.TiltsSubject = false;
+
+            // Act
+            _rotator.Rotate(45f, 20f);
+
+            // Assert: the subject only turns, and the tilt is there to read.
+            Assert.AreEqual(45f, Angle(), TOLERANCE);
+            Assert.AreEqual(20f, _rotator.Pitch, TOLERANCE);
+        }
+
         private float Angle() => Quaternion.Angle(Quaternion.identity, _subject.transform.rotation);
     }
 }

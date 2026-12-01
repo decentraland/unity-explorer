@@ -35,6 +35,11 @@ namespace Preview
 
         [SerializeField] private float wearablePadding = 0.15f;
 
+        // How far the avatar views' camera orbits up and down, in degrees. Low enough below that the
+        // camera never drops under the floor the shadow and glow lie on.
+        [SerializeField] private float avatarOrbitMinPitch = -10f;
+        [SerializeField] private float avatarOrbitMaxPitch = 40f;
+
         // Remembers the view the user last switched to. In WebGL PlayerPrefs is a per-origin
         // IndexedDB store, so this is shared by every app served from the preview origin and
         // survives across sessions: only ever a fallback, never an override of what was requested.
@@ -102,6 +107,14 @@ namespace Preview
 
         private void Start()
         {
+            // A tipped standing figure reads as falling over and leaves its floor, so the avatar only
+            // turns; its tilt orbits the camera instead. In Start, after the rotator's Awake sets its
+            // serialized range. The rotator's tilt runs opposite to the orbit, which raises the camera
+            // for a positive angle.
+            avatarRotator.TiltsSubject = false;
+            avatarRotator.SetPitchRange(-avatarOrbitMaxPitch, -avatarOrbitMinPitch);
+            previewCameraController.FollowAvatarTilt(avatarRotator);
+
             previewUIPresenter.ShowAvatarClicked += OnShowAvatarClicked;
             previewUIPresenter.ShowWearableClicked += OnShowWearableClicked;
             previewUIPresenter.EmoteToggleClicked += OnEmoteToggleClicked;
@@ -232,9 +245,9 @@ namespace Preview
             ConfigureRotator(avatarRotator, config, interactive);
             ConfigureRotator(wearableRotator, config, interactive);
 
-            // The avatar stays on a turntable - tipping a standing figure just looks like falling over.
-            // A solo item is being inspected, and yaw alone cannot reach a hood's inside or a shoe's sole.
-            avatarRotator.AllowVertical = false;
+            // Only the avatar views the camera orbits tilt; elsewhere a tilt would build up unseen. A solo
+            // item is being inspected, and yaw alone cannot reach a hood's inside or a shoe's sole.
+            avatarRotator.AllowVertical = _cameraInputByMode && !config.LockBeta;
             wearableRotator.AllowVertical = !config.LockBeta;
             // A locked turntable does not turn on its own either.
             avatarRotator.EnableAutoRotate =
@@ -310,18 +323,18 @@ namespace Preview
         }
 
         // The page's camera position turns each view from where Babylon's default camera for it stands.
-        // The avatar stays upright, as it does under a drag.
+        // The avatar's tilt orbits the camera, as it does under a drag.
         private void ApplyCameraStart(PreviewConfiguration config)
         {
             previewCameraController.SetCameraStart(config);
 
-            var (avatarAlpha, _) = BabylonCamera.AnglesFrom(BabylonCamera.Resolve(config, BabylonCamera.AVATAR),
+            var (avatarAlpha, avatarBeta) = BabylonCamera.AnglesFrom(BabylonCamera.Resolve(config, BabylonCamera.AVATAR),
                 BabylonCamera.AVATAR);
             var (itemAlpha, itemBeta) = BabylonCamera.AnglesFrom(BabylonCamera.Resolve(config, BabylonCamera.ITEM),
                 BabylonCamera.ITEM);
 
             // The same signs as MoveCamera: Babylon's beta tilts the rotator's pitch the other way.
-            avatarRotator.SetStartRotation(avatarAlpha, 0f);
+            avatarRotator.SetStartRotation(avatarAlpha, -avatarBeta);
             wearableRotator.SetStartRotation(itemAlpha, -itemBeta);
         }
 
