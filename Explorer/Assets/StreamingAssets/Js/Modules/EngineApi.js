@@ -1,5 +1,5 @@
 ﻿// Responses should always correspond to the protocol definitions at
-// https://github.com/decentraland/protocol/blob/main/proto/decentraland/kernel/apis/engine_api.proto
+// https://github.com/decentraland/dcl-one/blob/main/library/protocol/proto/decentraland/kernel/apis/engine_api.proto
 
 module.exports.crdtSendToRenderer = async function(messages) {
     const data = new Uint8Array(UnityEngineApi.CrdtSendToRenderer(messages.data))

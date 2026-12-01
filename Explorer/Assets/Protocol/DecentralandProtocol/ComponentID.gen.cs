@@ -54,6 +54,13 @@ namespace DCL.ECS7
         public const int TWEEN_SEQUENCE = 1104;
         public const int AUDIO_EVENT = 1105;
         public const int REALM_INFO = 1106;
+        public const int GLTF_NODE = 1200;
+        public const int GLTF_NODE_STATE = 1201;
+        public const int UI_SCROLL_RESULT = 1202;
+        public const int UI_CANVAS = 1203;
+        public const int GLOBAL_LIGHT = 1206;
+        public const int TEXTURE_CAMERA = 1207;
+        public const int CAMERA_LAYERS = 1208;
         public const int PRIMARY_POINTER_INFO = 1209;
         public const int SKYBOX_TIME = 1210;
         public const int AVATAR_LOCOMOTION_SETTINGS = 1211;
@@ -71,5 +78,10 @@ namespace DCL.ECS7
         public const int SKYBOX = 1223;
         public const int SUN = 1224;
         public const int ENVIRONMENT_FOG = 1225;
+        public const int AVATAR_MOVEMENT_INFO = 1500;
+        public const int AVATAR_MOVEMENT = 1501;
+        public const int CAMERA_LAYER = 1503;
+        public const int UI_LAYOUT_FEEDBACK = 1504;
+        public const int EXPLORER_CONFIGURATION = 1505;
     }
 }

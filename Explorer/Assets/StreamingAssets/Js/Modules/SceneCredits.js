@@ -1,5 +1,5 @@
 // Responses should always correspond to the protocol definitions at
-// https://github.com/decentraland/protocol/blob/main/proto/decentraland/kernel/apis/scene_credits.proto
+// https://github.com/decentraland/dcl-one/blob/main/library/protocol/proto/decentraland/kernel/apis/scene_credits.proto
 
 // The protocol enum as a runtime value, shaped like the generated ts-proto enum.
 function makeEnum(entries) {
