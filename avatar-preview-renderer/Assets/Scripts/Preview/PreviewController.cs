@@ -243,7 +243,7 @@ namespace Preview
             ConfigureRotator(avatarRotator, config, interactive);
             ConfigureRotator(wearableRotator, config, interactive);
 
-            // Only the avatar views the camera orbits tilt; elsewhere a tilt would build up unseen. A solo
+            // The avatar's tilt only shows where the camera orbits it, Marketplace and Builder. A solo
             // item is being inspected, and yaw alone cannot reach a hood's inside or a shoe's sole.
             avatarRotator.AllowVertical = _cameraInputByMode && !config.LockBeta;
             wearableRotator.AllowVertical = !config.LockBeta;

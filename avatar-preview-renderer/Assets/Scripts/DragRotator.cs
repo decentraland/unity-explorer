@@ -119,6 +119,13 @@ public class DragRotator : MonoBehaviour
     {
         if (!InputEnabled) return;
 
+        // A smooth LookAtCamera already holds its target turn; drag on from the pose on screen instead.
+        if (_targetRotation.HasValue)
+        {
+            _yaw = (transform.rotation * Quaternion.Inverse(_initialRotation)).eulerAngles.y;
+            _targetRotation = null;
+        }
+
         var yawStep = AllowHorizontal ? -drag.x * degreesPerPanelHeight : 0f;
         var pitchStep = AllowVertical ? -drag.y * degreesPerPanelHeight : 0f;
 
@@ -127,13 +134,15 @@ public class DragRotator : MonoBehaviour
 
         if (deltaTime > 0f)
         {
-            _horizontalVel = Mathf.Lerp(yawStep / deltaTime, _horizontalVel, RELEASE_VELOCITY_SMOOTHING);
-            _verticalVel = Mathf.Lerp(pitchStep / deltaTime, _verticalVel, RELEASE_VELOCITY_SMOOTHING);
+            // Ticks come once a frame, but their time is whole milliseconds and the first counts from the
+            // press, so a step is never spread over less than a frame.
+            var stepTime = Mathf.Max(deltaTime, Time.deltaTime);
+            _horizontalVel = Mathf.Lerp(yawStep / stepTime, _horizontalVel, RELEASE_VELOCITY_SMOOTHING);
+            _verticalVel = Mathf.Lerp(pitchStep / stepTime, _verticalVel, RELEASE_VELOCITY_SMOOTHING);
         }
 
         _lastDragTime = Time.time;
         _draggedSinceUpdate = true;
-        _targetRotation = null;
     }
 
     /// <summary>
