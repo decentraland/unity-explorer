@@ -190,8 +190,6 @@ namespace DCL.Backpack.EmotesSection
                         }
 
                         FilterAndSortBaseEmotes(baseEmotes);
-                        if (baseEmotes.Count > 0)
-                            Publish();
                     }
 
                     var ownedRequest = LoadOwnedAsync();
@@ -256,19 +254,18 @@ namespace DCL.Backpack.EmotesSection
 
                 void Publish()
                 {
+                    if (!ownedReady) return;
+
                     if (pageNumber > 1 && !ownedTotal.HasValue)
                     {
-                        if (ownedReady)
-                            ShowCatalogError();
-
+                        ShowCatalogError();
                         return;
                     }
 
-                    bool complete = ownedReady && baseReady;
                     int ownedCount = ownedTotal ?? owned.Count;
                     int total = ownedCount + baseEmotes.Count;
                     int lastPage = Math.Max(1, (total + CURRENT_PAGE_SIZE - 1) / CURRENT_PAGE_SIZE);
-                    if (complete && !catalogFailed && pageNumber > lastPage)
+                    if (baseReady && !catalogFailed && pageNumber > lastPage)
                     {
                         pageSelectorController.Configure(total, CURRENT_PAGE_SIZE, lastPage);
                         RequestAndFillEmotes(lastPage);
@@ -276,9 +273,8 @@ namespace DCL.Backpack.EmotesSection
                     }
 
                     using var pageScope = ListPool<ITrimmedEmote>.Get(out var page);
-                    if (ownedReady)
-                        for (int i = 0; i < owned.Count && page.Count < CURRENT_PAGE_SIZE; i++)
-                            page.Add(owned[i]);
+                    for (int i = 0; i < owned.Count && page.Count < CURRENT_PAGE_SIZE; i++)
+                        page.Add(owned[i]);
 
                     int firstBase = Math.Max(0, ((pageNumber - 1) * CURRENT_PAGE_SIZE) - ownedCount);
                     for (int i = firstBase; i < baseEmotes.Count && page.Count < CURRENT_PAGE_SIZE; i++)
@@ -286,7 +282,7 @@ namespace DCL.Backpack.EmotesSection
 
                     if (page.Count == 0)
                     {
-                        if (!complete) return;
+                        if (!baseReady) return;
                         if (catalogFailed)
                         {
                             if (!bound)
@@ -310,7 +306,7 @@ namespace DCL.Backpack.EmotesSection
                         bound = true;
                     }
 
-                    if ((complete || reconfigurePageSelector) && configuredTotal != total)
+                    if ((baseReady || reconfigurePageSelector) && configuredTotal != total)
                     {
                         pageSelectorController.Configure(total, CURRENT_PAGE_SIZE, pageNumber);
                         configuredTotal = total;

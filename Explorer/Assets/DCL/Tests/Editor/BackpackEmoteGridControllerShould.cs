@@ -194,23 +194,23 @@ namespace DCL.Tests.Editor
 
         [TestCase(false)]
         [TestCase(true)]
-        public void ShowBaseCardsAndKeepTheirArtworkRequestsWhenOwnedSettlesEmpty(bool lateFailure)
+        public void ShowBaseCardsWhenTheOwnedRequestReturnsNoRows(bool ownedRequestFails)
         {
             // Arrange
             availableBaseCount = emotes.Count;
-            ownedUnavailable = lateFailure;
+            ownedUnavailable = ownedRequestFails;
             ownedGate = new UniTaskCompletionSource();
             grid.Activate();
 
-            var before = VisibleItems().OrderBy(item => item.Slot).ToArray();
-            Assert.That(before.Select(item => item.ThumbnailName.text), Is.EqualTo(emotes.Take(16).Select(emote => emote.GetName())));
-            Assert.That(section.GridView.PageSelectorView.gameObject.activeSelf, Is.True);
+            Assert.That(VisibleItems(), Is.Empty);
+            Assert.That(section.GridView.PageSelectorView.gameObject.activeSelf, Is.False);
 
             // Act
             ownedGate.TrySetResult();
 
             // Assert
-            Assert.That(VisibleItems().OrderBy(item => item.Slot), Is.EqualTo(before));
+            Assert.That(VisibleItems().OrderBy(item => item.Slot).Select(item => item.ThumbnailName.text), Is.EqualTo(emotes.Take(16).Select(emote => emote.GetName())));
+            Assert.That(section.GridView.PageSelectorView.gameObject.activeSelf, Is.True);
             Assert.That(section.CatalogRetryButton.gameObject.activeSelf, Is.False);
             _ = thumbnails.Received(16).GetAsync(Arg.Any<IThumbnailAttachment>(), Arg.Any<CancellationToken>(), Arg.Any<int>());
         }
@@ -234,7 +234,7 @@ namespace DCL.Tests.Editor
         }
 
         [Test]
-        public void ShowCachedMetadataInConfiguredOrderWhileBothProvidersArePendingAndKeepItOnPartialFailure()
+        public void KeepCachedBaseCardsWhenTheBaseRequestReturnsPartialMetadata()
         {
             // Arrange
             storage.Set(emotes[5].GetUrn(), emotes[5]);
@@ -244,10 +244,11 @@ namespace DCL.Tests.Editor
             ownedUnavailable = true;
             grid.Activate();
 
+            Assert.That(VisibleItems(), Is.Empty);
+            ownedGate.TrySetResult();
             Assert.That(VisibleItems().OrderBy(item => item.Slot).Select(item => item.ThumbnailName.text), Is.EqualTo(new[] { "Emote 3", "Emote 6" }));
 
             // Act
-            ownedGate.TrySetResult();
             availableBaseCount = 1;
             baseGate.TrySetResult();
 
@@ -257,18 +258,18 @@ namespace DCL.Tests.Editor
         }
 
         [Test]
-        public void ShowOwnedFirstAndIgnoreArtworkFromBindingsDisplacedOnTheSamePage()
+        public void ShowOwnedCardsWhileBaseMetadataIsPending()
         {
             // Arrange
             availableBaseCount = 16;
             ownedEmotes.Add(emotes[16]);
-            ownedGate = new UniTaskCompletionSource();
+            baseGate = new UniTaskCompletionSource();
             grid.Activate();
 
-            Assert.That(VisibleItems().Single(item => item.Slot == 0).ThumbnailName.text, Is.EqualTo("Emote 1"));
+            Assert.That(VisibleItems().Single().ThumbnailName.text, Is.EqualTo("Emote 17"));
 
             // Act
-            ownedGate.TrySetResult();
+            baseGate.TrySetResult();
 
             // Assert
             var after = VisibleItems().OrderBy(item => item.Slot).ToArray();
@@ -277,6 +278,28 @@ namespace DCL.Tests.Editor
             Assert.That(after[0].WearableThumbnail.sprite, Is.Null);
             secondPageArtwork.TrySetResult(sprite);
             Assert.That(after[0].WearableThumbnail.sprite, Is.SameAs(sprite));
+        }
+
+        [Test]
+        public void WaitForOwnedEmotesBeforeShowingBaseCardsAfterASortChange()
+        {
+            // Arrange
+            availableBaseCount = emotes.Count;
+            storage.Set(emotes[0].GetUrn(), emotes[0]);
+            AddOwnedEmotes(16);
+            grid.Activate();
+            ownedGate = new UniTaskCompletionSource();
+            baseGate = new UniTaskCompletionSource();
+
+            // Act
+            sort.sortNameAz.onValueChanged.Invoke(true);
+
+            // Assert
+            Assert.That(VisibleItems(), Is.Empty, "Cached base emotes must wait for the owned request.");
+            baseGate.TrySetResult();
+            Assert.That(VisibleItems(), Is.Empty, "Fetched base emotes must also wait for the owned request.");
+            ownedGate.TrySetResult();
+            Assert.That(VisibleItems().OrderBy(item => item.Slot).Select(item => item.ItemId), Is.EqualTo(ownedEmotes.Select(emote => emote.GetUrn().ToString())));
         }
 
         [Test]
