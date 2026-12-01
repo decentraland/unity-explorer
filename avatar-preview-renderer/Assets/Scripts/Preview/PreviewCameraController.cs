@@ -270,9 +270,9 @@ namespace Preview
             _offsetDepth = depth;
             _active.UserPan = offset;
 
-            ApplyPan(_avatarFraming);
-            ApplyPan(_wearableFraming);
-            ApplyPan(_builderFraming);
+            ApplyCameraPose(_avatarFraming);
+            ApplyCameraPose(_wearableFraming);
+            ApplyCameraPose(_builderFraming);
         }
 
         /// <summary>
@@ -294,7 +294,7 @@ namespace Preview
             var dragged = _active.UserPan - _startOffset + new Vector2(-normalizedDelta.x, normalizedDelta.y) * worldHeightAtSubject;
             _active.UserPan = _startOffset + Vector2.ClampMagnitude(dragged, maxPanOffset);
 
-            ApplyPan(_active);
+            ApplyCameraPose(_active);
         }
 
         private void Update()
@@ -317,8 +317,8 @@ namespace Preview
 
             _avatarFraming.OrbitPitch = pitch;
             _builderFraming.OrbitPitch = pitch;
-            ApplyPan(_avatarFraming);
-            ApplyPan(_builderFraming);
+            ApplyCameraPose(_avatarFraming);
+            ApplyCameraPose(_builderFraming);
         }
 
         // Writes only the fit - the user's zoom and pan sit on top of it, so they survive a refit.
@@ -428,7 +428,7 @@ namespace Preview
             framing.FitOffset = Vector2.ClampMagnitude(
                 new Vector2(inCameraSpace.x, inCameraSpace.y), maxPanOffset);
 
-            ApplyPan(framing);
+            ApplyCameraPose(framing);
         }
 
         private void ResetFraming(CameraFraming framing)
@@ -441,7 +441,7 @@ namespace Preview
             framing.Camera.Lens.FieldOfView = TargetFieldOfView(framing);
             framing.Camera.Lens.OrthographicSize = TargetOrthoSize(framing);
 
-            ApplyPan(framing);
+            ApplyCameraPose(framing);
         }
 
         private void ResetZoomAndPan(CameraFraming framing)
@@ -449,7 +449,7 @@ namespace Preview
             framing.Zoom = _zoomRange.Start;
             framing.UserPan = _startOffset;
 
-            ApplyPan(framing);
+            ApplyCameraPose(framing);
         }
 
         private float MarginFor(CameraFraming framing) =>
@@ -512,7 +512,10 @@ namespace Preview
         private static float TargetOrthoSize(CameraFraming framing) =>
             framing.FittedOrthoSize / (framing.Zoom * framing.Scale);
 
-        private void ApplyPan(CameraFraming framing)
+        internal static Vector3 OrbitAround(Vector3 pivot, Vector3 position, Quaternion orbit) =>
+            pivot + orbit * (position - pivot);
+
+        private void ApplyCameraPose(CameraFraming framing)
         {
             var camTransform = framing.Camera.transform;
             var offset = framing.FitOffset + framing.UserPan;
@@ -528,7 +531,7 @@ namespace Preview
                 var pivot = parent != null ? parent.InverseTransformPoint(framing.SubjectCenter) : framing.SubjectCenter;
 
                 orbit = Quaternion.AngleAxis(framing.OrbitPitch, framing.InitialLocalRotation * Vector3.right);
-                orbitedPosition = pivot + orbit * (framing.InitialLocalPosition - pivot);
+                orbitedPosition = OrbitAround(pivot, framing.InitialLocalPosition, orbit);
             }
 
             var rotation = orbit * framing.InitialLocalRotation;

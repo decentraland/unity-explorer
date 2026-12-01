@@ -108,9 +108,7 @@ namespace Preview
         private void Start()
         {
             // A tipped standing figure reads as falling over and leaves its floor, so the avatar only
-            // turns; its tilt orbits the camera instead. In Start, after the rotator's Awake sets its
-            // serialized range. The rotator's tilt runs opposite to the orbit, which raises the camera
-            // for a positive angle.
+            // turns and its tilt orbits the camera instead; the tilt's range is the orbit's, negated.
             avatarRotator.TiltsSubject = false;
             avatarRotator.SetPitchRange(-avatarOrbitMaxPitch, -avatarOrbitMinPitch);
             previewCameraController.FollowAvatarTilt(avatarRotator);
@@ -316,9 +314,9 @@ namespace Preview
         {
             var rotator = _showingWearable ? wearableRotator : avatarRotator;
 
-            // Babylon's beta lowers its camera, which reads as the subject's top tilting towards the
-            // viewer; the rotator's pitch runs the other way.
-            rotator.Rotate(alpha * Mathf.Rad2Deg, -beta * Mathf.Rad2Deg);
+            // Babylon's beta lowers its camera, as the avatar rotator's positive pitch does.
+            var pitch = _showingWearable ? -beta : beta;
+            rotator.Rotate(alpha * Mathf.Rad2Deg, pitch * Mathf.Rad2Deg);
             previewCameraController.OrbitBy(radius);
         }
 
@@ -333,8 +331,8 @@ namespace Preview
             var (itemAlpha, itemBeta) = BabylonCamera.AnglesFrom(BabylonCamera.Resolve(config, BabylonCamera.ITEM),
                 BabylonCamera.ITEM);
 
-            // The same signs as MoveCamera: Babylon's beta tilts the rotator's pitch the other way.
-            avatarRotator.SetStartRotation(avatarAlpha, -avatarBeta);
+            // The same signs as MoveCamera.
+            avatarRotator.SetStartRotation(avatarAlpha, avatarBeta);
             wearableRotator.SetStartRotation(itemAlpha, -itemBeta);
         }
 

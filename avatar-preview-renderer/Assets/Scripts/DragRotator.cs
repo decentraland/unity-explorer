@@ -35,12 +35,15 @@ public class DragRotator : MonoBehaviour
 
     // Set by a drag tick and taken by the next Update, which leaves the turn to the drag itself.
     private bool _draggedSinceUpdate;
+
     private Quaternion _initialRotation;
 
     // Rebuilt from angles each frame rather than accumulated: composing world Y and X turns works roll
     // in, and a tilt held only as a quaternion cannot be clamped.
     private float _yaw;
     private float _pitch;
+
+    // The tilt's limits: the serialized symmetric one until SetPitchRange replaces it.
     private float _minPitch;
     private float _maxPitch;
     private bool _inputEnabled = true;
