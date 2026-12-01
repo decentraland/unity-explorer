@@ -60,6 +60,7 @@ namespace Global.Dynamic
         private readonly string realmRoot;
         private readonly string catalystContentUrl;
         private readonly string upstreamCdnUrl;
+        private readonly string upstreamRegistryUrl;
         private readonly string cacheRoot;
         private readonly bool jitContentDigest;
         private readonly AbgenConversionMetrics metrics;
@@ -82,13 +83,14 @@ namespace Global.Dynamic
 
         public string BaseUrl { get; }
 
-        private AbgenSidecar(string baseUrl, string executablePath, string realmRoot, string upstreamCdnUrl, string cacheRoot, bool jitContentDigest, AbgenConversionMetrics metrics)
+        private AbgenSidecar(string baseUrl, string executablePath, string realmRoot, string upstreamCdnUrl, string upstreamRegistryUrl, string cacheRoot, bool jitContentDigest, AbgenConversionMetrics metrics)
         {
             BaseUrl = baseUrl;
             this.executablePath = executablePath;
             this.realmRoot = realmRoot;
             catalystContentUrl = realmRoot + CONTENT_PATH;
             this.upstreamCdnUrl = upstreamCdnUrl;
+            this.upstreamRegistryUrl = upstreamRegistryUrl;
             this.cacheRoot = cacheRoot;
             this.jitContentDigest = jitContentDigest;
             this.metrics = metrics;
@@ -134,6 +136,7 @@ namespace Global.Dynamic
                 exe,
                 realmRootOverride?.TrimEnd('/') ?? $"https://peer.{baseDomain}",
                 $"https://abgen-cdn.{baseDomain}",
+                $"https://asset-bundle-registry-abgen.{baseDomain}",
                 cacheRoot ?? Path.Combine(Application.persistentDataPath, realmRootOverride == null ? AbgenBundleDiskCache.SIDECAR_DIR : AbgenBundleDiskCache.SIDECAR_LSD_DIR),
                 jitContentDigest,
                 metrics);
@@ -780,6 +783,11 @@ namespace Global.Dynamic
                 Environment.SetEnvironmentVariable("ABGEN_OUT_ROOT", Path.Combine(cacheRoot, "out"));
                 Environment.SetEnvironmentVariable("ABGEN_CATALYST_URL", catalystContentUrl);
                 Environment.SetEnvironmentVariable("ABGEN_UPSTREAM_AB_CDN", upstreamCdnUrl);
+
+                // The registry that describes the upstream CDN's content. Named explicitly rather than left to the
+                // server to derive from the CDN host: the pairing is this client's decision, and the same one
+                // DecentralandUrlsSource makes for a regular session.
+                Environment.SetEnvironmentVariable("ABGEN_UPSTREAM_AB_REGISTRY", upstreamRegistryUrl);
                 Environment.SetEnvironmentVariable("ABGEN_JIT_CONTENT_DIGEST", jitContentDigest ? "1" : null);
 
                 // With no backend pinned abgen auto-tries its GPU BC7/BC5 encoder, and arming CUDA
