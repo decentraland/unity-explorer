@@ -16,7 +16,7 @@ namespace DCL.InWorldCamera.CameraReelGallery
         [field: SerializeField] internal GameObject storageFullIcon { get; private set; }
         [field: SerializeField] internal GameObject emptyState { get; private set; }
         [field: SerializeField] internal CanvasGroup storageFullToast { get; private set; }
-        [field: SerializeField] internal TMP_Text storageFullToastText { get; private set; }
+        [field: SerializeField] internal TMP_Text? storageFullToastText { get; private set; }
 
         [field: Header("Gallery")]
         [field: SerializeField] public CameraReelGalleryView CameraReelGalleryView { get; private set; }

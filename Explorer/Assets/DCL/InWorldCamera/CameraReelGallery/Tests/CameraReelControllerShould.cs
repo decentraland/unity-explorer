@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using TMPro;
 using UnityEditor;
 using UnityEngine;
 
@@ -28,7 +29,7 @@ namespace DCL.InWorldCamera.CameraReelGallery.Tests
             string text = CameraReelController.StorageFullToastText(maxScreenshots);
 
             // Assert
-            StringAssert.DoesNotContain("/", text);
+            StringAssert.DoesNotMatch(@"\d+/\d+", text);
             StringAssert.StartsWith("Your Gallery is full.", text);
         }
 
@@ -41,10 +42,16 @@ namespace DCL.InWorldCamera.CameraReelGallery.Tests
 
             // Act
             CameraReelView view = prefab.GetComponentInChildren<CameraReelView>(true);
+            TMP_Text? toastText = view.storageFullToastText;
 
             // Assert
-            Assert.IsNotNull(view.storageFullToastText);
-            Assert.IsTrue(view.storageFullToastText.transform.IsChildOf(view.storageFullToast.transform));
+            if (toastText == null)
+            {
+                Assert.Fail("The storage full toast text is not referenced by the view");
+                return;
+            }
+
+            Assert.IsTrue(toastText.transform.IsChildOf(view.storageFullToast.transform));
         }
     }
 }

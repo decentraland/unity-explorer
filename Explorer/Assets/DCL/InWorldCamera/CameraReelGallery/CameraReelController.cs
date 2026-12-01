@@ -43,7 +43,7 @@ namespace DCL.InWorldCamera.CameraReelGallery
         private readonly ICursor cursor;
         private readonly GalleryEventBus galleryEventBus;
 
-        private CancellationTokenSource showCancellationTokenSource;
+        private CancellationTokenSource showCancellationTokenSource = new ();
         private bool isSectionActivated;
 
         public RectTransform? CurrentHost => view.transform.parent as RectTransform;
@@ -103,17 +103,23 @@ namespace DCL.InWorldCamera.CameraReelGallery
         {
             view.CameraReelGalleryView.gameObject.SetActive(false);
 
-            CameraReelStorageStatus storageStatus = await cameraReelStorageService.GetUserGalleryStorageInfoAsync(web3IdentityCache.Identity.Address, ct);
+            IWeb3Identity? identity = web3IdentityCache.Identity;
+
+            if (identity == null) return;
+
+            CameraReelStorageStatus storageStatus = await cameraReelStorageService.GetUserGalleryStorageInfoAsync(identity.Address, ct);
             SetStorageStatus(storageStatus);
 
-            await CameraReelGalleryController.ShowWalletGalleryAsync(web3IdentityCache.Identity.Address, ct, storageStatus);
+            await CameraReelGalleryController.ShowWalletGalleryAsync(identity.Address, ct, storageStatus);
         }
 
         private void SetStorageStatus(CameraReelStorageStatus storageStatus)
         {
             view.storageProgressBar.SetPercentageValue(storageStatus.ScreenshotsAmount * 1.0f / storageStatus.MaxScreenshots * 100, 0 , storageStatus.MaxScreenshots);
             view.storageFullIcon.SetActive(!storageStatus.HasFreeSpace);
-            view.storageFullToastText.text = StorageFullToastText(storageStatus.MaxScreenshots);
+
+            if (view.storageFullToastText != null)
+                view.storageFullToastText.text = StorageFullToastText(storageStatus.MaxScreenshots);
 
             if (storageStatus.ScreenshotsAmount == 0)
                 view.emptyState.SetActive(true);
