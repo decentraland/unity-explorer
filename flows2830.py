@@ -1,6 +1,8 @@
 """Capture player-visible live dcl.dev entry points, stopping at browser cancellation."""
 
 import base64
+import ctypes
+from ctypes import wintypes
 import json
 import os
 from pathlib import Path
@@ -207,13 +209,16 @@ def run_tip(player):
         }, player.session)
         player.actions.append({"action": f"/goto {TIP_PARCEL[0]},{TIP_PARCEL[1]}", "result": result.get("content")})
         player.click(donate, timeout=26)
-    if not player.find(TIP_PANEL, timeout=5) and player.click(donate, timeout=2):
-        player.find(TIP_PANEL, timeout=5)
-    if not player.find(TIP_PANEL, timeout=2):
+    amount_input = TIP_PANEL + r".*/donationinputmana$"
+    amount = player.find(amount_input, timeout=8)
+    if not amount and player.click(donate, timeout=2):
+        player.snap("tip-unity-after-minimap-retry", read=False)
+        amount = player.find(amount_input, timeout=8)
+    if not amount:
         open_map_place(player)
         player.snap("tip-unity-place-info")
         player.click(r"/placesandeventspanel/.*/donations?button$", timeout=5)
-    amount = player.find(TIP_PANEL + r".*/donationinputmana$", timeout=4)
+        amount = player.find(amount_input, timeout=8)
     preset = player.find(TIP_PANEL + r".*/suggestion4$", timeout=7)
     if preset:
         player.click_row(preset)
@@ -318,6 +323,53 @@ def open_creations_buy(player):
     return False
 
 
+def point_in_player(x, y, *, click=False):
+    pid = int(os.environ["QA2830_PLAYER_PID"])
+    user32 = ctypes.windll.user32
+    user32.GetForegroundWindow.restype = wintypes.HWND
+    handles = []
+
+    @ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+    def collect(handle, _):
+        process = wintypes.DWORD()
+        user32.GetWindowThreadProcessId(handle, ctypes.byref(process))
+        if process.value == pid and user32.IsWindowVisible(handle):
+            handles.append(handle)
+        return True
+
+    user32.EnumWindows(collect, 0)
+    if len(handles) != 1 or not (0 < x < 1 and 0 < y < 1):
+        return False
+    handle = handles[0]
+    rect = wintypes.RECT()
+    if not user32.GetClientRect(handle, ctypes.byref(rect)):
+        return False
+    point = wintypes.POINT(round(rect.right * x), round(rect.bottom * y))
+    if not user32.ClientToScreen(handle, ctypes.byref(point)):
+        return False
+    user32.SetForegroundWindow(handle)
+    if user32.GetForegroundWindow() != handle or not user32.SetCursorPos(point.x, point.y):
+        return False
+    if click:
+        time.sleep(0.15)
+        user32.mouse_event(2, 0, 0, 0, 0)
+        user32.mouse_event(4, 0, 0, 0, 0)
+    return True
+
+
+def open_creations_buy_with_pointer(player):
+    # These are the first three visible card centers in the captured 768x576 Creations layout.
+    for x in (0.398, 0.488, 0.58):
+        if not point_in_player(x, 0.411):
+            return False
+        row = player.find(PASSPORT + r".*/createdwearablescontainer/.*/hoverbackground/.*/buy$", timeout=1.5)
+        if row:
+            player.snap("credits-unity-listing-buy-control", read=False)
+            center = row["center"]
+            return point_in_player(center["x"], center["y"], click=True)
+    return False
+
+
 def run_credits(player):
     player.click(PASSPORT + r".*overviewsectionbutton$", timeout=1)
     buy = PASSPORT + r".*/equippeditems?[^/]*.*/buy$"
@@ -325,7 +377,7 @@ def run_credits(player):
     if not card:
         player.click(PASSPORT + r".*creationssectionbutton$", timeout=4)
         card = player.find(PASSPORT + r".*/createdwearablescontainer/.*/buy$", timeout=9)
-    if not card and not open_creations_buy(player):
+    if not card and not open_creations_buy(player) and not open_creations_buy_with_pointer(player):
         text = player.snap("credits-unity-passport-listings")
         detail = "There are no creations to show yet" if "there are no creations to show yet" in text else "No listed wearable with an enabled Buy control appeared in Passport"
         player.outcome("credits", "blocked", detail, missing_fixture="A Passport with an eligible listed wearable and credits purchase access")

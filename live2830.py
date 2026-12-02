@@ -235,6 +235,7 @@ def main():
             arguments.append("--no-livekit-mode")
             facts["multiplayer_override"] = "Unity --no-livekit-mode QA fallback; gateway and account APIs still live"
         player = subprocess.Popen([str(executable), *arguments], cwd=executable.parent)
+        os.environ["QA2830_PLAYER_PID"] = str(player.pid)
         session = get_session(player)
         facts["original_unity_pid"] = player.pid
         assert explorer_pids(launcher) == [player.pid]
@@ -267,15 +268,23 @@ def main():
         if UNITY_LOG.is_file():
             markers = ("successfully handled deeplink", "Livekit handshake timed out",
                        "Multiplayer services are offline", "[REALM]", "ProfileFetchFailedException",
-                       "ProfileNotFoundException", "Failed to connect", "Unable to resolve host")
+                       "ProfileNotFoundException", "Failed to connect", "Unable to resolve host",
+                       "DONATIONS", "CoinGecko", "response code: 404", "response code: 503")
             counts = {marker: 0 for marker in markers}
+            donation_error_categories = set()
             with UNITY_LOG.open(encoding="utf-8", errors="replace") as log:
                 for line in log:
                     lower_line = line.lower()
                     for marker in markers:
                         if marker.lower() in lower_line:
                             counts[marker] += 1
+                    if "donation" in lower_line:
+                        donation_error_categories.update(re.findall(
+                            r"\b[A-Z][A-Za-z]+Exception\b|\b(?:HTTP|status|response code)[: /]+[45][0-9]{2}\b",
+                            line,
+                        ))
             facts["sanitized_log_marker_counts"] = counts
+            facts["donation_error_categories"] = sorted(donation_error_categories)
         (OUTPUT / "live-results.json").write_text(json.dumps(facts, indent=2), encoding="utf-8")
 
 
