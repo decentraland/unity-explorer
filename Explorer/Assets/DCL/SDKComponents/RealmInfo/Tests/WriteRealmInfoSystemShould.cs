@@ -25,9 +25,9 @@ namespace DCL.SDKComponents.RealmInfo.Tests
         private const string PUBLIC_REALM = "https://realm-provider-ea.decentraland.org/main";
 
         private Entity entity;
-        private IECSToCRDTWriter ecsToCRDTWriter;
-        private IRealmData realmData;
-        private IRoomHub roomHub;
+        private IECSToCRDTWriter ecsToCRDTWriter = null!;
+        private IRealmData realmData = null!;
+        private IRoomHub roomHub = null!;
 
         [SetUp]
         public void Setup()

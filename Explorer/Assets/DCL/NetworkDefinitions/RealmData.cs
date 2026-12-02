@@ -176,6 +176,7 @@ namespace ECS
             // Pending survives so a password validated for the upcoming realm isn't lost before Reconfigure applies it.
             WorldCommsSecret = string.Empty;
             ipfs = InvalidIpfsRealm.Instance;
+            publicBaseUrl = URLDomain.EMPTY;
             WorldManifest.Dispose();
             WorldManifest = WorldManifest.Empty;
             SkyboxFixedHour = null;
