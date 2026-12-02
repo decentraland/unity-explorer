@@ -20,6 +20,12 @@ namespace DCL.Shop
                 SmartOnly = filters.Smart,
             };
 
+            if (filters.JollydaysOnly)
+            {
+                query.ContractAddresses = ShopJollydays.COLLECTIONS;
+                query.ItemIds = ShopJollydays.ITEMS;
+            }
+
             if (filters.UsesUnifiedFeed)
             {
                 query.MinPriceCredits = filters.MinPriceCredits;

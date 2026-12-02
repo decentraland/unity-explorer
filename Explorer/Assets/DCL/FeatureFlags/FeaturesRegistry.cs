@@ -89,6 +89,7 @@ namespace DCL.FeatureFlags
                 [FeatureId.InGameShop] = appArgs.ResolveFeatureFlagArg(AppArgsFlags.IN_GAME_SHOP, featureFlags.IsEnabled(FeatureFlagsStrings.IN_GAME_SHOP) || isEditor),
                 [FeatureId.SceneItemPurchase] = appArgs.ResolveFeatureFlagArg(AppArgsFlags.SCENE_ITEM_PURCHASE, featureFlags.IsEnabled(FeatureFlagsStrings.SCENE_ITEM_PURCHASE) || isEditor),
                 [FeatureId.ManaPayments] = appArgs.ResolveFeatureFlagArg(AppArgsFlags.MANA_PAYMENTS, featureFlags.IsEnabled(FeatureFlagsStrings.MANA_PAYMENTS) || isEditor),
+                [FeatureId.ShopJollydays] = appArgs.ResolveFeatureFlagArg(AppArgsFlags.SHOP_JOLLYDAYS, featureFlags.IsEnabled(FeatureFlagsStrings.SHOP_JOLLYDAYS) || isEditor),
                 // Note: COMMUNITIES feature is not cached here because it depends on user identity
             });
 
@@ -286,5 +287,6 @@ namespace DCL.FeatureFlags
         EphemeralGuestAccount = 79,
         SceneItemPurchase = 80,
         ManaPayments = 81,
+        ShopJollydays = 82,
     }
 }

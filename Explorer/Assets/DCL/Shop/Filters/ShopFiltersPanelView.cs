@@ -132,6 +132,8 @@ namespace DCL.Shop
             StatusAllToggle.SetIsOnWithoutNotify(status == ShopStatusFilter.All);
             StatusOnSaleToggle.SetIsOnWithoutNotify(status == ShopStatusFilter.OnSale);
             StatusNotForSaleToggle.SetIsOnWithoutNotify(status == ShopStatusFilter.NotForSale);
+            StatusAllToggle.interactable = !filters.JollydaysOnly;
+            StatusNotForSaleToggle.interactable = !filters.JollydaysOnly;
 
             DealsToggle.SetIsOnWithoutNotify(filters.Deals);
             SmartToggle.SetIsOnWithoutNotify(filters.Smart);

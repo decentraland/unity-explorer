@@ -52,6 +52,28 @@ namespace DCL.MarketplaceCredits.Purchase.Tests
         }
 
         [Test]
+        public void BuildTheUnifiedFeedUrlNarrowedToCollectionsAndItems()
+        {
+            // Arrange
+            var query = new ShopCatalogQuery
+            {
+                First = 48,
+                Category = ShopItemCategory.Any,
+                Sort = ShopSort.Newest,
+                ContractAddresses = new[] { "0xc0ffee", "0xdecaf" },
+                ItemIds = new[] { "0xbeef-0", "0xbeef-2" },
+            };
+
+            // Act
+            string url = MarketplaceShopAPIClient.BuildShopItemsUrl(urlsSource, query);
+
+            // Assert
+            Assert.AreEqual(
+                $"{MARKETPLACE}/v3/catalog/unified?first=48&contractAddress=0xc0ffee,0xdecaf&items=0xbeef-0,0xbeef-2&sortBy=newest&listingType=primary&groupBy=item",
+                url);
+        }
+
+        [Test]
         public void BuildTheCatalogItemsUrlWithRepeatedListsAndNoPriceRange()
         {
             // Arrange

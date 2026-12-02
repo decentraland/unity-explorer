@@ -45,7 +45,7 @@ namespace DCL.Shop
             CharacterPreviewEventBus characterPreviewEventBus,
             IWearableStorage wearableStorage,
             SelfProfile selfProfile)
-            : base(view, previewFactory, world, true, characterPreviewEventBus)
+            : base(view, previewFactory, world, isPreviewPlatformActive: false, characterPreviewEventBus)
         {
             this.wearableStorage = wearableStorage;
             this.selfProfile = selfProfile;

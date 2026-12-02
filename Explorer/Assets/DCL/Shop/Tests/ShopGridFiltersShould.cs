@@ -65,5 +65,27 @@ namespace DCL.Shop.Tests
             Assert.AreEqual("dance", emotes.SearchText);
             Assert.AreEqual(ShopSortOption.Newest, emotes.Sort);
         }
+
+        [Test]
+        public void ListOnlyWhatIsOnSaleWhileJollydaysOnlyAndClearItOnReset()
+        {
+            // Arrange
+            var filters = new ShopGridFilters(ShopCategoryTree.WEARABLE) { SearchText = "hat", ExplicitStatus = ShopStatusFilter.All, JollydaysOnly = true };
+
+            // Act
+            ShopStatusFilter whileOn = filters.EffectiveStatus;
+            string signatureWhileOn = filters.BuildAnalyticsSignature();
+            filters.JollydaysOnly = false;
+            ShopStatusFilter whileOff = filters.EffectiveStatus;
+            string signatureWhileOff = filters.BuildAnalyticsSignature();
+            filters.JollydaysOnly = true;
+            filters.Reset();
+
+            // Assert
+            Assert.AreEqual(ShopStatusFilter.OnSale, whileOn, "neither a search nor a picked status leaves the on-sale feed");
+            Assert.AreEqual(ShopStatusFilter.All, whileOff, "the picked status is back once the filter is off");
+            Assert.AreNotEqual(signatureWhileOn, signatureWhileOff, "the Jollydays filter is part of the analytics signature");
+            Assert.IsFalse(filters.JollydaysOnly);
+        }
     }
 }

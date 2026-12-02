@@ -84,6 +84,7 @@ namespace DCL.PerformanceAndDiagnostics.Analytics.EventBased
                         { "status", ShopQueryMapper.ToAnalyticsStatus(filters.EffectiveStatus) },
                         { "smart", filters.Smart },
                         { "deals", filters.Deals },
+                        { "jollydays", filters.JollydaysOnly },
                         { "sort", ShopQueryMapper.ToAnalyticsSort(filters.Sort) },
                     }
                 },

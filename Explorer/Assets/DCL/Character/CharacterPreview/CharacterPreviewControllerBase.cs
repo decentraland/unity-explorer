@@ -128,6 +128,8 @@ namespace DCL.CharacterPreview
 
             previewController = previewFactory.Create(world, view.RawImage.rectTransform, currentRenderTexture,
                 inputEventBus, view.CharacterPreviewSettingsSo.cameraSettings, avatarPosition);
+
+            previewController.Value.SetPreviewPlatformActive(isPreviewPlatformActive);
             initialized = true;
             containerActive = true;
             OnContainerActiveChanged(true);

@@ -74,6 +74,26 @@ namespace DCL.Shop.Tests
             Assert.AreEqual("hat", query.Search);
         }
 
+        [Test]
+        public void NarrowTheUnifiedFeedToTheJollydaysItemsOfTheSectionCategory()
+        {
+            // Arrange
+            var filters = new ShopGridFilters(ShopCategoryTree.EMOTE) { SearchText = "hat", JollydaysOnly = true };
+
+            // Act
+            ShopCatalogQuery query = ShopQueryMapper.ToQuery(filters, 0);
+            ShopCatalogQuery unrestricted = ShopQueryMapper.ToQuery(new ShopGridFilters(ShopCategoryTree.EMOTE), 0);
+
+            // Assert
+            Assert.IsTrue(filters.UsesUnifiedFeed);
+            Assert.AreEqual(ShopItemCategory.Emote, query.Category);
+            Assert.AreSame(ShopJollydays.COLLECTIONS, query.ContractAddresses);
+            Assert.AreSame(ShopJollydays.ITEMS, query.ItemIds);
+            Assert.AreEqual("hat", query.Search);
+            Assert.IsNull(unrestricted.ContractAddresses);
+            Assert.IsNull(unrestricted.ItemIds);
+        }
+
         [TestCase(ShopSortOption.Newest, "newest")]
         [TestCase(ShopSortOption.Cheapest, "price-asc")]
         [TestCase(ShopSortOption.MostExpensive, "price-desc")]
