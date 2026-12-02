@@ -11,6 +11,7 @@ jobs:
     env:
       PYTHONUNBUFFERED: '1'
       AUDIT_MCP_PORT: '8123'
+      QA2830_NO_LIVEKIT: '1'
     steps:
       - uses: actions/checkout@v4
         with:

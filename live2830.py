@@ -231,6 +231,9 @@ def main():
                      "-logFile", str(UNITY_LOG), "--gateway", GATEWAY, "--position", "-98,-95",
                      "--skip-minimum-specs-screen", "--mcp-port", "8123", "--alttester"]
         facts["launch_destination"] = "Audio Hot Lab, Genesis City -98,-95"
+        if os.environ.get("QA2830_NO_LIVEKIT") == "1":
+            arguments.append("--no-livekit-mode")
+            facts["multiplayer_override"] = "Unity --no-livekit-mode QA fallback; gateway and account APIs still live"
         player = subprocess.Popen([str(executable), *arguments], cwd=executable.parent)
         session = get_session(player)
         facts["original_unity_pid"] = player.pid
