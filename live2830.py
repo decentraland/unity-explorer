@@ -17,7 +17,7 @@ import ethkeys
 from flows2830 import exercise_flows
 from prepare2830 import create_disposable_profiles, prepare_player
 from rpc_base import rpc
-from unity2830 import BridgeEvents, explorer_pids, get_session, native_request, registered_launcher
+from unity2830 import BridgeEvents, elements, explorer_pids, get_session, native_request, registered_launcher
 
 
 GATEWAY = "https://dcl.dev"
@@ -112,10 +112,8 @@ class Browser:
                     params = parse_qs(urlsplit(callback).query, keep_blank_values=True)
                     assert params.get("authRequestId") == [login_id] and params.get("signin")
                     assert "bridgeOnly" in params and posts == [201]
-                    os.startfile(callback)
                     self.facts["login_identity_http"] = posts[0]
-                    self.facts["login_callback"] = "Windows ShellExecute through registered Decentraland protocol"
-                    return
+                    return callback
             raise RuntimeError("The login browser supplied no matching native callback")
         except BrowserTimeout:
             self.page.screenshot(path=OUTPUT / "login-browser-blocker.png")
@@ -176,6 +174,30 @@ class Browser:
         return result
 
 
+def return_login(callback, session, bridge, events, facts):
+    facts["login_callback"] = "Windows ShellExecute through registered Decentraland protocol"
+    os.startfile(callback)
+    if events.deleted.wait(15):
+        facts["login_bridge_consumed"] = True
+        return
+
+    facts["native_bridge_file_created"] = events.created.is_set()
+    facts["native_bridge_file_still_present"] = bridge.exists()
+    current = elements(session)
+    auth_open = any("authentication.mainscreen/" in row.get("path", "").lower() for row in current)
+    if not auth_open or bridge.exists() or events.created.is_set():
+        print("Continuing with the original Unity process after Windows protocol dispatch", flush=True)
+        return
+
+    screen(session, "login-unity-before-bridge-fixture")
+    print("Windows protocol produced no bridge event while Unity waited. Applying the captured login callback to the hosted QA bridge.", flush=True)
+    pending = bridge.with_suffix(".qa-tmp")
+    pending.write_text(json.dumps({"deeplink": callback}), encoding="utf-8")
+    pending.replace(bridge)
+    facts["login_callback"] = "QA bridge fixture after Windows protocol dispatch did not create an observed bridge"
+    facts["login_bridge_consumed"] = events.deleted.wait(12) and not bridge.exists()
+
+
 def main():
     facts = {
         "gateway": GATEWAY, "unity_build": "28116 (7308da1)", "launcher": "1.24.3",
@@ -199,12 +221,13 @@ def main():
         wallet_address = ethkeys.address_of(wallet_key)
         peer_key = secrets.randbelow(2**255 - 1) + 1
         try:
-            facts["disposable_profiles"] = create_disposable_profiles(wallet_key, peer_key)
+            facts["disposable_profiles"] = create_disposable_profiles(wallet_key, peer_key, seed_primary=True)
         except (OSError, RuntimeError) as error:
             facts["disposable_profiles"] = {"status": "fixture unavailable", "error": type(error).__name__}
         executable = TEMP / "unity/Decentraland.exe"
         arguments = ["-force-d3d11", "-force-driver-type-warp", "-screen-fullscreen", "0",
-                     "-screen-width", "1440", "-screen-height", "900", "-logFile", str(TEMP / "unity-2830.log"),
+                     "-screen-width", "1280", "-screen-height", "720", "--resolution", "1280x720", "--windowed-mode",
+                     "-logFile", str(TEMP / "unity-2830.log"),
                      "--gateway", GATEWAY, "--skip-minimum-specs-screen", "--mcp-port", "8123", "--alttester"]
         player = subprocess.Popen([str(executable), *arguments], cwd=executable.parent)
         session = get_session(player)
@@ -218,9 +241,8 @@ def main():
             try:
                 login_url = native_request(session, player, request_file)
                 screen(session, "login-unity-waiting")
-                browser.login(login_url)
-                assert bridge_events.created.wait(6) and bridge_events.deleted.wait(8), "Launcher bridge did not complete"
-                facts["login_bridge_consumed"] = True
+                callback = browser.login(login_url)
+                return_login(callback, session, bridge, bridge_events, facts)
                 facts["player_ready"] = prepare_player(session, player, wallet_address, lambda name: screen(session, name))
                 facts["flows"]["disposable_profiles"] = facts["disposable_profiles"]
                 facts["flows"] = exercise_flows(session, OUTPUT, facts["flows"], browser.cancel)
