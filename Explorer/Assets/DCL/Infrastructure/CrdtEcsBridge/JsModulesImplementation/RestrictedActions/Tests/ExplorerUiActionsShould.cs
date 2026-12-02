@@ -3,6 +3,7 @@ using DCL.ECSComponents;
 using DCL.ExplorePanel;
 using DCL.Infrastructure.CrdtEcsBridge.JsModulesImplementation.RestrictedActions;
 using DCL.MarketplaceCredits.Purchase.UI;
+using DCL.Shop;
 using DCL.UI;
 using Decentraland.Kernel.Apis;
 using ECS.Unity.ExplorerUiEvents;
@@ -78,6 +79,32 @@ namespace CrdtEcsBridge.RestrictedActions.Tests
 
             Assert.That(await OpenAsync(ExplorerUi.EuMap, ExploreSections.Navmap), Is.EqualTo(OpenExplorerUiResult.Opened));
             _ = mvcManager.Received(1).ShowAsync(Arg.Any<ShowCommand<ExplorePanelView, ExplorePanelParameter>>(), Arg.Any<CancellationToken>());
+        }
+
+        [Test]
+        [TestCase(ExplorerUi.EuShop, ShopSection.All)]
+        [TestCase(ExplorerUi.EuShopNames, ShopSection.Names)]
+        public async Task OpenTheShopOnTheSectionTheSceneAskedFor(ExplorerUi ui, ShopSection shopSection)
+        {
+            mvcManager.IsShowing<ExplorePanelView, ExplorePanelParameter>().Returns(false);
+
+            Assert.That(await OpenAsync(ui, ExploreSections.Shop), Is.EqualTo(OpenExplorerUiResult.Opened));
+
+            _ = mvcManager.Received(1).ShowAsync(
+                Arg.Is<ShowCommand<ExplorePanelView, ExplorePanelParameter>>(command => command.InputData.Section == ExploreSections.Shop && command.InputData.ShopSection == shopSection),
+                Arg.Any<CancellationToken>());
+        }
+
+        [Test]
+        public async Task LeaveTheShopSectionUnsetForAnotherPanel()
+        {
+            mvcManager.IsShowing<ExplorePanelView, ExplorePanelParameter>().Returns(false);
+
+            await OpenAsync(ExplorerUi.EuMap, ExploreSections.Navmap);
+
+            _ = mvcManager.Received(1).ShowAsync(
+                Arg.Is<ShowCommand<ExplorePanelView, ExplorePanelParameter>>(command => command.InputData.Section == ExploreSections.Navmap && command.InputData.ShopSection == null),
+                Arg.Any<CancellationToken>());
         }
 
         [Test]

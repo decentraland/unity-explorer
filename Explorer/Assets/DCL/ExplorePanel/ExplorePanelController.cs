@@ -25,7 +25,6 @@ using DCL.VoiceChat;
 using MVC;
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -51,13 +50,13 @@ namespace DCL.ExplorePanel
 
         private ReactivePropertyExtensions.DisposableSubscription<bool>? communitiesLiveBadgeSubscription;
 
-        private Dictionary<ExploreSections, TabSelectorView> tabsBySections;
-        private Dictionary<ExploreSections, ISection> exploreSections;
-        private SectionSelectorController<ExploreSections> sectionSelectorController;
+        private readonly Dictionary<ExploreSections, TabSelectorView> tabsBySections = new ();
+        private readonly Dictionary<ExploreSections, ISection> exploreSections;
+        private SectionSelectorController<ExploreSections>? sectionSelectorController;
         private CancellationTokenSource? animationCts;
         private CancellationTokenSource? profileMenuCts;
-        private CancellationTokenSource setupExploreSectionsCts;
-        private CancellationTokenSource checkForLiveEventsCts;
+        private CancellationTokenSource? setupExploreSectionsCts;
+        private CancellationTokenSource? checkForLiveEventsCts;
         private TabSelectorView? previousSelector;
         private ExploreSections lastShownSection;
         private bool isControlClosing;
@@ -65,10 +64,12 @@ namespace DCL.ExplorePanel
         public NavmapController NavmapController { get; }
         public CameraReelController CameraReelController { get; }
         public SettingsController SettingsController { get; }
-        public CommunitiesBrowserController CommunitiesBrowserController { get; }
         public PlacesController PlacesController { get; }
         public EventsController EventsController { get; }
         public ShopController ShopController { get; }
+
+        private SectionSelectorController<ExploreSections> sectionSelector =>
+            sectionSelectorController ?? throw new InvalidOperationException("The explore panel sections are not set up yet");
 
         public override CanvasOrdering.SortingLayer Layer => CanvasOrdering.SortingLayer.Fullscreen;
 
@@ -108,13 +109,24 @@ namespace DCL.ExplorePanel
             includeInGameShop = FeaturesRegistry.Instance.IsEnabled(FeatureId.InGameShop);
             this.eventsApiService = eventsApiService;
             this.communitiesLiveTracker = communitiesLiveTracker;
-            CommunitiesBrowserController = communitiesBrowserController;
             PlacesController = placesController;
 
             NotificationsBusController.Instance.SubscribeToNotificationTypeClick(NotificationType.REWARD_ASSIGNMENT, p => OnShowSectionFromNotificationAsync(p, ExploreSections.Backpack).Forget());
 
             EventsController = eventsController;
             ShopController = shopController;
+
+            exploreSections = new Dictionary<ExploreSections, ISection>
+            {
+                { ExploreSections.Navmap, navmapController },
+                { ExploreSections.Settings, settingsController },
+                { ExploreSections.Backpack, backpackController },
+                { ExploreSections.CameraReel, cameraReelController },
+                { ExploreSections.Communities, communitiesBrowserController },
+                { ExploreSections.Places, placesController },
+                { ExploreSections.Events, eventsController },
+                { ExploreSections.Shop, shopController },
+            };
         }
 
         public override void Dispose()
@@ -133,7 +145,10 @@ namespace DCL.ExplorePanel
             ExploreSections sectionToShow = parameter.IsSectionProvided ? parameter.Section : lastShownSection;
 
             if (sectionToShow != lastShownSection)
-                sectionSelectorController.SetAnimationState(false, tabsBySections[lastShownSection]);
+                sectionSelector.SetAnimationState(false, tabsBySections[lastShownSection]);
+
+            if (sectionToShow == ExploreSections.Shop && parameter.ShopSection != null)
+                ShopController.RequestSection(parameter.ShopSection.Value);
 
             ShowSection(sectionToShow);
 
@@ -168,18 +183,6 @@ namespace DCL.ExplorePanel
 
         private async UniTaskVoid SetupExploreSectionsAsync(CancellationToken ct)
         {
-            exploreSections = new Dictionary<ExploreSections, ISection>
-            {
-                { ExploreSections.Navmap, NavmapController },
-                { ExploreSections.Settings, SettingsController },
-                { ExploreSections.Backpack, backpackController },
-                { ExploreSections.CameraReel, CameraReelController },
-                { ExploreSections.Communities, CommunitiesBrowserController },
-                { ExploreSections.Places, PlacesController },
-                { ExploreSections.Events, EventsController },
-                { ExploreSections.Shop, ShopController },
-            };
-
             includeCommunities = await CommunitiesFeatureAccess.Instance.IsUserAllowedToUseTheFeatureAsync(ct);
 
             lastShownSection = includeDiscover ? ExploreSections.Events : includeCommunities ? ExploreSections.Communities : ExploreSections.Navmap;
@@ -189,7 +192,8 @@ namespace DCL.ExplorePanel
             foreach (KeyValuePair<ExploreSections, ISection> keyValuePair in exploreSections)
                 keyValuePair.Value.Deactivate();
 
-            tabsBySections = viewInstance!.TabSelectorMappedViews.ToDictionary(map => map.Section, map => map.TabSelectorViews);
+            foreach (ExplorePanelTabSelectorMapping map in viewInstance!.TabSelectorMappedViews)
+                tabsBySections.Add(map.Section, map.TabSelectorViews);
 
             foreach ((ExploreSections section, TabSelectorView? tabSelector) in tabsBySections)
             {
@@ -241,14 +245,17 @@ namespace DCL.ExplorePanel
         protected override void OnViewShow()
         {
             isControlClosing = false;
-            sectionSelectorController.ResetAnimators();
+            sectionSelector.ResetAnimators();
 
             ExploreSections sectionToShow = inputData.IsSectionProvided ? inputData.Section : lastShownSection;
+
+            if (sectionToShow == ExploreSections.Shop && inputData.ShopSection != null)
+                ShopController.RequestSection(inputData.ShopSection.Value);
 
             foreach ((ExploreSections section, TabSelectorView? tab) in tabsBySections)
             {
                 ToggleSection(section == sectionToShow, tab, section, true);
-                sectionSelectorController.SetAnimationState(section == sectionToShow, tabsBySections[section]);
+                sectionSelector.SetAnimationState(section == sectionToShow, tabsBySections[section]);
             }
 
             if (inputData.BackpackSection != null)
@@ -292,11 +299,11 @@ namespace DCL.ExplorePanel
         private void ToggleSection(bool isOn, TabSelectorView tabSelectorView, ExploreSections shownSection, bool animate)
         {
             if (isOn && animate && shownSection != lastShownSection)
-                sectionSelectorController.SetAnimationState(false, tabsBySections[lastShownSection]);
+                sectionSelector.SetAnimationState(false, tabsBySections[lastShownSection]);
 
             animationCts.SafeCancelAndDispose();
             animationCts = new CancellationTokenSource();
-            sectionSelectorController.OnTabSelectorToggleValueChangedAsync(isOn, tabSelectorView, shownSection, animationCts.Token, animate).Forget();
+            sectionSelector.OnTabSelectorToggleValueChangedAsync(isOn, tabSelectorView, shownSection, animationCts.Token, animate).Forget();
 
             if (!isOn) return;
 
@@ -324,7 +331,7 @@ namespace DCL.ExplorePanel
 
             if (lastShownSection != ExploreSections.CameraReel)
             {
-                sectionSelectorController.SetAnimationState(false, tabsBySections[lastShownSection]);
+                sectionSelector.SetAnimationState(false, tabsBySections[lastShownSection]);
                 ShowSection(ExploreSections.CameraReel);
             }
             else
@@ -345,7 +352,7 @@ namespace DCL.ExplorePanel
         {
             if (lastShownSection != ExploreSections.Navmap)
             {
-                sectionSelectorController.SetAnimationState(false, tabsBySections[lastShownSection]);
+                sectionSelector.SetAnimationState(false, tabsBySections[lastShownSection]);
                 ShowSection(ExploreSections.Navmap);
             }
             else
@@ -356,7 +363,7 @@ namespace DCL.ExplorePanel
         {
             if (lastShownSection != ExploreSections.Settings)
             {
-                sectionSelectorController.SetAnimationState(false, tabsBySections[lastShownSection]);
+                sectionSelector.SetAnimationState(false, tabsBySections[lastShownSection]);
                 ShowSection(ExploreSections.Settings);
             }
             else
@@ -369,7 +376,7 @@ namespace DCL.ExplorePanel
 
             if (lastShownSection != ExploreSections.Communities)
             {
-                sectionSelectorController.SetAnimationState(false, tabsBySections[lastShownSection]);
+                sectionSelector.SetAnimationState(false, tabsBySections[lastShownSection]);
                 ShowSection(ExploreSections.Communities);
             }
             else
@@ -382,7 +389,7 @@ namespace DCL.ExplorePanel
 
             if (lastShownSection != ExploreSections.Places)
             {
-                sectionSelectorController.SetAnimationState(false, tabsBySections[lastShownSection]);
+                sectionSelector.SetAnimationState(false, tabsBySections[lastShownSection]);
                 ShowSection(ExploreSections.Places);
             }
             else
@@ -395,7 +402,7 @@ namespace DCL.ExplorePanel
 
             if (lastShownSection != ExploreSections.Events)
             {
-                sectionSelectorController.SetAnimationState(false, tabsBySections[lastShownSection]);
+                sectionSelector.SetAnimationState(false, tabsBySections[lastShownSection]);
                 ShowSection(ExploreSections.Events);
             }
             else
@@ -406,7 +413,7 @@ namespace DCL.ExplorePanel
         {
             if (lastShownSection != ExploreSections.Backpack)
             {
-                sectionSelectorController.SetAnimationState(false, tabsBySections[lastShownSection]);
+                sectionSelector.SetAnimationState(false, tabsBySections[lastShownSection]);
                 ShowSection(ExploreSections.Backpack);
             }
             else
@@ -510,17 +517,19 @@ namespace DCL.ExplorePanel
         public readonly ExploreSections Section;
         public readonly BackpackSections? BackpackSection;
         public readonly SettingsController.SettingsSection? SettingsSection;
+        public readonly ShopSection? ShopSection;
 
         /// <summary>
         /// Whether a specific section has to be opened when the explore panel is shown or not (using the default one).
         /// </summary>
         public readonly bool IsSectionProvided;
 
-        public ExplorePanelParameter(ExploreSections section, BackpackSections? backpackSection = null, SettingsController.SettingsSection? settingsSection = null)
+        public ExplorePanelParameter(ExploreSections section, BackpackSections? backpackSection = null, SettingsController.SettingsSection? settingsSection = null, ShopSection? shopSection = null)
         {
             Section = section;
             BackpackSection = backpackSection;
             SettingsSection = settingsSection;
+            ShopSection = shopSection;
             IsSectionProvided = true;
         }
     }

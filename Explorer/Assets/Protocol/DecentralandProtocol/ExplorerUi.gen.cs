@@ -26,11 +26,11 @@ namespace DCL.ECSComponents {
           string.Concat(
             "CjRkZWNlbnRyYWxhbmQvc2RrL2NvbXBvbmVudHMvY29tbW9uL2V4cGxvcmVy",
             "X3VpLnByb3RvEiJkZWNlbnRyYWxhbmQuc2RrLmNvbXBvbmVudHMuY29tbW9u",
-            "KpYBCgpFeHBsb3JlclVpEg8KC0VVX1NFVFRJTkdTEAASCgoGRVVfTUFQEAES",
+            "KrYBCgpFeHBsb3JlclVpEg8KC0VVX1NFVFRJTkdTEAASCgoGRVVfTUFQEAES",
             "DwoLRVVfQkFDS1BBQ0sQAhISCg5FVV9DQU1FUkFfUkVFTBADEhIKDkVVX0NP",
             "TU1VTklUSUVTEAQSDQoJRVVfUExBQ0VTEAUSDQoJRVVfRVZFTlRTEAYSFAoQ",
-            "RVVfSVRFTV9QVVJDSEFTRRAHQhSqAhFEQ0wuRUNTQ29tcG9uZW50c2IGcHJv",
-            "dG8z"));
+            "RVVfSVRFTV9QVVJDSEFTRRAHEgsKB0VVX1NIT1AQCBIRCg1FVV9TSE9QX05B",
+            "TUVTEAlCFKoCEURDTC5FQ1NDb21wb25lbnRzYgZwcm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::DCL.ECSComponents.ExplorerUi), }, null, null));
@@ -55,6 +55,14 @@ namespace DCL.ECSComponents {
     /// the item-purchase confirmation modal; see OpenExplorerUi for its parameters and result component
     /// </summary>
     [pbr::OriginalName("EU_ITEM_PURCHASE")] EuItemPurchase = 7,
+    /// <summary>
+    /// the in-game shop, on its overview
+    /// </summary>
+    [pbr::OriginalName("EU_SHOP")] EuShop = 8,
+    /// <summary>
+    /// the in-game shop, on its Names section, where a NAME is claimed
+    /// </summary>
+    [pbr::OriginalName("EU_SHOP_NAMES")] EuShopNames = 9,
   }
 
   #endregion

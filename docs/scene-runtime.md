@@ -42,6 +42,8 @@ _Example: If a content creator wants to teleport the user that is running the sc
 
 Every request must come from the current scene and within one tick of a pointer gesture. `RestrictedActionsAPIImplementation` applies those gates on the scene thread, and `ExplorerUiActions` (one per scene) opens the UI on the main thread and queues the events that `WriteExplorerUiEventsSystem` writes out.
 
+**Shop (`EU_SHOP`, `EU_SHOP_NAMES`).** Both open the explore panel on its Shop section: `EU_SHOP` on the shop's overview, `EU_SHOP_NAMES` on its Names section, where a NAME is claimed. `ExplorerUiActions` passes the shop section in `ExplorePanelParameter.ShopSection`, and `ShopController.RequestSection` makes the shop activate on it. The switch is `FeatureId.InGameShop` (the `alfa-in-game-shop` flag, overridable with the `--in-game-shop` app argument, on by default in the Editor); with it off the request is refused with `REJECTED_FEATURE_DISABLED`. Like every explore panel section, the request answers `WAS_ALREADY_OPEN` while the panel is showing.
+
 **Item purchase (`EU_ITEM_PURCHASE`).** The scene passes only an item URN in `params.item_purchase`. `SceneItemPurchaseFlow` resolves it to its primary listing and shows the credits purchase modal, so price and payment never pass through the scene.
 
 - The URN must be exactly `urn:decentraland:{matic|amoy}:collections-v2:<0x + 40 hex address>:<item id>`. Anything else, including a URN with a token id or a third-party collection, is `Failed` without a listing lookup. The address and item id go into the catalog query, so nothing else may reach it.
