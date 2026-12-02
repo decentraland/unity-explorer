@@ -190,6 +190,9 @@ namespace DCL.Navmap
                 await UniTask.NextFrame();
             }
 
+            if (!ct.IsCancellationRequested)
+                cameraController.SetZoom(to, zoomLevel);
+
             isScaling = false;
         }
     }
