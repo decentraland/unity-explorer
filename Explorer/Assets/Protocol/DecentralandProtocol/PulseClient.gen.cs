@@ -26,53 +26,65 @@ namespace Decentraland.Pulse {
           string.Concat(
             "CiVkZWNlbnRyYWxhbmQvcHVsc2UvcHVsc2VfY2xpZW50LnByb3RvEhJkZWNl",
             "bnRyYWxhbmQucHVsc2UaJWRlY2VudHJhbGFuZC9wdWxzZS9wdWxzZV9zaGFy",
-            "ZWQucHJvdG8aIWRlY2VudHJhbGFuZC9jb21tb24vb3B0aW9ucy5wcm90byKV",
+            "ZWQucHJvdG8aIWRlY2VudHJhbGFuZC9jb21tb24vb3B0aW9ucy5wcm90byKw",
             "AQoQSGFuZHNoYWtlUmVxdWVzdBISCgphdXRoX2NoYWluGAEgASgMEhcKD3By",
             "b2ZpbGVfdmVyc2lvbhgCIAEoBRJCCg1pbml0aWFsX3N0YXRlGAMgASgLMiYu",
-            "ZGVjZW50cmFsYW5kLnB1bHNlLlBsYXllckluaXRpYWxTdGF0ZUgAiAEBQhAK",
-            "Dl9pbml0aWFsX3N0YXRlIpMCChJQbGF5ZXJJbml0aWFsU3RhdGUSLgoFc3Rh",
-            "dGUYASABKAsyHy5kZWNlbnRyYWxhbmQucHVsc2UuUGxheWVyU3RhdGUSFQoI",
-            "ZW1vdGVfaWQYAiABKAlIAIgBARIeChFlbW90ZV9kdXJhdGlvbl9tcxgDIAEo",
-            "DUgBiAEBEiIKFWVtb3RlX3N0YXJ0X29mZnNldF9tcxgEIAEoDUgCiAEBEg0K",
-            "BXJlYWxtGAUgASgJEhcKCmVtb3RlX21hc2sYBiABKAVIA4gBAUILCglfZW1v",
-            "dGVfaWRCFAoSX2Vtb3RlX2R1cmF0aW9uX21zQhgKFl9lbW90ZV9zdGFydF9v",
-            "ZmZzZXRfbXNCDQoLX2Vtb3RlX21hc2siLQoaUHJvZmlsZVZlcnNpb25Bbm5v",
-            "dW5jZW1lbnQSDwoHdmVyc2lvbhgBIAEoBSJCChBQbGF5ZXJTdGF0ZUlucHV0",
-            "Ei4KBXN0YXRlGAEgASgLMh8uZGVjZW50cmFsYW5kLnB1bHNlLlBsYXllclN0",
-            "YXRlIjYKDVJlc3luY1JlcXVlc3QSEgoKc3ViamVjdF9pZBgBIAEoDRIRCglr",
-            "bm93bl9zZXEYAiABKA0imwEKCkVtb3RlU3RhcnQSEAoIZW1vdGVfaWQYASAB",
-            "KAkSGAoLZHVyYXRpb25fbXMYAiABKA1IAIgBARI1CgxwbGF5ZXJfc3RhdGUY",
-            "AyABKAsyHy5kZWNlbnRyYWxhbmQucHVsc2UuUGxheWVyU3RhdGUSEQoEbWFz",
-            "axgEIAEoBUgBiAEBQg4KDF9kdXJhdGlvbl9tc0IHCgVfbWFzayILCglFbW90",
-            "ZVN0b3AimQEKD1RlbGVwb3J0UmVxdWVzdBIUCgxwYXJjZWxfaW5kZXgYASAB",
-            "KAUSHwoKcG9zaXRpb25feBgCIAEoDUILirUYBxUAAIBBGAgSHwoKcG9zaXRp",
-            "b25feRgDIAEoDUILirUYBxUAAEhDGA0SHwoKcG9zaXRpb25fehgEIAEoDUIL",
-            "irUYBxUAAIBBGAgSDQoFcmVhbG0YBSABKAkiSAoKUGFyY2VsUmVjdBINCgVt",
-            "aW5feBgBIAEoERINCgVtaW5fehgCIAEoERINCgVtYXhfeBgDIAEoERINCgVt",
-            "YXhfehgEIAEoESJXChBTY2VuZUxpc3RlbmVyQW9pEg0KBXJlYWxtGAEgASgJ",
-            "EjQKDHBhcmNlbF9yZWN0cxgCIAMoCzIeLmRlY2VudHJhbGFuZC5wdWxzZS5Q",
-            "YXJjZWxSZWN0ImYKHVNjZW5lTGlzdGVuZXJIYW5kc2hha2VSZXF1ZXN0EhIK",
-            "CmF1dGhfY2hhaW4YASABKAwSMQoDYW9pGAIgAygLMiQuZGVjZW50cmFsYW5k",
-            "LnB1bHNlLlNjZW5lTGlzdGVuZXJBb2kiSAoTU2NlbmVMaXN0ZW5lclVwZGF0",
-            "ZRIxCgNhb2kYASADKAsyJC5kZWNlbnRyYWxhbmQucHVsc2UuU2NlbmVMaXN0",
-            "ZW5lckFvaSLXBAoNQ2xpZW50TWVzc2FnZRI5CgloYW5kc2hha2UYASABKAsy",
-            "JC5kZWNlbnRyYWxhbmQucHVsc2UuSGFuZHNoYWtlUmVxdWVzdEgAEjUKBWlu",
-            "cHV0GAIgASgLMiQuZGVjZW50cmFsYW5kLnB1bHNlLlBsYXllclN0YXRlSW5w",
-            "dXRIABIzCgZyZXN5bmMYAyABKAsyIS5kZWNlbnRyYWxhbmQucHVsc2UuUmVz",
-            "eW5jUmVxdWVzdEgAEk4KFHByb2ZpbGVfYW5ub3VuY2VtZW50GAQgASgLMi4u",
-            "ZGVjZW50cmFsYW5kLnB1bHNlLlByb2ZpbGVWZXJzaW9uQW5ub3VuY2VtZW50",
-            "SAASNQoLZW1vdGVfc3RhcnQYBSABKAsyHi5kZWNlbnRyYWxhbmQucHVsc2Uu",
-            "RW1vdGVTdGFydEgAEjMKCmVtb3RlX3N0b3AYBiABKAsyHS5kZWNlbnRyYWxh",
-            "bmQucHVsc2UuRW1vdGVTdG9wSAASNwoIdGVsZXBvcnQYByABKAsyIy5kZWNl",
-            "bnRyYWxhbmQucHVsc2UuVGVsZXBvcnRSZXF1ZXN0SAASVQoYc2NlbmVfbGlz",
-            "dGVuZXJfaGFuZHNoYWtlGAggASgLMjEuZGVjZW50cmFsYW5kLnB1bHNlLlNj",
-            "ZW5lTGlzdGVuZXJIYW5kc2hha2VSZXF1ZXN0SAASSAoVc2NlbmVfbGlzdGVu",
-            "ZXJfdXBkYXRlGAkgASgLMicuZGVjZW50cmFsYW5kLnB1bHNlLlNjZW5lTGlz",
-            "dGVuZXJVcGRhdGVIAEIJCgdtZXNzYWdlYgZwcm90bzM="));
+            "ZGVjZW50cmFsYW5kLnB1bHNlLlBsYXllckluaXRpYWxTdGF0ZUgAiAEBEhkK",
+            "EXByb3RvY29sX2ZlYXR1cmVzGAQgASgNQhAKDl9pbml0aWFsX3N0YXRlIpMC",
+            "ChJQbGF5ZXJJbml0aWFsU3RhdGUSLgoFc3RhdGUYASABKAsyHy5kZWNlbnRy",
+            "YWxhbmQucHVsc2UuUGxheWVyU3RhdGUSFQoIZW1vdGVfaWQYAiABKAlIAIgB",
+            "ARIeChFlbW90ZV9kdXJhdGlvbl9tcxgDIAEoDUgBiAEBEiIKFWVtb3RlX3N0",
+            "YXJ0X29mZnNldF9tcxgEIAEoDUgCiAEBEg0KBXJlYWxtGAUgASgJEhcKCmVt",
+            "b3RlX21hc2sYBiABKAVIA4gBAUILCglfZW1vdGVfaWRCFAoSX2Vtb3RlX2R1",
+            "cmF0aW9uX21zQhgKFl9lbW90ZV9zdGFydF9vZmZzZXRfbXNCDQoLX2Vtb3Rl",
+            "X21hc2siLQoaUHJvZmlsZVZlcnNpb25Bbm5vdW5jZW1lbnQSDwoHdmVyc2lv",
+            "bhgBIAEoBSJCChBQbGF5ZXJTdGF0ZUlucHV0Ei4KBXN0YXRlGAEgASgLMh8u",
+            "ZGVjZW50cmFsYW5kLnB1bHNlLlBsYXllclN0YXRlIjYKDVJlc3luY1JlcXVl",
+            "c3QSEgoKc3ViamVjdF9pZBgBIAEoDRIRCglrbm93bl9zZXEYAiABKA0imwEK",
+            "CkVtb3RlU3RhcnQSEAoIZW1vdGVfaWQYASABKAkSGAoLZHVyYXRpb25fbXMY",
+            "AiABKA1IAIgBARI1CgxwbGF5ZXJfc3RhdGUYAyABKAsyHy5kZWNlbnRyYWxh",
+            "bmQucHVsc2UuUGxheWVyU3RhdGUSEQoEbWFzaxgEIAEoBUgBiAEBQg4KDF9k",
+            "dXJhdGlvbl9tc0IHCgVfbWFzayILCglFbW90ZVN0b3AimQEKD1RlbGVwb3J0",
+            "UmVxdWVzdBIUCgxwYXJjZWxfaW5kZXgYASABKAUSHwoKcG9zaXRpb25feBgC",
+            "IAEoDUILirUYBxUAAIBBGAgSHwoKcG9zaXRpb25feRgDIAEoDUILirUYBxUA",
+            "AEhDGA0SHwoKcG9zaXRpb25fehgEIAEoDUILirUYBxUAAIBBGAgSDQoFcmVh",
+            "bG0YBSABKAkiSAoKUGFyY2VsUmVjdBINCgVtaW5feBgBIAEoERINCgVtaW5f",
+            "ehgCIAEoERINCgVtYXhfeBgDIAEoERINCgVtYXhfehgEIAEoESJXChBTY2Vu",
+            "ZUxpc3RlbmVyQW9pEg0KBXJlYWxtGAEgASgJEjQKDHBhcmNlbF9yZWN0cxgC",
+            "IAMoCzIeLmRlY2VudHJhbGFuZC5wdWxzZS5QYXJjZWxSZWN0IoEBCh1TY2Vu",
+            "ZUxpc3RlbmVySGFuZHNoYWtlUmVxdWVzdBISCgphdXRoX2NoYWluGAEgASgM",
+            "EjEKA2FvaRgCIAMoCzIkLmRlY2VudHJhbGFuZC5wdWxzZS5TY2VuZUxpc3Rl",
+            "bmVyQW9pEhkKEXByb3RvY29sX2ZlYXR1cmVzGAQgASgNIkgKE1NjZW5lTGlz",
+            "dGVuZXJVcGRhdGUSMQoDYW9pGAEgAygLMiQuZGVjZW50cmFsYW5kLnB1bHNl",
+            "LlNjZW5lTGlzdGVuZXJBb2kiuwYKDUNsaWVudE1lc3NhZ2USOQoJaGFuZHNo",
+            "YWtlGAEgASgLMiQuZGVjZW50cmFsYW5kLnB1bHNlLkhhbmRzaGFrZVJlcXVl",
+            "c3RIABI1CgVpbnB1dBgCIAEoCzIkLmRlY2VudHJhbGFuZC5wdWxzZS5QbGF5",
+            "ZXJTdGF0ZUlucHV0SAASMwoGcmVzeW5jGAMgASgLMiEuZGVjZW50cmFsYW5k",
+            "LnB1bHNlLlJlc3luY1JlcXVlc3RIABJOChRwcm9maWxlX2Fubm91bmNlbWVu",
+            "dBgEIAEoCzIuLmRlY2VudHJhbGFuZC5wdWxzZS5Qcm9maWxlVmVyc2lvbkFu",
+            "bm91bmNlbWVudEgAEjUKC2Vtb3RlX3N0YXJ0GAUgASgLMh4uZGVjZW50cmFs",
+            "YW5kLnB1bHNlLkVtb3RlU3RhcnRIABIzCgplbW90ZV9zdG9wGAYgASgLMh0u",
+            "ZGVjZW50cmFsYW5kLnB1bHNlLkVtb3RlU3RvcEgAEjcKCHRlbGVwb3J0GAcg",
+            "ASgLMiMuZGVjZW50cmFsYW5kLnB1bHNlLlRlbGVwb3J0UmVxdWVzdEgAElUK",
+            "GHNjZW5lX2xpc3RlbmVyX2hhbmRzaGFrZRgIIAEoCzIxLmRlY2VudHJhbGFu",
+            "ZC5wdWxzZS5TY2VuZUxpc3RlbmVySGFuZHNoYWtlUmVxdWVzdEgAEkgKFXNj",
+            "ZW5lX2xpc3RlbmVyX3VwZGF0ZRgJIAEoCzInLmRlY2VudHJhbGFuZC5wdWxz",
+            "ZS5TY2VuZUxpc3RlbmVyVXBkYXRlSAASPwoQYXBwbGljYXRpb25fam9pbhgM",
+            "IAEoCzIjLmRlY2VudHJhbGFuZC5wdWxzZS5BcHBsaWNhdGlvbkpvaW5IABJB",
+            "ChFhcHBsaWNhdGlvbl9sZWF2ZRgNIAEoCzIkLmRlY2VudHJhbGFuZC5wdWxz",
+            "ZS5BcHBsaWNhdGlvbkxlYXZlSAASPwoQYXBwbGljYXRpb25fc2VuZBgOIAEo",
+            "CzIjLmRlY2VudHJhbGFuZC5wdWxzZS5BcHBsaWNhdGlvblNlbmRIAEIJCgdt",
+            "ZXNzYWdlSgQIFBAVSgQIFRAWUgh2NF9oZWxsb1IHdjRfYXV0aCJQCg9BcHBs",
+            "aWNhdGlvbkpvaW4SEgoKcmVxdWVzdF9pZBgBIAEoDRIaChJqd3RfaGVhZGVy",
+            "X3BheWxvYWQYAiABKAkSDQoFcHJvb2YYAyABKAwiIwoQQXBwbGljYXRpb25M",
+            "ZWF2ZRIPCgdyb29tX2lkGAEgASgNInUKD0FwcGxpY2F0aW9uU2VuZBIPCgdy",
+            "b29tX2lkGAEgASgNEhQKDHJlY2lwaWVudF9pZBgCIAEoDRIPCgdwYXlsb2Fk",
+            "GAMgASgMEhIKCnVucmVsaWFibGUYBCABKAgSFgoOcm9zdGVyX3ZlcnNpb24Y",
+            "BSABKA1iBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Decentraland.Pulse.PulseSharedReflection.Descriptor, global::Decentraland.Common.OptionsReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Pulse.HandshakeRequest), global::Decentraland.Pulse.HandshakeRequest.Parser, new[]{ "AuthChain", "ProfileVersion", "InitialState" }, new[]{ "InitialState" }, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Pulse.HandshakeRequest), global::Decentraland.Pulse.HandshakeRequest.Parser, new[]{ "AuthChain", "ProfileVersion", "InitialState", "ProtocolFeatures" }, new[]{ "InitialState" }, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Pulse.PlayerInitialState), global::Decentraland.Pulse.PlayerInitialState.Parser, new[]{ "State", "EmoteId", "EmoteDurationMs", "EmoteStartOffsetMs", "Realm", "EmoteMask" }, new[]{ "EmoteId", "EmoteDurationMs", "EmoteStartOffsetMs", "EmoteMask" }, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Pulse.ProfileVersionAnnouncement), global::Decentraland.Pulse.ProfileVersionAnnouncement.Parser, new[]{ "Version" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Pulse.PlayerStateInput), global::Decentraland.Pulse.PlayerStateInput.Parser, new[]{ "State" }, null, null, null, null),
@@ -82,9 +94,12 @@ namespace Decentraland.Pulse {
             new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Pulse.TeleportRequest), global::Decentraland.Pulse.TeleportRequest.Parser, new[]{ "ParcelIndex", "PositionX", "PositionY", "PositionZ", "Realm" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Pulse.ParcelRect), global::Decentraland.Pulse.ParcelRect.Parser, new[]{ "MinX", "MinZ", "MaxX", "MaxZ" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Pulse.SceneListenerAoi), global::Decentraland.Pulse.SceneListenerAoi.Parser, new[]{ "Realm", "ParcelRects" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Pulse.SceneListenerHandshakeRequest), global::Decentraland.Pulse.SceneListenerHandshakeRequest.Parser, new[]{ "AuthChain", "Aoi" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Pulse.SceneListenerHandshakeRequest), global::Decentraland.Pulse.SceneListenerHandshakeRequest.Parser, new[]{ "AuthChain", "Aoi", "ProtocolFeatures" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Pulse.SceneListenerUpdate), global::Decentraland.Pulse.SceneListenerUpdate.Parser, new[]{ "Aoi" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Pulse.ClientMessage), global::Decentraland.Pulse.ClientMessage.Parser, new[]{ "Handshake", "Input", "Resync", "ProfileAnnouncement", "EmoteStart", "EmoteStop", "Teleport", "SceneListenerHandshake", "SceneListenerUpdate" }, new[]{ "Message" }, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Pulse.ClientMessage), global::Decentraland.Pulse.ClientMessage.Parser, new[]{ "Handshake", "Input", "Resync", "ProfileAnnouncement", "EmoteStart", "EmoteStop", "Teleport", "SceneListenerHandshake", "SceneListenerUpdate", "ApplicationJoin", "ApplicationLeave", "ApplicationSend" }, new[]{ "Message" }, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Pulse.ApplicationJoin), global::Decentraland.Pulse.ApplicationJoin.Parser, new[]{ "RequestId", "JwtHeaderPayload", "Proof" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Pulse.ApplicationLeave), global::Decentraland.Pulse.ApplicationLeave.Parser, new[]{ "RoomId" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Pulse.ApplicationSend), global::Decentraland.Pulse.ApplicationSend.Parser, new[]{ "RoomId", "RecipientId", "Payload", "Unreliable", "RosterVersion" }, null, null, null, null)
           }));
     }
     #endregion
@@ -129,6 +144,7 @@ namespace Decentraland.Pulse {
       authChain_ = other.authChain_;
       profileVersion_ = other.profileVersion_;
       initialState_ = other.initialState_ != null ? other.initialState_.Clone() : null;
+      protocolFeatures_ = other.protocolFeatures_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -174,6 +190,21 @@ namespace Decentraland.Pulse {
       }
     }
 
+    /// <summary>Field number for the "protocol_features" field.</summary>
+    public const int ProtocolFeaturesFieldNumber = 4;
+    private uint protocolFeatures_;
+    /// <summary>
+    /// Capability bitmask the client offers (absent/0 = the baseline quantized wire; the server masks off unknown bits and negotiates the intersection with its own features, so an old or new peer stays interoperable).
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint ProtocolFeatures {
+      get { return protocolFeatures_; }
+      set {
+        protocolFeatures_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -192,6 +223,7 @@ namespace Decentraland.Pulse {
       if (AuthChain != other.AuthChain) return false;
       if (ProfileVersion != other.ProfileVersion) return false;
       if (!object.Equals(InitialState, other.InitialState)) return false;
+      if (ProtocolFeatures != other.ProtocolFeatures) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -202,6 +234,7 @@ namespace Decentraland.Pulse {
       if (AuthChain.Length != 0) hash ^= AuthChain.GetHashCode();
       if (ProfileVersion != 0) hash ^= ProfileVersion.GetHashCode();
       if (initialState_ != null) hash ^= InitialState.GetHashCode();
+      if (ProtocolFeatures != 0) hash ^= ProtocolFeatures.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -232,6 +265,10 @@ namespace Decentraland.Pulse {
         output.WriteRawTag(26);
         output.WriteMessage(InitialState);
       }
+      if (ProtocolFeatures != 0) {
+        output.WriteRawTag(32);
+        output.WriteUInt32(ProtocolFeatures);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -254,6 +291,10 @@ namespace Decentraland.Pulse {
         output.WriteRawTag(26);
         output.WriteMessage(InitialState);
       }
+      if (ProtocolFeatures != 0) {
+        output.WriteRawTag(32);
+        output.WriteUInt32(ProtocolFeatures);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -272,6 +313,9 @@ namespace Decentraland.Pulse {
       }
       if (initialState_ != null) {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(InitialState);
+      }
+      if (ProtocolFeatures != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(ProtocolFeatures);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -296,6 +340,9 @@ namespace Decentraland.Pulse {
           InitialState = new global::Decentraland.Pulse.PlayerInitialState();
         }
         InitialState.MergeFrom(other.InitialState);
+      }
+      if (other.ProtocolFeatures != 0) {
+        ProtocolFeatures = other.ProtocolFeatures;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -331,6 +378,10 @@ namespace Decentraland.Pulse {
             input.ReadMessage(InitialState);
             break;
           }
+          case 32: {
+            ProtocolFeatures = input.ReadUInt32();
+            break;
+          }
         }
       }
     #endif
@@ -363,6 +414,10 @@ namespace Decentraland.Pulse {
               InitialState = new global::Decentraland.Pulse.PlayerInitialState();
             }
             input.ReadMessage(InitialState);
+            break;
+          }
+          case 32: {
+            ProtocolFeatures = input.ReadUInt32();
             break;
           }
         }
@@ -2950,6 +3005,7 @@ namespace Decentraland.Pulse {
     public SceneListenerHandshakeRequest(SceneListenerHandshakeRequest other) : this() {
       authChain_ = other.authChain_;
       aoi_ = other.aoi_.Clone();
+      protocolFeatures_ = other.protocolFeatures_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -2988,6 +3044,21 @@ namespace Decentraland.Pulse {
       get { return aoi_; }
     }
 
+    /// <summary>Field number for the "protocol_features" field.</summary>
+    public const int ProtocolFeaturesFieldNumber = 4;
+    private uint protocolFeatures_;
+    /// <summary>
+    /// Mirrors HandshakeRequest.protocol_features; a client that omits it decodes to 0 = baseline wire.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint ProtocolFeatures {
+      get { return protocolFeatures_; }
+      set {
+        protocolFeatures_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -3005,6 +3076,7 @@ namespace Decentraland.Pulse {
       }
       if (AuthChain != other.AuthChain) return false;
       if(!aoi_.Equals(other.aoi_)) return false;
+      if (ProtocolFeatures != other.ProtocolFeatures) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -3014,6 +3086,7 @@ namespace Decentraland.Pulse {
       int hash = 1;
       if (AuthChain.Length != 0) hash ^= AuthChain.GetHashCode();
       hash ^= aoi_.GetHashCode();
+      if (ProtocolFeatures != 0) hash ^= ProtocolFeatures.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -3037,6 +3110,10 @@ namespace Decentraland.Pulse {
         output.WriteBytes(AuthChain);
       }
       aoi_.WriteTo(output, _repeated_aoi_codec);
+      if (ProtocolFeatures != 0) {
+        output.WriteRawTag(32);
+        output.WriteUInt32(ProtocolFeatures);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -3052,6 +3129,10 @@ namespace Decentraland.Pulse {
         output.WriteBytes(AuthChain);
       }
       aoi_.WriteTo(ref output, _repeated_aoi_codec);
+      if (ProtocolFeatures != 0) {
+        output.WriteRawTag(32);
+        output.WriteUInt32(ProtocolFeatures);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -3066,6 +3147,9 @@ namespace Decentraland.Pulse {
         size += 1 + pb::CodedOutputStream.ComputeBytesSize(AuthChain);
       }
       size += aoi_.CalculateSize(_repeated_aoi_codec);
+      if (ProtocolFeatures != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(ProtocolFeatures);
+      }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
       }
@@ -3082,6 +3166,9 @@ namespace Decentraland.Pulse {
         AuthChain = other.AuthChain;
       }
       aoi_.Add(other.aoi_);
+      if (other.ProtocolFeatures != 0) {
+        ProtocolFeatures = other.ProtocolFeatures;
+      }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
 
@@ -3109,6 +3196,10 @@ namespace Decentraland.Pulse {
             aoi_.AddEntriesFrom(input, _repeated_aoi_codec);
             break;
           }
+          case 32: {
+            ProtocolFeatures = input.ReadUInt32();
+            break;
+          }
         }
       }
     #endif
@@ -3134,6 +3225,10 @@ namespace Decentraland.Pulse {
           }
           case 18: {
             aoi_.AddEntriesFrom(ref input, _repeated_aoi_codec);
+            break;
+          }
+          case 32: {
+            ProtocolFeatures = input.ReadUInt32();
             break;
           }
         }
@@ -3402,6 +3497,15 @@ namespace Decentraland.Pulse {
         case MessageOneofCase.SceneListenerUpdate:
           SceneListenerUpdate = other.SceneListenerUpdate.Clone();
           break;
+        case MessageOneofCase.ApplicationJoin:
+          ApplicationJoin = other.ApplicationJoin.Clone();
+          break;
+        case MessageOneofCase.ApplicationLeave:
+          ApplicationLeave = other.ApplicationLeave.Clone();
+          break;
+        case MessageOneofCase.ApplicationSend:
+          ApplicationSend = other.ApplicationSend.Clone();
+          break;
       }
 
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
@@ -3521,6 +3625,42 @@ namespace Decentraland.Pulse {
       }
     }
 
+    /// <summary>Field number for the "application_join" field.</summary>
+    public const int ApplicationJoinFieldNumber = 12;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Decentraland.Pulse.ApplicationJoin ApplicationJoin {
+      get { return messageCase_ == MessageOneofCase.ApplicationJoin ? (global::Decentraland.Pulse.ApplicationJoin) message_ : null; }
+      set {
+        message_ = value;
+        messageCase_ = value == null ? MessageOneofCase.None : MessageOneofCase.ApplicationJoin;
+      }
+    }
+
+    /// <summary>Field number for the "application_leave" field.</summary>
+    public const int ApplicationLeaveFieldNumber = 13;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Decentraland.Pulse.ApplicationLeave ApplicationLeave {
+      get { return messageCase_ == MessageOneofCase.ApplicationLeave ? (global::Decentraland.Pulse.ApplicationLeave) message_ : null; }
+      set {
+        message_ = value;
+        messageCase_ = value == null ? MessageOneofCase.None : MessageOneofCase.ApplicationLeave;
+      }
+    }
+
+    /// <summary>Field number for the "application_send" field.</summary>
+    public const int ApplicationSendFieldNumber = 14;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Decentraland.Pulse.ApplicationSend ApplicationSend {
+      get { return messageCase_ == MessageOneofCase.ApplicationSend ? (global::Decentraland.Pulse.ApplicationSend) message_ : null; }
+      set {
+        message_ = value;
+        messageCase_ = value == null ? MessageOneofCase.None : MessageOneofCase.ApplicationSend;
+      }
+    }
+
     private object message_;
     /// <summary>Enum of possible cases for the "message" oneof.</summary>
     public enum MessageOneofCase {
@@ -3534,6 +3674,9 @@ namespace Decentraland.Pulse {
       Teleport = 7,
       SceneListenerHandshake = 8,
       SceneListenerUpdate = 9,
+      ApplicationJoin = 12,
+      ApplicationLeave = 13,
+      ApplicationSend = 14,
     }
     private MessageOneofCase messageCase_ = MessageOneofCase.None;
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -3573,6 +3716,9 @@ namespace Decentraland.Pulse {
       if (!object.Equals(Teleport, other.Teleport)) return false;
       if (!object.Equals(SceneListenerHandshake, other.SceneListenerHandshake)) return false;
       if (!object.Equals(SceneListenerUpdate, other.SceneListenerUpdate)) return false;
+      if (!object.Equals(ApplicationJoin, other.ApplicationJoin)) return false;
+      if (!object.Equals(ApplicationLeave, other.ApplicationLeave)) return false;
+      if (!object.Equals(ApplicationSend, other.ApplicationSend)) return false;
       if (MessageCase != other.MessageCase) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
@@ -3590,6 +3736,9 @@ namespace Decentraland.Pulse {
       if (messageCase_ == MessageOneofCase.Teleport) hash ^= Teleport.GetHashCode();
       if (messageCase_ == MessageOneofCase.SceneListenerHandshake) hash ^= SceneListenerHandshake.GetHashCode();
       if (messageCase_ == MessageOneofCase.SceneListenerUpdate) hash ^= SceneListenerUpdate.GetHashCode();
+      if (messageCase_ == MessageOneofCase.ApplicationJoin) hash ^= ApplicationJoin.GetHashCode();
+      if (messageCase_ == MessageOneofCase.ApplicationLeave) hash ^= ApplicationLeave.GetHashCode();
+      if (messageCase_ == MessageOneofCase.ApplicationSend) hash ^= ApplicationSend.GetHashCode();
       hash ^= (int) messageCase_;
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
@@ -3645,6 +3794,18 @@ namespace Decentraland.Pulse {
         output.WriteRawTag(74);
         output.WriteMessage(SceneListenerUpdate);
       }
+      if (messageCase_ == MessageOneofCase.ApplicationJoin) {
+        output.WriteRawTag(98);
+        output.WriteMessage(ApplicationJoin);
+      }
+      if (messageCase_ == MessageOneofCase.ApplicationLeave) {
+        output.WriteRawTag(106);
+        output.WriteMessage(ApplicationLeave);
+      }
+      if (messageCase_ == MessageOneofCase.ApplicationSend) {
+        output.WriteRawTag(114);
+        output.WriteMessage(ApplicationSend);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -3691,6 +3852,18 @@ namespace Decentraland.Pulse {
         output.WriteRawTag(74);
         output.WriteMessage(SceneListenerUpdate);
       }
+      if (messageCase_ == MessageOneofCase.ApplicationJoin) {
+        output.WriteRawTag(98);
+        output.WriteMessage(ApplicationJoin);
+      }
+      if (messageCase_ == MessageOneofCase.ApplicationLeave) {
+        output.WriteRawTag(106);
+        output.WriteMessage(ApplicationLeave);
+      }
+      if (messageCase_ == MessageOneofCase.ApplicationSend) {
+        output.WriteRawTag(114);
+        output.WriteMessage(ApplicationSend);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -3727,6 +3900,15 @@ namespace Decentraland.Pulse {
       }
       if (messageCase_ == MessageOneofCase.SceneListenerUpdate) {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(SceneListenerUpdate);
+      }
+      if (messageCase_ == MessageOneofCase.ApplicationJoin) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(ApplicationJoin);
+      }
+      if (messageCase_ == MessageOneofCase.ApplicationLeave) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(ApplicationLeave);
+      }
+      if (messageCase_ == MessageOneofCase.ApplicationSend) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(ApplicationSend);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -3794,6 +3976,24 @@ namespace Decentraland.Pulse {
             SceneListenerUpdate = new global::Decentraland.Pulse.SceneListenerUpdate();
           }
           SceneListenerUpdate.MergeFrom(other.SceneListenerUpdate);
+          break;
+        case MessageOneofCase.ApplicationJoin:
+          if (ApplicationJoin == null) {
+            ApplicationJoin = new global::Decentraland.Pulse.ApplicationJoin();
+          }
+          ApplicationJoin.MergeFrom(other.ApplicationJoin);
+          break;
+        case MessageOneofCase.ApplicationLeave:
+          if (ApplicationLeave == null) {
+            ApplicationLeave = new global::Decentraland.Pulse.ApplicationLeave();
+          }
+          ApplicationLeave.MergeFrom(other.ApplicationLeave);
+          break;
+        case MessageOneofCase.ApplicationSend:
+          if (ApplicationSend == null) {
+            ApplicationSend = new global::Decentraland.Pulse.ApplicationSend();
+          }
+          ApplicationSend.MergeFrom(other.ApplicationSend);
           break;
       }
 
@@ -3897,6 +4097,33 @@ namespace Decentraland.Pulse {
             SceneListenerUpdate = subBuilder;
             break;
           }
+          case 98: {
+            global::Decentraland.Pulse.ApplicationJoin subBuilder = new global::Decentraland.Pulse.ApplicationJoin();
+            if (messageCase_ == MessageOneofCase.ApplicationJoin) {
+              subBuilder.MergeFrom(ApplicationJoin);
+            }
+            input.ReadMessage(subBuilder);
+            ApplicationJoin = subBuilder;
+            break;
+          }
+          case 106: {
+            global::Decentraland.Pulse.ApplicationLeave subBuilder = new global::Decentraland.Pulse.ApplicationLeave();
+            if (messageCase_ == MessageOneofCase.ApplicationLeave) {
+              subBuilder.MergeFrom(ApplicationLeave);
+            }
+            input.ReadMessage(subBuilder);
+            ApplicationLeave = subBuilder;
+            break;
+          }
+          case 114: {
+            global::Decentraland.Pulse.ApplicationSend subBuilder = new global::Decentraland.Pulse.ApplicationSend();
+            if (messageCase_ == MessageOneofCase.ApplicationSend) {
+              subBuilder.MergeFrom(ApplicationSend);
+            }
+            input.ReadMessage(subBuilder);
+            ApplicationSend = subBuilder;
+            break;
+          }
         }
       }
     #endif
@@ -3995,6 +4222,849 @@ namespace Decentraland.Pulse {
             }
             input.ReadMessage(subBuilder);
             SceneListenerUpdate = subBuilder;
+            break;
+          }
+          case 98: {
+            global::Decentraland.Pulse.ApplicationJoin subBuilder = new global::Decentraland.Pulse.ApplicationJoin();
+            if (messageCase_ == MessageOneofCase.ApplicationJoin) {
+              subBuilder.MergeFrom(ApplicationJoin);
+            }
+            input.ReadMessage(subBuilder);
+            ApplicationJoin = subBuilder;
+            break;
+          }
+          case 106: {
+            global::Decentraland.Pulse.ApplicationLeave subBuilder = new global::Decentraland.Pulse.ApplicationLeave();
+            if (messageCase_ == MessageOneofCase.ApplicationLeave) {
+              subBuilder.MergeFrom(ApplicationLeave);
+            }
+            input.ReadMessage(subBuilder);
+            ApplicationLeave = subBuilder;
+            break;
+          }
+          case 114: {
+            global::Decentraland.Pulse.ApplicationSend subBuilder = new global::Decentraland.Pulse.ApplicationSend();
+            if (messageCase_ == MessageOneofCase.ApplicationSend) {
+              subBuilder.MergeFrom(ApplicationSend);
+            }
+            input.ReadMessage(subBuilder);
+            ApplicationSend = subBuilder;
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class ApplicationJoin : pb::IMessage<ApplicationJoin>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<ApplicationJoin> _parser = new pb::MessageParser<ApplicationJoin>(() => new ApplicationJoin());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<ApplicationJoin> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Decentraland.Pulse.PulseClientReflection.Descriptor.MessageTypes[13]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ApplicationJoin() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ApplicationJoin(ApplicationJoin other) : this() {
+      requestId_ = other.requestId_;
+      jwtHeaderPayload_ = other.jwtHeaderPayload_;
+      proof_ = other.proof_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ApplicationJoin Clone() {
+      return new ApplicationJoin(this);
+    }
+
+    /// <summary>Field number for the "request_id" field.</summary>
+    public const int RequestIdFieldNumber = 1;
+    private uint requestId_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint RequestId {
+      get { return requestId_; }
+      set {
+        requestId_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "jwt_header_payload" field.</summary>
+    public const int JwtHeaderPayloadFieldNumber = 2;
+    private string jwtHeaderPayload_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string JwtHeaderPayload {
+      get { return jwtHeaderPayload_; }
+      set {
+        jwtHeaderPayload_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "proof" field.</summary>
+    public const int ProofFieldNumber = 3;
+    private pb::ByteString proof_ = pb::ByteString.Empty;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public pb::ByteString Proof {
+      get { return proof_; }
+      set {
+        proof_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as ApplicationJoin);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(ApplicationJoin other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (RequestId != other.RequestId) return false;
+      if (JwtHeaderPayload != other.JwtHeaderPayload) return false;
+      if (Proof != other.Proof) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (RequestId != 0) hash ^= RequestId.GetHashCode();
+      if (JwtHeaderPayload.Length != 0) hash ^= JwtHeaderPayload.GetHashCode();
+      if (Proof.Length != 0) hash ^= Proof.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (RequestId != 0) {
+        output.WriteRawTag(8);
+        output.WriteUInt32(RequestId);
+      }
+      if (JwtHeaderPayload.Length != 0) {
+        output.WriteRawTag(18);
+        output.WriteString(JwtHeaderPayload);
+      }
+      if (Proof.Length != 0) {
+        output.WriteRawTag(26);
+        output.WriteBytes(Proof);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (RequestId != 0) {
+        output.WriteRawTag(8);
+        output.WriteUInt32(RequestId);
+      }
+      if (JwtHeaderPayload.Length != 0) {
+        output.WriteRawTag(18);
+        output.WriteString(JwtHeaderPayload);
+      }
+      if (Proof.Length != 0) {
+        output.WriteRawTag(26);
+        output.WriteBytes(Proof);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (RequestId != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(RequestId);
+      }
+      if (JwtHeaderPayload.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(JwtHeaderPayload);
+      }
+      if (Proof.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeBytesSize(Proof);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(ApplicationJoin other) {
+      if (other == null) {
+        return;
+      }
+      if (other.RequestId != 0) {
+        RequestId = other.RequestId;
+      }
+      if (other.JwtHeaderPayload.Length != 0) {
+        JwtHeaderPayload = other.JwtHeaderPayload;
+      }
+      if (other.Proof.Length != 0) {
+        Proof = other.Proof;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 8: {
+            RequestId = input.ReadUInt32();
+            break;
+          }
+          case 18: {
+            JwtHeaderPayload = input.ReadString();
+            break;
+          }
+          case 26: {
+            Proof = input.ReadBytes();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 8: {
+            RequestId = input.ReadUInt32();
+            break;
+          }
+          case 18: {
+            JwtHeaderPayload = input.ReadString();
+            break;
+          }
+          case 26: {
+            Proof = input.ReadBytes();
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class ApplicationLeave : pb::IMessage<ApplicationLeave>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<ApplicationLeave> _parser = new pb::MessageParser<ApplicationLeave>(() => new ApplicationLeave());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<ApplicationLeave> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Decentraland.Pulse.PulseClientReflection.Descriptor.MessageTypes[14]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ApplicationLeave() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ApplicationLeave(ApplicationLeave other) : this() {
+      roomId_ = other.roomId_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ApplicationLeave Clone() {
+      return new ApplicationLeave(this);
+    }
+
+    /// <summary>Field number for the "room_id" field.</summary>
+    public const int RoomIdFieldNumber = 1;
+    private uint roomId_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint RoomId {
+      get { return roomId_; }
+      set {
+        roomId_ = value;
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as ApplicationLeave);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(ApplicationLeave other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (RoomId != other.RoomId) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (RoomId != 0) hash ^= RoomId.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (RoomId != 0) {
+        output.WriteRawTag(8);
+        output.WriteUInt32(RoomId);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (RoomId != 0) {
+        output.WriteRawTag(8);
+        output.WriteUInt32(RoomId);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (RoomId != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(RoomId);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(ApplicationLeave other) {
+      if (other == null) {
+        return;
+      }
+      if (other.RoomId != 0) {
+        RoomId = other.RoomId;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 8: {
+            RoomId = input.ReadUInt32();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 8: {
+            RoomId = input.ReadUInt32();
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class ApplicationSend : pb::IMessage<ApplicationSend>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<ApplicationSend> _parser = new pb::MessageParser<ApplicationSend>(() => new ApplicationSend());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<ApplicationSend> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Decentraland.Pulse.PulseClientReflection.Descriptor.MessageTypes[15]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ApplicationSend() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ApplicationSend(ApplicationSend other) : this() {
+      roomId_ = other.roomId_;
+      recipientId_ = other.recipientId_;
+      payload_ = other.payload_;
+      unreliable_ = other.unreliable_;
+      rosterVersion_ = other.rosterVersion_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ApplicationSend Clone() {
+      return new ApplicationSend(this);
+    }
+
+    /// <summary>Field number for the "room_id" field.</summary>
+    public const int RoomIdFieldNumber = 1;
+    private uint roomId_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint RoomId {
+      get { return roomId_; }
+      set {
+        roomId_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "recipient_id" field.</summary>
+    public const int RecipientIdFieldNumber = 2;
+    private uint recipientId_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint RecipientId {
+      get { return recipientId_; }
+      set {
+        recipientId_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "payload" field.</summary>
+    public const int PayloadFieldNumber = 3;
+    private pb::ByteString payload_ = pb::ByteString.Empty;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public pb::ByteString Payload {
+      get { return payload_; }
+      set {
+        payload_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "unreliable" field.</summary>
+    public const int UnreliableFieldNumber = 4;
+    private bool unreliable_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Unreliable {
+      get { return unreliable_; }
+      set {
+        unreliable_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "roster_version" field.</summary>
+    public const int RosterVersionFieldNumber = 5;
+    private uint rosterVersion_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint RosterVersion {
+      get { return rosterVersion_; }
+      set {
+        rosterVersion_ = value;
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as ApplicationSend);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(ApplicationSend other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (RoomId != other.RoomId) return false;
+      if (RecipientId != other.RecipientId) return false;
+      if (Payload != other.Payload) return false;
+      if (Unreliable != other.Unreliable) return false;
+      if (RosterVersion != other.RosterVersion) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (RoomId != 0) hash ^= RoomId.GetHashCode();
+      if (RecipientId != 0) hash ^= RecipientId.GetHashCode();
+      if (Payload.Length != 0) hash ^= Payload.GetHashCode();
+      if (Unreliable != false) hash ^= Unreliable.GetHashCode();
+      if (RosterVersion != 0) hash ^= RosterVersion.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (RoomId != 0) {
+        output.WriteRawTag(8);
+        output.WriteUInt32(RoomId);
+      }
+      if (RecipientId != 0) {
+        output.WriteRawTag(16);
+        output.WriteUInt32(RecipientId);
+      }
+      if (Payload.Length != 0) {
+        output.WriteRawTag(26);
+        output.WriteBytes(Payload);
+      }
+      if (Unreliable != false) {
+        output.WriteRawTag(32);
+        output.WriteBool(Unreliable);
+      }
+      if (RosterVersion != 0) {
+        output.WriteRawTag(40);
+        output.WriteUInt32(RosterVersion);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (RoomId != 0) {
+        output.WriteRawTag(8);
+        output.WriteUInt32(RoomId);
+      }
+      if (RecipientId != 0) {
+        output.WriteRawTag(16);
+        output.WriteUInt32(RecipientId);
+      }
+      if (Payload.Length != 0) {
+        output.WriteRawTag(26);
+        output.WriteBytes(Payload);
+      }
+      if (Unreliable != false) {
+        output.WriteRawTag(32);
+        output.WriteBool(Unreliable);
+      }
+      if (RosterVersion != 0) {
+        output.WriteRawTag(40);
+        output.WriteUInt32(RosterVersion);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (RoomId != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(RoomId);
+      }
+      if (RecipientId != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(RecipientId);
+      }
+      if (Payload.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeBytesSize(Payload);
+      }
+      if (Unreliable != false) {
+        size += 1 + 1;
+      }
+      if (RosterVersion != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(RosterVersion);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(ApplicationSend other) {
+      if (other == null) {
+        return;
+      }
+      if (other.RoomId != 0) {
+        RoomId = other.RoomId;
+      }
+      if (other.RecipientId != 0) {
+        RecipientId = other.RecipientId;
+      }
+      if (other.Payload.Length != 0) {
+        Payload = other.Payload;
+      }
+      if (other.Unreliable != false) {
+        Unreliable = other.Unreliable;
+      }
+      if (other.RosterVersion != 0) {
+        RosterVersion = other.RosterVersion;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 8: {
+            RoomId = input.ReadUInt32();
+            break;
+          }
+          case 16: {
+            RecipientId = input.ReadUInt32();
+            break;
+          }
+          case 26: {
+            Payload = input.ReadBytes();
+            break;
+          }
+          case 32: {
+            Unreliable = input.ReadBool();
+            break;
+          }
+          case 40: {
+            RosterVersion = input.ReadUInt32();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 8: {
+            RoomId = input.ReadUInt32();
+            break;
+          }
+          case 16: {
+            RecipientId = input.ReadUInt32();
+            break;
+          }
+          case 26: {
+            Payload = input.ReadBytes();
+            break;
+          }
+          case 32: {
+            Unreliable = input.ReadBool();
+            break;
+          }
+          case 40: {
+            RosterVersion = input.ReadUInt32();
             break;
           }
         }

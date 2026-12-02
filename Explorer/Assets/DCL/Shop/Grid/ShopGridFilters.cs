@@ -36,6 +36,7 @@ namespace DCL.Shop
         public ShopStatusFilter? ExplicitStatus;
         public bool Smart;
         public bool Deals;
+        public bool JollydaysOnly;
         public ShopSortOption Sort = ShopSortOption.Newest;
         public string SearchText = string.Empty;
 
@@ -43,7 +44,7 @@ namespace DCL.Shop
 
         public ShopStatusFilter DefaultStatus => IsSearching ? ShopStatusFilter.All : ShopStatusFilter.OnSale;
 
-        public ShopStatusFilter EffectiveStatus => ExplicitStatus ?? DefaultStatus;
+        public ShopStatusFilter EffectiveStatus => JollydaysOnly ? ShopStatusFilter.OnSale : ExplicitStatus ?? DefaultStatus;
 
         public bool UsesUnifiedFeed => EffectiveStatus == ShopStatusFilter.OnSale;
 
@@ -67,6 +68,7 @@ namespace DCL.Shop
             ExplicitStatus = null;
             Smart = false;
             Deals = false;
+            JollydaysOnly = false;
             Sort = ShopSortOption.Newest;
             SearchText = string.Empty;
         }
@@ -115,7 +117,7 @@ namespace DCL.Shop
                 sb.Append(rarity).Append(',');
 
             sb.Append('|').Append(MinPriceCredits).Append('|').Append(MaxPriceCredits).Append('|')
-              .Append(EffectiveStatus).Append('|').Append(Smart).Append('|').Append(Deals).Append('|').Append(Sort);
+              .Append(EffectiveStatus).Append('|').Append(Smart).Append('|').Append(Deals).Append('|').Append(JollydaysOnly).Append('|').Append(Sort);
 
             return sb.ToString();
         }

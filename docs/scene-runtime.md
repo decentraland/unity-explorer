@@ -27,7 +27,7 @@ Then the Scene can call `require` to load [modules](#modules).
 _(aka Kernel API)_
 
 The modules are the exchange of data between the Explorer and the SDK7, to provide the functionality for the SDK7.
-Those modules are defined in the [protocol](https://github.com/decentraland/protocol/tree/main/proto/decentraland/kernel/apis).
+Those modules are defined in the [protocol](https://github.com/decentraland/dcl-one/tree/main/library/protocol/proto/decentraland/kernel/apis).
 
 To load a module, the JavaScript code calls `require(moduleName)`.
 
@@ -358,7 +358,7 @@ sdkComponentsRegistry
 ```
 
 Each registered component provides:
-- A `ComponentID` integer mapping the CRDT component ID from the [protocol](https://github.com/decentraland/protocol)
+- A `ComponentID` integer mapping the CRDT component ID from the [protocol](https://github.com/decentraland/dcl-one/tree/main/library/protocol)
 - A serializer (Protobuf for most, custom for `SDKTransform`)
 - A pool with `onGet`/`onRelease` callbacks for zero-allocation reuse
 - A component type classification (`.AsProtobufComponent()` for scene-authored, `.AsProtobufResult()` for engine-authored responses)

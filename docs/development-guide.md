@@ -537,7 +537,7 @@ For guidance on detached flows, cancellation, `SuppressToResultAsync`, and the e
 
 To update the protocol to the last version of the protocol, open a terminal like CMD and navigate to your working copy of the repository, there you will see a folder named 'scripts'; execute the following commands:
 
-unity-explorer uses the `@next` package, which is published from the protocol [main branch](https://github.com/decentraland/protocol):
+unity-explorer uses the `@next` package, which is published from `library/protocol` on the [main branch of dcl-one](https://github.com/decentraland/dcl-one/tree/main/library/protocol):
 ```bash
 cd scripts
 npm install @dcl/protocol@next

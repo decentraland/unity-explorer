@@ -27,25 +27,28 @@ regenerate-protocol:
 	@echo "Protocol generation complete."
 
 
-## Upgrade @dcl/protocol to experimental
+## Upgrade @dcl/protocol to next (published from dcl-one's main, library/protocol)
 ## and regenerate the C# protobuf bindings
 upgrade-protocol:
-	@echo "Updating @dcl/protocol to experimental..."
-	cd $(SCRIPTS_DIR) && npm install @dcl/protocol@experimental
+	@echo "Updating @dcl/protocol to next..."
+	cd $(SCRIPTS_DIR) && npm install @dcl/protocol@next
 
 	@echo "Running protocol generation after upgrade..."
 	cd $(SCRIPTS_DIR) && npm run build-protocol
 
 	@echo "Protocol upgraded and regenerated."
 
-## Install @dcl/protocol from a GitHub PR tarball URL
-## Usage:
-## make protocol-url URL="https://example.com/dcl-protocol.tgz"
+## Install @dcl/protocol from a dcl-one PR preview and regenerate the C# protobuf bindings.
+## URL is any npm package spec. A dcl-one PR publishes its build as @dcl-regenesislabs/protocol
+## and the PR's CI status comment gives the spec, an npm alias that keeps the @dcl/protocol name:
+## make upgrade-protocol-by-url URL="@dcl/protocol@npm:@dcl-regenesislabs/protocol@<version>"
+## A tarball URL works as well:
+## make upgrade-protocol-by-url URL="https://example.com/dcl-protocol.tgz"
 upgrade-protocol-by-url:
 ifndef URL
-	$(error URL is not set. Usage: make protocol-url URL=\"https://...tgz\")
+	$(error URL is not set. Usage: make upgrade-protocol-by-url URL="@dcl/protocol@npm:@dcl-regenesislabs/protocol@<version>")
 endif
-	@echo "Installing @dcl/protocol from URL:"
+	@echo "Installing @dcl/protocol from:"
 	@echo "$(URL)"
 	cd $(SCRIPTS_DIR) && npm install "$(URL)"
 

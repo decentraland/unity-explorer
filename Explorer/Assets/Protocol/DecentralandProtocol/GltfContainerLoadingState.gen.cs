@@ -27,14 +27,16 @@ namespace DCL.ECSComponents {
             "Cj5kZWNlbnRyYWxhbmQvc2RrL2NvbXBvbmVudHMvZ2x0Zl9jb250YWluZXJf",
             "bG9hZGluZ19zdGF0ZS5wcm90bxIbZGVjZW50cmFsYW5kLnNkay5jb21wb25l",
             "bnRzGjZkZWNlbnRyYWxhbmQvc2RrL2NvbXBvbmVudHMvY29tbW9uL2xvYWRp",
-            "bmdfc3RhdGUucHJvdG8iZgobUEJHbHRmQ29udGFpbmVyTG9hZGluZ1N0YXRl",
-            "EkcKDWN1cnJlbnRfc3RhdGUYASABKA4yMC5kZWNlbnRyYWxhbmQuc2RrLmNv",
-            "bXBvbmVudHMuY29tbW9uLkxvYWRpbmdTdGF0ZUIUqgIRRENMLkVDU0NvbXBv",
-            "bmVudHNiBnByb3RvMw=="));
+            "bmdfc3RhdGUucHJvdG8i0wEKG1BCR2x0ZkNvbnRhaW5lckxvYWRpbmdTdGF0",
+            "ZRJHCg1jdXJyZW50X3N0YXRlGAEgASgOMjAuZGVjZW50cmFsYW5kLnNkay5j",
+            "b21wb25lbnRzLmNvbW1vbi5Mb2FkaW5nU3RhdGUSEgoKbm9kZV9wYXRocxgC",
+            "IAMoCRISCgptZXNoX25hbWVzGAMgAygJEhYKDm1hdGVyaWFsX25hbWVzGAQg",
+            "AygJEhIKCnNraW5fbmFtZXMYBSADKAkSFwoPYW5pbWF0aW9uX25hbWVzGAYg",
+            "AygJQhSqAhFEQ0wuRUNTQ29tcG9uZW50c2IGcHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::DCL.ECSComponents.LoadingStateReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::DCL.ECSComponents.PBGltfContainerLoadingState), global::DCL.ECSComponents.PBGltfContainerLoadingState.Parser, new[]{ "CurrentState" }, null, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::DCL.ECSComponents.PBGltfContainerLoadingState), global::DCL.ECSComponents.PBGltfContainerLoadingState.Parser, new[]{ "CurrentState", "NodePaths", "MeshNames", "MaterialNames", "SkinNames", "AnimationNames" }, null, null, null, null)
           }));
     }
     #endregion
@@ -81,6 +83,11 @@ namespace DCL.ECSComponents {
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public PBGltfContainerLoadingState(PBGltfContainerLoadingState other) : this() {
       currentState_ = other.currentState_;
+      nodePaths_ = other.nodePaths_.Clone();
+      meshNames_ = other.meshNames_.Clone();
+      materialNames_ = other.materialNames_.Clone();
+      skinNames_ = other.skinNames_.Clone();
+      animationNames_ = other.animationNames_.Clone();
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -102,6 +109,79 @@ namespace DCL.ECSComponents {
       }
     }
 
+    /// <summary>Field number for the "node_paths" field.</summary>
+    public const int NodePathsFieldNumber = 2;
+    private static readonly pb::FieldCodec<string> _repeated_nodePaths_codec
+        = pb::FieldCodec.ForString(18);
+    private readonly pbc::RepeatedField<string> nodePaths_ = new pbc::RepeatedField<string>();
+    /// <summary>
+    /// all node paths in the gltf, which can be used with a GltfNode to inspect and modify the gltf contents
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public pbc::RepeatedField<string> NodePaths {
+      get { return nodePaths_; }
+    }
+
+    /// <summary>Field number for the "mesh_names" field.</summary>
+    public const int MeshNamesFieldNumber = 3;
+    private static readonly pb::FieldCodec<string> _repeated_meshNames_codec
+        = pb::FieldCodec.ForString(26);
+    private readonly pbc::RepeatedField<string> meshNames_ = new pbc::RepeatedField<string>();
+    /// <summary>
+    /// all meshes in the gltf. unnamed meshes will be auto-assigned a name of the form `MeshX` or `MeshX/PrimitiveY`
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public pbc::RepeatedField<string> MeshNames {
+      get { return meshNames_; }
+    }
+
+    /// <summary>Field number for the "material_names" field.</summary>
+    public const int MaterialNamesFieldNumber = 4;
+    private static readonly pb::FieldCodec<string> _repeated_materialNames_codec
+        = pb::FieldCodec.ForString(34);
+    private readonly pbc::RepeatedField<string> materialNames_ = new pbc::RepeatedField<string>();
+    /// <summary>
+    /// where X is the mesh index and Y is the primitive index (and there is more than 1 primitive). note this may 
+    /// conflict with manually named meshes - to avoid any issues make sure all your meshes are explicitly named.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public pbc::RepeatedField<string> MaterialNames {
+      get { return materialNames_; }
+    }
+
+    /// <summary>Field number for the "skin_names" field.</summary>
+    public const int SkinNamesFieldNumber = 5;
+    private static readonly pb::FieldCodec<string> _repeated_skinNames_codec
+        = pb::FieldCodec.ForString(42);
+    private readonly pbc::RepeatedField<string> skinNames_ = new pbc::RepeatedField<string>();
+    /// <summary>
+    /// X is the material index. note this may conflict with manually named materials - to avoid any issues make
+    /// sure all your materials are explicitly named.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public pbc::RepeatedField<string> SkinNames {
+      get { return skinNames_; }
+    }
+
+    /// <summary>Field number for the "animation_names" field.</summary>
+    public const int AnimationNamesFieldNumber = 6;
+    private static readonly pb::FieldCodec<string> _repeated_animationNames_codec
+        = pb::FieldCodec.ForString(50);
+    private readonly pbc::RepeatedField<string> animationNames_ = new pbc::RepeatedField<string>();
+    /// <summary>
+    /// X is the skin index. note this may conflict with manually named skins - to avoid any issues make sure all 
+    /// your skins are explicitly named.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public pbc::RepeatedField<string> AnimationNames {
+      get { return animationNames_; }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -118,6 +198,11 @@ namespace DCL.ECSComponents {
         return true;
       }
       if (CurrentState != other.CurrentState) return false;
+      if(!nodePaths_.Equals(other.nodePaths_)) return false;
+      if(!meshNames_.Equals(other.meshNames_)) return false;
+      if(!materialNames_.Equals(other.materialNames_)) return false;
+      if(!skinNames_.Equals(other.skinNames_)) return false;
+      if(!animationNames_.Equals(other.animationNames_)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -126,6 +211,11 @@ namespace DCL.ECSComponents {
     public override int GetHashCode() {
       int hash = 1;
       if (CurrentState != global::DCL.ECSComponents.LoadingState.Unknown) hash ^= CurrentState.GetHashCode();
+      hash ^= nodePaths_.GetHashCode();
+      hash ^= meshNames_.GetHashCode();
+      hash ^= materialNames_.GetHashCode();
+      hash ^= skinNames_.GetHashCode();
+      hash ^= animationNames_.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -148,6 +238,11 @@ namespace DCL.ECSComponents {
         output.WriteRawTag(8);
         output.WriteEnum((int) CurrentState);
       }
+      nodePaths_.WriteTo(output, _repeated_nodePaths_codec);
+      meshNames_.WriteTo(output, _repeated_meshNames_codec);
+      materialNames_.WriteTo(output, _repeated_materialNames_codec);
+      skinNames_.WriteTo(output, _repeated_skinNames_codec);
+      animationNames_.WriteTo(output, _repeated_animationNames_codec);
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -162,6 +257,11 @@ namespace DCL.ECSComponents {
         output.WriteRawTag(8);
         output.WriteEnum((int) CurrentState);
       }
+      nodePaths_.WriteTo(ref output, _repeated_nodePaths_codec);
+      meshNames_.WriteTo(ref output, _repeated_meshNames_codec);
+      materialNames_.WriteTo(ref output, _repeated_materialNames_codec);
+      skinNames_.WriteTo(ref output, _repeated_skinNames_codec);
+      animationNames_.WriteTo(ref output, _repeated_animationNames_codec);
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -175,6 +275,11 @@ namespace DCL.ECSComponents {
       if (CurrentState != global::DCL.ECSComponents.LoadingState.Unknown) {
         size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) CurrentState);
       }
+      size += nodePaths_.CalculateSize(_repeated_nodePaths_codec);
+      size += meshNames_.CalculateSize(_repeated_meshNames_codec);
+      size += materialNames_.CalculateSize(_repeated_materialNames_codec);
+      size += skinNames_.CalculateSize(_repeated_skinNames_codec);
+      size += animationNames_.CalculateSize(_repeated_animationNames_codec);
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
       }
@@ -190,6 +295,11 @@ namespace DCL.ECSComponents {
       if (other.CurrentState != global::DCL.ECSComponents.LoadingState.Unknown) {
         CurrentState = other.CurrentState;
       }
+      nodePaths_.Add(other.nodePaths_);
+      meshNames_.Add(other.meshNames_);
+      materialNames_.Add(other.materialNames_);
+      skinNames_.Add(other.skinNames_);
+      animationNames_.Add(other.animationNames_);
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
 
@@ -213,6 +323,26 @@ namespace DCL.ECSComponents {
             CurrentState = (global::DCL.ECSComponents.LoadingState) input.ReadEnum();
             break;
           }
+          case 18: {
+            nodePaths_.AddEntriesFrom(input, _repeated_nodePaths_codec);
+            break;
+          }
+          case 26: {
+            meshNames_.AddEntriesFrom(input, _repeated_meshNames_codec);
+            break;
+          }
+          case 34: {
+            materialNames_.AddEntriesFrom(input, _repeated_materialNames_codec);
+            break;
+          }
+          case 42: {
+            skinNames_.AddEntriesFrom(input, _repeated_skinNames_codec);
+            break;
+          }
+          case 50: {
+            animationNames_.AddEntriesFrom(input, _repeated_animationNames_codec);
+            break;
+          }
         }
       }
     #endif
@@ -234,6 +364,26 @@ namespace DCL.ECSComponents {
             break;
           case 8: {
             CurrentState = (global::DCL.ECSComponents.LoadingState) input.ReadEnum();
+            break;
+          }
+          case 18: {
+            nodePaths_.AddEntriesFrom(ref input, _repeated_nodePaths_codec);
+            break;
+          }
+          case 26: {
+            meshNames_.AddEntriesFrom(ref input, _repeated_meshNames_codec);
+            break;
+          }
+          case 34: {
+            materialNames_.AddEntriesFrom(ref input, _repeated_materialNames_codec);
+            break;
+          }
+          case 42: {
+            skinNames_.AddEntriesFrom(ref input, _repeated_skinNames_codec);
+            break;
+          }
+          case 50: {
+            animationNames_.AddEntriesFrom(ref input, _repeated_animationNames_codec);
             break;
           }
         }

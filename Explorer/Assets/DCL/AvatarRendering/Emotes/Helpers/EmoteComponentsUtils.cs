@@ -45,7 +45,16 @@ namespace DCL.AvatarRendering.Emotes
             return LEGACY_TO_ON_CHAIN_EMOTE_URN_MAP.GetValueOrDefault(emoteId, emoteUrn);
         }
 
-        public static GetEmotesByPointersIntention CreateGetEmotesByPointersIntention(BodyShape bodyShape, IReadOnlyCollection<URN> emotes)
+        public static URN GetEmoteItemUrn(URN emoteUrn) =>
+            ConvertLegacyEmoteUrnToOnChain(emoteUrn).Shorten();
+
+        public static GetEmotesByPointersIntention CreateGetEmotesByPointersIntention(BodyShape bodyShape, IReadOnlyCollection<URN> emotes) =>
+            new (GetEmotePointers(emotes), bodyShape);
+
+        public static GetEmotesByPointersIntention CreateGetEmoteMetadataByPointersIntention(IReadOnlyCollection<URN> emotes) =>
+            new (GetEmotePointers(emotes), default, metadataOnly: true);
+
+        private static List<URN> GetEmotePointers(IReadOnlyCollection<URN> emotes)
         {
             List<URN> pointers = POINTERS_POOL.Get();
 
@@ -55,7 +64,7 @@ namespace DCL.AvatarRendering.Emotes
                     pointers.Add(ConvertLegacyEmoteUrnToOnChain(emote));
             }
 
-            return new GetEmotesByPointersIntention(pointers, bodyShape);
+            return pointers;
         }
     }
 }

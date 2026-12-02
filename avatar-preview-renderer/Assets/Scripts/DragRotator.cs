@@ -1,16 +1,22 @@
 using UnityEngine;
 
 /// <summary>
-/// Handles autorotation and inertia-based user rotation.
+/// Turns the subject under a drag, lets a flick coast on after release, and auto-rotates when idle.
 /// </summary>
 public class DragRotator : MonoBehaviour
 {
+    // How much of a drag's speed carries into the coast each tick; the rest is the tick's own speed.
+    // Smooths over a last tick that caught only the end of the gesture.
+    private const float RELEASE_VELOCITY_SMOOTHING = 0.5f;
+
     [SerializeField] private Camera mainCamera;
 
+    // Degrees turned by a drag across the whole panel height; a drag follows the pointer at this rate.
     [Header("Drag Settings")] [SerializeField]
-    private float dragSpeed = 1f;
+    private float degreesPerPanelHeight = 180f;
 
-    [SerializeField] private float inertiaDamp = 0.95f;
+    // Seconds for a flick's speed to fall to about a third; a flick coasts on for its speed times this.
+    [SerializeField] private float coastSeconds = 0.15f;
 
     // Well short of a right angle: the fit measures a YAW-invariant radius, so a spin presents the
     // silhouette it zoomed for but a steep tilt overflows the view.
@@ -22,15 +28,24 @@ public class DragRotator : MonoBehaviour
     [SerializeField] private float autoRotateDelay = 2f;
     [SerializeField] private float returnSpeed = 2f;
 
+    // Degrees per second, kept from the drag for the coast after it.
     private float _horizontalVel;
     private float _verticalVel;
     private float _lastDragTime;
+
+    // Set by a drag tick and taken by the next Update, which leaves the turn to the drag itself.
+    private bool _draggedSinceUpdate;
+
     private Quaternion _initialRotation;
 
     // Rebuilt from angles each frame rather than accumulated: composing world Y and X turns works roll
     // in, and a tilt held only as a quaternion cannot be clamped.
     private float _yaw;
     private float _pitch;
+
+    // The tilt's limits: the serialized symmetric one until SetPitchRange replaces it.
+    private float _minPitch;
+    private float _maxPitch;
     private bool _inputEnabled = true;
 
     // Where a reset returns to: the page's starting camera, as a turn and a tilt.
@@ -40,6 +55,17 @@ public class DragRotator : MonoBehaviour
     public bool AllowHorizontal { get; set; } = true;
     public bool AllowVertical { get; set; } = true;
     public bool EnableAutoRotate { get; set; } = true;
+
+    /// <summary>
+    /// False keeps the subject upright: the tilt is still tracked, clamped and levelled, and read from
+    /// <see cref="Pitch"/>, but only the turn reaches the transform.
+    /// </summary>
+    public bool TiltsSubject { get; set; } = true;
+
+    /// <summary>
+    /// The current tilt in degrees; positive shows more of the subject's underside.
+    /// </summary>
+    public float Pitch => _pitch;
 
     /// <summary>
     /// False ignores drags altogether and drops the inertia of one under way, for a static camera.
@@ -58,8 +84,6 @@ public class DragRotator : MonoBehaviour
         }
     }
 
-    public float DragSpeed { get => dragSpeed; set => dragSpeed = value; }
-
     /// <summary>
     /// Idle turntable speed in degrees per second.
     /// </summary>
@@ -70,15 +94,55 @@ public class DragRotator : MonoBehaviour
     private void Awake()
     {
         _initialRotation = transform.rotation;
+        _minPitch = -maxPitch;
+        _maxPitch = maxPitch;
     }
 
+    /// <summary>
+    /// Replaces the serialized symmetric tilt limit, and brings the current and starting tilts inside it.
+    /// </summary>
+    public void SetPitchRange(float min, float max)
+    {
+        _minPitch = min;
+        _maxPitch = max;
+        _pitch = ClampPitch(_pitch);
+        _startPitch = ClampPitch(_startPitch);
+    }
+
+    private float ClampPitch(float pitch) => Mathf.Clamp(pitch, _minPitch, _maxPitch);
+
+    /// <summary>
+    /// Turns the subject by a drag tick, given in panel heights over <paramref name="deltaTime"/>
+    /// seconds, and keeps its speed for the coast once the drag stops.
+    /// </summary>
     public void OnDrag(Vector2 drag, float deltaTime)
     {
         if (!InputEnabled) return;
 
-        if (AllowHorizontal) _horizontalVel += -drag.x * dragSpeed * deltaTime;
-        if (AllowVertical) _verticalVel += -drag.y * dragSpeed * deltaTime;
+        // A smooth LookAtCamera already holds its target turn; drag on from the pose on screen instead.
+        if (_targetRotation.HasValue)
+        {
+            _yaw = (transform.rotation * Quaternion.Inverse(_initialRotation)).eulerAngles.y;
+            _targetRotation = null;
+        }
+
+        var yawStep = AllowHorizontal ? -drag.x * degreesPerPanelHeight : 0f;
+        var pitchStep = AllowVertical ? -drag.y * degreesPerPanelHeight : 0f;
+
+        _yaw += yawStep;
+        _pitch = ClampPitch(_pitch + pitchStep);
+
+        if (deltaTime > 0f)
+        {
+            // Ticks come once a frame, but their time is whole milliseconds and the first counts from the
+            // press, so a step is never spread over less than a frame.
+            var stepTime = Mathf.Max(deltaTime, Time.deltaTime);
+            _horizontalVel = Mathf.Lerp(yawStep / stepTime, _horizontalVel, RELEASE_VELOCITY_SMOOTHING);
+            _verticalVel = Mathf.Lerp(pitchStep / stepTime, _verticalVel, RELEASE_VELOCITY_SMOOTHING);
+        }
+
         _lastDragTime = Time.time;
+        _draggedSinceUpdate = true;
     }
 
     /// <summary>
@@ -88,7 +152,7 @@ public class DragRotator : MonoBehaviour
     public void Rotate(float yawDegrees, float pitchDegrees)
     {
         if (AllowHorizontal) _yaw += yawDegrees;
-        if (AllowVertical) _pitch = Mathf.Clamp(_pitch + pitchDegrees, -maxPitch, maxPitch);
+        if (AllowVertical) _pitch = ClampPitch(_pitch + pitchDegrees);
         _lastDragTime = Time.time;
         _targetRotation = null;
 
@@ -111,25 +175,14 @@ public class DragRotator : MonoBehaviour
             return;
         }
 
-        // Framerate-independent dampening
-        _horizontalVel *= Mathf.Pow(inertiaDamp, dt);
-        _verticalVel *= Mathf.Pow(inertiaDamp, dt);
-
-        // Velocity rotation; a lock set mid-flick drops the inertia, so unlocking later does not resume it
-        if (AllowHorizontal) _yaw += _horizontalVel;
-        else _horizontalVel = 0f;
-
-        if (AllowVertical)
+        // A frame with a drag tick has already turned by it; the coast only runs once the drag stops.
+        if (_draggedSinceUpdate)
         {
-            var tilted = _pitch + _verticalVel;
-            _pitch = Mathf.Clamp(tilted, -maxPitch, maxPitch);
-
-            // Drop inertia at the stop, or a flick keeps "arriving" after the subject has visibly stopped.
-            if (!Mathf.Approximately(_pitch, tilted)) _verticalVel = 0f;
+            _draggedSinceUpdate = false;
         }
         else
         {
-            _verticalVel = 0f;
+            Coast(dt);
         }
 
         // Auto rotation
@@ -149,9 +202,33 @@ public class DragRotator : MonoBehaviour
         ApplyRotation();
     }
 
+    private void Coast(float dt)
+    {
+        var decay = Mathf.Exp(-dt / coastSeconds);
+        _horizontalVel *= decay;
+        _verticalVel *= decay;
+
+        // A lock set mid-flick drops the coast, so unlocking later does not resume it
+        if (AllowHorizontal) _yaw += _horizontalVel * dt;
+        else _horizontalVel = 0f;
+
+        if (AllowVertical)
+        {
+            var tilted = _pitch + _verticalVel * dt;
+            _pitch = ClampPitch(tilted);
+
+            // Drop the coast at the stop, or a flick keeps "arriving" after the subject has visibly stopped.
+            if (!Mathf.Approximately(_pitch, tilted)) _verticalVel = 0f;
+        }
+        else
+        {
+            _verticalVel = 0f;
+        }
+    }
+
     // Pitch OUTSIDE yaw, or the tilt goes about the subject's own axis and reads as roll once side-on.
     private void ApplyRotation() =>
-        transform.rotation = Quaternion.AngleAxis(_pitch, Vector3.right)
+        transform.rotation = Quaternion.AngleAxis(TiltsSubject ? _pitch : 0f, Vector3.right)
                              * Quaternion.AngleAxis(_yaw, Vector3.up)
                              * _initialRotation;
 
@@ -187,7 +264,7 @@ public class DragRotator : MonoBehaviour
     public void SetStartRotation(float yawDegrees, float pitchDegrees)
     {
         _startYaw = yawDegrees;
-        _startPitch = Mathf.Clamp(pitchDegrees, -maxPitch, maxPitch);
+        _startPitch = ClampPitch(pitchDegrees);
 
         ResetRotation();
     }

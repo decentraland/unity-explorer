@@ -25,7 +25,7 @@ namespace Decentraland.Kernel.Comms.Rfc4 {
       byte[] descriptorData = global::System.Convert.FromBase64String(
           string.Concat(
             "CipkZWNlbnRyYWxhbmQva2VybmVsL2NvbW1zL3JmYzQvY29tbXMucHJvdG8S",
-            "HmRlY2VudHJhbGFuZC5rZXJuZWwuY29tbXMucmZjNCLmBwoGUGFja2V0EjwK",
+            "HmRlY2VudHJhbGFuZC5rZXJuZWwuY29tbXMucmZjNCK/CAoGUGFja2V0EjwK",
             "CHBvc2l0aW9uGAEgASgLMiguZGVjZW50cmFsYW5kLmtlcm5lbC5jb21tcy5y",
             "ZmM0LlBvc2l0aW9uSAASUQoPcHJvZmlsZV92ZXJzaW9uGAIgASgLMjYuZGVj",
             "ZW50cmFsYW5kLmtlcm5lbC5jb21tcy5yZmM0LkFubm91bmNlUHJvZmlsZVZl",
@@ -47,61 +47,85 @@ namespace Decentraland.Kernel.Comms.Rfc4 {
             "aXRpb25IABI8CghyZWFjdGlvbhgOIAEoCzIoLmRlY2VudHJhbGFuZC5rZXJu",
             "ZWwuY29tbXMucmZjNC5SZWFjdGlvbkgAEkUKDWNoYXRfcmVhY3Rpb24YDyAB",
             "KAsyLC5kZWNlbnRyYWxhbmQua2VybmVsLmNvbW1zLnJmYzQuQ2hhdFJlYWN0",
-            "aW9uSAASGAoQcHJvdG9jb2xfdmVyc2lvbhgLIAEoDUIJCgdtZXNzYWdlIqUB",
-            "CghQb3NpdGlvbhINCgVpbmRleBgBIAEoDRISCgpwb3NpdGlvbl94GAMgASgC",
-            "EhIKCnBvc2l0aW9uX3kYBCABKAISEgoKcG9zaXRpb25fehgFIAEoAhISCgpy",
-            "b3RhdGlvbl94GAYgASgCEhIKCnJvdGF0aW9uX3kYByABKAISEgoKcm90YXRp",
-            "b25fehgIIAEoAhISCgpyb3RhdGlvbl93GAkgASgCIusFCghNb3ZlbWVudBIR",
-            "Cgl0aW1lc3RhbXAYASABKAISEgoKcG9zaXRpb25feBgCIAEoAhISCgpwb3Np",
-            "dGlvbl95GAMgASgCEhIKCnBvc2l0aW9uX3oYBCABKAISEgoKdmVsb2NpdHlf",
-            "eBgFIAEoAhISCgp2ZWxvY2l0eV95GAYgASgCEhIKCnZlbG9jaXR5X3oYByAB",
-            "KAISHAoUbW92ZW1lbnRfYmxlbmRfdmFsdWUYCCABKAISGQoRc2xpZGVfYmxl",
-            "bmRfdmFsdWUYCSABKAISEwoLaXNfZ3JvdW5kZWQYCiABKAgSEgoKaXNfanVt",
-            "cGluZxgLIAEoCBISCgpqdW1wX2NvdW50GBggASgFEhQKDGlzX2xvbmdfanVt",
-            "cBgMIAEoCBIUCgxpc19sb25nX2ZhbGwYDSABKAgSEgoKaXNfZmFsbGluZxgO",
-            "IAEoCBISCgppc19zdHVubmVkGA8gASgIEkgKC2dsaWRlX3N0YXRlGBcgASgO",
-            "MjMuZGVjZW50cmFsYW5kLmtlcm5lbC5jb21tcy5yZmM0Lk1vdmVtZW50Lkds",
-            "aWRlU3RhdGUSEgoKcm90YXRpb25feRgQIAEoAhISCgppc19pbnN0YW50GBEg",
-            "ASgIEhIKCmlzX2Vtb3RpbmcYEiABKAgSGwoTaGVhZF9pa195YXdfZW5hYmxl",
-            "ZBgTIAEoCBIdChVoZWFkX2lrX3BpdGNoX2VuYWJsZWQYFCABKAgSEAoIaGVh",
-            "ZF95YXcYFSABKAISEgoKaGVhZF9waXRjaBgWIAEoAhISCgpwb2ludF9hdF94",
-            "GBkgASgCEhIKCnBvaW50X2F0X3kYGiABKAISEgoKcG9pbnRfYXRfehgbIAEo",
-            "AhIWCg5pc19wb2ludGluZ19hdBgcIAEoCCJOCgpHbGlkZVN0YXRlEg8KC1BS",
-            "T1BfQ0xPU0VEEAASEAoMT1BFTklOR19QUk9QEAESCwoHR0xJRElORxACEhAK",
-            "DENMT1NJTkdfUFJPUBADInEKEk1vdmVtZW50Q29tcHJlc3NlZBIVCg10ZW1w",
-            "b3JhbF9kYXRhGAEgASgFEhUKDW1vdmVtZW50X2RhdGEYAiABKAMSFgoOaGVh",
-            "ZF9zeW5jX2RhdGEYAyABKAUSFQoNcG9pbnRfYXRfZGF0YRgEIAEoBSL5AQoL",
-            "UGxheWVyRW1vdGUSFgoOaW5jcmVtZW50YWxfaWQYASABKA0SCwoDdXJuGAIg",
-            "ASgJEhEKCXRpbWVzdGFtcBgDIAEoAhIYCgtpc19zdG9wcGluZxgEIAEoCEgA",
-            "iAEBEhEKBG1hc2sYCyABKA1IAYgBAUIOCgxfaXNfc3RvcHBpbmdCBwoFX21h",
-            "c2tKBAgFEAtSDGlzX3JlcGVhdGluZ1IOaW50ZXJhY3Rpb25faWRSFHNvY2lh",
-            "bF9lbW90ZV9vdXRjb21lUgtpc19yZWFjdGluZ1IWc29jaWFsX2Vtb3RlX2lu",
-            "aXRpYXRvclINdGFyZ2V0X2F2YXRhciI1CgpTY2VuZUVtb3RlEhcKD3NjZW5l",
-            "X2VudGl0eV9pZBgBIAEoCRIOCgZzb3VyY2UYAiABKAkiMQoWQW5ub3VuY2VQ",
-            "cm9maWxlVmVyc2lvbhIXCg9wcm9maWxlX3ZlcnNpb24YASABKA0iOgoOUHJv",
-            "ZmlsZVJlcXVlc3QSDwoHYWRkcmVzcxgEIAEoCRIXCg9wcm9maWxlX3ZlcnNp",
-            "b24YAyABKA0iPwoPUHJvZmlsZVJlc3BvbnNlEhoKEnNlcmlhbGl6ZWRfcHJv",
-            "ZmlsZRgBIAEoCRIQCghiYXNlX3VybBgCIAEoCSJaCgRDaGF0Eg8KB21lc3Nh",
-            "Z2UYASABKAkSEQoJdGltZXN0YW1wGAIgASgBEhsKDmZvcndhcmRlZF9mcm9t",
-            "GAMgASgJSACIAQFCEQoPX2ZvcndhcmRlZF9mcm9tIicKBVNjZW5lEhAKCHNj",
-            "ZW5lX2lkGAEgASgJEgwKBGRhdGEYAiABKAwiiwEKBVZvaWNlEhcKD2VuY29k",
-            "ZWRfc2FtcGxlcxgBIAEoDBINCgVpbmRleBgCIAEoDRI/CgVjb2RlYxgDIAEo",
-            "DjIwLmRlY2VudHJhbGFuZC5rZXJuZWwuY29tbXMucmZjNC5Wb2ljZS5Wb2lj",
-            "ZUNvZGVjIhkKClZvaWNlQ29kZWMSCwoHVkNfT1BVUxAAIoUBCg5Mb29rQXRQ",
-            "b3NpdGlvbhIRCgl0aW1lc3RhbXAYASABKAISEgoKcG9zaXRpb25feBgCIAEo",
-            "AhISCgpwb3NpdGlvbl95GAMgASgCEhIKCnBvc2l0aW9uX3oYBCABKAISJAoc",
-            "dGFyZ2V0X2F2YXRhcl93YWxsZXRfYWRkcmVzcxgFIAEoCSJBCghSZWFjdGlv",
-            "bhITCgtlbW9qaV9pbmRleBgBIAEoBRIRCgl0aW1lc3RhbXAYAiABKAISDQoF",
-            "Y291bnQYAyABKAUiSAoMQ2hhdFJlYWN0aW9uEhMKC2Vtb2ppX2luZGV4GAEg",
-            "ASgFEhIKCm1lc3NhZ2VfaWQYAiABKAkSDwoHYWRkcmVzcxgDIAEoCWIGcHJv",
-            "dG8z"));
+            "aW9uSAASVwoWc2NlbmVfZHJpdmVuX2FuaW1hdGlvbhiRTiABKAsyNC5kZWNl",
+            "bnRyYWxhbmQua2VybmVsLmNvbW1zLnJmYzQuU2NlbmVEcml2ZW5BbmltYXRp",
+            "b25IABIYChBwcm90b2NvbF92ZXJzaW9uGAsgASgNQgkKB21lc3NhZ2UipQEK",
+            "CFBvc2l0aW9uEg0KBWluZGV4GAEgASgNEhIKCnBvc2l0aW9uX3gYAyABKAIS",
+            "EgoKcG9zaXRpb25feRgEIAEoAhISCgpwb3NpdGlvbl96GAUgASgCEhIKCnJv",
+            "dGF0aW9uX3gYBiABKAISEgoKcm90YXRpb25feRgHIAEoAhISCgpyb3RhdGlv",
+            "bl96GAggASgCEhIKCnJvdGF0aW9uX3cYCSABKAIizgcKCE1vdmVtZW50EhEK",
+            "CXRpbWVzdGFtcBgBIAEoAhISCgpwb3NpdGlvbl94GAIgASgCEhIKCnBvc2l0",
+            "aW9uX3kYAyABKAISEgoKcG9zaXRpb25fehgEIAEoAhISCgp2ZWxvY2l0eV94",
+            "GAUgASgCEhIKCnZlbG9jaXR5X3kYBiABKAISEgoKdmVsb2NpdHlfehgHIAEo",
+            "AhIcChRtb3ZlbWVudF9ibGVuZF92YWx1ZRgIIAEoAhIZChFzbGlkZV9ibGVu",
+            "ZF92YWx1ZRgJIAEoAhITCgtpc19ncm91bmRlZBgKIAEoCBISCgppc19qdW1w",
+            "aW5nGAsgASgIEhIKCmp1bXBfY291bnQYGCABKAUSFAoMaXNfbG9uZ19qdW1w",
+            "GAwgASgIEhQKDGlzX2xvbmdfZmFsbBgNIAEoCBISCgppc19mYWxsaW5nGA4g",
+            "ASgIEhIKCmlzX3N0dW5uZWQYDyABKAgSSAoLZ2xpZGVfc3RhdGUYFyABKA4y",
+            "My5kZWNlbnRyYWxhbmQua2VybmVsLmNvbW1zLnJmYzQuTW92ZW1lbnQuR2xp",
+            "ZGVTdGF0ZRISCgpyb3RhdGlvbl95GBAgASgCEhIKCmlzX2luc3RhbnQYESAB",
+            "KAgSEgoKaXNfZW1vdGluZxgSIAEoCBIbChNoZWFkX2lrX3lhd19lbmFibGVk",
+            "GBMgASgIEh0KFWhlYWRfaWtfcGl0Y2hfZW5hYmxlZBgUIAEoCBIQCghoZWFk",
+            "X3lhdxgVIAEoAhISCgpoZWFkX3BpdGNoGBYgASgCEhIKCnBvaW50X2F0X3gY",
+            "GSABKAISEgoKcG9pbnRfYXRfeRgaIAEoAhISCgpwb2ludF9hdF96GBsgASgC",
+            "EhYKDmlzX3BvaW50aW5nX2F0GBwgASgIEloKFnNjZW5lX2RyaXZlbl9hbmlt",
+            "YXRpb24YkE4gASgLMjQuZGVjZW50cmFsYW5kLmtlcm5lbC5jb21tcy5yZmM0",
+            "LlNjZW5lRHJpdmVuQW5pbWF0aW9uSACIAQESUwoScG9zaXRpb25fcHJlY2lz",
+            "aW9uGJFOIAEoCzIxLmRlY2VudHJhbGFuZC5rZXJuZWwuY29tbXMucmZjNC5Q",
+            "b3NpdGlvblByZWNpc2lvbkgBiAEBIk4KCkdsaWRlU3RhdGUSDwoLUFJPUF9D",
+            "TE9TRUQQABIQCgxPUEVOSU5HX1BST1AQARILCgdHTElESU5HEAISEAoMQ0xP",
+            "U0lOR19QUk9QEANCGQoXX3NjZW5lX2RyaXZlbl9hbmltYXRpb25CFQoTX3Bv",
+            "c2l0aW9uX3ByZWNpc2lvbiI0ChFQb3NpdGlvblByZWNpc2lvbhIJCgF4GAEg",
+            "ASgCEgkKAXkYAiABKAISCQoBehgDIAEoAiLmAwoUU2NlbmVEcml2ZW5Bbmlt",
+            "YXRpb24SFwoKc2NlbmVfaGFzaBgBIAEoCUgAiAEBEhkKDGNvbnRlbnRfaGFz",
+            "aBgCIAEoCUgBiAEBEhIKBXNwZWVkGAMgASgCSAKIAQESGgoNcGxheWJhY2tf",
+            "dGltZRgEIAEoAkgDiAEBEh8KEnRyYW5zaXRpb25fc2Vjb25kcxgFIAEoAkgE",
+            "iAEBEhEKBGxvb3AYBiABKAhIBYgBARIcChRzb3VuZF9jb250ZW50X2hhc2hl",
+            "cxgHIAMoCRIbCg5vcmlnaW5fYWRkcmVzcxgIIAEoCUgGiAEBEhEKBGlkbGUY",
+            "CSABKAhIB4gBARIXCgp0aWx0X3BpdGNoGAogASgCSAiIAQESFgoJdGlsdF9y",
+            "b2xsGAsgASgCSAmIAQESFQoIc2VxdWVuY2UYDCABKA1ICogBAUINCgtfc2Nl",
+            "bmVfaGFzaEIPCg1fY29udGVudF9oYXNoQggKBl9zcGVlZEIQCg5fcGxheWJh",
+            "Y2tfdGltZUIVChNfdHJhbnNpdGlvbl9zZWNvbmRzQgcKBV9sb29wQhEKD19v",
+            "cmlnaW5fYWRkcmVzc0IHCgVfaWRsZUINCgtfdGlsdF9waXRjaEIMCgpfdGls",
+            "dF9yb2xsQgsKCV9zZXF1ZW5jZSLoAQoSTW92ZW1lbnRDb21wcmVzc2VkEhUK",
+            "DXRlbXBvcmFsX2RhdGEYASABKAUSFQoNbW92ZW1lbnRfZGF0YRgCIAEoAxIW",
+            "Cg5oZWFkX3N5bmNfZGF0YRgDIAEoBRIVCg1wb2ludF9hdF9kYXRhGAQgASgF",
+            "EloKFnNjZW5lX2RyaXZlbl9hbmltYXRpb24YkE4gASgLMjQuZGVjZW50cmFs",
+            "YW5kLmtlcm5lbC5jb21tcy5yZmM0LlNjZW5lRHJpdmVuQW5pbWF0aW9uSACI",
+            "AQFCGQoXX3NjZW5lX2RyaXZlbl9hbmltYXRpb24i+QEKC1BsYXllckVtb3Rl",
+            "EhYKDmluY3JlbWVudGFsX2lkGAEgASgNEgsKA3VybhgCIAEoCRIRCgl0aW1l",
+            "c3RhbXAYAyABKAISGAoLaXNfc3RvcHBpbmcYBCABKAhIAIgBARIRCgRtYXNr",
+            "GAsgASgNSAGIAQFCDgoMX2lzX3N0b3BwaW5nQgcKBV9tYXNrSgQIBRALUgxp",
+            "c19yZXBlYXRpbmdSDmludGVyYWN0aW9uX2lkUhRzb2NpYWxfZW1vdGVfb3V0",
+            "Y29tZVILaXNfcmVhY3RpbmdSFnNvY2lhbF9lbW90ZV9pbml0aWF0b3JSDXRh",
+            "cmdldF9hdmF0YXIiNQoKU2NlbmVFbW90ZRIXCg9zY2VuZV9lbnRpdHlfaWQY",
+            "ASABKAkSDgoGc291cmNlGAIgASgJIjEKFkFubm91bmNlUHJvZmlsZVZlcnNp",
+            "b24SFwoPcHJvZmlsZV92ZXJzaW9uGAEgASgNIjoKDlByb2ZpbGVSZXF1ZXN0",
+            "Eg8KB2FkZHJlc3MYBCABKAkSFwoPcHJvZmlsZV92ZXJzaW9uGAMgASgNIj8K",
+            "D1Byb2ZpbGVSZXNwb25zZRIaChJzZXJpYWxpemVkX3Byb2ZpbGUYASABKAkS",
+            "EAoIYmFzZV91cmwYAiABKAkiWgoEQ2hhdBIPCgdtZXNzYWdlGAEgASgJEhEK",
+            "CXRpbWVzdGFtcBgCIAEoARIbCg5mb3J3YXJkZWRfZnJvbRgDIAEoCUgAiAEB",
+            "QhEKD19mb3J3YXJkZWRfZnJvbSInCgVTY2VuZRIQCghzY2VuZV9pZBgBIAEo",
+            "CRIMCgRkYXRhGAIgASgMIosBCgVWb2ljZRIXCg9lbmNvZGVkX3NhbXBsZXMY",
+            "ASABKAwSDQoFaW5kZXgYAiABKA0SPwoFY29kZWMYAyABKA4yMC5kZWNlbnRy",
+            "YWxhbmQua2VybmVsLmNvbW1zLnJmYzQuVm9pY2UuVm9pY2VDb2RlYyIZCgpW",
+            "b2ljZUNvZGVjEgsKB1ZDX09QVVMQACKFAQoOTG9va0F0UG9zaXRpb24SEQoJ",
+            "dGltZXN0YW1wGAEgASgCEhIKCnBvc2l0aW9uX3gYAiABKAISEgoKcG9zaXRp",
+            "b25feRgDIAEoAhISCgpwb3NpdGlvbl96GAQgASgCEiQKHHRhcmdldF9hdmF0",
+            "YXJfd2FsbGV0X2FkZHJlc3MYBSABKAkiQQoIUmVhY3Rpb24SEwoLZW1vamlf",
+            "aW5kZXgYASABKAUSEQoJdGltZXN0YW1wGAIgASgCEg0KBWNvdW50GAMgASgF",
+            "ImkKDENoYXRSZWFjdGlvbhITCgtlbW9qaV9pbmRleBgBIAEoBRISCgptZXNz",
+            "YWdlX2lkGAIgASgJEg8KB2FkZHJlc3MYAyABKAkSDgoFZW1vamkYkU4gASgJ",
+            "Eg8KBnJlbW92ZRiSTiABKAhiBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Comms.Rfc4.Packet), global::Decentraland.Kernel.Comms.Rfc4.Packet.Parser, new[]{ "Position", "ProfileVersion", "ProfileRequest", "ProfileResponse", "Chat", "Scene", "Voice", "Movement", "PlayerEmote", "SceneEmote", "MovementCompressed", "LookAtPosition", "Reaction", "ChatReaction", "ProtocolVersion" }, new[]{ "Message" }, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Comms.Rfc4.Packet), global::Decentraland.Kernel.Comms.Rfc4.Packet.Parser, new[]{ "Position", "ProfileVersion", "ProfileRequest", "ProfileResponse", "Chat", "Scene", "Voice", "Movement", "PlayerEmote", "SceneEmote", "MovementCompressed", "LookAtPosition", "Reaction", "ChatReaction", "SceneDrivenAnimation", "ProtocolVersion" }, new[]{ "Message" }, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Comms.Rfc4.Position), global::Decentraland.Kernel.Comms.Rfc4.Position.Parser, new[]{ "Index", "PositionX", "PositionY", "PositionZ", "RotationX", "RotationY", "RotationZ", "RotationW" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Comms.Rfc4.Movement), global::Decentraland.Kernel.Comms.Rfc4.Movement.Parser, new[]{ "Timestamp", "PositionX", "PositionY", "PositionZ", "VelocityX", "VelocityY", "VelocityZ", "MovementBlendValue", "SlideBlendValue", "IsGrounded", "IsJumping", "JumpCount", "IsLongJump", "IsLongFall", "IsFalling", "IsStunned", "GlideState", "RotationY", "IsInstant", "IsEmoting", "HeadIkYawEnabled", "HeadIkPitchEnabled", "HeadYaw", "HeadPitch", "PointAtX", "PointAtY", "PointAtZ", "IsPointingAt" }, null, new[]{ typeof(global::Decentraland.Kernel.Comms.Rfc4.Movement.Types.GlideState) }, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Comms.Rfc4.MovementCompressed), global::Decentraland.Kernel.Comms.Rfc4.MovementCompressed.Parser, new[]{ "TemporalData", "MovementData", "HeadSyncData", "PointAtData" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Comms.Rfc4.Movement), global::Decentraland.Kernel.Comms.Rfc4.Movement.Parser, new[]{ "Timestamp", "PositionX", "PositionY", "PositionZ", "VelocityX", "VelocityY", "VelocityZ", "MovementBlendValue", "SlideBlendValue", "IsGrounded", "IsJumping", "JumpCount", "IsLongJump", "IsLongFall", "IsFalling", "IsStunned", "GlideState", "RotationY", "IsInstant", "IsEmoting", "HeadIkYawEnabled", "HeadIkPitchEnabled", "HeadYaw", "HeadPitch", "PointAtX", "PointAtY", "PointAtZ", "IsPointingAt", "SceneDrivenAnimation", "PositionPrecision" }, new[]{ "SceneDrivenAnimation", "PositionPrecision" }, new[]{ typeof(global::Decentraland.Kernel.Comms.Rfc4.Movement.Types.GlideState) }, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Comms.Rfc4.PositionPrecision), global::Decentraland.Kernel.Comms.Rfc4.PositionPrecision.Parser, new[]{ "X", "Y", "Z" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Comms.Rfc4.SceneDrivenAnimation), global::Decentraland.Kernel.Comms.Rfc4.SceneDrivenAnimation.Parser, new[]{ "SceneHash", "ContentHash", "Speed", "PlaybackTime", "TransitionSeconds", "Loop", "SoundContentHashes", "OriginAddress", "Idle", "TiltPitch", "TiltRoll", "Sequence" }, new[]{ "SceneHash", "ContentHash", "Speed", "PlaybackTime", "TransitionSeconds", "Loop", "OriginAddress", "Idle", "TiltPitch", "TiltRoll", "Sequence" }, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Comms.Rfc4.MovementCompressed), global::Decentraland.Kernel.Comms.Rfc4.MovementCompressed.Parser, new[]{ "TemporalData", "MovementData", "HeadSyncData", "PointAtData", "SceneDrivenAnimation" }, new[]{ "SceneDrivenAnimation" }, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Comms.Rfc4.PlayerEmote), global::Decentraland.Kernel.Comms.Rfc4.PlayerEmote.Parser, new[]{ "IncrementalId", "Urn", "Timestamp", "IsStopping", "Mask" }, new[]{ "IsStopping", "Mask" }, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Comms.Rfc4.SceneEmote), global::Decentraland.Kernel.Comms.Rfc4.SceneEmote.Parser, new[]{ "SceneEntityId", "Source" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Comms.Rfc4.AnnounceProfileVersion), global::Decentraland.Kernel.Comms.Rfc4.AnnounceProfileVersion.Parser, new[]{ "ProfileVersion" }, null, null, null, null),
@@ -112,7 +136,7 @@ namespace Decentraland.Kernel.Comms.Rfc4 {
             new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Comms.Rfc4.Voice), global::Decentraland.Kernel.Comms.Rfc4.Voice.Parser, new[]{ "EncodedSamples", "Index", "Codec" }, null, new[]{ typeof(global::Decentraland.Kernel.Comms.Rfc4.Voice.Types.VoiceCodec) }, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Comms.Rfc4.LookAtPosition), global::Decentraland.Kernel.Comms.Rfc4.LookAtPosition.Parser, new[]{ "Timestamp", "PositionX", "PositionY", "PositionZ", "TargetAvatarWalletAddress" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Comms.Rfc4.Reaction), global::Decentraland.Kernel.Comms.Rfc4.Reaction.Parser, new[]{ "EmojiIndex", "Timestamp", "Count" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Comms.Rfc4.ChatReaction), global::Decentraland.Kernel.Comms.Rfc4.ChatReaction.Parser, new[]{ "EmojiIndex", "MessageId", "Address" }, null, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Comms.Rfc4.ChatReaction), global::Decentraland.Kernel.Comms.Rfc4.ChatReaction.Parser, new[]{ "EmojiIndex", "MessageId", "Address", "Emoji", "Remove" }, null, null, null, null)
           }));
     }
     #endregion
@@ -197,6 +221,9 @@ namespace Decentraland.Kernel.Comms.Rfc4 {
           break;
         case MessageOneofCase.ChatReaction:
           ChatReaction = other.ChatReaction.Clone();
+          break;
+        case MessageOneofCase.SceneDrivenAnimation:
+          SceneDrivenAnimation = other.SceneDrivenAnimation.Clone();
           break;
       }
 
@@ -377,6 +404,22 @@ namespace Decentraland.Kernel.Comms.Rfc4 {
       }
     }
 
+    /// <summary>Field number for the "scene_driven_animation" field.</summary>
+    public const int SceneDrivenAnimationFieldNumber = 10001;
+    /// <summary>
+    /// bevy-private: scene-driven animation, decoupled from movement (which now rides Pulse).
+    /// Other clients (Unity, web) don't understand it and drop the unknown oneof field.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Decentraland.Kernel.Comms.Rfc4.SceneDrivenAnimation SceneDrivenAnimation {
+      get { return messageCase_ == MessageOneofCase.SceneDrivenAnimation ? (global::Decentraland.Kernel.Comms.Rfc4.SceneDrivenAnimation) message_ : null; }
+      set {
+        message_ = value;
+        messageCase_ = value == null ? MessageOneofCase.None : MessageOneofCase.SceneDrivenAnimation;
+      }
+    }
+
     /// <summary>Field number for the "protocol_version" field.</summary>
     public const int ProtocolVersionFieldNumber = 11;
     private uint protocolVersion_;
@@ -407,6 +450,7 @@ namespace Decentraland.Kernel.Comms.Rfc4 {
       LookAtPosition = 13,
       Reaction = 14,
       ChatReaction = 15,
+      SceneDrivenAnimation = 10001,
     }
     private MessageOneofCase messageCase_ = MessageOneofCase.None;
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -451,6 +495,7 @@ namespace Decentraland.Kernel.Comms.Rfc4 {
       if (!object.Equals(LookAtPosition, other.LookAtPosition)) return false;
       if (!object.Equals(Reaction, other.Reaction)) return false;
       if (!object.Equals(ChatReaction, other.ChatReaction)) return false;
+      if (!object.Equals(SceneDrivenAnimation, other.SceneDrivenAnimation)) return false;
       if (ProtocolVersion != other.ProtocolVersion) return false;
       if (MessageCase != other.MessageCase) return false;
       return Equals(_unknownFields, other._unknownFields);
@@ -474,6 +519,7 @@ namespace Decentraland.Kernel.Comms.Rfc4 {
       if (messageCase_ == MessageOneofCase.LookAtPosition) hash ^= LookAtPosition.GetHashCode();
       if (messageCase_ == MessageOneofCase.Reaction) hash ^= Reaction.GetHashCode();
       if (messageCase_ == MessageOneofCase.ChatReaction) hash ^= ChatReaction.GetHashCode();
+      if (messageCase_ == MessageOneofCase.SceneDrivenAnimation) hash ^= SceneDrivenAnimation.GetHashCode();
       if (ProtocolVersion != 0) hash ^= ProtocolVersion.GetHashCode();
       hash ^= (int) messageCase_;
       if (_unknownFields != null) {
@@ -554,6 +600,10 @@ namespace Decentraland.Kernel.Comms.Rfc4 {
         output.WriteRawTag(122);
         output.WriteMessage(ChatReaction);
       }
+      if (messageCase_ == MessageOneofCase.SceneDrivenAnimation) {
+        output.WriteRawTag(138, 241, 4);
+        output.WriteMessage(SceneDrivenAnimation);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -624,6 +674,10 @@ namespace Decentraland.Kernel.Comms.Rfc4 {
         output.WriteRawTag(122);
         output.WriteMessage(ChatReaction);
       }
+      if (messageCase_ == MessageOneofCase.SceneDrivenAnimation) {
+        output.WriteRawTag(138, 241, 4);
+        output.WriteMessage(SceneDrivenAnimation);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -675,6 +729,9 @@ namespace Decentraland.Kernel.Comms.Rfc4 {
       }
       if (messageCase_ == MessageOneofCase.ChatReaction) {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(ChatReaction);
+      }
+      if (messageCase_ == MessageOneofCase.SceneDrivenAnimation) {
+        size += 3 + pb::CodedOutputStream.ComputeMessageSize(SceneDrivenAnimation);
       }
       if (ProtocolVersion != 0) {
         size += 1 + pb::CodedOutputStream.ComputeUInt32Size(ProtocolVersion);
@@ -778,6 +835,12 @@ namespace Decentraland.Kernel.Comms.Rfc4 {
             ChatReaction = new global::Decentraland.Kernel.Comms.Rfc4.ChatReaction();
           }
           ChatReaction.MergeFrom(other.ChatReaction);
+          break;
+        case MessageOneofCase.SceneDrivenAnimation:
+          if (SceneDrivenAnimation == null) {
+            SceneDrivenAnimation = new global::Decentraland.Kernel.Comms.Rfc4.SceneDrivenAnimation();
+          }
+          SceneDrivenAnimation.MergeFrom(other.SceneDrivenAnimation);
           break;
       }
 
@@ -930,6 +993,15 @@ namespace Decentraland.Kernel.Comms.Rfc4 {
             ChatReaction = subBuilder;
             break;
           }
+          case 80010: {
+            global::Decentraland.Kernel.Comms.Rfc4.SceneDrivenAnimation subBuilder = new global::Decentraland.Kernel.Comms.Rfc4.SceneDrivenAnimation();
+            if (messageCase_ == MessageOneofCase.SceneDrivenAnimation) {
+              subBuilder.MergeFrom(SceneDrivenAnimation);
+            }
+            input.ReadMessage(subBuilder);
+            SceneDrivenAnimation = subBuilder;
+            break;
+          }
         }
       }
     #endif
@@ -1077,6 +1149,15 @@ namespace Decentraland.Kernel.Comms.Rfc4 {
             }
             input.ReadMessage(subBuilder);
             ChatReaction = subBuilder;
+            break;
+          }
+          case 80010: {
+            global::Decentraland.Kernel.Comms.Rfc4.SceneDrivenAnimation subBuilder = new global::Decentraland.Kernel.Comms.Rfc4.SceneDrivenAnimation();
+            if (messageCase_ == MessageOneofCase.SceneDrivenAnimation) {
+              subBuilder.MergeFrom(SceneDrivenAnimation);
+            }
+            input.ReadMessage(subBuilder);
+            SceneDrivenAnimation = subBuilder;
             break;
           }
         }
@@ -1615,6 +1696,8 @@ namespace Decentraland.Kernel.Comms.Rfc4 {
       pointAtY_ = other.pointAtY_;
       pointAtZ_ = other.pointAtZ_;
       isPointingAt_ = other.isPointingAt_;
+      sceneDrivenAnimation_ = other.sceneDrivenAnimation_ != null ? other.sceneDrivenAnimation_.Clone() : null;
+      positionPrecision_ = other.positionPrecision_ != null ? other.positionPrecision_.Clone() : null;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -1984,6 +2067,47 @@ namespace Decentraland.Kernel.Comms.Rfc4 {
       }
     }
 
+    /// <summary>Field number for the "scene_driven_animation" field.</summary>
+    public const int SceneDrivenAnimationFieldNumber = 10000;
+    private global::Decentraland.Kernel.Comms.Rfc4.SceneDrivenAnimation sceneDrivenAnimation_;
+    /// <summary>
+    /// Scene-driven movement animation (bevy-explorer local extension). Wrapped in a nested
+    /// message at a high private tag so that other clients (Unity, web) can't accidentally
+    /// populate these fields by reusing the same tag numbers at the Movement level — an
+    /// unrelated payload at tag 10000 will fail to decode as SceneDrivenAnimation and prost
+    /// drops the whole field, instead of handing us a plausible-looking string we'd try to
+    /// resolve as a GLB hash.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Decentraland.Kernel.Comms.Rfc4.SceneDrivenAnimation SceneDrivenAnimation {
+      get { return sceneDrivenAnimation_; }
+      set {
+        sceneDrivenAnimation_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "position_precision" field.</summary>
+    public const int PositionPrecisionFieldNumber = 10001;
+    private global::Decentraland.Kernel.Comms.Rfc4.PositionPrecision positionPrecision_;
+    /// <summary>
+    /// Per-axis position quantization half-step ("box radius"), a bevy-explorer local extension.
+    /// Filled ONLY by the Pulse receiver, where position arrives quantized: it tells the
+    /// foreign-avatar interpolator the ± box the true position lies within, so it dead-reckons inside
+    /// that box rather than snapping to the quantized centre. Never set on the send path (so never
+    /// serialised); absent from precise sources (LiveKit, full-state snapshots), where absence means
+    /// "exact". Wrapped in a nested message at a high private tag for the same collision-avoidance
+    /// reason as scene_driven_animation.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Decentraland.Kernel.Comms.Rfc4.PositionPrecision PositionPrecision {
+      get { return positionPrecision_; }
+      set {
+        positionPrecision_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -2027,6 +2151,8 @@ namespace Decentraland.Kernel.Comms.Rfc4 {
       if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(PointAtY, other.PointAtY)) return false;
       if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(PointAtZ, other.PointAtZ)) return false;
       if (IsPointingAt != other.IsPointingAt) return false;
+      if (!object.Equals(SceneDrivenAnimation, other.SceneDrivenAnimation)) return false;
+      if (!object.Equals(PositionPrecision, other.PositionPrecision)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -2062,6 +2188,8 @@ namespace Decentraland.Kernel.Comms.Rfc4 {
       if (PointAtY != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(PointAtY);
       if (PointAtZ != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(PointAtZ);
       if (IsPointingAt != false) hash ^= IsPointingAt.GetHashCode();
+      if (sceneDrivenAnimation_ != null) hash ^= SceneDrivenAnimation.GetHashCode();
+      if (positionPrecision_ != null) hash ^= PositionPrecision.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -2192,6 +2320,14 @@ namespace Decentraland.Kernel.Comms.Rfc4 {
         output.WriteRawTag(224, 1);
         output.WriteBool(IsPointingAt);
       }
+      if (sceneDrivenAnimation_ != null) {
+        output.WriteRawTag(130, 241, 4);
+        output.WriteMessage(SceneDrivenAnimation);
+      }
+      if (positionPrecision_ != null) {
+        output.WriteRawTag(138, 241, 4);
+        output.WriteMessage(PositionPrecision);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -2314,6 +2450,14 @@ namespace Decentraland.Kernel.Comms.Rfc4 {
         output.WriteRawTag(224, 1);
         output.WriteBool(IsPointingAt);
       }
+      if (sceneDrivenAnimation_ != null) {
+        output.WriteRawTag(130, 241, 4);
+        output.WriteMessage(SceneDrivenAnimation);
+      }
+      if (positionPrecision_ != null) {
+        output.WriteRawTag(138, 241, 4);
+        output.WriteMessage(PositionPrecision);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -2407,6 +2551,12 @@ namespace Decentraland.Kernel.Comms.Rfc4 {
       }
       if (IsPointingAt != false) {
         size += 2 + 1;
+      }
+      if (sceneDrivenAnimation_ != null) {
+        size += 3 + pb::CodedOutputStream.ComputeMessageSize(SceneDrivenAnimation);
+      }
+      if (positionPrecision_ != null) {
+        size += 3 + pb::CodedOutputStream.ComputeMessageSize(PositionPrecision);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -2504,6 +2654,18 @@ namespace Decentraland.Kernel.Comms.Rfc4 {
       if (other.IsPointingAt != false) {
         IsPointingAt = other.IsPointingAt;
       }
+      if (other.sceneDrivenAnimation_ != null) {
+        if (sceneDrivenAnimation_ == null) {
+          SceneDrivenAnimation = new global::Decentraland.Kernel.Comms.Rfc4.SceneDrivenAnimation();
+        }
+        SceneDrivenAnimation.MergeFrom(other.SceneDrivenAnimation);
+      }
+      if (other.positionPrecision_ != null) {
+        if (positionPrecision_ == null) {
+          PositionPrecision = new global::Decentraland.Kernel.Comms.Rfc4.PositionPrecision();
+        }
+        PositionPrecision.MergeFrom(other.PositionPrecision);
+      }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
 
@@ -2633,6 +2795,20 @@ namespace Decentraland.Kernel.Comms.Rfc4 {
           }
           case 224: {
             IsPointingAt = input.ReadBool();
+            break;
+          }
+          case 80002: {
+            if (sceneDrivenAnimation_ == null) {
+              SceneDrivenAnimation = new global::Decentraland.Kernel.Comms.Rfc4.SceneDrivenAnimation();
+            }
+            input.ReadMessage(SceneDrivenAnimation);
+            break;
+          }
+          case 80010: {
+            if (positionPrecision_ == null) {
+              PositionPrecision = new global::Decentraland.Kernel.Comms.Rfc4.PositionPrecision();
+            }
+            input.ReadMessage(PositionPrecision);
             break;
           }
         }
@@ -2766,6 +2942,20 @@ namespace Decentraland.Kernel.Comms.Rfc4 {
             IsPointingAt = input.ReadBool();
             break;
           }
+          case 80002: {
+            if (sceneDrivenAnimation_ == null) {
+              SceneDrivenAnimation = new global::Decentraland.Kernel.Comms.Rfc4.SceneDrivenAnimation();
+            }
+            input.ReadMessage(SceneDrivenAnimation);
+            break;
+          }
+          case 80010: {
+            if (positionPrecision_ == null) {
+              PositionPrecision = new global::Decentraland.Kernel.Comms.Rfc4.PositionPrecision();
+            }
+            input.ReadMessage(PositionPrecision);
+            break;
+          }
         }
       }
     }
@@ -2788,6 +2978,1078 @@ namespace Decentraland.Kernel.Comms.Rfc4 {
 
   }
 
+  /// <summary>
+  /// Carrier for Movement.position_precision — per-axis ± half-step box around the quantized position.
+  /// </summary>
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class PositionPrecision : pb::IMessage<PositionPrecision>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<PositionPrecision> _parser = new pb::MessageParser<PositionPrecision>(() => new PositionPrecision());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<PositionPrecision> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Decentraland.Kernel.Comms.Rfc4.CommsReflection.Descriptor.MessageTypes[3]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public PositionPrecision() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public PositionPrecision(PositionPrecision other) : this() {
+      x_ = other.x_;
+      y_ = other.y_;
+      z_ = other.z_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public PositionPrecision Clone() {
+      return new PositionPrecision(this);
+    }
+
+    /// <summary>Field number for the "x" field.</summary>
+    public const int XFieldNumber = 1;
+    private float x_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public float X {
+      get { return x_; }
+      set {
+        x_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "y" field.</summary>
+    public const int YFieldNumber = 2;
+    private float y_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public float Y {
+      get { return y_; }
+      set {
+        y_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "z" field.</summary>
+    public const int ZFieldNumber = 3;
+    private float z_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public float Z {
+      get { return z_; }
+      set {
+        z_ = value;
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as PositionPrecision);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(PositionPrecision other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(X, other.X)) return false;
+      if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(Y, other.Y)) return false;
+      if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(Z, other.Z)) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (X != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(X);
+      if (Y != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(Y);
+      if (Z != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(Z);
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (X != 0F) {
+        output.WriteRawTag(13);
+        output.WriteFloat(X);
+      }
+      if (Y != 0F) {
+        output.WriteRawTag(21);
+        output.WriteFloat(Y);
+      }
+      if (Z != 0F) {
+        output.WriteRawTag(29);
+        output.WriteFloat(Z);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (X != 0F) {
+        output.WriteRawTag(13);
+        output.WriteFloat(X);
+      }
+      if (Y != 0F) {
+        output.WriteRawTag(21);
+        output.WriteFloat(Y);
+      }
+      if (Z != 0F) {
+        output.WriteRawTag(29);
+        output.WriteFloat(Z);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (X != 0F) {
+        size += 1 + 4;
+      }
+      if (Y != 0F) {
+        size += 1 + 4;
+      }
+      if (Z != 0F) {
+        size += 1 + 4;
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(PositionPrecision other) {
+      if (other == null) {
+        return;
+      }
+      if (other.X != 0F) {
+        X = other.X;
+      }
+      if (other.Y != 0F) {
+        Y = other.Y;
+      }
+      if (other.Z != 0F) {
+        Z = other.Z;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 13: {
+            X = input.ReadFloat();
+            break;
+          }
+          case 21: {
+            Y = input.ReadFloat();
+            break;
+          }
+          case 29: {
+            Z = input.ReadFloat();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 13: {
+            X = input.ReadFloat();
+            break;
+          }
+          case 21: {
+            Y = input.ReadFloat();
+            break;
+          }
+          case 29: {
+            Z = input.ReadFloat();
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  /// <summary>
+  /// Nested carrier for scene-driven movement animation state. All fields are optional so
+  /// that between transitions only ride-along fields (speed, loop, seek) need to be sent;
+  /// the hash pair is sent on transition or every ~1s as a keepalive for joiners. An empty
+  /// `scene_hash` clears a previously active animation.
+  /// </summary>
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class SceneDrivenAnimation : pb::IMessage<SceneDrivenAnimation>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<SceneDrivenAnimation> _parser = new pb::MessageParser<SceneDrivenAnimation>(() => new SceneDrivenAnimation());
+    private pb::UnknownFieldSet _unknownFields;
+    private int _hasBits0;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<SceneDrivenAnimation> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Decentraland.Kernel.Comms.Rfc4.CommsReflection.Descriptor.MessageTypes[4]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public SceneDrivenAnimation() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public SceneDrivenAnimation(SceneDrivenAnimation other) : this() {
+      _hasBits0 = other._hasBits0;
+      sceneHash_ = other.sceneHash_;
+      contentHash_ = other.contentHash_;
+      speed_ = other.speed_;
+      playbackTime_ = other.playbackTime_;
+      transitionSeconds_ = other.transitionSeconds_;
+      loop_ = other.loop_;
+      soundContentHashes_ = other.soundContentHashes_.Clone();
+      originAddress_ = other.originAddress_;
+      idle_ = other.idle_;
+      tiltPitch_ = other.tiltPitch_;
+      tiltRoll_ = other.tiltRoll_;
+      sequence_ = other.sequence_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public SceneDrivenAnimation Clone() {
+      return new SceneDrivenAnimation(this);
+    }
+
+    /// <summary>Field number for the "scene_hash" field.</summary>
+    public const int SceneHashFieldNumber = 1;
+    private readonly static string SceneHashDefaultValue = "";
+
+    private string sceneHash_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string SceneHash {
+      get { return sceneHash_ ?? SceneHashDefaultValue; }
+      set {
+        sceneHash_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+    /// <summary>Gets whether the "scene_hash" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasSceneHash {
+      get { return sceneHash_ != null; }
+    }
+    /// <summary>Clears the value of the "scene_hash" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearSceneHash() {
+      sceneHash_ = null;
+    }
+
+    /// <summary>Field number for the "content_hash" field.</summary>
+    public const int ContentHashFieldNumber = 2;
+    private readonly static string ContentHashDefaultValue = "";
+
+    private string contentHash_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string ContentHash {
+      get { return contentHash_ ?? ContentHashDefaultValue; }
+      set {
+        contentHash_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+    /// <summary>Gets whether the "content_hash" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasContentHash {
+      get { return contentHash_ != null; }
+    }
+    /// <summary>Clears the value of the "content_hash" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearContentHash() {
+      contentHash_ = null;
+    }
+
+    /// <summary>Field number for the "speed" field.</summary>
+    public const int SpeedFieldNumber = 3;
+    private readonly static float SpeedDefaultValue = 0F;
+
+    private float speed_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public float Speed {
+      get { if ((_hasBits0 & 1) != 0) { return speed_; } else { return SpeedDefaultValue; } }
+      set {
+        _hasBits0 |= 1;
+        speed_ = value;
+      }
+    }
+    /// <summary>Gets whether the "speed" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasSpeed {
+      get { return (_hasBits0 & 1) != 0; }
+    }
+    /// <summary>Clears the value of the "speed" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearSpeed() {
+      _hasBits0 &= ~1;
+    }
+
+    /// <summary>Field number for the "playback_time" field.</summary>
+    public const int PlaybackTimeFieldNumber = 4;
+    private readonly static float PlaybackTimeDefaultValue = 0F;
+
+    private float playbackTime_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public float PlaybackTime {
+      get { if ((_hasBits0 & 2) != 0) { return playbackTime_; } else { return PlaybackTimeDefaultValue; } }
+      set {
+        _hasBits0 |= 2;
+        playbackTime_ = value;
+      }
+    }
+    /// <summary>Gets whether the "playback_time" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasPlaybackTime {
+      get { return (_hasBits0 & 2) != 0; }
+    }
+    /// <summary>Clears the value of the "playback_time" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearPlaybackTime() {
+      _hasBits0 &= ~2;
+    }
+
+    /// <summary>Field number for the "transition_seconds" field.</summary>
+    public const int TransitionSecondsFieldNumber = 5;
+    private readonly static float TransitionSecondsDefaultValue = 0F;
+
+    private float transitionSeconds_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public float TransitionSeconds {
+      get { if ((_hasBits0 & 4) != 0) { return transitionSeconds_; } else { return TransitionSecondsDefaultValue; } }
+      set {
+        _hasBits0 |= 4;
+        transitionSeconds_ = value;
+      }
+    }
+    /// <summary>Gets whether the "transition_seconds" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasTransitionSeconds {
+      get { return (_hasBits0 & 4) != 0; }
+    }
+    /// <summary>Clears the value of the "transition_seconds" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearTransitionSeconds() {
+      _hasBits0 &= ~4;
+    }
+
+    /// <summary>Field number for the "loop" field.</summary>
+    public const int LoopFieldNumber = 6;
+    private readonly static bool LoopDefaultValue = false;
+
+    private bool loop_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Loop {
+      get { if ((_hasBits0 & 8) != 0) { return loop_; } else { return LoopDefaultValue; } }
+      set {
+        _hasBits0 |= 8;
+        loop_ = value;
+      }
+    }
+    /// <summary>Gets whether the "loop" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasLoop {
+      get { return (_hasBits0 & 8) != 0; }
+    }
+    /// <summary>Clears the value of the "loop" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearLoop() {
+      _hasBits0 &= ~8;
+    }
+
+    /// <summary>Field number for the "sound_content_hashes" field.</summary>
+    public const int SoundContentHashesFieldNumber = 7;
+    private static readonly pb::FieldCodec<string> _repeated_soundContentHashes_codec
+        = pb::FieldCodec.ForString(58);
+    private readonly pbc::RepeatedField<string> soundContentHashes_ = new pbc::RepeatedField<string>();
+    /// <summary>
+    /// Scene-requested avatar-bus sound triggers accumulated since the last broadcast. Each
+    /// entry is the content_hash of an audio clip hosted in the same scene as the active
+    /// animation (scene_hash — latched or re-asserted via keepalive — identifies the scene).
+    /// Receivers play each hash once on receipt. Fire-and-forget; no stop mechanism.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public pbc::RepeatedField<string> SoundContentHashes {
+      get { return soundContentHashes_; }
+    }
+
+    /// <summary>Field number for the "origin_address" field.</summary>
+    public const int OriginAddressFieldNumber = 8;
+    private readonly static string OriginAddressDefaultValue = "";
+
+    private string originAddress_;
+    /// <summary>
+    /// Hex-encoded wallet address of the sender, e.g. "0x6f39…". Defence against buggy
+    /// remotes that parse-then-re-emit this whole sub-message byte-for-byte (observed in
+    /// the wild). Receivers drop the anim when this is set and doesn't match the packet
+    /// sender's address. Absent on packets from old senders — in that case we accept,
+    /// since those clients predate the mirror-class bug we're defending against.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string OriginAddress {
+      get { return originAddress_ ?? OriginAddressDefaultValue; }
+      set {
+        originAddress_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+    /// <summary>Gets whether the "origin_address" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasOriginAddress {
+      get { return originAddress_ != null; }
+    }
+    /// <summary>Clears the value of the "origin_address" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearOriginAddress() {
+      originAddress_ = null;
+    }
+
+    /// <summary>Field number for the "idle" field.</summary>
+    public const int IdleFieldNumber = 9;
+    private readonly static bool IdleDefaultValue = false;
+
+    private bool idle_;
+    /// <summary>
+    /// Mirrors `MovementAnimation.idle` from the local proto. Receivers need this to gate
+    /// foot-IK on remote avatars (foot-IK is only applied while idle). Sent every broadcast
+    /// that carries an active anim, the same as `speed` / `loop`; defaults to false when
+    /// absent (older senders predating the field).
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Idle {
+      get { if ((_hasBits0 & 16) != 0) { return idle_; } else { return IdleDefaultValue; } }
+      set {
+        _hasBits0 |= 16;
+        idle_ = value;
+      }
+    }
+    /// <summary>Gets whether the "idle" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasIdle {
+      get { return (_hasBits0 & 16) != 0; }
+    }
+    /// <summary>Clears the value of the "idle" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearIdle() {
+      _hasBits0 &= ~16;
+    }
+
+    /// <summary>Field number for the "tilt_pitch" field.</summary>
+    public const int TiltPitchFieldNumber = 10;
+    private readonly static float TiltPitchDefaultValue = 0F;
+
+    private float tiltPitch_;
+    /// <summary>
+    /// Render-only avatar lean (degrees) carried for remote avatars, mirroring
+    /// `PBAvatarMovement.tilt_pitch` / `tilt_roll`. Composed on top of the yaw in
+    /// `Movement.rotation_y` (pitch about local X, roll about local Z); does not affect the
+    /// remote's physics or the yaw other clients read. Absent/0 from senders without tilt.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public float TiltPitch {
+      get { if ((_hasBits0 & 32) != 0) { return tiltPitch_; } else { return TiltPitchDefaultValue; } }
+      set {
+        _hasBits0 |= 32;
+        tiltPitch_ = value;
+      }
+    }
+    /// <summary>Gets whether the "tilt_pitch" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasTiltPitch {
+      get { return (_hasBits0 & 32) != 0; }
+    }
+    /// <summary>Clears the value of the "tilt_pitch" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearTiltPitch() {
+      _hasBits0 &= ~32;
+    }
+
+    /// <summary>Field number for the "tilt_roll" field.</summary>
+    public const int TiltRollFieldNumber = 11;
+    private readonly static float TiltRollDefaultValue = 0F;
+
+    private float tiltRoll_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public float TiltRoll {
+      get { if ((_hasBits0 & 64) != 0) { return tiltRoll_; } else { return TiltRollDefaultValue; } }
+      set {
+        _hasBits0 |= 64;
+        tiltRoll_ = value;
+      }
+    }
+    /// <summary>Gets whether the "tilt_roll" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasTiltRoll {
+      get { return (_hasBits0 & 64) != 0; }
+    }
+    /// <summary>Clears the value of the "tilt_roll" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearTiltRoll() {
+      _hasBits0 &= ~64;
+    }
+
+    /// <summary>Field number for the "sequence" field.</summary>
+    public const int SequenceFieldNumber = 12;
+    private readonly static uint SequenceDefaultValue = 0;
+
+    private uint sequence_;
+    /// <summary>
+    /// Monotonic per-sender sequence counter. Carries no timing — the receiver uses it only to
+    /// order SDA datagrams and drop reordered/duplicate ones (LiveKit is unreliable). The receiver
+    /// schedules each accepted SDA against the sender's own last-received movement server tick, so
+    /// anim and position — which ride different transports — apply on a shared clock without the
+    /// sender's send-time leg polluting the alignment. Absent on the legacy nested usage; only the
+    /// top-level `Packet.scene_driven_animation` carries it.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint Sequence {
+      get { if ((_hasBits0 & 128) != 0) { return sequence_; } else { return SequenceDefaultValue; } }
+      set {
+        _hasBits0 |= 128;
+        sequence_ = value;
+      }
+    }
+    /// <summary>Gets whether the "sequence" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasSequence {
+      get { return (_hasBits0 & 128) != 0; }
+    }
+    /// <summary>Clears the value of the "sequence" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearSequence() {
+      _hasBits0 &= ~128;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as SceneDrivenAnimation);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(SceneDrivenAnimation other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (SceneHash != other.SceneHash) return false;
+      if (ContentHash != other.ContentHash) return false;
+      if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(Speed, other.Speed)) return false;
+      if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(PlaybackTime, other.PlaybackTime)) return false;
+      if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(TransitionSeconds, other.TransitionSeconds)) return false;
+      if (Loop != other.Loop) return false;
+      if(!soundContentHashes_.Equals(other.soundContentHashes_)) return false;
+      if (OriginAddress != other.OriginAddress) return false;
+      if (Idle != other.Idle) return false;
+      if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(TiltPitch, other.TiltPitch)) return false;
+      if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(TiltRoll, other.TiltRoll)) return false;
+      if (Sequence != other.Sequence) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (HasSceneHash) hash ^= SceneHash.GetHashCode();
+      if (HasContentHash) hash ^= ContentHash.GetHashCode();
+      if (HasSpeed) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(Speed);
+      if (HasPlaybackTime) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(PlaybackTime);
+      if (HasTransitionSeconds) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(TransitionSeconds);
+      if (HasLoop) hash ^= Loop.GetHashCode();
+      hash ^= soundContentHashes_.GetHashCode();
+      if (HasOriginAddress) hash ^= OriginAddress.GetHashCode();
+      if (HasIdle) hash ^= Idle.GetHashCode();
+      if (HasTiltPitch) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(TiltPitch);
+      if (HasTiltRoll) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(TiltRoll);
+      if (HasSequence) hash ^= Sequence.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (HasSceneHash) {
+        output.WriteRawTag(10);
+        output.WriteString(SceneHash);
+      }
+      if (HasContentHash) {
+        output.WriteRawTag(18);
+        output.WriteString(ContentHash);
+      }
+      if (HasSpeed) {
+        output.WriteRawTag(29);
+        output.WriteFloat(Speed);
+      }
+      if (HasPlaybackTime) {
+        output.WriteRawTag(37);
+        output.WriteFloat(PlaybackTime);
+      }
+      if (HasTransitionSeconds) {
+        output.WriteRawTag(45);
+        output.WriteFloat(TransitionSeconds);
+      }
+      if (HasLoop) {
+        output.WriteRawTag(48);
+        output.WriteBool(Loop);
+      }
+      soundContentHashes_.WriteTo(output, _repeated_soundContentHashes_codec);
+      if (HasOriginAddress) {
+        output.WriteRawTag(66);
+        output.WriteString(OriginAddress);
+      }
+      if (HasIdle) {
+        output.WriteRawTag(72);
+        output.WriteBool(Idle);
+      }
+      if (HasTiltPitch) {
+        output.WriteRawTag(85);
+        output.WriteFloat(TiltPitch);
+      }
+      if (HasTiltRoll) {
+        output.WriteRawTag(93);
+        output.WriteFloat(TiltRoll);
+      }
+      if (HasSequence) {
+        output.WriteRawTag(96);
+        output.WriteUInt32(Sequence);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (HasSceneHash) {
+        output.WriteRawTag(10);
+        output.WriteString(SceneHash);
+      }
+      if (HasContentHash) {
+        output.WriteRawTag(18);
+        output.WriteString(ContentHash);
+      }
+      if (HasSpeed) {
+        output.WriteRawTag(29);
+        output.WriteFloat(Speed);
+      }
+      if (HasPlaybackTime) {
+        output.WriteRawTag(37);
+        output.WriteFloat(PlaybackTime);
+      }
+      if (HasTransitionSeconds) {
+        output.WriteRawTag(45);
+        output.WriteFloat(TransitionSeconds);
+      }
+      if (HasLoop) {
+        output.WriteRawTag(48);
+        output.WriteBool(Loop);
+      }
+      soundContentHashes_.WriteTo(ref output, _repeated_soundContentHashes_codec);
+      if (HasOriginAddress) {
+        output.WriteRawTag(66);
+        output.WriteString(OriginAddress);
+      }
+      if (HasIdle) {
+        output.WriteRawTag(72);
+        output.WriteBool(Idle);
+      }
+      if (HasTiltPitch) {
+        output.WriteRawTag(85);
+        output.WriteFloat(TiltPitch);
+      }
+      if (HasTiltRoll) {
+        output.WriteRawTag(93);
+        output.WriteFloat(TiltRoll);
+      }
+      if (HasSequence) {
+        output.WriteRawTag(96);
+        output.WriteUInt32(Sequence);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (HasSceneHash) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(SceneHash);
+      }
+      if (HasContentHash) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(ContentHash);
+      }
+      if (HasSpeed) {
+        size += 1 + 4;
+      }
+      if (HasPlaybackTime) {
+        size += 1 + 4;
+      }
+      if (HasTransitionSeconds) {
+        size += 1 + 4;
+      }
+      if (HasLoop) {
+        size += 1 + 1;
+      }
+      size += soundContentHashes_.CalculateSize(_repeated_soundContentHashes_codec);
+      if (HasOriginAddress) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(OriginAddress);
+      }
+      if (HasIdle) {
+        size += 1 + 1;
+      }
+      if (HasTiltPitch) {
+        size += 1 + 4;
+      }
+      if (HasTiltRoll) {
+        size += 1 + 4;
+      }
+      if (HasSequence) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(Sequence);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(SceneDrivenAnimation other) {
+      if (other == null) {
+        return;
+      }
+      if (other.HasSceneHash) {
+        SceneHash = other.SceneHash;
+      }
+      if (other.HasContentHash) {
+        ContentHash = other.ContentHash;
+      }
+      if (other.HasSpeed) {
+        Speed = other.Speed;
+      }
+      if (other.HasPlaybackTime) {
+        PlaybackTime = other.PlaybackTime;
+      }
+      if (other.HasTransitionSeconds) {
+        TransitionSeconds = other.TransitionSeconds;
+      }
+      if (other.HasLoop) {
+        Loop = other.Loop;
+      }
+      soundContentHashes_.Add(other.soundContentHashes_);
+      if (other.HasOriginAddress) {
+        OriginAddress = other.OriginAddress;
+      }
+      if (other.HasIdle) {
+        Idle = other.Idle;
+      }
+      if (other.HasTiltPitch) {
+        TiltPitch = other.TiltPitch;
+      }
+      if (other.HasTiltRoll) {
+        TiltRoll = other.TiltRoll;
+      }
+      if (other.HasSequence) {
+        Sequence = other.Sequence;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 10: {
+            SceneHash = input.ReadString();
+            break;
+          }
+          case 18: {
+            ContentHash = input.ReadString();
+            break;
+          }
+          case 29: {
+            Speed = input.ReadFloat();
+            break;
+          }
+          case 37: {
+            PlaybackTime = input.ReadFloat();
+            break;
+          }
+          case 45: {
+            TransitionSeconds = input.ReadFloat();
+            break;
+          }
+          case 48: {
+            Loop = input.ReadBool();
+            break;
+          }
+          case 58: {
+            soundContentHashes_.AddEntriesFrom(input, _repeated_soundContentHashes_codec);
+            break;
+          }
+          case 66: {
+            OriginAddress = input.ReadString();
+            break;
+          }
+          case 72: {
+            Idle = input.ReadBool();
+            break;
+          }
+          case 85: {
+            TiltPitch = input.ReadFloat();
+            break;
+          }
+          case 93: {
+            TiltRoll = input.ReadFloat();
+            break;
+          }
+          case 96: {
+            Sequence = input.ReadUInt32();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 10: {
+            SceneHash = input.ReadString();
+            break;
+          }
+          case 18: {
+            ContentHash = input.ReadString();
+            break;
+          }
+          case 29: {
+            Speed = input.ReadFloat();
+            break;
+          }
+          case 37: {
+            PlaybackTime = input.ReadFloat();
+            break;
+          }
+          case 45: {
+            TransitionSeconds = input.ReadFloat();
+            break;
+          }
+          case 48: {
+            Loop = input.ReadBool();
+            break;
+          }
+          case 58: {
+            soundContentHashes_.AddEntriesFrom(ref input, _repeated_soundContentHashes_codec);
+            break;
+          }
+          case 66: {
+            OriginAddress = input.ReadString();
+            break;
+          }
+          case 72: {
+            Idle = input.ReadBool();
+            break;
+          }
+          case 85: {
+            TiltPitch = input.ReadFloat();
+            break;
+          }
+          case 93: {
+            TiltRoll = input.ReadFloat();
+            break;
+          }
+          case 96: {
+            Sequence = input.ReadUInt32();
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
   public sealed partial class MovementCompressed : pb::IMessage<MovementCompressed>
   #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
@@ -2803,7 +4065,7 @@ namespace Decentraland.Kernel.Comms.Rfc4 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Decentraland.Kernel.Comms.Rfc4.CommsReflection.Descriptor.MessageTypes[3]; }
+      get { return global::Decentraland.Kernel.Comms.Rfc4.CommsReflection.Descriptor.MessageTypes[5]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -2827,6 +4089,7 @@ namespace Decentraland.Kernel.Comms.Rfc4 {
       movementData_ = other.movementData_;
       headSyncData_ = other.headSyncData_;
       pointAtData_ = other.pointAtData_;
+      sceneDrivenAnimation_ = other.sceneDrivenAnimation_ != null ? other.sceneDrivenAnimation_.Clone() : null;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -2885,7 +4148,7 @@ namespace Decentraland.Kernel.Comms.Rfc4 {
     public const int PointAtDataFieldNumber = 4;
     private int pointAtData_;
     /// <summary>
-    /// bit-compressed: flag + point coordinates 
+    /// bit-compressed: flag + point coordinates
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -2893,6 +4156,22 @@ namespace Decentraland.Kernel.Comms.Rfc4 {
       get { return pointAtData_; }
       set {
         pointAtData_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "scene_driven_animation" field.</summary>
+    public const int SceneDrivenAnimationFieldNumber = 10000;
+    private global::Decentraland.Kernel.Comms.Rfc4.SceneDrivenAnimation sceneDrivenAnimation_;
+    /// <summary>
+    /// Mirror of Movement.scene_driven_animation — see that field for semantics and the
+    /// collision-avoidance rationale behind the high nested tag.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Decentraland.Kernel.Comms.Rfc4.SceneDrivenAnimation SceneDrivenAnimation {
+      get { return sceneDrivenAnimation_; }
+      set {
+        sceneDrivenAnimation_ = value;
       }
     }
 
@@ -2915,6 +4194,7 @@ namespace Decentraland.Kernel.Comms.Rfc4 {
       if (MovementData != other.MovementData) return false;
       if (HeadSyncData != other.HeadSyncData) return false;
       if (PointAtData != other.PointAtData) return false;
+      if (!object.Equals(SceneDrivenAnimation, other.SceneDrivenAnimation)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -2926,6 +4206,7 @@ namespace Decentraland.Kernel.Comms.Rfc4 {
       if (MovementData != 0L) hash ^= MovementData.GetHashCode();
       if (HeadSyncData != 0) hash ^= HeadSyncData.GetHashCode();
       if (PointAtData != 0) hash ^= PointAtData.GetHashCode();
+      if (sceneDrivenAnimation_ != null) hash ^= SceneDrivenAnimation.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -2960,6 +4241,10 @@ namespace Decentraland.Kernel.Comms.Rfc4 {
         output.WriteRawTag(32);
         output.WriteInt32(PointAtData);
       }
+      if (sceneDrivenAnimation_ != null) {
+        output.WriteRawTag(130, 241, 4);
+        output.WriteMessage(SceneDrivenAnimation);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -2986,6 +4271,10 @@ namespace Decentraland.Kernel.Comms.Rfc4 {
         output.WriteRawTag(32);
         output.WriteInt32(PointAtData);
       }
+      if (sceneDrivenAnimation_ != null) {
+        output.WriteRawTag(130, 241, 4);
+        output.WriteMessage(SceneDrivenAnimation);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -3007,6 +4296,9 @@ namespace Decentraland.Kernel.Comms.Rfc4 {
       }
       if (PointAtData != 0) {
         size += 1 + pb::CodedOutputStream.ComputeInt32Size(PointAtData);
+      }
+      if (sceneDrivenAnimation_ != null) {
+        size += 3 + pb::CodedOutputStream.ComputeMessageSize(SceneDrivenAnimation);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -3031,6 +4323,12 @@ namespace Decentraland.Kernel.Comms.Rfc4 {
       }
       if (other.PointAtData != 0) {
         PointAtData = other.PointAtData;
+      }
+      if (other.sceneDrivenAnimation_ != null) {
+        if (sceneDrivenAnimation_ == null) {
+          SceneDrivenAnimation = new global::Decentraland.Kernel.Comms.Rfc4.SceneDrivenAnimation();
+        }
+        SceneDrivenAnimation.MergeFrom(other.SceneDrivenAnimation);
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -3065,6 +4363,13 @@ namespace Decentraland.Kernel.Comms.Rfc4 {
           }
           case 32: {
             PointAtData = input.ReadInt32();
+            break;
+          }
+          case 80002: {
+            if (sceneDrivenAnimation_ == null) {
+              SceneDrivenAnimation = new global::Decentraland.Kernel.Comms.Rfc4.SceneDrivenAnimation();
+            }
+            input.ReadMessage(SceneDrivenAnimation);
             break;
           }
         }
@@ -3102,6 +4407,13 @@ namespace Decentraland.Kernel.Comms.Rfc4 {
             PointAtData = input.ReadInt32();
             break;
           }
+          case 80002: {
+            if (sceneDrivenAnimation_ == null) {
+              SceneDrivenAnimation = new global::Decentraland.Kernel.Comms.Rfc4.SceneDrivenAnimation();
+            }
+            input.ReadMessage(SceneDrivenAnimation);
+            break;
+          }
         }
       }
     }
@@ -3125,7 +4437,7 @@ namespace Decentraland.Kernel.Comms.Rfc4 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Decentraland.Kernel.Comms.Rfc4.CommsReflection.Descriptor.MessageTypes[4]; }
+      get { return global::Decentraland.Kernel.Comms.Rfc4.CommsReflection.Descriptor.MessageTypes[6]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -3508,7 +4820,7 @@ namespace Decentraland.Kernel.Comms.Rfc4 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Decentraland.Kernel.Comms.Rfc4.CommsReflection.Descriptor.MessageTypes[5]; }
+      get { return global::Decentraland.Kernel.Comms.Rfc4.CommsReflection.Descriptor.MessageTypes[7]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -3743,7 +5055,7 @@ namespace Decentraland.Kernel.Comms.Rfc4 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Decentraland.Kernel.Comms.Rfc4.CommsReflection.Descriptor.MessageTypes[6]; }
+      get { return global::Decentraland.Kernel.Comms.Rfc4.CommsReflection.Descriptor.MessageTypes[8]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -3941,7 +5253,7 @@ namespace Decentraland.Kernel.Comms.Rfc4 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Decentraland.Kernel.Comms.Rfc4.CommsReflection.Descriptor.MessageTypes[7]; }
+      get { return global::Decentraland.Kernel.Comms.Rfc4.CommsReflection.Descriptor.MessageTypes[9]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -4176,7 +5488,7 @@ namespace Decentraland.Kernel.Comms.Rfc4 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Decentraland.Kernel.Comms.Rfc4.CommsReflection.Descriptor.MessageTypes[8]; }
+      get { return global::Decentraland.Kernel.Comms.Rfc4.CommsReflection.Descriptor.MessageTypes[10]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -4411,7 +5723,7 @@ namespace Decentraland.Kernel.Comms.Rfc4 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Decentraland.Kernel.Comms.Rfc4.CommsReflection.Descriptor.MessageTypes[9]; }
+      get { return global::Decentraland.Kernel.Comms.Rfc4.CommsReflection.Descriptor.MessageTypes[11]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -4701,7 +6013,7 @@ namespace Decentraland.Kernel.Comms.Rfc4 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Decentraland.Kernel.Comms.Rfc4.CommsReflection.Descriptor.MessageTypes[10]; }
+      get { return global::Decentraland.Kernel.Comms.Rfc4.CommsReflection.Descriptor.MessageTypes[12]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -4936,7 +6248,7 @@ namespace Decentraland.Kernel.Comms.Rfc4 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Decentraland.Kernel.Comms.Rfc4.CommsReflection.Descriptor.MessageTypes[11]; }
+      get { return global::Decentraland.Kernel.Comms.Rfc4.CommsReflection.Descriptor.MessageTypes[13]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -5223,7 +6535,7 @@ namespace Decentraland.Kernel.Comms.Rfc4 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Decentraland.Kernel.Comms.Rfc4.CommsReflection.Descriptor.MessageTypes[12]; }
+      get { return global::Decentraland.Kernel.Comms.Rfc4.CommsReflection.Descriptor.MessageTypes[14]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -5572,7 +6884,7 @@ namespace Decentraland.Kernel.Comms.Rfc4 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Decentraland.Kernel.Comms.Rfc4.CommsReflection.Descriptor.MessageTypes[13]; }
+      get { return global::Decentraland.Kernel.Comms.Rfc4.CommsReflection.Descriptor.MessageTypes[15]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -5844,7 +7156,7 @@ namespace Decentraland.Kernel.Comms.Rfc4 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Decentraland.Kernel.Comms.Rfc4.CommsReflection.Descriptor.MessageTypes[14]; }
+      get { return global::Decentraland.Kernel.Comms.Rfc4.CommsReflection.Descriptor.MessageTypes[16]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -5867,6 +7179,8 @@ namespace Decentraland.Kernel.Comms.Rfc4 {
       emojiIndex_ = other.emojiIndex_;
       messageId_ = other.messageId_;
       address_ = other.address_;
+      emoji_ = other.emoji_;
+      remove_ = other.remove_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -5879,6 +7193,10 @@ namespace Decentraland.Kernel.Comms.Rfc4 {
     /// <summary>Field number for the "emoji_index" field.</summary>
     public const int EmojiIndexFieldNumber = 1;
     private int emojiIndex_;
+    /// <summary>
+    /// Always sent (Unity reads a missing index as tile 0). Stays implicit-presence: proto3 `optional`
+    /// would move it into a synthetic oneof, which the wire-compatibility check rejects.
+    /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int EmojiIndex {
@@ -5912,6 +7230,37 @@ namespace Decentraland.Kernel.Comms.Rfc4 {
       }
     }
 
+    /// <summary>Field number for the "emoji" field.</summary>
+    public const int EmojiFieldNumber = 10001;
+    private string emoji_ = "";
+    /// <summary>
+    /// bevy-private: the emoji itself. emoji_index still carries the closest tile in Unity's emoji
+    /// atlas, which other clients use; they drop this unknown field.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string Emoji {
+      get { return emoji_; }
+      set {
+        emoji_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "remove" field.</summary>
+    public const int RemoveFieldNumber = 10002;
+    private bool remove_;
+    /// <summary>
+    /// bevy-private: a remove, as is a negative emoji_index.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Remove {
+      get { return remove_; }
+      set {
+        remove_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -5930,6 +7279,8 @@ namespace Decentraland.Kernel.Comms.Rfc4 {
       if (EmojiIndex != other.EmojiIndex) return false;
       if (MessageId != other.MessageId) return false;
       if (Address != other.Address) return false;
+      if (Emoji != other.Emoji) return false;
+      if (Remove != other.Remove) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -5940,6 +7291,8 @@ namespace Decentraland.Kernel.Comms.Rfc4 {
       if (EmojiIndex != 0) hash ^= EmojiIndex.GetHashCode();
       if (MessageId.Length != 0) hash ^= MessageId.GetHashCode();
       if (Address.Length != 0) hash ^= Address.GetHashCode();
+      if (Emoji.Length != 0) hash ^= Emoji.GetHashCode();
+      if (Remove != false) hash ^= Remove.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -5970,6 +7323,14 @@ namespace Decentraland.Kernel.Comms.Rfc4 {
         output.WriteRawTag(26);
         output.WriteString(Address);
       }
+      if (Emoji.Length != 0) {
+        output.WriteRawTag(138, 241, 4);
+        output.WriteString(Emoji);
+      }
+      if (Remove != false) {
+        output.WriteRawTag(144, 241, 4);
+        output.WriteBool(Remove);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -5992,6 +7353,14 @@ namespace Decentraland.Kernel.Comms.Rfc4 {
         output.WriteRawTag(26);
         output.WriteString(Address);
       }
+      if (Emoji.Length != 0) {
+        output.WriteRawTag(138, 241, 4);
+        output.WriteString(Emoji);
+      }
+      if (Remove != false) {
+        output.WriteRawTag(144, 241, 4);
+        output.WriteBool(Remove);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -6010,6 +7379,12 @@ namespace Decentraland.Kernel.Comms.Rfc4 {
       }
       if (Address.Length != 0) {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(Address);
+      }
+      if (Emoji.Length != 0) {
+        size += 3 + pb::CodedOutputStream.ComputeStringSize(Emoji);
+      }
+      if (Remove != false) {
+        size += 3 + 1;
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -6031,6 +7406,12 @@ namespace Decentraland.Kernel.Comms.Rfc4 {
       }
       if (other.Address.Length != 0) {
         Address = other.Address;
+      }
+      if (other.Emoji.Length != 0) {
+        Emoji = other.Emoji;
+      }
+      if (other.Remove != false) {
+        Remove = other.Remove;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -6063,6 +7444,14 @@ namespace Decentraland.Kernel.Comms.Rfc4 {
             Address = input.ReadString();
             break;
           }
+          case 80010: {
+            Emoji = input.ReadString();
+            break;
+          }
+          case 80016: {
+            Remove = input.ReadBool();
+            break;
+          }
         }
       }
     #endif
@@ -6092,6 +7481,14 @@ namespace Decentraland.Kernel.Comms.Rfc4 {
           }
           case 26: {
             Address = input.ReadString();
+            break;
+          }
+          case 80010: {
+            Emoji = input.ReadString();
+            break;
+          }
+          case 80016: {
+            Remove = input.ReadBool();
             break;
           }
         }
