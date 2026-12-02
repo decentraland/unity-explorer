@@ -71,7 +71,7 @@ namespace DCL.Shop
         private bool isSectionActivated;
         private bool isSectionShown;
         private bool isItemPanelOpen;
-        private ShopSection sectionOnActivate = ShopSection.All;
+        private ShopSection pendingSection = ShopSection.All;
 
         public ShopOverviewController OverviewController { get; }
 
@@ -266,8 +266,8 @@ namespace DCL.Shop
             isSectionShown = false;
             Favorites.Reload();
             Preview.Show();
-            ShowSection(sectionOnActivate);
-            sectionOnActivate = ShopSection.All;
+            ShowSection(pendingSection);
+            pendingSection = ShopSection.All;
             cursor.Unlock();
 
             countdownCts = countdownCts.SafeRestart();
@@ -302,7 +302,10 @@ namespace DCL.Shop
         public RectTransform GetRectTransform() =>
             rectTransform;
 
-        public void OpenSection(ShopSection section)
+        /// <summary>
+        ///     Shows <paramref name="section" /> now if the shop is active, otherwise on its next activation. Unreleased sections are ignored.
+        /// </summary>
+        public void RequestSection(ShopSection section)
         {
             if (Array.IndexOf(UNRELEASED_SECTIONS, section) >= 0)
                 return;
@@ -310,7 +313,7 @@ namespace DCL.Shop
             if (isSectionActivated)
                 ShowSection(section);
             else
-                sectionOnActivate = section;
+                pendingSection = section;
         }
 
         public void ShowSection(ShopSection section)
