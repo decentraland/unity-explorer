@@ -87,10 +87,10 @@ namespace DCL.Multiplayer.Connections.DecentralandUrls
         string GetHostnameForFeatureFlag();
 
         /// <summary>
-        ///     Non-null while LODs come from an abgen source (see the abgen-lods flag and args). LOD bundles and ISS
+        ///     Non-null while LODs come from abgen-cdn or a host standing in for it. LOD bundles and ISS
         ///     descriptors are named by scene id only, so every LOD source needs its own cache namespace: consumers
         ///     fold this into the LOD asset-bundle cache key and the ISS descriptor disk-cache key. Null means the
-        ///     regular pipeline and the historical cache keys.
+        ///     historical cache keys, which the local sidecar and sources that do not resolve LOD hosts use.
         /// </summary>
         string? AbgenLodsCacheKey => null;
 
