@@ -20,6 +20,8 @@ module.exports.ExplorerUi = makeEnum([
     ['EU_PLACES', 5],
     ['EU_EVENTS', 6],
     ['EU_ITEM_PURCHASE', 7],
+    ['EU_SHOP', 8],
+    ['EU_SHOP_NAMES', 9],
 ]);
 
 module.exports.OpenExplorerUiResult = makeEnum([

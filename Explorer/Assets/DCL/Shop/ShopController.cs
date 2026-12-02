@@ -71,6 +71,7 @@ namespace DCL.Shop
         private bool isSectionActivated;
         private bool isSectionShown;
         private bool isItemPanelOpen;
+        private ShopSection sectionOnActivate = ShopSection.All;
 
         public ShopOverviewController OverviewController { get; }
 
@@ -265,7 +266,8 @@ namespace DCL.Shop
             isSectionShown = false;
             Favorites.Reload();
             Preview.Show();
-            ShowSection(ShopSection.All);
+            ShowSection(sectionOnActivate);
+            sectionOnActivate = ShopSection.All;
             cursor.Unlock();
 
             countdownCts = countdownCts.SafeRestart();
@@ -299,6 +301,17 @@ namespace DCL.Shop
 
         public RectTransform GetRectTransform() =>
             rectTransform;
+
+        public void OpenSection(ShopSection section)
+        {
+            if (Array.IndexOf(UNRELEASED_SECTIONS, section) >= 0)
+                return;
+
+            if (isSectionActivated)
+                ShowSection(section);
+            else
+                sectionOnActivate = section;
+        }
 
         public void ShowSection(ShopSection section)
         {

@@ -364,6 +364,11 @@ namespace CrdtEcsBridge.RestrictedActions
                     section = ExploreSections.Events;
                     gatingFeature = FeatureId.Discover;
                     return true;
+                case ExplorerUi.EuShop:
+                case ExplorerUi.EuShopNames:
+                    section = ExploreSections.Shop;
+                    gatingFeature = FeatureId.InGameShop;
+                    return true;
                 default:
                     section = default(ExploreSections);
                     gatingFeature = null;

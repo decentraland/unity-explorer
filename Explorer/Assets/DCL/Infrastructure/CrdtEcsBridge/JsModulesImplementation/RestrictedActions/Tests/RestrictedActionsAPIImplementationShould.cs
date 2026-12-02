@@ -214,6 +214,31 @@ namespace CrdtEcsBridge.RestrictedActions.Tests
         }
 
         [Test]
+        [TestCase(ExplorerUi.EuShop)]
+        [TestCase(ExplorerUi.EuShopNames)]
+        public async Task OpenExplorerUi_ShopOpensTheShopSection(ExplorerUi ui)
+        {
+            OpenExplorerUiResult result = await restrictedActionsAPIImplementation.TryOpenExplorerUiAsync(ui, 7, string.Empty, CancellationToken.None);
+
+            Assert.AreEqual(OpenExplorerUiResult.Opened, result);
+            _ = explorerUiActions.Received(1).OpenSectionAsync(ui, ExploreSections.Shop, 7, Arg.Any<CancellationToken>());
+        }
+
+        [Test]
+        [TestCase(ExplorerUi.EuShop)]
+        [TestCase(ExplorerUi.EuShopNames)]
+        public void OpenExplorerUi_ShopDisabled_Rejects(ExplorerUi ui)
+        {
+            EcsTestsUtils.TearDownFeaturesRegistry();
+            EcsTestsUtils.SetUpFeaturesRegistryWithAppArgs(new[] { "--in-game-shop", "false" });
+
+            OpenExplorerUiResult result = AnsweredWithoutAFrame(restrictedActionsAPIImplementation.TryOpenExplorerUiAsync(ui, 0, string.Empty, CancellationToken.None));
+
+            Assert.AreEqual(OpenExplorerUiResult.RejectedFeatureDisabled, result);
+            explorerUiActions.DidNotReceive().OpenSectionAsync(Arg.Any<ExplorerUi>(), Arg.Any<ExploreSections>(), Arg.Any<uint>(), Arg.Any<CancellationToken>());
+        }
+
+        [Test]
         public async Task OpenExplorerUi_ForwardsTheRequestId()
         {
             // Act
