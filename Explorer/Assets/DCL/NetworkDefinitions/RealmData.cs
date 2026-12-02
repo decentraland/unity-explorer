@@ -116,7 +116,7 @@ namespace ECS
             Reconfigure(ipfsRealm, ipfsRealm.CatalystBaseUrl, string.Empty, DEFAULT_NETWORK_ID, string.Empty, string.Empty, string.Empty, false, WorldManifest.Empty);
         }
 
-        public void Reconfigure(IIpfsRealm ipfsRealm, URLDomain publicBaseUrl, string realmName, int networkId, string commsAdapter, string protocol,
+        public void Reconfigure(IIpfsRealm ipfsRealm, URLDomain publicRealmUrl, string realmName, int networkId, string commsAdapter, string protocol,
             string hostname, bool isLocalSceneDevelopment, WorldManifest worldManifest, float? skyboxFixedHour = null,
             URLDomain realmUrl = default) // Security: omitting realmUrl clears any pending world secret (fail-closed).
         {
@@ -125,7 +125,7 @@ namespace ECS
             RealmName = realmName;
             hasSceneURNs = ipfsRealm.SceneUrns is { Count: > 0 };
             ipfs = ipfsRealm;
-            this.publicBaseUrl = publicBaseUrl;
+            publicBaseUrl = publicRealmUrl;
             CommsAdapter = commsAdapter;
             Protocol = protocol;
             NetworkId = networkId;
