@@ -276,7 +276,7 @@ def open_public_passport(player):
         return False
     player.snap("passport-unity-public-place", read=False)
     player.click(r"/(?:placedetailpanel|placedetails|detailpanel)/.*/creatorthumbnail$", timeout=5)
-    return bool(player.find(PASSPORT + r".*overviewsectionbutton$", timeout=10))
+    return bool(player.find(r"/passport/(?:.*overviewsectionbutton|background_close)$", timeout=20))
 
 
 def run_gift(player):
@@ -362,11 +362,16 @@ def open_creations_buy_with_pointer(player):
     for x in (0.398, 0.488, 0.58):
         if not point_in_player(x, 0.411):
             return False
-        row = player.find(PASSPORT + r".*/createdwearablescontainer/.*/hoverbackground/.*/buy$", timeout=1.5)
+        time.sleep(0.65)
+        result = tool(player.session, "ui_list", {"stack": "ugui", "checkOcclusion": False})
+        row = next((entry for entry in result["elements"]
+                    if re.search(PASSPORT + r".*/createdwearablescontainer/.*/hoverbackground/.*/buy$", path_of(entry))), None)
         if row:
             player.snap("credits-unity-listing-buy-control", read=False)
             center = row["center"]
-            return point_in_player(center["x"], center["y"], click=True)
+            clicked = point_in_player(center["x"], center["y"], click=True)
+            player.actions.append({"tool": "Windows pointer", "input": {"path": row["path"]}, "response": {"ok": clicked}})
+            return clicked
     return False
 
 
@@ -375,7 +380,13 @@ def run_credits(player):
     buy = PASSPORT + r".*/equippeditems?[^/]*.*/buy$"
     card = player.find(buy, timeout=7)
     if not card:
-        player.click(PASSPORT + r".*creationssectionbutton$", timeout=4)
+        creations = PASSPORT + r".*creationssectionbutton$"
+        if not player.click(creations, timeout=12):
+            raw = tool(player.session, "ui_list", {"stack": "ugui", "checkOcclusion": False})
+            tab = next((entry for entry in raw["elements"] if re.search(creations, path_of(entry))), None)
+            if tab:
+                point_in_player(tab["center"]["x"], tab["center"]["y"], click=True)
+        player.snap("credits-unity-creations", read=False)
         card = player.find(PASSPORT + r".*/createdwearablescontainer/.*/buy$", timeout=9)
     if not card and not open_creations_buy(player) and not open_creations_buy_with_pointer(player):
         text = player.snap("credits-unity-passport-listings")
