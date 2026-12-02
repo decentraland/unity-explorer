@@ -15,7 +15,8 @@ namespace Preview
     /// from the main one, for exactly one regular frame into an offscreen target, so it goes through the
     /// full URP stack, post-processing included, exactly as the live view does. Nothing drawn by UI
     /// Toolkit reaches a camera, so the in-canvas controls never appear in it. A canvas capture reads
-    /// the screen as it is, controls included.
+    /// the screen as it is, controls included. A sized capture leaves out the floor's shadow and glow:
+    /// it makes a thumbnail, which is laid over its own background.
     /// </summary>
     public class ScreenshotCapture : IDisposable
     {
@@ -26,20 +27,25 @@ namespace Preview
         private readonly Camera _mainCamera;
         private readonly AvatarLoader _avatarLoader;
         private readonly WearableLoader _wearableLoader;
+        private readonly Renderer[] _floorRenderers;
 
         private Camera _captureCamera;
         private bool _isCapturing;
 
-        public ScreenshotCapture(Camera mainCamera, AvatarLoader avatarLoader, WearableLoader wearableLoader)
+        public ScreenshotCapture(Camera mainCamera, AvatarLoader avatarLoader, WearableLoader wearableLoader,
+            Renderer[] floorRenderers)
         {
             _mainCamera = mainCamera;
             _avatarLoader = avatarLoader;
             _wearableLoader = wearableLoader;
+            _floorRenderers = floorRenderers;
         }
 
         public void Dispose()
         {
             RenderPipelineManager.beginCameraRendering -= OnBeginCameraRendering;
+            RenderPipelineManager.endCameraRendering -= OnEndCameraRendering;
+            ShowFloor(true);
             if (_captureCamera != null) Object.Destroy(_captureCamera.gameObject);
             _captureCamera = null;
         }
@@ -88,6 +94,7 @@ namespace Preview
                 captureCamera.depth = _mainCamera.depth + 1;
 
                 RenderPipelineManager.beginCameraRendering += OnBeginCameraRendering;
+                RenderPipelineManager.endCameraRendering += OnEndCameraRendering;
                 captureCamera.gameObject.SetActive(true);
 
                 // The request can arrive at any point of a frame, so a whole frame has to pass before the
@@ -97,6 +104,7 @@ namespace Preview
 
                 captureCamera.gameObject.SetActive(false);
                 RenderPipelineManager.beginCameraRendering -= OnBeginCameraRendering;
+                RenderPipelineManager.endCameraRendering -= OnEndCameraRendering;
 
                 Graphics.Blit(hdrTarget, target);
                 var readback = await AsyncGPUReadback.RequestAsync(target);
@@ -114,6 +122,8 @@ namespace Preview
                 }
 
                 RenderPipelineManager.beginCameraRendering -= OnBeginCameraRendering;
+                RenderPipelineManager.endCameraRendering -= OnEndCameraRendering;
+                ShowFloor(true);
                 if (hdrTarget != null) RenderTexture.ReleaseTemporary(hdrTarget);
                 if (target != null) RenderTexture.ReleaseTemporary(target);
                 _isCapturing = false;
@@ -161,6 +171,26 @@ namespace Preview
             outlineRenderers.Clear();
             _avatarLoader.AddOutlineRenderers(outlineRenderers);
             _wearableLoader.AddOutlineRenderers(outlineRenderers);
+
+            // Culling runs after this, so the capture camera alone leaves the floor out; the live frame,
+            // rendered before it, keeps it.
+            ShowFloor(false);
+        }
+
+        private void OnEndCameraRendering(ScriptableRenderContext _, Camera camera)
+        {
+            if (camera != _captureCamera) return;
+
+            ShowFloor(true);
+        }
+
+        // forceRenderingOff, not SetActive: PreviewController.ApplyFloor owns the catchers' active state.
+        private void ShowFloor(bool show)
+        {
+            foreach (var floorRenderer in _floorRenderers)
+            {
+                if (floorRenderer != null) floorRenderer.forceRenderingOff = !show;
+            }
         }
 
         // Built once and kept disabled between captures. Not cloned from the main camera: a clone would

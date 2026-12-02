@@ -85,7 +85,12 @@ namespace Preview
 
         private void Awake()
         {
-            _screenshotCapture = new ScreenshotCapture(mainCamera, avatarLoader, wearableLoader);
+            _screenshotCapture = new ScreenshotCapture(mainCamera, avatarLoader, wearableLoader,
+                new[]
+                {
+                    shadowCatcher.GetComponent<Renderer>(), glowCatcher.GetComponent<Renderer>(),
+                    wearableGlowCatcher.GetComponent<Renderer>()
+                });
 
             foreach (var reference in animationReference.GetComponentsInChildren<Renderer>(true))
             {
