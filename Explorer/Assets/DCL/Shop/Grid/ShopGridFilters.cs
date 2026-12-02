@@ -36,11 +36,6 @@ namespace DCL.Shop
         public ShopStatusFilter? ExplicitStatus;
         public bool Smart;
         public bool Deals;
-
-        /// <summary>
-        ///     Lists only the Jollydays items. Only the on-sale feed can be narrowed to an item set, so the status
-        ///     stays on sale while this is on.
-        /// </summary>
         public bool JollydaysOnly;
         public ShopSortOption Sort = ShopSortOption.Newest;
         public string SearchText = string.Empty;

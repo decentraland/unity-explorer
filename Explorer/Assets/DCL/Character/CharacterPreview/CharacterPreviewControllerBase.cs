@@ -129,7 +129,6 @@ namespace DCL.CharacterPreview
             previewController = previewFactory.Create(world, view.RawImage.rectTransform, currentRenderTexture,
                 inputEventBus, view.CharacterPreviewSettingsSo.cameraSettings, avatarPosition);
 
-            // The container is pooled and still has the platform the way its previous preview left it
             previewController.Value.SetPreviewPlatformActive(isPreviewPlatformActive);
             initialized = true;
             containerActive = true;

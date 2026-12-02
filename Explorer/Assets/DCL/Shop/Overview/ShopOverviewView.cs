@@ -129,8 +129,7 @@ namespace DCL.Shop
         }
 
         /// <summary>
-        ///     Fewer cards per page while the item panel takes the right side of the section. The banner is too
-        ///     narrow then to fit its call to action next to the lettering.
+        ///     Fewer cards per page while the item panel takes the right side of the section.
         /// </summary>
         public void SetCompact(bool compact)
         {

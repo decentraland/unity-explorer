@@ -6,13 +6,8 @@ using UnityEngine.UI;
 
 namespace DCL.Shop
 {
-    /// <summary>
-    ///     The winter backdrop of the shop: a colour layer and snow layers that fade in and out together. Each snow
-    ///     layer is a tiled flake texture scrolled down in a seamless loop.
-    /// </summary>
     public class ShopJollydaysBackdropView : MonoBehaviour
     {
-        // Whole tiles a snow layer falls in one loop; whole numbers make the end of the loop match its start
         private const int FALL_TILES_PER_LOOP = 6;
 
         [field: SerializeField] public CanvasGroup Layers { get; private set; } = null!;
@@ -68,7 +63,6 @@ namespace DCL.Shop
                 float tileSize = layer.TileSize;
                 int driftTiles = layer.DriftTiles;
 
-                // Moving the sampled area up the texture moves the flakes down the screen
                 snowTweens.Add(DOTween.To(() => 0f, progress =>
                                            {
                                                Rect area = image.rectTransform.rect;
@@ -92,14 +86,8 @@ namespace DCL.Shop
         public struct SnowLayer
         {
             public RawImage Image;
-
-            /// <summary>Canvas units covered by one repetition of the flake texture.</summary>
             public float TileSize;
-
-            /// <summary>Canvas units per second.</summary>
             public float FallSpeed;
-
-            /// <summary>Whole tiles the layer drifts sideways during one loop, which leans the fall.</summary>
             public int DriftTiles;
         }
     }

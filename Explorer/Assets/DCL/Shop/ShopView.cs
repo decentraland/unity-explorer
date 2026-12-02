@@ -21,8 +21,6 @@ namespace DCL.Shop
         private const int SEARCH_DEBOUNCE_MS = 500;
         private const float CART_BUMP_SCALE = 0.25f;
         private const float CART_BUMP_DURATION = 0.3f;
-
-        // Shares of the Jollydays label colour cycle: each colour is held, then blended into the other
         private const float JOLLYDAYS_HOLD_SHARE = 0.4f;
         private const float JOLLYDAYS_BLEND_SHARE = 0.1f;
 
@@ -190,9 +188,6 @@ namespace DCL.Shop
         public void SetFiltersVisible(bool visible) =>
             Filters.gameObject.SetActive(visible);
 
-        /// <summary>
-        ///     Shows the Jollydays toggle, whose label cycles between its two colours while it is on screen.
-        /// </summary>
         public void SetJollydaysToggleVisible(bool visible)
         {
             JollydaysToggleRoot.SetActive(visible);
@@ -203,7 +198,6 @@ namespace DCL.Shop
                 StartJollydaysCycle();
         }
 
-        /// <summary>Sets the Jollydays toggle without raising JollydaysToggleChanged.</summary>
         public void SetJollydaysToggle(bool isOn)
         {
             JollydaysToggle.Toggle.SetIsOnWithoutNotify(isOn);

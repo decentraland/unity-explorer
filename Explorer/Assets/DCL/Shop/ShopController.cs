@@ -495,14 +495,12 @@ namespace DCL.Shop
         private void OnBrowseClicked() =>
             ShowSection(ShopSection.Wearables);
 
-        // The filter is set before the section opens, so its first page is already the filtered one
         private void OnJollydaysBannerClicked()
         {
             SetJollydaysOnly(true);
             ShowSection(ShopSection.Wearables);
         }
 
-        // Wearables and emotes share the Jollydays filter
         private void SetJollydaysOnly(bool jollydaysOnly)
         {
             WearablesController.SetJollydaysOnly(jollydaysOnly);
