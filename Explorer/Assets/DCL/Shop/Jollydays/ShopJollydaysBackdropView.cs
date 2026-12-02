@@ -52,14 +52,6 @@ namespace DCL.Shop
             HideLayers();
         }
 
-        [JetBrains.Annotations.UsedImplicitly] // Unity event function
-        private void OnRectTransformDimensionsChange()
-        {
-            // The tiling of each layer depends on its size
-            if (isVisible)
-                StartSnow();
-        }
-
         private void HideLayers()
         {
             StopSnow();
@@ -73,14 +65,16 @@ namespace DCL.Shop
             foreach (SnowLayer layer in SnowLayers)
             {
                 RawImage image = layer.Image;
-                Rect area = image.rectTransform.rect;
-                float tilesWide = area.width / layer.TileSize;
-                float tilesHigh = area.height / layer.TileSize;
+                float tileSize = layer.TileSize;
                 int driftTiles = layer.DriftTiles;
 
                 // Moving the sampled area up the texture moves the flakes down the screen
-                snowTweens.Add(DOTween.To(() => 0f, progress => image.uvRect = new Rect(progress * driftTiles, progress * FALL_TILES_PER_LOOP, tilesWide, tilesHigh),
-                                           1f, FALL_TILES_PER_LOOP * layer.TileSize / layer.FallSpeed)
+                snowTweens.Add(DOTween.To(() => 0f, progress =>
+                                           {
+                                               Rect area = image.rectTransform.rect;
+                                               image.uvRect = new Rect(progress * driftTiles, progress * FALL_TILES_PER_LOOP, area.width / tileSize, area.height / tileSize);
+                                           },
+                                           1f, FALL_TILES_PER_LOOP * tileSize / layer.FallSpeed)
                                       .SetEase(Ease.Linear)
                                       .SetLoops(-1));
             }

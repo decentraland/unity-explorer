@@ -47,7 +47,7 @@ namespace DCL.Shop
 
         public bool IsSearching => !string.IsNullOrWhiteSpace(SearchText);
 
-        public ShopStatusFilter DefaultStatus => IsSearching && !JollydaysOnly ? ShopStatusFilter.All : ShopStatusFilter.OnSale;
+        public ShopStatusFilter DefaultStatus => IsSearching ? ShopStatusFilter.All : ShopStatusFilter.OnSale;
 
         public ShopStatusFilter EffectiveStatus => JollydaysOnly ? ShopStatusFilter.OnSale : ExplicitStatus ?? DefaultStatus;
 

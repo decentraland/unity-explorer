@@ -169,7 +169,7 @@ namespace DCL.Shop
             OverviewController.ViewAllClicked += OnBrowseClicked;
             OverviewController.ItemClicked += OpenItem;
             OverviewController.OpenCartRequested += OnOpenCartRequested;
-            view.OverviewView.JollydaysBannerClicked += OnJollydaysBannerClicked;
+            OverviewController.JollydaysBannerClicked += OnJollydaysBannerClicked;
             WearablesController.BrowseClicked += OnBrowseClicked;
             WearablesController.ItemClicked += OnGridItemClicked;
             EmotesController.BrowseClicked += OnBrowseClicked;
@@ -195,7 +195,7 @@ namespace DCL.Shop
                 view.SetSectionTabVisible(section, false);
 
             isJollydaysEnabled = FeaturesRegistry.Instance.IsEnabled(FeatureId.ShopJollydays);
-            view.OverviewView.SetJollydaysBannerVisible(isJollydaysEnabled);
+            OverviewController.SetJollydaysBannerVisible(isJollydaysEnabled);
         }
 
         public void Dispose()
@@ -219,7 +219,7 @@ namespace DCL.Shop
             view.NamesView.InputDeselected -= RestoreShortcutsInput;
             OverviewController.ViewAllClicked -= OnBrowseClicked;
             OverviewController.ItemClicked -= OpenItem;
-            view.OverviewView.JollydaysBannerClicked -= OnJollydaysBannerClicked;
+            OverviewController.JollydaysBannerClicked -= OnJollydaysBannerClicked;
             WearablesController.BrowseClicked -= OnBrowseClicked;
             WearablesController.ItemClicked -= OnGridItemClicked;
             EmotesController.BrowseClicked -= OnBrowseClicked;
@@ -415,7 +415,6 @@ namespace DCL.Shop
             RefreshFilters();
         }
 
-        // The winter backdrop is on wherever the Jollydays toggle is shown and turned on
         private void RefreshJollydaysBackdrop() =>
             view.JollydaysBackdrop.SetVisible(isJollydaysEnabled && FilteredGridFor(CurrentSection) is { Filters: { JollydaysOnly: true } });
 
@@ -509,8 +508,6 @@ namespace DCL.Shop
             WearablesController.SetJollydaysOnly(jollydaysOnly);
             EmotesController.SetJollydaysOnly(jollydaysOnly);
             RefreshJollydaysBackdrop();
-
-            // The filter pins the status, which the panel shows
             RefreshFilters();
         }
 

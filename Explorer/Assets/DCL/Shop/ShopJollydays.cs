@@ -4,7 +4,6 @@ namespace DCL.Shop
 {
     /// <summary>
     ///     The items of the Jollydays event: every item of the listed collections plus the single items.
-    ///     The same lists as the web shop, <c>shop/app/src/lib/campaignEvent.ts</c> ("holidays").
     /// </summary>
     public static class ShopJollydays
     {
@@ -20,7 +19,6 @@ namespace DCL.Shop
         public static readonly IReadOnlyList<string> ITEMS = new[]
         {
             "0x916a896318f2ac178862c7ebfd072b39a6b438cd-0", // Santa's Hat 2025
-            "0x0ed5826bfbcfb17924ca40fcf80b93b6219220d8-2", // Candy Cane Hat
             "0xb40941e690d7ad18abf6db0a5276375f035239e9-1", // Frosty The SnowMask
             "0x8d15b04d0338e260a375bd0f9320c982c2f0bd00-0", // It's Lit Xmas Sweater
             "0x4f7e5e7f3e4f6a2b0ceb1ebb005de21d57f200f0-0", // Cringe Sweater
