@@ -28,6 +28,7 @@ namespace DCL.Shop
         [field: SerializeField] public GameObject EmptyContainer { get; private set; } = null!;
         [field: SerializeField] public Button EmptyBrowseButton { get; private set; } = null!;
         [field: SerializeField] public Button JollydaysBanner { get; private set; } = null!;
+        [field: SerializeField] public GameObject JollydaysBannerCallToAction { get; private set; } = null!;
 
         private readonly List<ShopItemCardView> activeItemCards = new ();
         private readonly List<ShopOutfitCardView> activeOutfitCards = new ();
@@ -128,7 +129,8 @@ namespace DCL.Shop
         }
 
         /// <summary>
-        ///     Fewer cards per page while the item panel takes the right side of the section.
+        ///     Fewer cards per page while the item panel takes the right side of the section. The banner is too
+        ///     narrow then to fit its call to action next to the lettering.
         /// </summary>
         public void SetCompact(bool compact)
         {
@@ -137,6 +139,7 @@ namespace DCL.Shop
             OutfitsRow.Configure(outfitSize.x, outfitSize.y, compact ? OUTFITS_PER_PAGE_COMPACT : OUTFITS_PER_PAGE, OUTFIT_PEEK);
             TrendingCarousel.Configure(itemSize.x, itemSize.y, compact ? ITEMS_PER_PAGE_COMPACT : ITEMS_PER_PAGE, ITEM_PEEK);
             NewCreationsCarousel.Configure(itemSize.x, itemSize.y, compact ? ITEMS_PER_PAGE_COMPACT : ITEMS_PER_PAGE, ITEM_PEEK);
+            JollydaysBannerCallToAction.SetActive(!compact);
         }
 
         public void SetEmptyVisible(bool visible) =>
