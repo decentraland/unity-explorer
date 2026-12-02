@@ -71,7 +71,7 @@ namespace DCL.Shop
         private bool isSectionActivated;
         private bool isSectionShown;
         private bool isItemPanelOpen;
-        private ShopSection pendingSection = ShopSection.All;
+        private readonly ShopPendingSection pendingSection = new (UNRELEASED_SECTIONS);
 
         public ShopOverviewController OverviewController { get; }
 
@@ -266,8 +266,7 @@ namespace DCL.Shop
             isSectionShown = false;
             Favorites.Reload();
             Preview.Show();
-            ShowSection(pendingSection);
-            pendingSection = ShopSection.All;
+            ShowSection(pendingSection.Take());
             cursor.Unlock();
 
             countdownCts = countdownCts.SafeRestart();
@@ -307,13 +306,10 @@ namespace DCL.Shop
         /// </summary>
         public void RequestSection(ShopSection section)
         {
-            if (Array.IndexOf(UNRELEASED_SECTIONS, section) >= 0)
-                return;
-
             if (isSectionActivated)
                 ShowSection(section);
             else
-                pendingSection = section;
+                pendingSection.Request(section);
         }
 
         public void ShowSection(ShopSection section)
