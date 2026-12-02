@@ -4354,10 +4354,20 @@ MonoBehaviour:
   m_GameObject: {fileID: 547004133280410375}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 31a19414c41e5ae4aae2af33fee712f6, type: 3}
+  m_Script: {fileID: 11500000, guid: 385b7d1277b6c4007a84c065696e0f8c, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: 
+  m_EditorClassIdentifier: Coffee.SoftMaskForUGUI::Coffee.UISoftMask.SoftMask
   m_ShowMaskGraphic: 0
+  m_MaskingMode: 0
+  m_AlphaHitTest: 0
+  m_SoftnessRange:
+    m_Min: 0
+    m_Max: 1
+  m_DownSamplingRate: 0
+  m_AntiAliasingThreshold: 0
+  m_Alpha: -1
+  m_Softness: -1
+  m_PartOfParent: 0
 --- !u!114 &1713845534575784725
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8157,7 +8167,7 @@ MonoBehaviour:
   m_FillClockwise: 1
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1
+  m_PixelsPerUnitMultiplier: 2
 --- !u!1 &1241011062763883505
 GameObject:
   m_ObjectHideFlags: 0
@@ -22317,7 +22327,7 @@ MonoBehaviour:
   m_FillClockwise: 1
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1
+  m_PixelsPerUnitMultiplier: 2
 --- !u!1 &3306259695327657140
 GameObject:
   m_ObjectHideFlags: 0
@@ -38894,14 +38904,6 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 190151315093464526, guid: 7d3e2a4b6f5c4daab2e3f4a5b6c7d8e9, type: 3}
-      propertyPath: m_SizeDelta.y
-      value: 397
-      objectReference: {fileID: 0}
-    - target: {fileID: 190151315093464526, guid: 7d3e2a4b6f5c4daab2e3f4a5b6c7d8e9, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: -11
-      objectReference: {fileID: 0}
     - target: {fileID: 353063666952802842, guid: 7d3e2a4b6f5c4daab2e3f4a5b6c7d8e9, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -38984,7 +38986,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1650938041875624462, guid: 7d3e2a4b6f5c4daab2e3f4a5b6c7d8e9, type: 3}
       propertyPath: m_text
-      value: Shop the look
+      value: Buy the Look
       objectReference: {fileID: 0}
     - target: {fileID: 2566200633707474102, guid: 7d3e2a4b6f5c4daab2e3f4a5b6c7d8e9, type: 3}
       propertyPath: m_Pivot.x
@@ -39076,10 +39078,6 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2566200633707474102, guid: 7d3e2a4b6f5c4daab2e3f4a5b6c7d8e9, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3071176880597782048, guid: 7d3e2a4b6f5c4daab2e3f4a5b6c7d8e9, type: 3}
-      propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3113545431923273392, guid: 7d3e2a4b6f5c4daab2e3f4a5b6c7d8e9, type: 3}
