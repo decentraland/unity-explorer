@@ -164,7 +164,7 @@ namespace Global.Dynamic
 
                 // Requests may go through the gateway; the realm is named by its own URL.
                 var publicRealm = URLDomain.FromString(decentralandUrlsSource.GetOriginalUrl(realm.Value));
-                string hostname = ResolveHostname(publicRealm, result);
+                string hostname = ResolveHostname(publicRealm, result, environment, decentralandUrlsSource.BaseDomain);
 
                 float? skyboxFixedHour = result.configurations.skybox is { fixedHour: >= 0 }
                     ? result.configurations.skybox.fixedHour
@@ -385,7 +385,7 @@ namespace Global.Dynamic
             return allScenes;
         }
 
-        private string ResolveHostname(URLDomain realm, ServerAbout about)
+        internal static string ResolveHostname(URLDomain realm, ServerAbout about, DecentralandEnvironment decentralandEnvironment, string baseDomain)
         {
             string hostname;
 
@@ -399,12 +399,12 @@ namespace Global.Dynamic
             else
             {
                 // Consider it as the "main" realm which shares the comms with many catalysts
-                string realmProviderDomain = environment switch
+                string realmProviderDomain = decentralandEnvironment switch
                                              {
                                                  // A custom deployment runs its own realm provider; grouping its comms
                                                  // under decentraland.org would drop its players into decentraland's
                                                  // main-realm island.
-                                                 DecentralandEnvironment.Custom => decentralandUrlsSource.BaseDomain,
+                                                 DecentralandEnvironment.Custom => baseDomain,
 
                                                  // TODO: take in consideration the web3-network. If its sepolia then it should be .zone
                                                  _ => IDecentralandUrlsSource.ORG_DOMAIN,

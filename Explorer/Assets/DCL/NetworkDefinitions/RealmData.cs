@@ -17,7 +17,7 @@ namespace ECS
         private readonly ReactiveProperty<RealmKind> realmType = new (RealmKind.Uninitialized);
 
         private IIpfsRealm ipfs = InvalidIpfsRealm.Instance;
-        private URLDomain publicBaseUrl;
+        private URLDomain publicBaseUrl = URLDomain.EMPTY;
         private bool hasSceneURNs;
         private string pendingWorldCommsSecret = string.Empty;
         private URLDomain? pendingSecretScope;
