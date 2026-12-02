@@ -163,8 +163,7 @@ namespace Global.Dynamic
                 }
 
                 // Requests may go through the gateway; the realm is named by its own URL.
-                var publicRealm = URLDomain.FromString(decentralandUrlsSource.GetOriginalUrl(realm.Value));
-                string hostname = ResolveHostname(publicRealm, result, environment, decentralandUrlsSource.BaseDomain);
+                (URLDomain publicRealm, string hostname) = ResolvePublicRealm(realm, result, decentralandUrlsSource, environment);
 
                 float? skyboxFixedHour = result.configurations.skybox is { fixedHour: >= 0 }
                     ? result.configurations.skybox.fixedHour
@@ -385,7 +384,14 @@ namespace Global.Dynamic
             return allScenes;
         }
 
-        internal static string ResolveHostname(URLDomain realm, ServerAbout about, DecentralandEnvironment decentralandEnvironment, string baseDomain)
+        internal static (URLDomain publicRealm, string hostname) ResolvePublicRealm(URLDomain realm, ServerAbout about, IDecentralandUrlsSource urlsSource,
+            DecentralandEnvironment decentralandEnvironment)
+        {
+            var publicRealm = URLDomain.FromString(urlsSource.GetOriginalUrl(realm.Value));
+            return (publicRealm, ResolveHostname(publicRealm, about, decentralandEnvironment, urlsSource.BaseDomain));
+        }
+
+        private static string ResolveHostname(URLDomain realm, ServerAbout about, DecentralandEnvironment decentralandEnvironment, string baseDomain)
         {
             string hostname;
 

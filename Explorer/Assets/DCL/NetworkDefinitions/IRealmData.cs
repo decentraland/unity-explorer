@@ -29,8 +29,8 @@ namespace ECS
         string Hostname { get; }
 
         /// <summary>
-        ///     The realm's base URL as the realm itself is addressed, never rewritten to the gateway.
-        ///     Differs from <see cref="IIpfsRealm.CatalystBaseUrl" /> only when requests to the realm go through the gateway.
+        ///     The realm's base URL as the realm itself is addressed: a gateway rewrite is reversed through GetOriginalUrl.
+        ///     Differs from <see cref="IIpfsRealm.CatalystBaseUrl" /> only when requests to the realm go through a reversible gateway.
         /// </summary>
         URLDomain PublicBaseUrl { get; }
 
