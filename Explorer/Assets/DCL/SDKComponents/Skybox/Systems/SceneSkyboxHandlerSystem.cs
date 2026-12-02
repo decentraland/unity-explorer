@@ -185,7 +185,7 @@ namespace DCL.SDKComponents.Skybox.Systems
 
             bool released = Release(ref slot);
 
-            var intention = new GetTextureIntention(url, fileHash, SKY_WRAP_MODE, SKY_FILTER_MODE, TextureType.Albedo,
+            var intention = new GetTextureIntention(url, fileHash, SKY_WRAP_MODE, SKY_FILTER_MODE, TextureType.Skybox,
                 nameof(SceneSkyboxHandlerSystem), attemptsCount: GET_TEXTURE_MAX_ATTEMPT_COUNT);
 
             slot.LoadingIntention = intention;
