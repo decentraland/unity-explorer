@@ -16,8 +16,8 @@ TIP_PARCEL = (-98, -95)
 TIP_PANEL = r"/(?:donationspanel|donationcontainer)(?:/|$)"
 TIP_SEND = TIP_PANEL + r".*/send$"
 PASSPORT = r"/passport(?:/|$)"
-GIFT_POPUP = r"/selectiongiftpopup(?:/|$)"
-CREDITS_POPUP = r"/creditpurchasepopup(?:/|$)"
+GIFT_POPUP = r"/selectiongiftpopup\b"
+CREDITS_POPUP = r"/creditpurchasepopup\b"
 CLOSE = r".*?/(?:closebutton|background_close|cancelbutton)$"
 CREATIONS_CARD = (
     "Passport/BackgroundContainer/Scroll View/Viewport/CreationsSectionPanel/"
@@ -103,7 +103,7 @@ class Player:
         while True:
             for row in self.controls():
                 if re.search(pattern, path_of(row)) and (
-                    label is None or re.search(label, row.get("label", ""), re.I)
+                    label is None or re.search(label, row.get("label") or "", re.I)
                 ):
                     return row
             if time.monotonic() >= deadline:
@@ -200,15 +200,19 @@ def open_map_place(player):
 
 def run_tip(player):
     player.snap("tip-unity-minimap-before", read=False)
-    if not player.click(r"/minimap/.*/donatebutton$", timeout=3):
+    donate = r"/minimap/.*/donatebutton$"
+    if not player.click(donate, timeout=3):
         result, _ = rpc("tools/call", {
             "name": "teleport", "arguments": {"x": TIP_PARCEL[0], "y": TIP_PARCEL[1], "waitForReady": False},
         }, player.session)
         player.actions.append({"action": f"/goto {TIP_PARCEL[0]},{TIP_PARCEL[1]}", "result": result.get("content")})
-        if not player.click(r"/minimap/.*/donatebutton$", timeout=26):
-            open_map_place(player)
-            player.snap("tip-unity-place-info")
-            player.click(r"/placesandeventspanel/.*/donations?button$", timeout=5)
+        player.click(donate, timeout=26)
+    if not player.find(TIP_PANEL, timeout=5) and player.click(donate, timeout=2):
+        player.find(TIP_PANEL, timeout=5)
+    if not player.find(TIP_PANEL, timeout=2):
+        open_map_place(player)
+        player.snap("tip-unity-place-info")
+        player.click(r"/placesandeventspanel/.*/donations?button$", timeout=5)
     amount = player.find(TIP_PANEL + r".*/donationinputmana$", timeout=4)
     preset = player.find(TIP_PANEL + r".*/suggestion4$", timeout=7)
     if preset:
@@ -254,7 +258,7 @@ def open_peer_passport(player):
 
 
 def open_public_passport(player):
-    player.click(PASSPORT + CLOSE, timeout=1)
+    player.click(r"/passport\b" + CLOSE, timeout=2)
     player.click(r"/friendspanel" + CLOSE, timeout=1)
     player.click(r"/upperlayout/discoverbutton$", timeout=3)
     player.click(r"/discovermenu/(?:.*/)?places(?:/button)?$", timeout=5)
@@ -292,7 +296,7 @@ def run_gift(player):
         player.handoff("gift", GIFT_POPUP + r".*/sendgiftbutton$")
     else:
         player.outcome("gift", "blocked", "Configured wearable could not be addressed by the Unity UI driver")
-    player.click(GIFT_POPUP + CLOSE, timeout=1)
+    player.click(GIFT_POPUP + r"/(?:background_close|.*/cancel(?:button)?)$", timeout=2)
 
 
 def open_creations_buy(player):
@@ -308,7 +312,9 @@ def open_creations_buy(player):
         path = card + "/Container/FullEquippedItemItem/HoverBackground/Buttons/Buy"
         row = next((element for element in player.controls() if element["path"].casefold() == path.casefold()), None)
         if row is not None:
-            return player.click_row(row)
+            player.snap("credits-unity-listing-buy-control", read=False)
+            if player.click_row(row):
+                return True
     return False
 
 
@@ -373,12 +379,25 @@ def exercise_passport(session, output_dir, report=None, browser_cancel=None):
 def exercise_flows(session, output_dir, report=None, browser_cancel=None):
     """Use a disposable browser-wallet login that requires browser review for spending."""
     player = Player(session, output_dir, report, browser_cancel)
-    for kind, exercise in (("tip", run_tip), ("passport", run_passport)):
+    configured_flow = os.getenv("QA2830_FLOW", "")
+
+    def public_credits(player):
+        player.snap("credits-unity-before-discover", read=False)
+        if not open_public_passport(player):
+            player.snap("credits-unity-public-passport-blocker")
+            player.outcome("credits", "unverified", "The driver did not reach the public creator Passport")
+            return
+        player.snap("credits-unity-public-creator-passport")
+        run_credits(player)
+
+    all_flows = (("tip", run_tip), ("passport", run_passport))
+    selected = {"tip": (("tip", run_tip),), "credits": (("credits", public_credits),)}
+    for kind, exercise in selected.get(configured_flow, all_flows):
         try:
             exercise(player)
         except (OSError, RuntimeError, ValueError) as error:
             player.snap(f"{kind}-unity-harness-error")
-            for flow in (kind,) if kind == "tip" else ("gift", "credits"):
+            for flow in ("gift", "credits") if kind == "passport" else (kind,):
                 if flow not in player.flows:
                     player.outcome(flow, "unverified", f"Unity navigation failed: {error}")
     return player.evidence

@@ -8,9 +8,14 @@ jobs:
   explorer:
     runs-on: windows-2025
     timeout-minutes: 22
+    strategy:
+      fail-fast: false
+      matrix:
+        flow: [tip, credits]
     env:
       PYTHONUNBUFFERED: '1'
       AUDIT_MCP_PORT: '8123'
+      QA2830_FLOW: ${{ matrix.flow }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -41,6 +46,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: issue-2830-windows-unity
+          name: issue-2830-windows-unity-${{ matrix.flow }}
           path: evidence/
           retention-days: 7
