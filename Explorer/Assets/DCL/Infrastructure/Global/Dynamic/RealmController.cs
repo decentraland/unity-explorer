@@ -162,7 +162,9 @@ namespace Global.Dynamic
                     ReportHub.Log(ReportCategory.REALM, $"Using {localSceneParcels.Count} local scene parcel(s) as the Genesis terrain manifest.");
                 }
 
-                string hostname = ResolveHostname(realm, result);
+                // Requests may go through the gateway; the realm is named by its own URL.
+                var publicRealm = URLDomain.FromString(decentralandUrlsSource.GetOriginalUrl(realm.Value));
+                string hostname = ResolveHostname(publicRealm, result);
 
                 float? skyboxFixedHour = result.configurations.skybox is { fixedHour: >= 0 }
                     ? result.configurations.skybox.fixedHour
@@ -170,6 +172,7 @@ namespace Global.Dynamic
 
                 realmData.Reconfigure(
                     new IpfsRealm(realm, result),
+                    publicRealm,
                     result.configurations.realmName.EnsureNotNull("Realm name not found"),
                     result.configurations.networkId,
                     ResolveCommsAdapter(result),

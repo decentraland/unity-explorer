@@ -17,6 +17,7 @@ namespace ECS
         private readonly ReactiveProperty<RealmKind> realmType = new (RealmKind.Uninitialized);
 
         private IIpfsRealm ipfs = InvalidIpfsRealm.Instance;
+        private URLDomain publicBaseUrl;
         private bool hasSceneURNs;
         private string pendingWorldCommsSecret = string.Empty;
         private URLDomain? pendingSecretScope;
@@ -69,6 +70,15 @@ namespace ECS
             }
         }
 
+        public URLDomain PublicBaseUrl
+        {
+            get
+            {
+                Validate();
+                return publicBaseUrl;
+            }
+        }
+
         public bool ScenesAreFixed
         {
             get
@@ -103,10 +113,10 @@ namespace ECS
         //Testing purposes
         public RealmData(IIpfsRealm ipfsRealm)
         {
-            Reconfigure(ipfsRealm, string.Empty, DEFAULT_NETWORK_ID, string.Empty, string.Empty, string.Empty, false, WorldManifest.Empty);
+            Reconfigure(ipfsRealm, ipfsRealm.CatalystBaseUrl, string.Empty, DEFAULT_NETWORK_ID, string.Empty, string.Empty, string.Empty, false, WorldManifest.Empty);
         }
 
-        public void Reconfigure(IIpfsRealm ipfsRealm, string realmName, int networkId, string commsAdapter, string protocol,
+        public void Reconfigure(IIpfsRealm ipfsRealm, URLDomain publicBaseUrl, string realmName, int networkId, string commsAdapter, string protocol,
             string hostname, bool isLocalSceneDevelopment, WorldManifest worldManifest, float? skyboxFixedHour = null,
             URLDomain realmUrl = default) // Security: omitting realmUrl clears any pending world secret (fail-closed).
         {
@@ -115,6 +125,7 @@ namespace ECS
             RealmName = realmName;
             hasSceneURNs = ipfsRealm.SceneUrns is { Count: > 0 };
             ipfs = ipfsRealm;
+            this.publicBaseUrl = publicBaseUrl;
             CommsAdapter = commsAdapter;
             Protocol = protocol;
             NetworkId = networkId;
@@ -190,6 +201,7 @@ namespace ECS
             sb.AppendLine($"  - Network ID: {NetworkId}");
             sb.AppendLine($"  - Realm Type: {RealmType.Value}");
             sb.AppendLine($"  - Hostname: {Hostname}");
+            sb.AppendLine($"  - Public Base URL: {PublicBaseUrl.Value}");
             sb.AppendLine($"  - Protocol: {Protocol}");
             sb.AppendLine($"  - Comms Adapter: {CommsAdapter}");
             sb.AppendLine("  - IPFS Endpoints:");

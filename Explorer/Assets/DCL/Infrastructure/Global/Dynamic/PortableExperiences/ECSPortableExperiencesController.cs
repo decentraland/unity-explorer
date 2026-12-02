@@ -100,6 +100,9 @@ namespace PortableExperiences.Controller
                 if (!worldUrl.IsValidUrl()) throw new ArgumentException($"Invalid Spawn params. Provide a valid ENS name {ens}");
 
                 var portableExperiencePath = URLDomain.FromString(worldUrl);
+
+                // Requests may go through the gateway; the world is named by its own URL.
+                var publicPath = URLDomain.FromString(urlsSources.GetOriginalUrl(worldUrl));
                 URLAddress url = portableExperiencePath.Append(new URLPath("/about"));
 
                 GenericDownloadHandlerUtils.Adapter<GenericGetRequest, GenericGetArguments> genericGetRequest = webRequestController.GetAsync(new CommonArguments(url), ct, ReportCategory.REALM);
@@ -116,11 +119,12 @@ namespace PortableExperiences.Controller
                 realmData.Reconfigure(
                     new IpfsRealm(portableExperiencePath,
                         result),
+                    publicPath,
                     result.configurations.realmName.EnsureNotNull("Realm name not found"),
                     result.configurations.networkId,
                     result.comms?.adapter ?? string.Empty,
                     result.comms?.protocol ?? string.Empty,
-                    portableExperiencePath.Value,
+                    publicPath.Value,
                     launchMode.CurrentMode is LaunchMode.LocalSceneDevelopment,
                     WorldManifest.Empty
                 );

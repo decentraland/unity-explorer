@@ -153,6 +153,6 @@ namespace ECS.Tests
         }
 
         private void Reconfigure(URLDomain realmUrl) =>
-            realmData.Reconfigure(ipfsRealm, "realm", 1, "wss://comms.example.com", "v3", "hostname.example.com", false, WorldManifest.Empty, realmUrl: realmUrl);
+            realmData.Reconfigure(ipfsRealm, realmUrl, "realm", 1, "wss://comms.example.com", "v3", "hostname.example.com", false, WorldManifest.Empty, realmUrl: realmUrl);
     }
 }
