@@ -202,7 +202,7 @@ namespace ECS
             sb.AppendLine($"  - Network ID: {NetworkId}");
             sb.AppendLine($"  - Realm Type: {RealmType.Value}");
             sb.AppendLine($"  - Hostname: {Hostname}");
-            sb.AppendLine($"  - Public Base URL: {PublicBaseUrl.Value}");
+            sb.Append("  - Public Base URL: ").AppendLine(PublicBaseUrl.Value);
             sb.AppendLine($"  - Protocol: {Protocol}");
             sb.AppendLine($"  - Comms Adapter: {CommsAdapter}");
             sb.AppendLine("  - IPFS Endpoints:");
