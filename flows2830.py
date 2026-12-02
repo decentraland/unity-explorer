@@ -75,14 +75,28 @@ class Player:
         self.actions = self.evidence.setdefault("actions", [])
         self.flows = self.evidence.setdefault("flows", {})
         self.browser_cancel = browser_cancel
+        self.dismissed_performance_prompt = False
 
     def flush(self):
         target = self.output / "unity-player-observations.json"
         target.write_text(json.dumps(self.evidence, indent=2), encoding="utf-8")
 
     def controls(self):
-        result = tool(self.session, "ui_list", {"stack": "ugui", "checkOcclusion": True})
-        return [row for row in result.get("elements", []) if not row.get("occluded")]
+        options = {"stack": "ugui", "checkOcclusion": True}
+        for _ in range(3):
+            result = tool(self.session, "ui_list", options)
+            rows = [row for row in result.get("elements", []) if not row.get("occluded")]
+            close = next((row for row in rows if path_of(row).endswith("/performanceissueprompt/panel/buttonsrow/buttonsrow/closebutton")), None)
+            if not close:
+                return rows
+            if not self.dismissed_performance_prompt:
+                toggle = next((row for row in rows if path_of(row).endswith("/performanceissueprompt/panel/dontshowthisagaintoggle")), None)
+                if toggle:
+                    self.click_row(toggle)
+                self.dismissed_performance_prompt = True
+            self.click_row(close)
+            time.sleep(.65)
+        return rows
 
     def find(self, pattern, *, label=None, timeout=2):
         deadline = time.monotonic() + timeout
@@ -118,6 +132,10 @@ class Player:
         file = self.output / (name + ".png")
         screen = {"name": name}
         self.screens.append(screen)
+        try:
+            self.controls()
+        except (OSError, RuntimeError, ValueError):
+            pass
         try:
             result, _ = rpc("tools/call", {
                 "name": "screenshot", "arguments": {"maxWidth": 1280, "quality": "png"},
