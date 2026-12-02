@@ -1,5 +1,6 @@
 using NUnit.Framework;
 using Unity.Collections;
+using UnityEngine;
 
 namespace Preview.Tests
 {
@@ -68,6 +69,22 @@ namespace Preview.Tests
 
             // Assert
             Assert.AreEqual(new byte[] { 0, 0, 0, 0, 255, 255, 255, 64 }, pixels.ToArray());
+        }
+
+        [Test]
+        public void ShowTheFloorAgainOnDispose()
+        {
+            // Arrange
+            var floor = new GameObject("Floor").AddComponent<MeshRenderer>();
+            floor.forceRenderingOff = true;
+            var capture = new ScreenshotCapture(null, null, null, new Renderer[] { floor });
+
+            // Act
+            capture.Dispose();
+
+            // Assert
+            Assert.IsFalse(floor.forceRenderingOff);
+            Object.DestroyImmediate(floor.gameObject);
         }
     }
 }

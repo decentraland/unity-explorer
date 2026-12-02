@@ -184,8 +184,7 @@ namespace Preview
             ShowFloor(true);
         }
 
-        // The floor is switched on and off by activating its objects, so this flag is free to hide it
-        // from one camera without touching the page's shadow and glow settings.
+        // forceRenderingOff, not SetActive: PreviewController.ApplyFloor owns the catchers' active state.
         private void ShowFloor(bool show)
         {
             foreach (var floorRenderer in _floorRenderers)
