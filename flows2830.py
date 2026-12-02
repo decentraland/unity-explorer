@@ -13,13 +13,16 @@ from rpc_base import rpc, tool
 
 TIP_PLACE = "Audio Hot Lab"
 TIP_PARCEL = (-98, -95)
-PUBLIC_LISTING_PLACE = "Old McTiger's Farm"
 TIP_PANEL = r"/(?:donationspanel|donationcontainer)(?:/|$)"
 TIP_SEND = TIP_PANEL + r".*/send$"
 PASSPORT = r"/passport(?:/|$)"
 GIFT_POPUP = r"/selectiongiftpopup(?:/|$)"
 CREDITS_POPUP = r"/creditpurchasepopup(?:/|$)"
 CLOSE = r".*?/(?:closebutton|background_close|cancelbutton)$"
+CREATIONS_CARD = (
+    "Passport/BackgroundContainer/Scroll View/Viewport/CreationsSectionPanel/"
+    "CreationsDetails_PassportSubView/Sections/CreatedWearablesContainer/EquippedItem_PassportField"
+)
 
 # MCP exposes controls, so read noninteractive labels and blockers from the captured PNG.
 OCR = r"""
@@ -237,12 +240,13 @@ def open_public_passport(player):
     player.click(r"/friendspanel" + CLOSE, timeout=1)
     player.click(r"/upperlayout/discoverbutton$", timeout=3)
     player.click(r"/discovermenu/(?:.*/)?places(?:/button)?$", timeout=5)
-    search = player.find(r"/places_header/.*/searchbar$", timeout=3)
-    if search:
-        player.action("ui_set_text", {"path": search["path"], "text": PUBLIC_LISTING_PLACE, "submit": True})
-    listed_place = r"/placecard(?:$|/mainbutton$|/.*infobutton$)"
-    if not player.click(listed_place, label=re.escape(PUBLIC_LISTING_PLACE), timeout=6):
-        player.click(listed_place, timeout=3)
+    search = player.find(r"/placessection/places/header/filters/searchbar$", timeout=6)
+    if not search:
+        return False
+    player.action("ui_set_text", {"path": search["path"], "text": "Old McTiger", "submit": True})
+    if not player.click(r"/placesresults/.*/placecard$", label="Old McTiger", timeout=12):
+        player.snap("passport-unity-place-search-blocker")
+        return False
     player.snap("passport-unity-public-place", read=False)
     player.click(r"/(?:placedetailpanel|placedetails|detailpanel)/.*/creatorthumbnail$", timeout=5)
     return bool(player.find(PASSPORT + r".*overviewsectionbutton$", timeout=10))
@@ -273,6 +277,23 @@ def run_gift(player):
     player.click(GIFT_POPUP + CLOSE, timeout=1)
 
 
+def open_creations_buy(player):
+    for index in range(10):
+        card = CREATIONS_CARD + (f"[{index}]" if index else "")
+        try:
+            hover = tool(player.session, "ui_hover", {"path": card})
+        except (OSError, RuntimeError, ValueError):
+            continue
+        if hover.get("ok") is False:
+            continue
+        time.sleep(0.2)
+        path = card + "/Container/FullEquippedItemItem/HoverBackground/Buttons/Buy"
+        row = next((element for element in player.controls() if element["path"].casefold() == path.casefold()), None)
+        if row is not None:
+            return player.click_row(row)
+    return False
+
+
 def run_credits(player):
     player.click(PASSPORT + r".*overviewsectionbutton$", timeout=1)
     buy = PASSPORT + r".*/equippeditems?[^/]*.*/buy$"
@@ -280,13 +301,14 @@ def run_credits(player):
     if not card:
         player.click(PASSPORT + r".*creationssectionbutton$", timeout=4)
         card = player.find(PASSPORT + r".*/createdwearablescontainer/.*/buy$", timeout=9)
-    if not card:
+    if not card and not open_creations_buy(player):
         text = player.snap("credits-unity-passport-listings")
         detail = "There are no creations to show yet" if "there are no creations to show yet" in text else "No listed wearable with an enabled Buy control appeared in Passport"
         player.outcome("credits", "blocked", detail, missing_fixture="A Passport with an eligible listed wearable and credits purchase access")
         return False
-    player.snap("credits-unity-passport-listed-wearable")
-    player.click_row(card)
+    if card:
+        player.snap("credits-unity-passport-listed-wearable")
+        player.click_row(card)
     player.find(CREDITS_POPUP, timeout=14)
     text = player.snap("credits-unity-starting-screen")
     if "your balance is a little short" in text or "you will need to buy" in text:

@@ -38,6 +38,7 @@ def prepare_player(session, player, wallet_address, capture):
     ready_since = None
     saved = set()
     clicked = set()
+    retry_closed = False
 
     def save(name):
         if name not in saved:
@@ -50,6 +51,18 @@ def prepare_player(session, player, wallet_address, capture):
         try:
             elements = tool(session, "ui_list", {"stack": "ugui"})["elements"]
             paths = [element["path"].casefold() for element in elements]
+            recovery = _find(elements, "ErrorPopupWithRetry/RestrictedUserPopup/Container/Content/RestartApplication", "button")
+            if recovery and recovery.get("label", "").casefold() == "continue":
+                if retry_closed:
+                    save("unity-startup-blocker-after-continue")
+                    return {"pid": player.pid, "startup_blocked": True, "continue_retried": True}
+                save("unity-startup-blocker")
+                if "retry" not in clicked and _click(session, recovery):
+                    clicked.add("retry")
+                time.sleep(1.25)
+                continue
+            if "retry" in clicked:
+                retry_closed = True
             close = _find(elements, "AltTesterPrefab/AltDialog/Dialog/CloseButton", "button")
             if close is None:
                 close = _find(elements, "PerformanceIssuePrompt/Panel/ButtonsRow/ButtonsRow/CloseButton", "button")

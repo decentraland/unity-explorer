@@ -24,6 +24,7 @@ GATEWAY = "https://dcl.dev"
 OUTPUT = Path("evidence").resolve()
 TEMP = Path(os.environ["RUNNER_TEMP"])
 OUTPUT.mkdir(exist_ok=True)
+UNITY_LOG = TEMP / "unity-2830.log"
 
 
 def screen(session, name):
@@ -227,8 +228,9 @@ def main():
         executable = TEMP / "unity/Decentraland.exe"
         arguments = ["-force-d3d11", "-force-driver-type-warp", "-screen-fullscreen", "0",
                      "-screen-width", "1280", "-screen-height", "720", "--resolution", "1280x720", "--windowed-mode",
-                     "-logFile", str(TEMP / "unity-2830.log"),
-                     "--gateway", GATEWAY, "--skip-minimum-specs-screen", "--mcp-port", "8123", "--alttester"]
+                     "-logFile", str(UNITY_LOG), "--gateway", GATEWAY, "--position", "-98,-95",
+                     "--skip-minimum-specs-screen", "--mcp-port", "8123", "--alttester"]
+        facts["launch_destination"] = "Audio Hot Lab, Genesis City -98,-95"
         player = subprocess.Popen([str(executable), *arguments], cwd=executable.parent)
         session = get_session(player)
         facts["original_unity_pid"] = player.pid
@@ -244,8 +246,9 @@ def main():
                 callback = browser.login(login_url)
                 return_login(callback, session, bridge, bridge_events, facts)
                 facts["player_ready"] = prepare_player(session, player, wallet_address, lambda name: screen(session, name))
-                facts["flows"]["disposable_profiles"] = facts["disposable_profiles"]
-                facts["flows"] = exercise_flows(session, OUTPUT, facts["flows"], browser.cancel)
+                if not facts["player_ready"].get("startup_blocked"):
+                    facts["flows"]["disposable_profiles"] = facts["disposable_profiles"]
+                    facts["flows"] = exercise_flows(session, OUTPUT, facts["flows"], browser.cancel)
                 facts["unity_pids_after"] = explorer_pids(launcher)
                 assert facts["unity_pids_after"] == [player.pid], "Original Unity process did not survive"
             finally:
@@ -258,6 +261,18 @@ def main():
         if player is not None and player.poll() is None:
             player.terminate()
             player.wait(timeout=20)
+        if UNITY_LOG.is_file():
+            markers = ("successfully handled deeplink", "Livekit handshake timed out",
+                       "Multiplayer services are offline", "[REALM]", "ProfileFetchFailedException",
+                       "ProfileNotFoundException", "Failed to connect", "Unable to resolve host")
+            counts = {marker: 0 for marker in markers}
+            with UNITY_LOG.open(encoding="utf-8", errors="replace") as log:
+                for line in log:
+                    lower_line = line.lower()
+                    for marker in markers:
+                        if marker.lower() in lower_line:
+                            counts[marker] += 1
+            facts["sanitized_log_marker_counts"] = counts
         (OUTPUT / "live-results.json").write_text(json.dumps(facts, indent=2), encoding="utf-8")
 
 
