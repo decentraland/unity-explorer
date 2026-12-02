@@ -68,7 +68,7 @@ namespace DCL.ExplorePanel
         public EventsController EventsController { get; }
         public ShopController ShopController { get; }
 
-        private SectionSelectorController<ExploreSections> SectionSelector =>
+        private SectionSelectorController<ExploreSections> sectionSelector =>
             sectionSelectorController ?? throw new InvalidOperationException("The explore panel sections are not set up yet");
 
         public override CanvasOrdering.SortingLayer Layer => CanvasOrdering.SortingLayer.Fullscreen;
@@ -145,7 +145,7 @@ namespace DCL.ExplorePanel
             ExploreSections sectionToShow = parameter.IsSectionProvided ? parameter.Section : lastShownSection;
 
             if (sectionToShow != lastShownSection)
-                SectionSelector.SetAnimationState(false, tabsBySections[lastShownSection]);
+                sectionSelector.SetAnimationState(false, tabsBySections[lastShownSection]);
 
             if (sectionToShow == ExploreSections.Shop && parameter.ShopSection != null)
                 ShopController.RequestSection(parameter.ShopSection.Value);
@@ -245,7 +245,7 @@ namespace DCL.ExplorePanel
         protected override void OnViewShow()
         {
             isControlClosing = false;
-            SectionSelector.ResetAnimators();
+            sectionSelector.ResetAnimators();
 
             ExploreSections sectionToShow = inputData.IsSectionProvided ? inputData.Section : lastShownSection;
 
@@ -255,7 +255,7 @@ namespace DCL.ExplorePanel
             foreach ((ExploreSections section, TabSelectorView? tab) in tabsBySections)
             {
                 ToggleSection(section == sectionToShow, tab, section, true);
-                SectionSelector.SetAnimationState(section == sectionToShow, tabsBySections[section]);
+                sectionSelector.SetAnimationState(section == sectionToShow, tabsBySections[section]);
             }
 
             if (inputData.BackpackSection != null)
@@ -299,11 +299,11 @@ namespace DCL.ExplorePanel
         private void ToggleSection(bool isOn, TabSelectorView tabSelectorView, ExploreSections shownSection, bool animate)
         {
             if (isOn && animate && shownSection != lastShownSection)
-                SectionSelector.SetAnimationState(false, tabsBySections[lastShownSection]);
+                sectionSelector.SetAnimationState(false, tabsBySections[lastShownSection]);
 
             animationCts.SafeCancelAndDispose();
             animationCts = new CancellationTokenSource();
-            SectionSelector.OnTabSelectorToggleValueChangedAsync(isOn, tabSelectorView, shownSection, animationCts.Token, animate).Forget();
+            sectionSelector.OnTabSelectorToggleValueChangedAsync(isOn, tabSelectorView, shownSection, animationCts.Token, animate).Forget();
 
             if (!isOn) return;
 
@@ -331,7 +331,7 @@ namespace DCL.ExplorePanel
 
             if (lastShownSection != ExploreSections.CameraReel)
             {
-                SectionSelector.SetAnimationState(false, tabsBySections[lastShownSection]);
+                sectionSelector.SetAnimationState(false, tabsBySections[lastShownSection]);
                 ShowSection(ExploreSections.CameraReel);
             }
             else
@@ -352,7 +352,7 @@ namespace DCL.ExplorePanel
         {
             if (lastShownSection != ExploreSections.Navmap)
             {
-                SectionSelector.SetAnimationState(false, tabsBySections[lastShownSection]);
+                sectionSelector.SetAnimationState(false, tabsBySections[lastShownSection]);
                 ShowSection(ExploreSections.Navmap);
             }
             else
@@ -363,7 +363,7 @@ namespace DCL.ExplorePanel
         {
             if (lastShownSection != ExploreSections.Settings)
             {
-                SectionSelector.SetAnimationState(false, tabsBySections[lastShownSection]);
+                sectionSelector.SetAnimationState(false, tabsBySections[lastShownSection]);
                 ShowSection(ExploreSections.Settings);
             }
             else
@@ -376,7 +376,7 @@ namespace DCL.ExplorePanel
 
             if (lastShownSection != ExploreSections.Communities)
             {
-                SectionSelector.SetAnimationState(false, tabsBySections[lastShownSection]);
+                sectionSelector.SetAnimationState(false, tabsBySections[lastShownSection]);
                 ShowSection(ExploreSections.Communities);
             }
             else
@@ -389,7 +389,7 @@ namespace DCL.ExplorePanel
 
             if (lastShownSection != ExploreSections.Places)
             {
-                SectionSelector.SetAnimationState(false, tabsBySections[lastShownSection]);
+                sectionSelector.SetAnimationState(false, tabsBySections[lastShownSection]);
                 ShowSection(ExploreSections.Places);
             }
             else
@@ -402,7 +402,7 @@ namespace DCL.ExplorePanel
 
             if (lastShownSection != ExploreSections.Events)
             {
-                SectionSelector.SetAnimationState(false, tabsBySections[lastShownSection]);
+                sectionSelector.SetAnimationState(false, tabsBySections[lastShownSection]);
                 ShowSection(ExploreSections.Events);
             }
             else
@@ -413,7 +413,7 @@ namespace DCL.ExplorePanel
         {
             if (lastShownSection != ExploreSections.Backpack)
             {
-                SectionSelector.SetAnimationState(false, tabsBySections[lastShownSection]);
+                sectionSelector.SetAnimationState(false, tabsBySections[lastShownSection]);
                 ShowSection(ExploreSections.Backpack);
             }
             else
