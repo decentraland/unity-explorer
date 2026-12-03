@@ -21,10 +21,13 @@ namespace DCL.SDKComponents.RealmInfo.Tests
 {
     public class WriteRealmInfoSystemShould : UnitySystemTestBase<WriteRealmInfoSystem>
     {
+        private const string GATEWAYED_REALM = "https://gateway.decentraland.org/realm-provider-ea/main";
+        private const string PUBLIC_REALM = "https://realm-provider-ea.decentraland.org/main";
+
         private Entity entity;
-        private IECSToCRDTWriter ecsToCRDTWriter;
-        private IRealmData realmData;
-        private IRoomHub roomHub;
+        private IECSToCRDTWriter ecsToCRDTWriter = null!;
+        private IRealmData realmData = null!;
+        private IRoomHub roomHub = null!;
 
         [SetUp]
         public void Setup()
@@ -38,8 +41,9 @@ namespace DCL.SDKComponents.RealmInfo.Tests
             realmData.IsDirty.Returns(true);
             realmData.Configured.Returns(true);
             IIpfsRealm ipfsRealm = Substitute.For<IIpfsRealm>();
-            ipfsRealm.CatalystBaseUrl.Returns(URLDomain.FromString("https://yog/sothot/content/"));
+            ipfsRealm.CatalystBaseUrl.Returns(URLDomain.FromString(GATEWAYED_REALM));
             realmData.Ipfs.Returns(ipfsRealm);
+            realmData.PublicBaseUrl.Returns(URLDomain.FromString(PUBLIC_REALM));
 
             roomHub = Substitute.For<IRoomHub>();
             IRoom islandRoom = Substitute.For<IRoom>();
@@ -83,7 +87,7 @@ namespace DCL.SDKComponents.RealmInfo.Tests
                                     data.realmData.RealmName == realmData.RealmName
                                     && data.realmData.CommsAdapter == realmData.CommsAdapter
                                     && data.realmData.NetworkId == realmData.NetworkId
-                                    && data.realmData.Ipfs.CatalystBaseUrl == realmData.Ipfs.CatalystBaseUrl
+                                    && data.realmData.PublicBaseUrl == realmData.PublicBaseUrl
                                     && data.roomInfo.IslandSid == roomHub.IslandRoom().Info.Sid
                                     && data.roomInfo.IsConnectedSceneRoom));
         }
@@ -109,7 +113,7 @@ namespace DCL.SDKComponents.RealmInfo.Tests
             realmData.RealmName.Returns("Decentraland");
             realmData.CommsAdapter.Returns("adapterland");
             realmData.NetworkId.Returns(238);
-            realmData.Ipfs.CatalystBaseUrl.Returns(URLDomain.FromString("https://shub/niggurath/content/"));
+            realmData.PublicBaseUrl.Returns(URLDomain.FromString("https://shub/niggurath/content/"));
 
             realmData.IsDirty.Returns(false);
             system.Update(0);
@@ -138,6 +142,26 @@ namespace DCL.SDKComponents.RealmInfo.Tests
             system.Update(0);
 
             AssertPutMessageReceived();
+        }
+
+        [Test]
+        public void WriteTheRealmsOwnUrlWhenItIsReachedThroughTheGateway()
+        {
+            // Arrange
+            var written = new PBRealmInfo();
+
+            ecsToCRDTWriter.When(writer => writer.PutMessage(
+                                Arg.Any<Action<PBRealmInfo, (IRealmData realmData, WriteRealmInfoSystem.CommsRoomInfo roomInfo)>>(),
+                                Arg.Any<CRDTEntity>(),
+                                Arg.Any<(IRealmData realmData, WriteRealmInfoSystem.CommsRoomInfo roomInfo)>()))
+                           .Do(call => call.Arg<Action<PBRealmInfo, (IRealmData realmData, WriteRealmInfoSystem.CommsRoomInfo roomInfo)>>()
+                                           .Invoke(written, call.Arg<(IRealmData realmData, WriteRealmInfoSystem.CommsRoomInfo roomInfo)>()));
+
+            // Act
+            system.Update(0);
+
+            // Assert
+            Assert.AreEqual(PUBLIC_REALM, written.BaseUrl);
         }
 
         [Test]

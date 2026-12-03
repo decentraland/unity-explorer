@@ -26,6 +26,7 @@ namespace ECS
         public string CommsAdapter { get; private set; }
         public string Protocol { get; private set; }
         public string Hostname { get; private set; }
+        public URLDomain PublicBaseUrl { get; private set; } = URLDomain.EMPTY;
         public bool IsLocalSceneDevelopment { get; private set; }
         public string WorldCommsSecret { get; private set; }
         public bool Configured { get; private set; }
@@ -103,10 +104,10 @@ namespace ECS
         //Testing purposes
         public RealmData(IIpfsRealm ipfsRealm)
         {
-            Reconfigure(ipfsRealm, string.Empty, DEFAULT_NETWORK_ID, string.Empty, string.Empty, string.Empty, false, WorldManifest.Empty);
+            Reconfigure(ipfsRealm, ipfsRealm.CatalystBaseUrl, string.Empty, DEFAULT_NETWORK_ID, string.Empty, string.Empty, string.Empty, false, WorldManifest.Empty);
         }
 
-        public void Reconfigure(IIpfsRealm ipfsRealm, string realmName, int networkId, string commsAdapter, string protocol,
+        public void Reconfigure(IIpfsRealm ipfsRealm, URLDomain publicBaseUrl, string realmName, int networkId, string commsAdapter, string protocol,
             string hostname, bool isLocalSceneDevelopment, WorldManifest worldManifest, float? skyboxFixedHour = null,
             URLDomain realmUrl = default) // Security: omitting realmUrl clears any pending world secret (fail-closed).
         {
@@ -115,6 +116,7 @@ namespace ECS
             RealmName = realmName;
             hasSceneURNs = ipfsRealm.SceneUrns is { Count: > 0 };
             ipfs = ipfsRealm;
+            PublicBaseUrl = publicBaseUrl;
             CommsAdapter = commsAdapter;
             Protocol = protocol;
             NetworkId = networkId;
@@ -165,6 +167,7 @@ namespace ECS
             // Pending survives so a password validated for the upcoming realm isn't lost before Reconfigure applies it.
             WorldCommsSecret = string.Empty;
             ipfs = InvalidIpfsRealm.Instance;
+            PublicBaseUrl = URLDomain.EMPTY;
             WorldManifest.Dispose();
             WorldManifest = WorldManifest.Empty;
             SkyboxFixedHour = null;
@@ -190,6 +193,7 @@ namespace ECS
             sb.AppendLine($"  - Network ID: {NetworkId}");
             sb.AppendLine($"  - Realm Type: {RealmType.Value}");
             sb.AppendLine($"  - Hostname: {Hostname}");
+            sb.Append("  - Public Base URL: ").AppendLine(PublicBaseUrl.Value);
             sb.AppendLine($"  - Protocol: {Protocol}");
             sb.AppendLine($"  - Comms Adapter: {CommsAdapter}");
             sb.AppendLine("  - IPFS Endpoints:");

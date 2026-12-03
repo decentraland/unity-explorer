@@ -375,6 +375,24 @@ namespace DCL.Browser.DecentralandUrls.Tests
             Assert.AreEqual("https://places.decentraland.org/api/places", urlsSource.GetOriginalUrl(urlsSource.Url(DecentralandUrl.ApiPlaces)));
         }
 
+        // A realm is requested through the gateway but named by its own url, so every realm base the gateway
+        // rewrites has to reverse to the host the realm is known by.
+        [TestCase(DecentralandUrl.Genesis, "https://gateway.decentraland.org/realm-provider-ea/main", "https://realm-provider-ea.decentraland.org/main")]
+        [TestCase(DecentralandUrl.WorldServer, "https://gateway.decentraland.org/worlds-content-server/world", "https://worlds-content-server.decentraland.org/world")]
+        public void ReverseAGatewayedRealmToItsOwnUrl(DecentralandUrl realm, string expectedGatewayed, string expectedOwn)
+        {
+            // Arrange
+            InitializeFeatureFlags(optimizedAssets: false, useGateway: true);
+            GatewayUrlsSource urlsSource = GatewayUrlsSource.CreateForTest(DecentralandEnvironment.Org, ILaunchMode.PLAY);
+
+            // Act
+            string gatewayed = urlsSource.Url(realm);
+
+            // Assert
+            Assert.AreEqual(expectedGatewayed, gatewayed);
+            Assert.AreEqual(expectedOwn, urlsSource.GetOriginalUrl(gatewayed));
+        }
+
         // A world's scene room is reached through the worlds content server, so it has to be gatewayed like the
         // rest of that host. Left out, a gatewayed session opens its comms handshake against the public deployment.
         [Test]

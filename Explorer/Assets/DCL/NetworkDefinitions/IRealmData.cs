@@ -27,6 +27,13 @@ namespace ECS
         string CommsAdapter { get; }
         string Protocol { get; }
         string Hostname { get; }
+
+        /// <summary>
+        ///     The realm's base URL as the realm itself is addressed: a gateway rewrite is reversed through GetOriginalUrl.
+        ///     Differs from <see cref="IIpfsRealm.CatalystBaseUrl" /> only when requests to the realm go through a reversible gateway.
+        /// </summary>
+        URLDomain PublicBaseUrl { get; }
+
         bool IsLocalSceneDevelopment { get; }
 
         /// <summary>
@@ -74,6 +81,7 @@ namespace ECS
             public string CommsAdapter { get; }
             public string Protocol { get; }
             public string Hostname { get; }
+            public URLDomain PublicBaseUrl { get; }
             public bool IsLocalSceneDevelopment { get; }
             public string WorldCommsSecret { get; set; } = string.Empty;
             public bool Configured { get; }
@@ -100,6 +108,7 @@ namespace ECS
                 CommsAdapter = commsAdapter;
                 Protocol = protocol;
                 Hostname = hostname;
+                PublicBaseUrl = ipfs.CatalystBaseUrl;
                 WorldManifest = WorldManifest.Empty;
             }
 
