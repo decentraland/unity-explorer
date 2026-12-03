@@ -44,6 +44,7 @@ namespace DCL.Shop
         public event Action<ShopOutfitAddResult>? OutfitAddedToCart;
         public event Action? OpenCartRequested;
         public event Action? ViewAllClicked;
+        public event Action? JollydaysBannerClicked;
         public event Action<ShopItemCardModel, ShopCartSource>? ItemClicked;
 
         public ShopOverviewController(
@@ -68,6 +69,7 @@ namespace DCL.Shop
             view.ItemClicked += OnItemClicked;
             view.OutfitAddClicked += OnOutfitAddClicked;
             view.ViewAllClicked += OnViewAllClicked;
+            view.JollydaysBannerClicked += OnJollydaysBannerClicked;
         }
 
         public void Dispose()
@@ -77,6 +79,7 @@ namespace DCL.Shop
             view.ItemClicked -= OnItemClicked;
             view.OutfitAddClicked -= OnOutfitAddClicked;
             view.ViewAllClicked -= OnViewAllClicked;
+            view.JollydaysBannerClicked -= OnJollydaysBannerClicked;
             loadCts.SafeCancelAndDispose();
             actionsCts.SafeCancelAndDispose();
         }
@@ -112,6 +115,9 @@ namespace DCL.Shop
 
         public void SetCompact(bool compact) =>
             view.SetCompact(compact);
+
+        public void SetJollydaysBannerVisible(bool visible) =>
+            view.SetJollydaysBannerVisible(visible);
 
         public void SetSelected(string? key)
         {
@@ -320,6 +326,9 @@ namespace DCL.Shop
 
         private void OnViewAllClicked() =>
             ViewAllClicked?.Invoke();
+
+        private void OnJollydaysBannerClicked() =>
+            JollydaysBannerClicked?.Invoke();
 
         private bool IsTrendingCard(ShopItemCardView card) =>
             card.transform.parent == view.TrendingCarousel.Track;

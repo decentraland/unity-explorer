@@ -148,6 +148,8 @@ namespace Global.AppArgs
 
         public const string MANA_PAYMENTS = "mana-payments";
 
+        public const string SHOP_JOLLYDAYS = "shop-jollydays";
+
         public const string SCENE_ITEM_PURCHASE = "scene-item-purchase";
 
         public const string FORCE_BACKFACE_CULLING = "force-backface-culling";

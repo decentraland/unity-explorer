@@ -27,7 +27,7 @@ namespace DCL.ECSComponents {
             "CipkZWNlbnRyYWxhbmQvc2RrL2NvbXBvbmVudHMvdWlfaW5wdXQucHJvdG8S",
             "G2RlY2VudHJhbGFuZC5zZGsuY29tcG9uZW50cxogZGVjZW50cmFsYW5kL2Nv",
             "bW1vbi9jb2xvcnMucHJvdG8aLmRlY2VudHJhbGFuZC9zZGsvY29tcG9uZW50",
-            "cy9jb21tb24vdGV4dHMucHJvdG8iyQMKCVBCVWlJbnB1dBITCgtwbGFjZWhv",
+            "cy9jb21tb24vdGV4dHMucHJvdG8iowQKCVBCVWlJbnB1dBITCgtwbGFjZWhv",
             "bGRlchgBIAEoCRIvCgVjb2xvchgCIAEoCzIbLmRlY2VudHJhbGFuZC5jb21t",
             "b24uQ29sb3I0SACIAQESOwoRcGxhY2Vob2xkZXJfY29sb3IYAyABKAsyGy5k",
             "ZWNlbnRyYWxhbmQuY29tbW9uLkNvbG9yNEgBiAEBEhAKCGRpc2FibGVkGAQg",
@@ -35,14 +35,16 @@ namespace DCL.ECSComponents {
             "bXBvbmVudHMuY29tbW9uLlRleHRBbGlnbk1vZGVIAogBARI7CgRmb250GAsg",
             "ASgOMiguZGVjZW50cmFsYW5kLnNkay5jb21wb25lbnRzLmNvbW1vbi5Gb250",
             "SAOIAQESFgoJZm9udF9zaXplGAwgASgFSASIAQESEgoFdmFsdWUYDSABKAlI",
-            "BYgBARIVCghmb250X3NyYxgQIAEoCUgGiAEBQggKBl9jb2xvckIUChJfcGxh",
-            "Y2Vob2xkZXJfY29sb3JCDQoLX3RleHRfYWxpZ25CBwoFX2ZvbnRCDAoKX2Zv",
-            "bnRfc2l6ZUIICgZfdmFsdWVCCwoJX2ZvbnRfc3JjQhSqAhFEQ0wuRUNTQ29t",
+            "BYgBARIXCgptdWx0aV9saW5lGA4gASgISAaIAQESHAoPY2xlYXJfb25fc3Vi",
+            "bWl0GA8gASgISAeIAQESFQoIZm9udF9zcmMYECABKAlICIgBAUIICgZfY29s",
+            "b3JCFAoSX3BsYWNlaG9sZGVyX2NvbG9yQg0KC190ZXh0X2FsaWduQgcKBV9m",
+            "b250QgwKCl9mb250X3NpemVCCAoGX3ZhbHVlQg0KC19tdWx0aV9saW5lQhIK",
+            "EF9jbGVhcl9vbl9zdWJtaXRCCwoJX2ZvbnRfc3JjQhSqAhFEQ0wuRUNTQ29t",
             "cG9uZW50c2IGcHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Decentraland.Common.ColorsReflection.Descriptor, global::DCL.ECSComponents.TextsReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::DCL.ECSComponents.PBUiInput), global::DCL.ECSComponents.PBUiInput.Parser, new[]{ "Placeholder", "Color", "PlaceholderColor", "Disabled", "TextAlign", "Font", "FontSize", "Value", "FontSrc" }, new[]{ "Color", "PlaceholderColor", "TextAlign", "Font", "FontSize", "Value", "FontSrc" }, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::DCL.ECSComponents.PBUiInput), global::DCL.ECSComponents.PBUiInput.Parser, new[]{ "Placeholder", "Color", "PlaceholderColor", "Disabled", "TextAlign", "Font", "FontSize", "Value", "MultiLine", "ClearOnSubmit", "FontSrc" }, new[]{ "Color", "PlaceholderColor", "TextAlign", "Font", "FontSize", "Value", "MultiLine", "ClearOnSubmit", "FontSrc" }, null, null, null)
           }));
     }
     #endregion
@@ -94,6 +96,8 @@ namespace DCL.ECSComponents {
       font_ = other.font_;
       fontSize_ = other.fontSize_;
       value_ = other.value_;
+      multiLine_ = other.multiLine_;
+      clearOnSubmit_ = other.clearOnSubmit_;
       fontSrc_ = other.fontSrc_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
@@ -274,6 +278,66 @@ namespace DCL.ECSComponents {
       value_ = null;
     }
 
+    /// <summary>Field number for the "multi_line" field.</summary>
+    public const int MultiLineFieldNumber = 14;
+    private readonly static bool MultiLineDefaultValue = false;
+
+    private bool multiLine_;
+    /// <summary>
+    /// default=false; when true, the input accepts newlines and behaves as a textarea
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool MultiLine {
+      get { if ((_hasBits0 & 8) != 0) { return multiLine_; } else { return MultiLineDefaultValue; } }
+      set {
+        _hasBits0 |= 8;
+        multiLine_ = value;
+      }
+    }
+    /// <summary>Gets whether the "multi_line" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasMultiLine {
+      get { return (_hasBits0 & 8) != 0; }
+    }
+    /// <summary>Clears the value of the "multi_line" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearMultiLine() {
+      _hasBits0 &= ~8;
+    }
+
+    /// <summary>Field number for the "clear_on_submit" field.</summary>
+    public const int ClearOnSubmitFieldNumber = 15;
+    private readonly static bool ClearOnSubmitDefaultValue = false;
+
+    private bool clearOnSubmit_;
+    /// <summary>
+    /// default=true; when false, the input value is preserved after pressing Enter
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool ClearOnSubmit {
+      get { if ((_hasBits0 & 16) != 0) { return clearOnSubmit_; } else { return ClearOnSubmitDefaultValue; } }
+      set {
+        _hasBits0 |= 16;
+        clearOnSubmit_ = value;
+      }
+    }
+    /// <summary>Gets whether the "clear_on_submit" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasClearOnSubmit {
+      get { return (_hasBits0 & 16) != 0; }
+    }
+    /// <summary>Clears the value of the "clear_on_submit" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearClearOnSubmit() {
+      _hasBits0 &= ~16;
+    }
+
     /// <summary>Field number for the "font_src" field.</summary>
     public const int FontSrcFieldNumber = 16;
     private readonly static string FontSrcDefaultValue = "";
@@ -326,6 +390,8 @@ namespace DCL.ECSComponents {
       if (Font != other.Font) return false;
       if (FontSize != other.FontSize) return false;
       if (Value != other.Value) return false;
+      if (MultiLine != other.MultiLine) return false;
+      if (ClearOnSubmit != other.ClearOnSubmit) return false;
       if (FontSrc != other.FontSrc) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
@@ -342,6 +408,8 @@ namespace DCL.ECSComponents {
       if (HasFont) hash ^= Font.GetHashCode();
       if (HasFontSize) hash ^= FontSize.GetHashCode();
       if (HasValue) hash ^= Value.GetHashCode();
+      if (HasMultiLine) hash ^= MultiLine.GetHashCode();
+      if (HasClearOnSubmit) hash ^= ClearOnSubmit.GetHashCode();
       if (HasFontSrc) hash ^= FontSrc.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
@@ -393,6 +461,14 @@ namespace DCL.ECSComponents {
         output.WriteRawTag(106);
         output.WriteString(Value);
       }
+      if (HasMultiLine) {
+        output.WriteRawTag(112);
+        output.WriteBool(MultiLine);
+      }
+      if (HasClearOnSubmit) {
+        output.WriteRawTag(120);
+        output.WriteBool(ClearOnSubmit);
+      }
       if (HasFontSrc) {
         output.WriteRawTag(130, 1);
         output.WriteString(FontSrc);
@@ -439,6 +515,14 @@ namespace DCL.ECSComponents {
         output.WriteRawTag(106);
         output.WriteString(Value);
       }
+      if (HasMultiLine) {
+        output.WriteRawTag(112);
+        output.WriteBool(MultiLine);
+      }
+      if (HasClearOnSubmit) {
+        output.WriteRawTag(120);
+        output.WriteBool(ClearOnSubmit);
+      }
       if (HasFontSrc) {
         output.WriteRawTag(130, 1);
         output.WriteString(FontSrc);
@@ -476,6 +560,12 @@ namespace DCL.ECSComponents {
       }
       if (HasValue) {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(Value);
+      }
+      if (HasMultiLine) {
+        size += 1 + 1;
+      }
+      if (HasClearOnSubmit) {
+        size += 1 + 1;
       }
       if (HasFontSrc) {
         size += 2 + pb::CodedOutputStream.ComputeStringSize(FontSrc);
@@ -521,6 +611,12 @@ namespace DCL.ECSComponents {
       }
       if (other.HasValue) {
         Value = other.Value;
+      }
+      if (other.HasMultiLine) {
+        MultiLine = other.MultiLine;
+      }
+      if (other.HasClearOnSubmit) {
+        ClearOnSubmit = other.ClearOnSubmit;
       }
       if (other.HasFontSrc) {
         FontSrc = other.FontSrc;
@@ -582,6 +678,14 @@ namespace DCL.ECSComponents {
             Value = input.ReadString();
             break;
           }
+          case 112: {
+            MultiLine = input.ReadBool();
+            break;
+          }
+          case 120: {
+            ClearOnSubmit = input.ReadBool();
+            break;
+          }
           case 130: {
             FontSrc = input.ReadString();
             break;
@@ -641,6 +745,14 @@ namespace DCL.ECSComponents {
           }
           case 106: {
             Value = input.ReadString();
+            break;
+          }
+          case 112: {
+            MultiLine = input.ReadBool();
+            break;
+          }
+          case 120: {
+            ClearOnSubmit = input.ReadBool();
             break;
           }
           case 130: {

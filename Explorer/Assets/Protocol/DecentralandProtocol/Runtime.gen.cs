@@ -29,39 +29,42 @@ namespace Decentraland.Kernel.Apis {
             "bnRlbnRfbWFwcGluZy5wcm90bxosZGVjZW50cmFsYW5kL3Nkay9jb21wb25l",
             "bnRzL3JlYWxtX2luZm8ucHJvdG8iZAoQR2V0UmVhbG1SZXNwb25zZRJBCgpy",
             "ZWFsbV9pbmZvGAEgASgLMiguZGVjZW50cmFsYW5kLnNkay5jb21wb25lbnRz",
-            "LlBCUmVhbG1JbmZvSACIAQFCDQoLX3JlYWxtX2luZm8iJwoUR2V0V29ybGRU",
-            "aW1lUmVzcG9uc2USDwoHc2Vjb25kcxgBIAEoBSIRCg9HZXRSZWFsbVJlcXVl",
-            "c3QiFQoTR2V0V29ybGRUaW1lUmVxdWVzdCIkCg9SZWFkRmlsZVJlcXVlc3QS",
-            "EQoJZmlsZV9uYW1lGAEgASgJIjEKEFJlYWRGaWxlUmVzcG9uc2USDwoHY29u",
-            "dGVudBgBIAEoDBIMCgRoYXNoGAIgASgJIhsKGUN1cnJlbnRTY2VuZUVudGl0",
-            "eVJlcXVlc3QiiAEKGkN1cnJlbnRTY2VuZUVudGl0eVJlc3BvbnNlEgsKA3Vy",
-            "bhgBIAEoCRI0Cgdjb250ZW50GAIgAygLMiMuZGVjZW50cmFsYW5kLmNvbW1v",
-            "bi5Db250ZW50TWFwcGluZxIVCg1tZXRhZGF0YV9qc29uGAMgASgJEhAKCGJh",
-            "c2VfdXJsGAQgASgJIh8KHUdldEV4cGxvcmVySW5mb3JtYXRpb25SZXF1ZXN0",
-            "It4BCh5HZXRFeHBsb3JlckluZm9ybWF0aW9uUmVzcG9uc2USDQoFYWdlbnQY",
-            "ASABKAkSEAoIcGxhdGZvcm0YAiABKAkSZAoOY29uZmlndXJhdGlvbnMYAyAD",
-            "KAsyTC5kZWNlbnRyYWxhbmQua2VybmVsLmFwaXMuR2V0RXhwbG9yZXJJbmZv",
-            "cm1hdGlvblJlc3BvbnNlLkNvbmZpZ3VyYXRpb25zRW50cnkaNQoTQ29uZmln",
-            "dXJhdGlvbnNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgB",
-            "MuAECg5SdW50aW1lU2VydmljZRJjCghHZXRSZWFsbRIpLmRlY2VudHJhbGFu",
-            "ZC5rZXJuZWwuYXBpcy5HZXRSZWFsbVJlcXVlc3QaKi5kZWNlbnRyYWxhbmQu",
-            "a2VybmVsLmFwaXMuR2V0UmVhbG1SZXNwb25zZSIAEm8KDEdldFdvcmxkVGlt",
-            "ZRItLmRlY2VudHJhbGFuZC5rZXJuZWwuYXBpcy5HZXRXb3JsZFRpbWVSZXF1",
-            "ZXN0Gi4uZGVjZW50cmFsYW5kLmtlcm5lbC5hcGlzLkdldFdvcmxkVGltZVJl",
-            "c3BvbnNlIgASYwoIUmVhZEZpbGUSKS5kZWNlbnRyYWxhbmQua2VybmVsLmFw",
-            "aXMuUmVhZEZpbGVSZXF1ZXN0GiouZGVjZW50cmFsYW5kLmtlcm5lbC5hcGlz",
-            "LlJlYWRGaWxlUmVzcG9uc2UiABKCAQoTR2V0U2NlbmVJbmZvcm1hdGlvbhIz",
-            "LmRlY2VudHJhbGFuZC5rZXJuZWwuYXBpcy5DdXJyZW50U2NlbmVFbnRpdHlS",
-            "ZXF1ZXN0GjQuZGVjZW50cmFsYW5kLmtlcm5lbC5hcGlzLkN1cnJlbnRTY2Vu",
-            "ZUVudGl0eVJlc3BvbnNlIgASjQEKFkdldEV4cGxvcmVySW5mb3JtYXRpb24S",
-            "Ny5kZWNlbnRyYWxhbmQua2VybmVsLmFwaXMuR2V0RXhwbG9yZXJJbmZvcm1h",
-            "dGlvblJlcXVlc3QaOC5kZWNlbnRyYWxhbmQua2VybmVsLmFwaXMuR2V0RXhw",
-            "bG9yZXJJbmZvcm1hdGlvblJlc3BvbnNlIgBiBnByb3RvMw=="));
+            "LlBCUmVhbG1JbmZvSACIAQFCDQoLX3JlYWxtX2luZm8ikwEKFEdldFdvcmxk",
+            "VGltZVJlc3BvbnNlEg8KB3NlY29uZHMYASABKAUSEwoGbG9ja2VkGAIgASgI",
+            "SACIAQESEgoFc3BlZWQYAyABKAJIAYgBARIaCg1mb2xsb3dzX2Nsb2NrGAQg",
+            "ASgISAKIAQFCCQoHX2xvY2tlZEIICgZfc3BlZWRCEAoOX2ZvbGxvd3NfY2xv",
+            "Y2siEQoPR2V0UmVhbG1SZXF1ZXN0IhUKE0dldFdvcmxkVGltZVJlcXVlc3Qi",
+            "JAoPUmVhZEZpbGVSZXF1ZXN0EhEKCWZpbGVfbmFtZRgBIAEoCSIxChBSZWFk",
+            "RmlsZVJlc3BvbnNlEg8KB2NvbnRlbnQYASABKAwSDAoEaGFzaBgCIAEoCSIb",
+            "ChlDdXJyZW50U2NlbmVFbnRpdHlSZXF1ZXN0IogBChpDdXJyZW50U2NlbmVF",
+            "bnRpdHlSZXNwb25zZRILCgN1cm4YASABKAkSNAoHY29udGVudBgCIAMoCzIj",
+            "LmRlY2VudHJhbGFuZC5jb21tb24uQ29udGVudE1hcHBpbmcSFQoNbWV0YWRh",
+            "dGFfanNvbhgDIAEoCRIQCghiYXNlX3VybBgEIAEoCSIfCh1HZXRFeHBsb3Jl",
+            "ckluZm9ybWF0aW9uUmVxdWVzdCLeAQoeR2V0RXhwbG9yZXJJbmZvcm1hdGlv",
+            "blJlc3BvbnNlEg0KBWFnZW50GAEgASgJEhAKCHBsYXRmb3JtGAIgASgJEmQK",
+            "DmNvbmZpZ3VyYXRpb25zGAMgAygLMkwuZGVjZW50cmFsYW5kLmtlcm5lbC5h",
+            "cGlzLkdldEV4cGxvcmVySW5mb3JtYXRpb25SZXNwb25zZS5Db25maWd1cmF0",
+            "aW9uc0VudHJ5GjUKE0NvbmZpZ3VyYXRpb25zRW50cnkSCwoDa2V5GAEgASgJ",
+            "Eg0KBXZhbHVlGAIgASgJOgI4ATLgBAoOUnVudGltZVNlcnZpY2USYwoIR2V0",
+            "UmVhbG0SKS5kZWNlbnRyYWxhbmQua2VybmVsLmFwaXMuR2V0UmVhbG1SZXF1",
+            "ZXN0GiouZGVjZW50cmFsYW5kLmtlcm5lbC5hcGlzLkdldFJlYWxtUmVzcG9u",
+            "c2UiABJvCgxHZXRXb3JsZFRpbWUSLS5kZWNlbnRyYWxhbmQua2VybmVsLmFw",
+            "aXMuR2V0V29ybGRUaW1lUmVxdWVzdBouLmRlY2VudHJhbGFuZC5rZXJuZWwu",
+            "YXBpcy5HZXRXb3JsZFRpbWVSZXNwb25zZSIAEmMKCFJlYWRGaWxlEikuZGVj",
+            "ZW50cmFsYW5kLmtlcm5lbC5hcGlzLlJlYWRGaWxlUmVxdWVzdBoqLmRlY2Vu",
+            "dHJhbGFuZC5rZXJuZWwuYXBpcy5SZWFkRmlsZVJlc3BvbnNlIgASggEKE0dl",
+            "dFNjZW5lSW5mb3JtYXRpb24SMy5kZWNlbnRyYWxhbmQua2VybmVsLmFwaXMu",
+            "Q3VycmVudFNjZW5lRW50aXR5UmVxdWVzdBo0LmRlY2VudHJhbGFuZC5rZXJu",
+            "ZWwuYXBpcy5DdXJyZW50U2NlbmVFbnRpdHlSZXNwb25zZSIAEo0BChZHZXRF",
+            "eHBsb3JlckluZm9ybWF0aW9uEjcuZGVjZW50cmFsYW5kLmtlcm5lbC5hcGlz",
+            "LkdldEV4cGxvcmVySW5mb3JtYXRpb25SZXF1ZXN0GjguZGVjZW50cmFsYW5k",
+            "Lmtlcm5lbC5hcGlzLkdldEV4cGxvcmVySW5mb3JtYXRpb25SZXNwb25zZSIA",
+            "YgZwcm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Decentraland.Common.ContentMappingReflection.Descriptor, global::DCL.ECSComponents.RealmInfoReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
             new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Apis.GetRealmResponse), global::Decentraland.Kernel.Apis.GetRealmResponse.Parser, new[]{ "RealmInfo" }, new[]{ "RealmInfo" }, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Apis.GetWorldTimeResponse), global::Decentraland.Kernel.Apis.GetWorldTimeResponse.Parser, new[]{ "Seconds" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Apis.GetWorldTimeResponse), global::Decentraland.Kernel.Apis.GetWorldTimeResponse.Parser, new[]{ "Seconds", "Locked", "Speed", "FollowsClock" }, new[]{ "Locked", "Speed", "FollowsClock" }, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Apis.GetRealmRequest), global::Decentraland.Kernel.Apis.GetRealmRequest.Parser, null, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Apis.GetWorldTimeRequest), global::Decentraland.Kernel.Apis.GetWorldTimeRequest.Parser, null, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Apis.ReadFileRequest), global::Decentraland.Kernel.Apis.ReadFileRequest.Parser, new[]{ "FileName" }, null, null, null, null),
@@ -291,6 +294,7 @@ namespace Decentraland.Kernel.Apis {
   {
     private static readonly pb::MessageParser<GetWorldTimeResponse> _parser = new pb::MessageParser<GetWorldTimeResponse>(() => new GetWorldTimeResponse());
     private pb::UnknownFieldSet _unknownFields;
+    private int _hasBits0;
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pb::MessageParser<GetWorldTimeResponse> Parser { get { return _parser; } }
@@ -318,7 +322,11 @@ namespace Decentraland.Kernel.Apis {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public GetWorldTimeResponse(GetWorldTimeResponse other) : this() {
+      _hasBits0 = other._hasBits0;
       seconds_ = other.seconds_;
+      locked_ = other.locked_;
+      speed_ = other.speed_;
+      followsClock_ = other.followsClock_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -331,6 +339,9 @@ namespace Decentraland.Kernel.Apis {
     /// <summary>Field number for the "seconds" field.</summary>
     public const int SecondsFieldNumber = 1;
     private int seconds_;
+    /// <summary>
+    /// seconds since midnight of the time of day the sky shows
+    /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public int Seconds {
@@ -338,6 +349,96 @@ namespace Decentraland.Kernel.Apis {
       set {
         seconds_ = value;
       }
+    }
+
+    /// <summary>Field number for the "locked" field.</summary>
+    public const int LockedFieldNumber = 2;
+    private readonly static bool LockedDefaultValue = false;
+
+    private bool locked_;
+    /// <summary>
+    /// the scene the player stands in holds the time of day and the player may not change it
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Locked {
+      get { if ((_hasBits0 & 1) != 0) { return locked_; } else { return LockedDefaultValue; } }
+      set {
+        _hasBits0 |= 1;
+        locked_ = value;
+      }
+    }
+    /// <summary>Gets whether the "locked" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasLocked {
+      get { return (_hasBits0 & 1) != 0; }
+    }
+    /// <summary>Clears the value of the "locked" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearLocked() {
+      _hasBits0 &= ~1;
+    }
+
+    /// <summary>Field number for the "speed" field.</summary>
+    public const int SpeedFieldNumber = 3;
+    private readonly static float SpeedDefaultValue = 0F;
+
+    private float speed_;
+    /// <summary>
+    /// the speed of the player's clock, in seconds of the day per second; 0 when it is stopped
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public float Speed {
+      get { if ((_hasBits0 & 2) != 0) { return speed_; } else { return SpeedDefaultValue; } }
+      set {
+        _hasBits0 |= 2;
+        speed_ = value;
+      }
+    }
+    /// <summary>Gets whether the "speed" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasSpeed {
+      get { return (_hasBits0 & 2) != 0; }
+    }
+    /// <summary>Clears the value of the "speed" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearSpeed() {
+      _hasBits0 &= ~2;
+    }
+
+    /// <summary>Field number for the "follows_clock" field.</summary>
+    public const int FollowsClockFieldNumber = 4;
+    private readonly static bool FollowsClockDefaultValue = false;
+
+    private bool followsClock_;
+    /// <summary>
+    /// the player's clock sets the sky: no scene's time does
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool FollowsClock {
+      get { if ((_hasBits0 & 4) != 0) { return followsClock_; } else { return FollowsClockDefaultValue; } }
+      set {
+        _hasBits0 |= 4;
+        followsClock_ = value;
+      }
+    }
+    /// <summary>Gets whether the "follows_clock" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasFollowsClock {
+      get { return (_hasBits0 & 4) != 0; }
+    }
+    /// <summary>Clears the value of the "follows_clock" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearFollowsClock() {
+      _hasBits0 &= ~4;
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -356,6 +457,9 @@ namespace Decentraland.Kernel.Apis {
         return true;
       }
       if (Seconds != other.Seconds) return false;
+      if (Locked != other.Locked) return false;
+      if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(Speed, other.Speed)) return false;
+      if (FollowsClock != other.FollowsClock) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -364,6 +468,9 @@ namespace Decentraland.Kernel.Apis {
     public override int GetHashCode() {
       int hash = 1;
       if (Seconds != 0) hash ^= Seconds.GetHashCode();
+      if (HasLocked) hash ^= Locked.GetHashCode();
+      if (HasSpeed) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(Speed);
+      if (HasFollowsClock) hash ^= FollowsClock.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -386,6 +493,18 @@ namespace Decentraland.Kernel.Apis {
         output.WriteRawTag(8);
         output.WriteInt32(Seconds);
       }
+      if (HasLocked) {
+        output.WriteRawTag(16);
+        output.WriteBool(Locked);
+      }
+      if (HasSpeed) {
+        output.WriteRawTag(29);
+        output.WriteFloat(Speed);
+      }
+      if (HasFollowsClock) {
+        output.WriteRawTag(32);
+        output.WriteBool(FollowsClock);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -400,6 +519,18 @@ namespace Decentraland.Kernel.Apis {
         output.WriteRawTag(8);
         output.WriteInt32(Seconds);
       }
+      if (HasLocked) {
+        output.WriteRawTag(16);
+        output.WriteBool(Locked);
+      }
+      if (HasSpeed) {
+        output.WriteRawTag(29);
+        output.WriteFloat(Speed);
+      }
+      if (HasFollowsClock) {
+        output.WriteRawTag(32);
+        output.WriteBool(FollowsClock);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -412,6 +543,15 @@ namespace Decentraland.Kernel.Apis {
       int size = 0;
       if (Seconds != 0) {
         size += 1 + pb::CodedOutputStream.ComputeInt32Size(Seconds);
+      }
+      if (HasLocked) {
+        size += 1 + 1;
+      }
+      if (HasSpeed) {
+        size += 1 + 4;
+      }
+      if (HasFollowsClock) {
+        size += 1 + 1;
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -427,6 +567,15 @@ namespace Decentraland.Kernel.Apis {
       }
       if (other.Seconds != 0) {
         Seconds = other.Seconds;
+      }
+      if (other.HasLocked) {
+        Locked = other.Locked;
+      }
+      if (other.HasSpeed) {
+        Speed = other.Speed;
+      }
+      if (other.HasFollowsClock) {
+        FollowsClock = other.FollowsClock;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -451,6 +600,18 @@ namespace Decentraland.Kernel.Apis {
             Seconds = input.ReadInt32();
             break;
           }
+          case 16: {
+            Locked = input.ReadBool();
+            break;
+          }
+          case 29: {
+            Speed = input.ReadFloat();
+            break;
+          }
+          case 32: {
+            FollowsClock = input.ReadBool();
+            break;
+          }
         }
       }
     #endif
@@ -472,6 +633,18 @@ namespace Decentraland.Kernel.Apis {
             break;
           case 8: {
             Seconds = input.ReadInt32();
+            break;
+          }
+          case 16: {
+            Locked = input.ReadBool();
+            break;
+          }
+          case 29: {
+            Speed = input.ReadFloat();
+            break;
+          }
+          case 32: {
+            FollowsClock = input.ReadBool();
             break;
           }
         }

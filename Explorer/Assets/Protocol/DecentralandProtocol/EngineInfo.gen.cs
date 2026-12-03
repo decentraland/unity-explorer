@@ -25,14 +25,15 @@ namespace DCL.ECSComponents {
       byte[] descriptorData = global::System.Convert.FromBase64String(
           string.Concat(
             "Ci1kZWNlbnRyYWxhbmQvc2RrL2NvbXBvbmVudHMvZW5naW5lX2luZm8ucHJv",
-            "dG8SG2RlY2VudHJhbGFuZC5zZGsuY29tcG9uZW50cyJmCgxQQkVuZ2luZUlu",
-            "Zm8SFAoMZnJhbWVfbnVtYmVyGAEgASgNEhUKDXRvdGFsX3J1bnRpbWUYAiAB",
-            "KAISEwoLdGlja19udW1iZXIYAyABKA0SFAoMc2NlbmVfaGlkZGVuGAQgASgI",
-            "QhSqAhFEQ0wuRUNTQ29tcG9uZW50c2IGcHJvdG8z"));
+            "dG8SG2RlY2VudHJhbGFuZC5zZGsuY29tcG9uZW50cyKBAQoMUEJFbmdpbmVJ",
+            "bmZvEhQKDGZyYW1lX251bWJlchgBIAEoDRIVCg10b3RhbF9ydW50aW1lGAIg",
+            "ASgCEhMKC3RpY2tfbnVtYmVyGAMgASgNEhQKDHNjZW5lX2hpZGRlbhgEIAEo",
+            "CBIZChF0b3RhbF9ydW50aW1lX2Y2NBgFIAEoAUIUqgIRRENMLkVDU0NvbXBv",
+            "bmVudHNiBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::DCL.ECSComponents.PBEngineInfo), global::DCL.ECSComponents.PBEngineInfo.Parser, new[]{ "FrameNumber", "TotalRuntime", "TickNumber", "SceneHidden" }, null, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::DCL.ECSComponents.PBEngineInfo), global::DCL.ECSComponents.PBEngineInfo.Parser, new[]{ "FrameNumber", "TotalRuntime", "TickNumber", "SceneHidden", "TotalRuntimeF64" }, null, null, null, null)
           }));
     }
     #endregion
@@ -84,6 +85,7 @@ namespace DCL.ECSComponents {
       totalRuntime_ = other.totalRuntime_;
       tickNumber_ = other.tickNumber_;
       sceneHidden_ = other.sceneHidden_;
+      totalRuntimeF64_ = other.totalRuntimeF64_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -153,6 +155,21 @@ namespace DCL.ECSComponents {
       }
     }
 
+    /// <summary>Field number for the "total_runtime_f64" field.</summary>
+    public const int TotalRuntimeF64FieldNumber = 5;
+    private double totalRuntimeF64_;
+    /// <summary>
+    /// total_runtime at f64 precision: the float field cannot resolve frame deltas past ~36h of scene uptime
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public double TotalRuntimeF64 {
+      get { return totalRuntimeF64_; }
+      set {
+        totalRuntimeF64_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -172,6 +189,7 @@ namespace DCL.ECSComponents {
       if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(TotalRuntime, other.TotalRuntime)) return false;
       if (TickNumber != other.TickNumber) return false;
       if (SceneHidden != other.SceneHidden) return false;
+      if (!pbc::ProtobufEqualityComparers.BitwiseDoubleEqualityComparer.Equals(TotalRuntimeF64, other.TotalRuntimeF64)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -183,6 +201,7 @@ namespace DCL.ECSComponents {
       if (TotalRuntime != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(TotalRuntime);
       if (TickNumber != 0) hash ^= TickNumber.GetHashCode();
       if (SceneHidden != false) hash ^= SceneHidden.GetHashCode();
+      if (TotalRuntimeF64 != 0D) hash ^= pbc::ProtobufEqualityComparers.BitwiseDoubleEqualityComparer.GetHashCode(TotalRuntimeF64);
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -217,6 +236,10 @@ namespace DCL.ECSComponents {
         output.WriteRawTag(32);
         output.WriteBool(SceneHidden);
       }
+      if (TotalRuntimeF64 != 0D) {
+        output.WriteRawTag(41);
+        output.WriteDouble(TotalRuntimeF64);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -243,6 +266,10 @@ namespace DCL.ECSComponents {
         output.WriteRawTag(32);
         output.WriteBool(SceneHidden);
       }
+      if (TotalRuntimeF64 != 0D) {
+        output.WriteRawTag(41);
+        output.WriteDouble(TotalRuntimeF64);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -264,6 +291,9 @@ namespace DCL.ECSComponents {
       }
       if (SceneHidden != false) {
         size += 1 + 1;
+      }
+      if (TotalRuntimeF64 != 0D) {
+        size += 1 + 8;
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -288,6 +318,9 @@ namespace DCL.ECSComponents {
       }
       if (other.SceneHidden != false) {
         SceneHidden = other.SceneHidden;
+      }
+      if (other.TotalRuntimeF64 != 0D) {
+        TotalRuntimeF64 = other.TotalRuntimeF64;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -324,6 +357,10 @@ namespace DCL.ECSComponents {
             SceneHidden = input.ReadBool();
             break;
           }
+          case 41: {
+            TotalRuntimeF64 = input.ReadDouble();
+            break;
+          }
         }
       }
     #endif
@@ -357,6 +394,10 @@ namespace DCL.ECSComponents {
           }
           case 32: {
             SceneHidden = input.ReadBool();
+            break;
+          }
+          case 41: {
+            TotalRuntimeF64 = input.ReadDouble();
             break;
           }
         }

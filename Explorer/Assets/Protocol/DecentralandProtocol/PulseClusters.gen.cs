@@ -25,23 +25,42 @@ namespace Decentraland.Pulse {
       byte[] descriptorData = global::System.Convert.FromBase64String(
           string.Concat(
             "CidkZWNlbnRyYWxhbmQvcHVsc2UvcHVsc2VfY2x1c3RlcnMucHJvdG8SEmRl",
-            "Y2VudHJhbGFuZC5wdWxzZSKJAgoRUGVlckNsdXN0ZXJDaGFuZ2USEgoKY2x1",
+            "Y2VudHJhbGFuZC5wdWxzZSLBAgoRUGVlckNsdXN0ZXJDaGFuZ2USEgoKY2x1",
             "c3Rlcl9pZBgBIAEoCRINCgVyZWFsbRgCIAEoCRIPCgdzZXNzaW9uGAMgASgJ",
             "EhkKEWRpc3BsYWNlZF9zZXNzaW9uGAQgASgJEhwKFGRpc3BsYWNlZF9jbHVz",
             "dGVyX2lkGAUgASgJEj4KEXBlbmRpbmdfdGFrZW92ZXJzGAcgAygLMiMuZGVj",
             "ZW50cmFsYW5kLnB1bHNlLlBlbmRpbmdUYWtlb3ZlchIdChB0b2tlbl9ub3Rf",
-            "YmVmb3JlGAggASgESACIAQFCEwoRX3Rva2VuX25vdF9iZWZvcmVKBAgGEAdS",
-            "DXJvb21fcmVjb3ZlcnkiXwoPUGVuZGluZ1Rha2VvdmVyEhMKC3Rha2VvdmVy",
-            "X2lkGAEgASgJEhkKEWRpc3BsYWNlZF9zZXNzaW9uGAIgASgJEhwKFGRpc3Bs",
-            "YWNlZF9jbHVzdGVyX2lkGAMgASgJIj8KEVRha2VvdmVyQ29tcGxldGVkEhMK",
-            "C3Rha2VvdmVyX2lkGAEgASgJEhUKDXJldm9rZV9iZWZvcmUYAiABKARiBnBy",
-            "b3RvMw=="));
+            "YmVmb3JlGAggASgESACIAQESGgoSYXNzaWdubWVudF92ZXJzaW9uGAkgASgE",
+            "EhoKEnNvdXJjZV9pbmNhcm5hdGlvbhgKIAEoCUITChFfdG9rZW5fbm90X2Jl",
+            "Zm9yZUoECAYQB1INcm9vbV9yZWNvdmVyeSJ4Cg9QZW5kaW5nVGFrZW92ZXIS",
+            "EwoLdGFrZW92ZXJfaWQYASABKAkSGQoRZGlzcGxhY2VkX3Nlc3Npb24YAiAB",
+            "KAkSHAoUZGlzcGxhY2VkX2NsdXN0ZXJfaWQYAyABKAkSFwoPZGlzcGxhY2Vk",
+            "X3JlYWxtGAQgASgJIj8KEVRha2VvdmVyQ29tcGxldGVkEhMKC3Rha2VvdmVy",
+            "X2lkGAEgASgJEhUKDXJldm9rZV9iZWZvcmUYAiABKAQi/gUKE1BlZXJDbHVz",
+            "dGVyU25hcHNob3QSDgoGd2FsbGV0GAEgASgJEg8KB3Nlc3Npb24YAiABKAkS",
+            "EgoKY2x1c3Rlcl9pZBgDIAEoCRINCgVyZWFsbRgEIAEoCRIMCgRwYXNzGAUg",
+            "ASgEEhoKEnNvdXJjZV9pbmNhcm5hdGlvbhgGIAEoCRI+ChFwZW5kaW5nX3Rh",
+            "a2VvdmVycxgHIAMoCzIjLmRlY2VudHJhbGFuZC5wdWxzZS5QZW5kaW5nVGFr",
+            "ZW92ZXISHQoQdG9rZW5fbm90X2JlZm9yZRgIIAEoBEgAiAEBEhoKEmFzc2ln",
+            "bm1lbnRfdmVyc2lvbhgJIAEoBBJPCg9zZWxlY3RlZF9vcmlnaW4YCiABKA4y",
+            "Ni5kZWNlbnRyYWxhbmQucHVsc2UuUGVlckNsdXN0ZXJTbmFwc2hvdC5TZWxl",
+            "Y3RlZE9yaWdpbhIeChFzZWxlY3RlZF9pZGVudGl0eRgLIAEoBEgBiAEBElEK",
+            "EGFzc2lnbm1lbnRfc3RhdGUYDCABKA4yNy5kZWNlbnRyYWxhbmQucHVsc2Uu",
+            "UGVlckNsdXN0ZXJTbmFwc2hvdC5Bc3NpZ25tZW50U3RhdGUilAEKDlNlbGVj",
+            "dGVkT3JpZ2luEhsKF1NFTEVDVEVEX09SSUdJTl9VTktOT1dOEAASGgoWU0VM",
+            "RUNURURfT1JJR0lOX05BVElWRRABEiMKH1NFTEVDVEVEX09SSUdJTl9MRUdB",
+            "Q1lfT1dORVJfVjEQAhIkCiBTRUxFQ1RFRF9PUklHSU5fTEVHQUNZX0lOVEVO",
+            "VF9WMhADIngKD0Fzc2lnbm1lbnRTdGF0ZRIcChhBU1NJR05NRU5UX1NUQVRF",
+            "X1VOS05PV04QABIbChdBU1NJR05NRU5UX1NUQVRFX0FDVElWRRABEioKJkFT",
+            "U0lHTk1FTlRfU1RBVEVfUkVUQUlORURfQ0xFQU5VUF9PTkxZEAJCEwoRX3Rv",
+            "a2VuX25vdF9iZWZvcmVCFAoSX3NlbGVjdGVkX2lkZW50aXR5YgZwcm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Pulse.PeerClusterChange), global::Decentraland.Pulse.PeerClusterChange.Parser, new[]{ "ClusterId", "Realm", "Session", "DisplacedSession", "DisplacedClusterId", "PendingTakeovers", "TokenNotBefore" }, new[]{ "TokenNotBefore" }, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Pulse.PendingTakeover), global::Decentraland.Pulse.PendingTakeover.Parser, new[]{ "TakeoverId", "DisplacedSession", "DisplacedClusterId" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Pulse.TakeoverCompleted), global::Decentraland.Pulse.TakeoverCompleted.Parser, new[]{ "TakeoverId", "RevokeBefore" }, null, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Pulse.PeerClusterChange), global::Decentraland.Pulse.PeerClusterChange.Parser, new[]{ "ClusterId", "Realm", "Session", "DisplacedSession", "DisplacedClusterId", "PendingTakeovers", "TokenNotBefore", "AssignmentVersion", "SourceIncarnation" }, new[]{ "TokenNotBefore" }, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Pulse.PendingTakeover), global::Decentraland.Pulse.PendingTakeover.Parser, new[]{ "TakeoverId", "DisplacedSession", "DisplacedClusterId", "DisplacedRealm" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Pulse.TakeoverCompleted), global::Decentraland.Pulse.TakeoverCompleted.Parser, new[]{ "TakeoverId", "RevokeBefore" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Pulse.PeerClusterSnapshot), global::Decentraland.Pulse.PeerClusterSnapshot.Parser, new[]{ "Wallet", "Session", "ClusterId", "Realm", "Pass", "SourceIncarnation", "PendingTakeovers", "TokenNotBefore", "AssignmentVersion", "SelectedOrigin", "SelectedIdentity", "AssignmentState" }, new[]{ "TokenNotBefore", "SelectedIdentity" }, new[]{ typeof(global::Decentraland.Pulse.PeerClusterSnapshot.Types.SelectedOrigin), typeof(global::Decentraland.Pulse.PeerClusterSnapshot.Types.AssignmentState) }, null, null)
           }));
     }
     #endregion
@@ -104,6 +123,8 @@ namespace Decentraland.Pulse {
       displacedClusterId_ = other.displacedClusterId_;
       pendingTakeovers_ = other.pendingTakeovers_.Clone();
       tokenNotBefore_ = other.tokenNotBefore_;
+      assignmentVersion_ = other.assignmentVersion_;
+      sourceIncarnation_ = other.sourceIncarnation_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -237,6 +258,30 @@ namespace Decentraland.Pulse {
       _hasBits0 &= ~1;
     }
 
+    /// <summary>Field number for the "assignment_version" field.</summary>
+    public const int AssignmentVersionFieldNumber = 9;
+    private ulong assignmentVersion_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ulong AssignmentVersion {
+      get { return assignmentVersion_; }
+      set {
+        assignmentVersion_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "source_incarnation" field.</summary>
+    public const int SourceIncarnationFieldNumber = 10;
+    private string sourceIncarnation_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string SourceIncarnation {
+      get { return sourceIncarnation_; }
+      set {
+        sourceIncarnation_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -259,6 +304,8 @@ namespace Decentraland.Pulse {
       if (DisplacedClusterId != other.DisplacedClusterId) return false;
       if(!pendingTakeovers_.Equals(other.pendingTakeovers_)) return false;
       if (TokenNotBefore != other.TokenNotBefore) return false;
+      if (AssignmentVersion != other.AssignmentVersion) return false;
+      if (SourceIncarnation != other.SourceIncarnation) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -273,6 +320,8 @@ namespace Decentraland.Pulse {
       if (DisplacedClusterId.Length != 0) hash ^= DisplacedClusterId.GetHashCode();
       hash ^= pendingTakeovers_.GetHashCode();
       if (HasTokenNotBefore) hash ^= TokenNotBefore.GetHashCode();
+      if (AssignmentVersion != 0UL) hash ^= AssignmentVersion.GetHashCode();
+      if (SourceIncarnation.Length != 0) hash ^= SourceIncarnation.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -316,6 +365,14 @@ namespace Decentraland.Pulse {
         output.WriteRawTag(64);
         output.WriteUInt64(TokenNotBefore);
       }
+      if (AssignmentVersion != 0UL) {
+        output.WriteRawTag(72);
+        output.WriteUInt64(AssignmentVersion);
+      }
+      if (SourceIncarnation.Length != 0) {
+        output.WriteRawTag(82);
+        output.WriteString(SourceIncarnation);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -351,6 +408,14 @@ namespace Decentraland.Pulse {
         output.WriteRawTag(64);
         output.WriteUInt64(TokenNotBefore);
       }
+      if (AssignmentVersion != 0UL) {
+        output.WriteRawTag(72);
+        output.WriteUInt64(AssignmentVersion);
+      }
+      if (SourceIncarnation.Length != 0) {
+        output.WriteRawTag(82);
+        output.WriteString(SourceIncarnation);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -379,6 +444,12 @@ namespace Decentraland.Pulse {
       size += pendingTakeovers_.CalculateSize(_repeated_pendingTakeovers_codec);
       if (HasTokenNotBefore) {
         size += 1 + pb::CodedOutputStream.ComputeUInt64Size(TokenNotBefore);
+      }
+      if (AssignmentVersion != 0UL) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt64Size(AssignmentVersion);
+      }
+      if (SourceIncarnation.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(SourceIncarnation);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -410,6 +481,12 @@ namespace Decentraland.Pulse {
       pendingTakeovers_.Add(other.pendingTakeovers_);
       if (other.HasTokenNotBefore) {
         TokenNotBefore = other.TokenNotBefore;
+      }
+      if (other.AssignmentVersion != 0UL) {
+        AssignmentVersion = other.AssignmentVersion;
+      }
+      if (other.SourceIncarnation.Length != 0) {
+        SourceIncarnation = other.SourceIncarnation;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -458,6 +535,14 @@ namespace Decentraland.Pulse {
             TokenNotBefore = input.ReadUInt64();
             break;
           }
+          case 72: {
+            AssignmentVersion = input.ReadUInt64();
+            break;
+          }
+          case 82: {
+            SourceIncarnation = input.ReadString();
+            break;
+          }
         }
       }
     #endif
@@ -503,6 +588,14 @@ namespace Decentraland.Pulse {
           }
           case 64: {
             TokenNotBefore = input.ReadUInt64();
+            break;
+          }
+          case 72: {
+            AssignmentVersion = input.ReadUInt64();
+            break;
+          }
+          case 82: {
+            SourceIncarnation = input.ReadString();
             break;
           }
         }
@@ -554,6 +647,7 @@ namespace Decentraland.Pulse {
       takeoverId_ = other.takeoverId_;
       displacedSession_ = other.displacedSession_;
       displacedClusterId_ = other.displacedClusterId_;
+      displacedRealm_ = other.displacedRealm_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -599,6 +693,18 @@ namespace Decentraland.Pulse {
       }
     }
 
+    /// <summary>Field number for the "displaced_realm" field.</summary>
+    public const int DisplacedRealmFieldNumber = 4;
+    private string displacedRealm_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string DisplacedRealm {
+      get { return displacedRealm_; }
+      set {
+        displacedRealm_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -617,6 +723,7 @@ namespace Decentraland.Pulse {
       if (TakeoverId != other.TakeoverId) return false;
       if (DisplacedSession != other.DisplacedSession) return false;
       if (DisplacedClusterId != other.DisplacedClusterId) return false;
+      if (DisplacedRealm != other.DisplacedRealm) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -627,6 +734,7 @@ namespace Decentraland.Pulse {
       if (TakeoverId.Length != 0) hash ^= TakeoverId.GetHashCode();
       if (DisplacedSession.Length != 0) hash ^= DisplacedSession.GetHashCode();
       if (DisplacedClusterId.Length != 0) hash ^= DisplacedClusterId.GetHashCode();
+      if (DisplacedRealm.Length != 0) hash ^= DisplacedRealm.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -657,6 +765,10 @@ namespace Decentraland.Pulse {
         output.WriteRawTag(26);
         output.WriteString(DisplacedClusterId);
       }
+      if (DisplacedRealm.Length != 0) {
+        output.WriteRawTag(34);
+        output.WriteString(DisplacedRealm);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -679,6 +791,10 @@ namespace Decentraland.Pulse {
         output.WriteRawTag(26);
         output.WriteString(DisplacedClusterId);
       }
+      if (DisplacedRealm.Length != 0) {
+        output.WriteRawTag(34);
+        output.WriteString(DisplacedRealm);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -697,6 +813,9 @@ namespace Decentraland.Pulse {
       }
       if (DisplacedClusterId.Length != 0) {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(DisplacedClusterId);
+      }
+      if (DisplacedRealm.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(DisplacedRealm);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -718,6 +837,9 @@ namespace Decentraland.Pulse {
       }
       if (other.DisplacedClusterId.Length != 0) {
         DisplacedClusterId = other.DisplacedClusterId;
+      }
+      if (other.DisplacedRealm.Length != 0) {
+        DisplacedRealm = other.DisplacedRealm;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -750,6 +872,10 @@ namespace Decentraland.Pulse {
             DisplacedClusterId = input.ReadString();
             break;
           }
+          case 34: {
+            DisplacedRealm = input.ReadString();
+            break;
+          }
         }
       }
     #endif
@@ -779,6 +905,10 @@ namespace Decentraland.Pulse {
           }
           case 26: {
             DisplacedClusterId = input.ReadString();
+            break;
+          }
+          case 34: {
+            DisplacedRealm = input.ReadString();
             break;
           }
         }
@@ -1024,6 +1154,661 @@ namespace Decentraland.Pulse {
       }
     }
     #endif
+
+  }
+
+  /// <summary>
+  /// Exact-session recovery reply to peer.{wallet}.cluster_lookup. Active assignments require
+  /// fresh completed-pass and live-registration authority. An inactive retained session replies
+  /// only while cleanup remains pending; final completion makes it unavailable, never mint-ready.
+  /// </summary>
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class PeerClusterSnapshot : pb::IMessage<PeerClusterSnapshot>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<PeerClusterSnapshot> _parser = new pb::MessageParser<PeerClusterSnapshot>(() => new PeerClusterSnapshot());
+    private pb::UnknownFieldSet _unknownFields;
+    private int _hasBits0;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<PeerClusterSnapshot> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Decentraland.Pulse.PulseClustersReflection.Descriptor.MessageTypes[3]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public PeerClusterSnapshot() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public PeerClusterSnapshot(PeerClusterSnapshot other) : this() {
+      _hasBits0 = other._hasBits0;
+      wallet_ = other.wallet_;
+      session_ = other.session_;
+      clusterId_ = other.clusterId_;
+      realm_ = other.realm_;
+      pass_ = other.pass_;
+      sourceIncarnation_ = other.sourceIncarnation_;
+      pendingTakeovers_ = other.pendingTakeovers_.Clone();
+      tokenNotBefore_ = other.tokenNotBefore_;
+      assignmentVersion_ = other.assignmentVersion_;
+      selectedOrigin_ = other.selectedOrigin_;
+      selectedIdentity_ = other.selectedIdentity_;
+      assignmentState_ = other.assignmentState_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public PeerClusterSnapshot Clone() {
+      return new PeerClusterSnapshot(this);
+    }
+
+    /// <summary>Field number for the "wallet" field.</summary>
+    public const int WalletFieldNumber = 1;
+    private string wallet_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string Wallet {
+      get { return wallet_; }
+      set {
+        wallet_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "session" field.</summary>
+    public const int SessionFieldNumber = 2;
+    private string session_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string Session {
+      get { return session_; }
+      set {
+        session_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "cluster_id" field.</summary>
+    public const int ClusterIdFieldNumber = 3;
+    private string clusterId_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string ClusterId {
+      get { return clusterId_; }
+      set {
+        clusterId_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "realm" field.</summary>
+    public const int RealmFieldNumber = 4;
+    private string realm_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string Realm {
+      get { return realm_; }
+      set {
+        realm_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "pass" field.</summary>
+    public const int PassFieldNumber = 5;
+    private ulong pass_;
+    /// <summary>
+    /// Diagnostic/order scope within one source incarnation only, never across restarts or servers.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ulong Pass {
+      get { return pass_; }
+      set {
+        pass_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "source_incarnation" field.</summary>
+    public const int SourceIncarnationFieldNumber = 6;
+    private string sourceIncarnation_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string SourceIncarnation {
+      get { return sourceIncarnation_; }
+      set {
+        sourceIncarnation_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "pending_takeovers" field.</summary>
+    public const int PendingTakeoversFieldNumber = 7;
+    private static readonly pb::FieldCodec<global::Decentraland.Pulse.PendingTakeover> _repeated_pendingTakeovers_codec
+        = pb::FieldCodec.ForMessage(58, global::Decentraland.Pulse.PendingTakeover.Parser);
+    private readonly pbc::RepeatedField<global::Decentraland.Pulse.PendingTakeover> pendingTakeovers_ = new pbc::RepeatedField<global::Decentraland.Pulse.PendingTakeover>();
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public pbc::RepeatedField<global::Decentraland.Pulse.PendingTakeover> PendingTakeovers {
+      get { return pendingTakeovers_; }
+    }
+
+    /// <summary>Field number for the "token_not_before" field.</summary>
+    public const int TokenNotBeforeFieldNumber = 8;
+    private readonly static ulong TokenNotBeforeDefaultValue = 0UL;
+
+    private ulong tokenNotBefore_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ulong TokenNotBefore {
+      get { if ((_hasBits0 & 1) != 0) { return tokenNotBefore_; } else { return TokenNotBeforeDefaultValue; } }
+      set {
+        _hasBits0 |= 1;
+        tokenNotBefore_ = value;
+      }
+    }
+    /// <summary>Gets whether the "token_not_before" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasTokenNotBefore {
+      get { return (_hasBits0 & 1) != 0; }
+    }
+    /// <summary>Clears the value of the "token_not_before" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearTokenNotBefore() {
+      _hasBits0 &= ~1;
+    }
+
+    /// <summary>Field number for the "assignment_version" field.</summary>
+    public const int AssignmentVersionFieldNumber = 9;
+    private ulong assignmentVersion_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ulong AssignmentVersion {
+      get { return assignmentVersion_; }
+      set {
+        assignmentVersion_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "selected_origin" field.</summary>
+    public const int SelectedOriginFieldNumber = 10;
+    private global::Decentraland.Pulse.PeerClusterSnapshot.Types.SelectedOrigin selectedOrigin_ = global::Decentraland.Pulse.PeerClusterSnapshot.Types.SelectedOrigin.Unknown;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Decentraland.Pulse.PeerClusterSnapshot.Types.SelectedOrigin SelectedOrigin {
+      get { return selectedOrigin_; }
+      set {
+        selectedOrigin_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "selected_identity" field.</summary>
+    public const int SelectedIdentityFieldNumber = 11;
+    private readonly static ulong SelectedIdentityDefaultValue = 0UL;
+
+    private ulong selectedIdentity_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ulong SelectedIdentity {
+      get { if ((_hasBits0 & 2) != 0) { return selectedIdentity_; } else { return SelectedIdentityDefaultValue; } }
+      set {
+        _hasBits0 |= 2;
+        selectedIdentity_ = value;
+      }
+    }
+    /// <summary>Gets whether the "selected_identity" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasSelectedIdentity {
+      get { return (_hasBits0 & 2) != 0; }
+    }
+    /// <summary>Clears the value of the "selected_identity" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearSelectedIdentity() {
+      _hasBits0 &= ~2;
+    }
+
+    /// <summary>Field number for the "assignment_state" field.</summary>
+    public const int AssignmentStateFieldNumber = 12;
+    private global::Decentraland.Pulse.PeerClusterSnapshot.Types.AssignmentState assignmentState_ = global::Decentraland.Pulse.PeerClusterSnapshot.Types.AssignmentState.Unknown;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Decentraland.Pulse.PeerClusterSnapshot.Types.AssignmentState AssignmentState {
+      get { return assignmentState_; }
+      set {
+        assignmentState_ = value;
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as PeerClusterSnapshot);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(PeerClusterSnapshot other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (Wallet != other.Wallet) return false;
+      if (Session != other.Session) return false;
+      if (ClusterId != other.ClusterId) return false;
+      if (Realm != other.Realm) return false;
+      if (Pass != other.Pass) return false;
+      if (SourceIncarnation != other.SourceIncarnation) return false;
+      if(!pendingTakeovers_.Equals(other.pendingTakeovers_)) return false;
+      if (TokenNotBefore != other.TokenNotBefore) return false;
+      if (AssignmentVersion != other.AssignmentVersion) return false;
+      if (SelectedOrigin != other.SelectedOrigin) return false;
+      if (SelectedIdentity != other.SelectedIdentity) return false;
+      if (AssignmentState != other.AssignmentState) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (Wallet.Length != 0) hash ^= Wallet.GetHashCode();
+      if (Session.Length != 0) hash ^= Session.GetHashCode();
+      if (ClusterId.Length != 0) hash ^= ClusterId.GetHashCode();
+      if (Realm.Length != 0) hash ^= Realm.GetHashCode();
+      if (Pass != 0UL) hash ^= Pass.GetHashCode();
+      if (SourceIncarnation.Length != 0) hash ^= SourceIncarnation.GetHashCode();
+      hash ^= pendingTakeovers_.GetHashCode();
+      if (HasTokenNotBefore) hash ^= TokenNotBefore.GetHashCode();
+      if (AssignmentVersion != 0UL) hash ^= AssignmentVersion.GetHashCode();
+      if (SelectedOrigin != global::Decentraland.Pulse.PeerClusterSnapshot.Types.SelectedOrigin.Unknown) hash ^= SelectedOrigin.GetHashCode();
+      if (HasSelectedIdentity) hash ^= SelectedIdentity.GetHashCode();
+      if (AssignmentState != global::Decentraland.Pulse.PeerClusterSnapshot.Types.AssignmentState.Unknown) hash ^= AssignmentState.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (Wallet.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteString(Wallet);
+      }
+      if (Session.Length != 0) {
+        output.WriteRawTag(18);
+        output.WriteString(Session);
+      }
+      if (ClusterId.Length != 0) {
+        output.WriteRawTag(26);
+        output.WriteString(ClusterId);
+      }
+      if (Realm.Length != 0) {
+        output.WriteRawTag(34);
+        output.WriteString(Realm);
+      }
+      if (Pass != 0UL) {
+        output.WriteRawTag(40);
+        output.WriteUInt64(Pass);
+      }
+      if (SourceIncarnation.Length != 0) {
+        output.WriteRawTag(50);
+        output.WriteString(SourceIncarnation);
+      }
+      pendingTakeovers_.WriteTo(output, _repeated_pendingTakeovers_codec);
+      if (HasTokenNotBefore) {
+        output.WriteRawTag(64);
+        output.WriteUInt64(TokenNotBefore);
+      }
+      if (AssignmentVersion != 0UL) {
+        output.WriteRawTag(72);
+        output.WriteUInt64(AssignmentVersion);
+      }
+      if (SelectedOrigin != global::Decentraland.Pulse.PeerClusterSnapshot.Types.SelectedOrigin.Unknown) {
+        output.WriteRawTag(80);
+        output.WriteEnum((int) SelectedOrigin);
+      }
+      if (HasSelectedIdentity) {
+        output.WriteRawTag(88);
+        output.WriteUInt64(SelectedIdentity);
+      }
+      if (AssignmentState != global::Decentraland.Pulse.PeerClusterSnapshot.Types.AssignmentState.Unknown) {
+        output.WriteRawTag(96);
+        output.WriteEnum((int) AssignmentState);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (Wallet.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteString(Wallet);
+      }
+      if (Session.Length != 0) {
+        output.WriteRawTag(18);
+        output.WriteString(Session);
+      }
+      if (ClusterId.Length != 0) {
+        output.WriteRawTag(26);
+        output.WriteString(ClusterId);
+      }
+      if (Realm.Length != 0) {
+        output.WriteRawTag(34);
+        output.WriteString(Realm);
+      }
+      if (Pass != 0UL) {
+        output.WriteRawTag(40);
+        output.WriteUInt64(Pass);
+      }
+      if (SourceIncarnation.Length != 0) {
+        output.WriteRawTag(50);
+        output.WriteString(SourceIncarnation);
+      }
+      pendingTakeovers_.WriteTo(ref output, _repeated_pendingTakeovers_codec);
+      if (HasTokenNotBefore) {
+        output.WriteRawTag(64);
+        output.WriteUInt64(TokenNotBefore);
+      }
+      if (AssignmentVersion != 0UL) {
+        output.WriteRawTag(72);
+        output.WriteUInt64(AssignmentVersion);
+      }
+      if (SelectedOrigin != global::Decentraland.Pulse.PeerClusterSnapshot.Types.SelectedOrigin.Unknown) {
+        output.WriteRawTag(80);
+        output.WriteEnum((int) SelectedOrigin);
+      }
+      if (HasSelectedIdentity) {
+        output.WriteRawTag(88);
+        output.WriteUInt64(SelectedIdentity);
+      }
+      if (AssignmentState != global::Decentraland.Pulse.PeerClusterSnapshot.Types.AssignmentState.Unknown) {
+        output.WriteRawTag(96);
+        output.WriteEnum((int) AssignmentState);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (Wallet.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(Wallet);
+      }
+      if (Session.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(Session);
+      }
+      if (ClusterId.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(ClusterId);
+      }
+      if (Realm.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(Realm);
+      }
+      if (Pass != 0UL) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt64Size(Pass);
+      }
+      if (SourceIncarnation.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(SourceIncarnation);
+      }
+      size += pendingTakeovers_.CalculateSize(_repeated_pendingTakeovers_codec);
+      if (HasTokenNotBefore) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt64Size(TokenNotBefore);
+      }
+      if (AssignmentVersion != 0UL) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt64Size(AssignmentVersion);
+      }
+      if (SelectedOrigin != global::Decentraland.Pulse.PeerClusterSnapshot.Types.SelectedOrigin.Unknown) {
+        size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) SelectedOrigin);
+      }
+      if (HasSelectedIdentity) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt64Size(SelectedIdentity);
+      }
+      if (AssignmentState != global::Decentraland.Pulse.PeerClusterSnapshot.Types.AssignmentState.Unknown) {
+        size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) AssignmentState);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(PeerClusterSnapshot other) {
+      if (other == null) {
+        return;
+      }
+      if (other.Wallet.Length != 0) {
+        Wallet = other.Wallet;
+      }
+      if (other.Session.Length != 0) {
+        Session = other.Session;
+      }
+      if (other.ClusterId.Length != 0) {
+        ClusterId = other.ClusterId;
+      }
+      if (other.Realm.Length != 0) {
+        Realm = other.Realm;
+      }
+      if (other.Pass != 0UL) {
+        Pass = other.Pass;
+      }
+      if (other.SourceIncarnation.Length != 0) {
+        SourceIncarnation = other.SourceIncarnation;
+      }
+      pendingTakeovers_.Add(other.pendingTakeovers_);
+      if (other.HasTokenNotBefore) {
+        TokenNotBefore = other.TokenNotBefore;
+      }
+      if (other.AssignmentVersion != 0UL) {
+        AssignmentVersion = other.AssignmentVersion;
+      }
+      if (other.SelectedOrigin != global::Decentraland.Pulse.PeerClusterSnapshot.Types.SelectedOrigin.Unknown) {
+        SelectedOrigin = other.SelectedOrigin;
+      }
+      if (other.HasSelectedIdentity) {
+        SelectedIdentity = other.SelectedIdentity;
+      }
+      if (other.AssignmentState != global::Decentraland.Pulse.PeerClusterSnapshot.Types.AssignmentState.Unknown) {
+        AssignmentState = other.AssignmentState;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 10: {
+            Wallet = input.ReadString();
+            break;
+          }
+          case 18: {
+            Session = input.ReadString();
+            break;
+          }
+          case 26: {
+            ClusterId = input.ReadString();
+            break;
+          }
+          case 34: {
+            Realm = input.ReadString();
+            break;
+          }
+          case 40: {
+            Pass = input.ReadUInt64();
+            break;
+          }
+          case 50: {
+            SourceIncarnation = input.ReadString();
+            break;
+          }
+          case 58: {
+            pendingTakeovers_.AddEntriesFrom(input, _repeated_pendingTakeovers_codec);
+            break;
+          }
+          case 64: {
+            TokenNotBefore = input.ReadUInt64();
+            break;
+          }
+          case 72: {
+            AssignmentVersion = input.ReadUInt64();
+            break;
+          }
+          case 80: {
+            SelectedOrigin = (global::Decentraland.Pulse.PeerClusterSnapshot.Types.SelectedOrigin) input.ReadEnum();
+            break;
+          }
+          case 88: {
+            SelectedIdentity = input.ReadUInt64();
+            break;
+          }
+          case 96: {
+            AssignmentState = (global::Decentraland.Pulse.PeerClusterSnapshot.Types.AssignmentState) input.ReadEnum();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 10: {
+            Wallet = input.ReadString();
+            break;
+          }
+          case 18: {
+            Session = input.ReadString();
+            break;
+          }
+          case 26: {
+            ClusterId = input.ReadString();
+            break;
+          }
+          case 34: {
+            Realm = input.ReadString();
+            break;
+          }
+          case 40: {
+            Pass = input.ReadUInt64();
+            break;
+          }
+          case 50: {
+            SourceIncarnation = input.ReadString();
+            break;
+          }
+          case 58: {
+            pendingTakeovers_.AddEntriesFrom(ref input, _repeated_pendingTakeovers_codec);
+            break;
+          }
+          case 64: {
+            TokenNotBefore = input.ReadUInt64();
+            break;
+          }
+          case 72: {
+            AssignmentVersion = input.ReadUInt64();
+            break;
+          }
+          case 80: {
+            SelectedOrigin = (global::Decentraland.Pulse.PeerClusterSnapshot.Types.SelectedOrigin) input.ReadEnum();
+            break;
+          }
+          case 88: {
+            SelectedIdentity = input.ReadUInt64();
+            break;
+          }
+          case 96: {
+            AssignmentState = (global::Decentraland.Pulse.PeerClusterSnapshot.Types.AssignmentState) input.ReadEnum();
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+    #region Nested types
+    /// <summary>Container for nested types declared in the PeerClusterSnapshot message type.</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static partial class Types {
+      public enum SelectedOrigin {
+        [pbr::OriginalName("SELECTED_ORIGIN_UNKNOWN")] Unknown = 0,
+        [pbr::OriginalName("SELECTED_ORIGIN_NATIVE")] Native = 1,
+        [pbr::OriginalName("SELECTED_ORIGIN_LEGACY_OWNER_V1")] LegacyOwnerV1 = 2,
+        [pbr::OriginalName("SELECTED_ORIGIN_LEGACY_INTENT_V2")] LegacyIntentV2 = 3,
+      }
+
+      public enum AssignmentState {
+        [pbr::OriginalName("ASSIGNMENT_STATE_UNKNOWN")] Unknown = 0,
+        [pbr::OriginalName("ASSIGNMENT_STATE_ACTIVE")] Active = 1,
+        [pbr::OriginalName("ASSIGNMENT_STATE_RETAINED_CLEANUP_ONLY")] RetainedCleanupOnly = 2,
+      }
+
+    }
+    #endregion
 
   }
 

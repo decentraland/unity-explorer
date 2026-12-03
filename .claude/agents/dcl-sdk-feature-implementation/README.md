@@ -7,7 +7,7 @@ A set of 5 coordinated Claude agents for implementing new Decentraland SDK compo
 | Agent | Role | Repo |
 |-------|------|------|
 | **`dcl-sdk-feature-architect`** | Orchestrator — plans, delegates, verifies | (all repos) |
-| `dcl-protocol-specialist` | Creates/modifies `.proto` schema files | `../protocol` |
+| `dcl-protocol-specialist` | Creates/modifies `.proto` schema files | `../dcl-one/library/protocol` |
 | `dcl-sdk-specialist` | TypeScript SDK code, helpers, exports, tests | `../js-sdk-toolchain` |
 | `dcl-explorer-specialist` | Unity C# ECS systems, plugin, cleanup, tests | `.` (unity-explorer) |
 | `dcl-test-scene-specialist` | SDK7 test scene to validate the component | `../sdk7-test-scenes` |
@@ -28,7 +28,7 @@ parent-dir/
 └── sdk7-test-scenes/   ← any branch is fine; will use local SDK path links
 ```
 
-> **Why `main`?** Unity-explorer consumes `@dcl/protocol@next`, which is published from the protocol `main` branch — a branch that does not derive from `main` will cause missing component files that break compilation. The SDK toolchain follows the same convention.
+> **Why `main`?** Unity-explorer consumes `@dcl/protocol@next`, which is published from the `main` branch of dcl-one (`library/protocol`) — a branch that does not derive from `main` will cause missing component files that break compilation. The SDK toolchain follows the same convention.
 
 ---
 

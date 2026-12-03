@@ -1,5 +1,5 @@
 // Responses should always correspond to the protocol definitions at
-// https://github.com/decentraland/protocol/blob/main/proto/decentraland/kernel/apis/user_identity.proto
+// https://github.com/decentraland/dcl-one/blob/main/library/protocol/proto/decentraland/kernel/apis/user_identity.proto
 
 module.exports.getUserPublicKey = async function(message) {
     return UnityUserIdentityApi.UserPublicKey()

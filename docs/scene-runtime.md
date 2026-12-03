@@ -27,7 +27,7 @@ Then the Scene can call `require` to load [modules](#modules).
 _(aka Kernel API)_
 
 The modules are the exchange of data between the Explorer and the SDK7, to provide the functionality for the SDK7.
-Those modules are defined in the [protocol](https://github.com/decentraland/protocol/tree/main/proto/decentraland/kernel/apis).
+Those modules are defined in the [protocol](https://github.com/decentraland/dcl-one/tree/main/library/protocol/proto/decentraland/kernel/apis).
 
 To load a module, the JavaScript code calls `require(moduleName)`.
 
@@ -41,6 +41,8 @@ _Example: If a content creator wants to teleport the user that is running the sc
 - `PBExplorerItemPurchaseResult` reports how an item purchase ended.
 
 Every request must come from the current scene and within one tick of a pointer gesture. `RestrictedActionsAPIImplementation` applies those gates on the scene thread, and `ExplorerUiActions` (one per scene) opens the UI on the main thread and queues the events that `WriteExplorerUiEventsSystem` writes out.
+
+**Shop (`EU_SHOP`, `EU_SHOP_NAMES`).** Both open the explore panel on its Shop section: `EU_SHOP` on the shop's overview, `EU_SHOP_NAMES` on its Names section, where a NAME is claimed. `ExplorerUiActions` passes the shop section in `ExplorePanelParameter.ShopSection`, and `ShopController.RequestSection` makes the shop activate on it. The switch is `FeatureId.InGameShop` (the `alfa-in-game-shop` flag, overridable with the `--in-game-shop` app argument, on by default in the Editor); with it off the request is refused with `REJECTED_FEATURE_DISABLED`. Like every explore panel section, the request answers `WAS_ALREADY_OPEN` while the panel is showing.
 
 **Item purchase (`EU_ITEM_PURCHASE`).** The scene passes only an item URN in `params.item_purchase`. `SceneItemPurchaseFlow` resolves it to its primary listing and shows the credits purchase modal, so price and payment never pass through the scene.
 
@@ -358,7 +360,7 @@ sdkComponentsRegistry
 ```
 
 Each registered component provides:
-- A `ComponentID` integer mapping the CRDT component ID from the [protocol](https://github.com/decentraland/protocol)
+- A `ComponentID` integer mapping the CRDT component ID from the [protocol](https://github.com/decentraland/dcl-one/tree/main/library/protocol)
 - A serializer (Protobuf for most, custom for `SDKTransform`)
 - A pool with `onGet`/`onRelease` callbacks for zero-allocation reuse
 - A component type classification (`.AsProtobufComponent()` for scene-authored, `.AsProtobufResult()` for engine-authored responses)

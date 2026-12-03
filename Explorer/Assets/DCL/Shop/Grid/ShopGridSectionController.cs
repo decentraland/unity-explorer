@@ -197,6 +197,15 @@ namespace DCL.Shop
             RequestFirstPage();
         }
 
+        public void SetJollydaysOnly(bool jollydaysOnly)
+        {
+            if (Filters.JollydaysOnly == jollydaysOnly)
+                return;
+
+            Filters.JollydaysOnly = jollydaysOnly;
+            RequestFirstPage();
+        }
+
         public void SetCompact(bool compact) =>
             view.SetColumns(compact ? ShopGridSectionView.COMPACT_COLUMNS : ShopGridSectionView.DEFAULT_COLUMNS);
 

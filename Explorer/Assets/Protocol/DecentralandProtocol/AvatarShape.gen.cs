@@ -26,7 +26,7 @@ namespace DCL.ECSComponents {
           string.Concat(
             "Ci5kZWNlbnRyYWxhbmQvc2RrL2NvbXBvbmVudHMvYXZhdGFyX3NoYXBlLnBy",
             "b3RvEhtkZWNlbnRyYWxhbmQuc2RrLmNvbXBvbmVudHMaIGRlY2VudHJhbGFu",
-            "ZC9jb21tb24vY29sb3JzLnByb3RvIrUECg1QQkF2YXRhclNoYXBlEgoKAmlk",
+            "ZC9jb21tb24vY29sb3JzLnByb3RvIssECg1QQkF2YXRhclNoYXBlEgoKAmlk",
             "GAEgASgJEhEKBG5hbWUYAiABKAlIAIgBARIXCgpib2R5X3NoYXBlGAMgASgJ",
             "SAGIAQESNAoKc2tpbl9jb2xvchgEIAEoCzIbLmRlY2VudHJhbGFuZC5jb21t",
             "b24uQ29sb3IzSAKIAQESNAoKaGFpcl9jb2xvchgFIAEoCzIbLmRlY2VudHJh",
@@ -35,15 +35,16 @@ namespace DCL.ECSComponents {
             "X3RyaWdnZXJfaWQYByABKAlIBYgBARIpChxleHByZXNzaW9uX3RyaWdnZXJf",
             "dGltZXN0YW1wGAggASgDSAaIAQESFAoHdGFsa2luZxgJIAEoCEgHiAEBEhEK",
             "CXdlYXJhYmxlcxgKIAMoCRIOCgZlbW90ZXMYCyADKAkSIAoTc2hvd19vbmx5",
-            "X3dlYXJhYmxlcxgMIAEoCEgIiAEBQgcKBV9uYW1lQg0KC19ib2R5X3NoYXBl",
-            "Qg0KC19za2luX2NvbG9yQg0KC19oYWlyX2NvbG9yQgwKCl9leWVfY29sb3JC",
-            "GAoWX2V4cHJlc3Npb25fdHJpZ2dlcl9pZEIfCh1fZXhwcmVzc2lvbl90cmln",
-            "Z2VyX3RpbWVzdGFtcEIKCghfdGFsa2luZ0IWChRfc2hvd19vbmx5X3dlYXJh",
-            "Ymxlc0IUqgIRRENMLkVDU0NvbXBvbmVudHNiBnByb3RvMw=="));
+            "X3dlYXJhYmxlcxgMIAEoCEgIiAEBEhQKDGZvcmNlX3JlbmRlchgNIAMoCUIH",
+            "CgVfbmFtZUINCgtfYm9keV9zaGFwZUINCgtfc2tpbl9jb2xvckINCgtfaGFp",
+            "cl9jb2xvckIMCgpfZXllX2NvbG9yQhgKFl9leHByZXNzaW9uX3RyaWdnZXJf",
+            "aWRCHwodX2V4cHJlc3Npb25fdHJpZ2dlcl90aW1lc3RhbXBCCgoIX3RhbGtp",
+            "bmdCFgoUX3Nob3dfb25seV93ZWFyYWJsZXNCFKoCEURDTC5FQ1NDb21wb25l",
+            "bnRzYgZwcm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Decentraland.Common.ColorsReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::DCL.ECSComponents.PBAvatarShape), global::DCL.ECSComponents.PBAvatarShape.Parser, new[]{ "Id", "Name", "BodyShape", "SkinColor", "HairColor", "EyeColor", "ExpressionTriggerId", "ExpressionTriggerTimestamp", "Talking", "Wearables", "Emotes", "ShowOnlyWearables" }, new[]{ "Name", "BodyShape", "SkinColor", "HairColor", "EyeColor", "ExpressionTriggerId", "ExpressionTriggerTimestamp", "Talking", "ShowOnlyWearables" }, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::DCL.ECSComponents.PBAvatarShape), global::DCL.ECSComponents.PBAvatarShape.Parser, new[]{ "Id", "Name", "BodyShape", "SkinColor", "HairColor", "EyeColor", "ExpressionTriggerId", "ExpressionTriggerTimestamp", "Talking", "Wearables", "Emotes", "ShowOnlyWearables", "ForceRender" }, new[]{ "Name", "BodyShape", "SkinColor", "HairColor", "EyeColor", "ExpressionTriggerId", "ExpressionTriggerTimestamp", "Talking", "ShowOnlyWearables" }, null, null, null)
           }));
     }
     #endregion
@@ -119,6 +120,7 @@ namespace DCL.ECSComponents {
       wearables_ = other.wearables_.Clone();
       emotes_ = other.emotes_.Clone();
       showOnlyWearables_ = other.showOnlyWearables_;
+      forceRender_ = other.forceRender_.Clone();
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -406,6 +408,20 @@ namespace DCL.ECSComponents {
       _hasBits0 &= ~4;
     }
 
+    /// <summary>Field number for the "force_render" field.</summary>
+    public const int ForceRenderFieldNumber = 13;
+    private static readonly pb::FieldCodec<string> _repeated_forceRender_codec
+        = pb::FieldCodec.ForString(106);
+    private readonly pbc::RepeatedField<string> forceRender_ = new pbc::RepeatedField<string>();
+    /// <summary>
+    /// slots that will render even if hidden
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public pbc::RepeatedField<string> ForceRender {
+      get { return forceRender_; }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -433,6 +449,7 @@ namespace DCL.ECSComponents {
       if(!wearables_.Equals(other.wearables_)) return false;
       if(!emotes_.Equals(other.emotes_)) return false;
       if (ShowOnlyWearables != other.ShowOnlyWearables) return false;
+      if(!forceRender_.Equals(other.forceRender_)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -452,6 +469,7 @@ namespace DCL.ECSComponents {
       hash ^= wearables_.GetHashCode();
       hash ^= emotes_.GetHashCode();
       if (HasShowOnlyWearables) hash ^= ShowOnlyWearables.GetHashCode();
+      hash ^= forceRender_.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -512,6 +530,7 @@ namespace DCL.ECSComponents {
         output.WriteRawTag(96);
         output.WriteBool(ShowOnlyWearables);
       }
+      forceRender_.WriteTo(output, _repeated_forceRender_codec);
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -564,6 +583,7 @@ namespace DCL.ECSComponents {
         output.WriteRawTag(96);
         output.WriteBool(ShowOnlyWearables);
       }
+      forceRender_.WriteTo(ref output, _repeated_forceRender_codec);
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -606,6 +626,7 @@ namespace DCL.ECSComponents {
       if (HasShowOnlyWearables) {
         size += 1 + 1;
       }
+      size += forceRender_.CalculateSize(_repeated_forceRender_codec);
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
       }
@@ -659,6 +680,7 @@ namespace DCL.ECSComponents {
       if (other.HasShowOnlyWearables) {
         ShowOnlyWearables = other.ShowOnlyWearables;
       }
+      forceRender_.Add(other.forceRender_);
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
 
@@ -735,6 +757,10 @@ namespace DCL.ECSComponents {
             ShowOnlyWearables = input.ReadBool();
             break;
           }
+          case 106: {
+            forceRender_.AddEntriesFrom(input, _repeated_forceRender_codec);
+            break;
+          }
         }
       }
     #endif
@@ -809,6 +835,10 @@ namespace DCL.ECSComponents {
           }
           case 96: {
             ShowOnlyWearables = input.ReadBool();
+            break;
+          }
+          case 106: {
+            forceRender_.AddEntriesFrom(ref input, _repeated_forceRender_codec);
             break;
           }
         }

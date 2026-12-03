@@ -1,5 +1,5 @@
 // Responses should always correspond to the protocol definitions at
-// https://github.com/decentraland/protocol/blob/main/proto/decentraland/kernel/apis/restricted_actions.proto
+// https://github.com/decentraland/dcl-one/blob/main/library/protocol/proto/decentraland/kernel/apis/restricted_actions.proto
 
 // Protocol enums exposed to scenes as runtime values (mirroring the generated
 // ts-proto enums: both forward name->value and reverse value->name mappings).
@@ -20,6 +20,8 @@ module.exports.ExplorerUi = makeEnum([
     ['EU_PLACES', 5],
     ['EU_EVENTS', 6],
     ['EU_ITEM_PURCHASE', 7],
+    ['EU_SHOP', 8],
+    ['EU_SHOP_NAMES', 9],
 ]);
 
 module.exports.OpenExplorerUiResult = makeEnum([

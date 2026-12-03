@@ -63,6 +63,7 @@ namespace DCL.Shop
         private readonly ShopCreatorCache creators;
         private readonly ShopItemCardPresenter presenter;
         private readonly Func<CancellationToken, UniTask> openBuyCreditsAsync;
+        private readonly bool isJollydaysEnabled;
 
         private CancellationTokenSource? countdownCts;
         private CancellationTokenSource? modalCts;
@@ -71,6 +72,7 @@ namespace DCL.Shop
         private bool isSectionActivated;
         private bool isSectionShown;
         private bool isItemPanelOpen;
+        private readonly ShopPendingSection pendingSection = new (UNRELEASED_SECTIONS);
 
         public ShopOverviewController OverviewController { get; }
 
@@ -153,6 +155,7 @@ namespace DCL.Shop
             view.SearchBarDeselected += RestoreShortcutsInput;
             view.SearchChanged += OnSearchChanged;
             view.SortChanged += OnSortChanged;
+            view.JollydaysToggleChanged += SetJollydaysOnly;
             view.Filters.Initialize(styling);
             view.Filters.PriceRangeChanged += OnFilterPriceRangeChanged;
             view.Filters.RaritySelected += OnFilterRaritySelected;
@@ -167,6 +170,7 @@ namespace DCL.Shop
             OverviewController.ViewAllClicked += OnBrowseClicked;
             OverviewController.ItemClicked += OpenItem;
             OverviewController.OpenCartRequested += OnOpenCartRequested;
+            OverviewController.JollydaysBannerClicked += OnJollydaysBannerClicked;
             WearablesController.BrowseClicked += OnBrowseClicked;
             WearablesController.ItemClicked += OnGridItemClicked;
             EmotesController.BrowseClicked += OnBrowseClicked;
@@ -190,6 +194,9 @@ namespace DCL.Shop
 
             foreach (ShopSection section in UNRELEASED_SECTIONS)
                 view.SetSectionTabVisible(section, false);
+
+            isJollydaysEnabled = FeaturesRegistry.Instance.IsEnabled(FeatureId.ShopJollydays);
+            OverviewController.SetJollydaysBannerVisible(isJollydaysEnabled);
         }
 
         public void Dispose()
@@ -200,6 +207,7 @@ namespace DCL.Shop
             view.SearchBarDeselected -= RestoreShortcutsInput;
             view.SearchChanged -= OnSearchChanged;
             view.SortChanged -= OnSortChanged;
+            view.JollydaysToggleChanged -= SetJollydaysOnly;
             view.Filters.PriceRangeChanged -= OnFilterPriceRangeChanged;
             view.Filters.RaritySelected -= OnFilterRaritySelected;
             view.Filters.StatusChanged -= OnFilterStatusChanged;
@@ -212,6 +220,7 @@ namespace DCL.Shop
             view.NamesView.InputDeselected -= RestoreShortcutsInput;
             OverviewController.ViewAllClicked -= OnBrowseClicked;
             OverviewController.ItemClicked -= OpenItem;
+            OverviewController.JollydaysBannerClicked -= OnJollydaysBannerClicked;
             WearablesController.BrowseClicked -= OnBrowseClicked;
             WearablesController.ItemClicked -= OnGridItemClicked;
             EmotesController.BrowseClicked -= OnBrowseClicked;
@@ -265,7 +274,7 @@ namespace DCL.Shop
             isSectionShown = false;
             Favorites.Reload();
             Preview.Show();
-            ShowSection(ShopSection.All);
+            ShowSection(pendingSection.Take());
             cursor.Unlock();
 
             countdownCts = countdownCts.SafeRestart();
@@ -299,6 +308,17 @@ namespace DCL.Shop
 
         public RectTransform GetRectTransform() =>
             rectTransform;
+
+        /// <summary>
+        ///     Shows <paramref name="section" /> now if the shop is active, otherwise on its next activation. Unreleased sections are ignored.
+        /// </summary>
+        public void RequestSection(ShopSection section)
+        {
+            if (isSectionActivated)
+                ShowSection(section);
+            else
+                pendingSection.Request(section);
+        }
 
         public void ShowSection(ShopSection section)
         {
@@ -388,12 +408,14 @@ namespace DCL.Shop
             bool resaleNames = CurrentSection == ShopSection.Names && NamesController.IsResaleShown;
 
             view.SetSearchAndSortVisible(filteredGrid != null || resaleNames);
+            view.SetJollydaysToggleVisible(isJollydaysEnabled && filteredGrid != null);
             view.LimitSortOptions(resaleNames ? ShopNamesResaleController.SORT_OPTION_COUNT : null);
 
             if (filteredGrid != null)
             {
                 view.SetSearchText(filteredGrid.Filters.SearchText);
                 view.SetSort(filteredGrid.Filters.Sort);
+                view.SetJollydaysToggle(filteredGrid.Filters.JollydaysOnly);
             }
             else if (resaleNames)
             {
@@ -401,8 +423,12 @@ namespace DCL.Shop
                 view.SetSort(NamesController.Resale.Sort);
             }
 
+            RefreshJollydaysBackdrop();
             RefreshFilters();
         }
+
+        private void RefreshJollydaysBackdrop() =>
+            view.JollydaysBackdrop.SetVisible(isJollydaysEnabled && FilteredGridFor(CurrentSection) is { Filters: { JollydaysOnly: true } });
 
         private void RefreshFilters()
         {
@@ -480,6 +506,20 @@ namespace DCL.Shop
 
         private void OnBrowseClicked() =>
             ShowSection(ShopSection.Wearables);
+
+        private void OnJollydaysBannerClicked()
+        {
+            SetJollydaysOnly(true);
+            ShowSection(ShopSection.Wearables);
+        }
+
+        private void SetJollydaysOnly(bool jollydaysOnly)
+        {
+            WearablesController.SetJollydaysOnly(jollydaysOnly);
+            EmotesController.SetJollydaysOnly(jollydaysOnly);
+            RefreshJollydaysBackdrop();
+            RefreshFilters();
+        }
 
         private void OnFavoriteToggleFailed() =>
             NotificationsBusController.Instance.AddNotification(new ServerErrorNotification(FAVORITE_ERROR_MESSAGE));

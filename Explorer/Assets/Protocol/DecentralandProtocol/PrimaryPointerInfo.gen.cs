@@ -34,9 +34,10 @@ namespace DCL.ECSComponents {
             "Y29tbW9uLlZlY3RvcjJIAogBARI+ChN3b3JsZF9yYXlfZGlyZWN0aW9uGAQg",
             "ASgLMhwuZGVjZW50cmFsYW5kLmNvbW1vbi5WZWN0b3IzSAOIAQFCDwoNX3Bv",
             "aW50ZXJfdHlwZUIVChNfc2NyZWVuX2Nvb3JkaW5hdGVzQg8KDV9zY3JlZW5f",
-            "ZGVsdGFCFgoUX3dvcmxkX3JheV9kaXJlY3Rpb24qKgoLUG9pbnRlclR5cGUS",
-            "DAoIUE9UX05PTkUQABINCglQT1RfTU9VU0UQAUIUqgIRRENMLkVDU0NvbXBv",
-            "bmVudHNiBnByb3RvMw=="));
+            "ZGVsdGFCFgoUX3dvcmxkX3JheV9kaXJlY3Rpb24qVAoLUG9pbnRlclR5cGUS",
+            "DAoIUE9UX05PTkUQABINCglQT1RfTU9VU0UQARILCgdQT1RfUEFEEAISDQoJ",
+            "UE9UX1RPVUNIEAMSDAoIUE9UX1dBTkQQBEIUqgIRRENMLkVDU0NvbXBvbmVu",
+            "dHNiBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Decentraland.Common.VectorsReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::DCL.ECSComponents.PointerType), }, null, new pbr::GeneratedClrTypeInfo[] {
@@ -60,6 +61,9 @@ namespace DCL.ECSComponents {
     /// Traditional mouse input
     /// </summary>
     [pbr::OriginalName("POT_MOUSE")] PotMouse = 1,
+    [pbr::OriginalName("POT_PAD")] PotPad = 2,
+    [pbr::OriginalName("POT_TOUCH")] PotTouch = 3,
+    [pbr::OriginalName("POT_WAND")] PotWand = 4,
   }
 
   #endregion
@@ -199,7 +203,8 @@ namespace DCL.ECSComponents {
     public const int WorldRayDirectionFieldNumber = 4;
     private global::Decentraland.Common.Vector3 worldRayDirection_;
     /// <summary>
-    /// Direction vector for 3D ray casting
+    /// ray direction that can be used with the primary camera origin for
+    /// raycasting from the cursor into the world
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]

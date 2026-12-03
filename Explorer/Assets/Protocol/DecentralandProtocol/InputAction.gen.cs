@@ -31,12 +31,13 @@ namespace DCL.ECSComponents {
             "QVJEEAQSDwoLSUFfQkFDS1dBUkQQBRIMCghJQV9SSUdIVBAGEgsKB0lBX0xF",
             "RlQQBxILCgdJQV9KVU1QEAgSCwoHSUFfV0FMSxAJEg8KC0lBX0FDVElPTl8z",
             "EAoSDwoLSUFfQUNUSU9OXzQQCxIPCgtJQV9BQ1RJT05fNRAMEg8KC0lBX0FD",
-            "VElPTl82EA0SDwoLSUFfTU9ESUZJRVIQDiqIAQoQUG9pbnRlckV2ZW50VHlw",
+            "VElPTl82EA0SDwoLSUFfTU9ESUZJRVIQDiq9AQoQUG9pbnRlckV2ZW50VHlw",
             "ZRIKCgZQRVRfVVAQABIMCghQRVRfRE9XThABEhMKD1BFVF9IT1ZFUl9FTlRF",
             "UhACEhMKD1BFVF9IT1ZFUl9MRUFWRRADEhcKE1BFVF9QUk9YSU1JVFlfRU5U",
-            "RVIQBBIXChNQRVRfUFJPWElNSVRZX0xFQVZFEAUqLAoPSW50ZXJhY3Rpb25U",
-            "eXBlEgoKBkNVUlNPUhAAEg0KCVBST1hJTUlUWRABQhSqAhFEQ0wuRUNTQ29t",
-            "cG9uZW50c2IGcHJvdG8z"));
+            "RVIQBBIXChNQRVRfUFJPWElNSVRZX0xFQVZFEAUSEwoPUEVUX0RSQUdfTE9D",
+            "S0VEEAYSDAoIUEVUX0RSQUcQBxIQCgxQRVRfRFJBR19FTkQQCCosCg9JbnRl",
+            "cmFjdGlvblR5cGUSCgoGQ1VSU09SEAASDQoJUFJPWElNSVRZEAFCFKoCEURD",
+            "TC5FQ1NDb21wb25lbnRzYgZwcm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::DCL.ECSComponents.InputAction), typeof(global::DCL.ECSComponents.PointerEventType), typeof(global::DCL.ECSComponents.InteractionType), }, null, null));
@@ -76,6 +77,9 @@ namespace DCL.ECSComponents {
     [pbr::OriginalName("PET_HOVER_LEAVE")] PetHoverLeave = 3,
     [pbr::OriginalName("PET_PROXIMITY_ENTER")] PetProximityEnter = 4,
     [pbr::OriginalName("PET_PROXIMITY_LEAVE")] PetProximityLeave = 5,
+    [pbr::OriginalName("PET_DRAG_LOCKED")] PetDragLocked = 6,
+    [pbr::OriginalName("PET_DRAG")] PetDrag = 7,
+    [pbr::OriginalName("PET_DRAG_END")] PetDragEnd = 8,
   }
 
   public enum InteractionType {

@@ -120,6 +120,35 @@ namespace ECS.Unity.PrimitiveColliders.Tests
             Assert.AreEqual(input.MeshCase, colliderComp.SDKType);
         }
 
+        [Test]
+        public void IgnoreGltfMeshCollider()
+        {
+            // Arrange
+            world.Add(entity, new PBMeshCollider { Gltf = new PBMeshCollider.Types.GltfMesh { GltfSrc = "model.glb", Name = "mesh" } });
+
+            // Act
+            system.Update(0);
+
+            // Assert
+            Assert.IsFalse(world.Has<PrimitiveColliderComponent>(entity));
+        }
+
+        [Test]
+        public void IgnoreColliderChangedToGltfMesh()
+        {
+            // Arrange
+            var input = new PBMeshCollider { Gltf = new PBMeshCollider.Types.GltfMesh { GltfSrc = "model.glb", Name = "mesh" }, IsDirty = true };
+            world.Add(entity, input);
+            world.Add(entity, PrimitiveColliderComponent.NewInvalidCollider());
+
+            // Act
+            system.Update(0);
+
+            // Assert
+            Assert.IsNull(world.Get<PrimitiveColliderComponent>(entity).Collider);
+            Assert.IsFalse(input.IsDirty);
+        }
+
         public static object[][] TestCases()
         {
             return new[]
