@@ -16,11 +16,13 @@ namespace DCL.ExplorePanel.Tests
     public class ExploreSectionModalControllerShould
     {
         private static readonly CanvasOrdering ORDERING = new (CanvasOrdering.SortingLayer.Popup, 0);
+        private static readonly Vector2 AUTHORED_PANEL_SIZE = new (1542f, 1000f);
 
         private GameObject viewObject = null!;
         private InstantModalView view = null!;
         private IHostableSection places = null!;
         private IHostableSection events = null!;
+        private IHostableSection shop = null!;
         private IPlacesSectionOpener placesSections = null!;
         private ExploreSectionModalController controller = null!;
 
@@ -29,18 +31,22 @@ namespace DCL.ExplorePanel.Tests
         {
             viewObject = new GameObject(nameof(ExploreSectionModalControllerShould));
             view = viewObject.AddComponent<InstantModalView>();
+            view.Panel = NewRect("Panel");
+            view.Panel.sizeDelta = AUTHORED_PANEL_SIZE;
             view.SectionHost = NewRect("SectionHost");
             view.CloseButton = new GameObject("Close").AddComponent<Button>();
             view.CloseButton.transform.SetParent(viewObject.transform, false);
 
             places = Substitute.For<IHostableSection>();
             events = Substitute.For<IHostableSection>();
+            shop = Substitute.For<IHostableSection>();
             placesSections = Substitute.For<IPlacesSectionOpener>();
 
             controller = new ExploreSectionModalController(() => view, new Dictionary<ExploreSections, IHostableSection>
             {
                 { ExploreSections.Places, places },
                 { ExploreSections.Events, events },
+                { ExploreSections.Shop, shop },
             }, placesSections);
         }
 
@@ -148,6 +154,39 @@ namespace DCL.ExplorePanel.Tests
             // Assert
             places.DidNotReceive().Deactivate();
             places.DidNotReceive().AttachToHome();
+        }
+
+        [Test]
+        public async Task DrawTheShopFullWidthLayoutScaledDown()
+        {
+            UniTask lifecycle = controller.LaunchViewLifeCycleAsync(ORDERING, new ExploreSectionModalParameter(ExploreSections.Shop), CancellationToken.None);
+
+            Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(1920f, 1010f)));
+            Assert.That(view.Panel.localScale, Is.EqualTo(new Vector3(0.9f, 0.9f, 1f)));
+
+            Received.InOrder(() =>
+            {
+                shop.AttachTo(view.SectionHost);
+                shop.Activate();
+            });
+
+            view.CloseButton.onClick.Invoke();
+            await lifecycle;
+        }
+
+        [Test]
+        public async Task GiveTheAuthoredFrameBackToTheSectionShownAfterTheShop()
+        {
+            await ShowAndRequestCloseAsync(ExploreSections.Shop);
+            await controller.HideViewAsync(CancellationToken.None);
+
+            UniTask lifecycle = controller.LaunchViewLifeCycleAsync(ORDERING, new ExploreSectionModalParameter(ExploreSections.Places), CancellationToken.None);
+
+            Assert.That(view.Panel.sizeDelta, Is.EqualTo(AUTHORED_PANEL_SIZE));
+            Assert.That(view.Panel.localScale, Is.EqualTo(Vector3.one));
+
+            view.CloseButton.onClick.Invoke();
+            await lifecycle;
         }
 
         private async UniTask ShowAndRequestCloseAsync(ExploreSections section)

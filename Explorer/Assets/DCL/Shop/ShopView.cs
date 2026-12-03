@@ -1,5 +1,6 @@
 using Cysharp.Threading.Tasks;
 using DCL.CharacterPreview;
+using DCL.ExplorePanel;
 using DCL.UI;
 using DCL.UI.Credits;
 using DCL.UI.ProfileElements;
@@ -27,6 +28,7 @@ namespace DCL.Shop
         private static readonly Vector3[] CORNERS = new Vector3[4];
 
         [field: Header("Header")]
+        [field: SerializeField] public RectTransform HeaderControls { get; private set; } = null!;
         [field: SerializeField] public SectionTab[] SectionTabs { get; private set; } = Array.Empty<SectionTab>();
         [field: SerializeField] public SearchBarView SearchBar { get; private set; } = null!;
         [field: SerializeField] public DropdownView SortDropdown { get; private set; } = null!;
@@ -71,6 +73,7 @@ namespace DCL.Shop
         private Tweener? cartBumpTween;
         private Sequence? jollydaysTween;
         private float mainRightInset;
+        private bool isCompact;
         private List<TMP_Dropdown.OptionData>? allSortOptions;
 
         public bool IsSearchBarFocused => SearchBar.inputField.isFocused;
@@ -149,6 +152,14 @@ namespace DCL.Shop
                 if (tab.Section == section)
                     tab.Tab.gameObject.SetActive(visible);
             }
+        }
+
+        public void SetCompactLayout(bool compact)
+        {
+            if (isCompact == compact) return;
+
+            isCompact = compact;
+            HeaderControls.anchoredPosition += new Vector2(compact ? -ExploreSectionModalView.CLOSE_BUTTON_SLOT_WIDTH : ExploreSectionModalView.CLOSE_BUTTON_SLOT_WIDTH, 0f);
         }
 
         public void SetItemPanelOpen(bool open)

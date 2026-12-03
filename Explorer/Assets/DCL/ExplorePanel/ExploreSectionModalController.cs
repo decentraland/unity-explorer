@@ -4,6 +4,7 @@ using DCL.UI;
 using MVC;
 using System.Collections.Generic;
 using System.Threading;
+using UnityEngine;
 
 namespace DCL.ExplorePanel
 {
@@ -12,6 +13,10 @@ namespace DCL.ExplorePanel
     /// </summary>
     public class ExploreSectionModalController : ControllerBase<ExploreSectionModalView, ExploreSectionModalParameter>
     {
+        private const float SHOP_SCALE = 0.9f;
+
+        private static readonly Vector2 SHOP_LAYOUT_SIZE = new (1920f, 1010f);
+
         private readonly IReadOnlyDictionary<ExploreSections, IHostableSection> sections;
         private readonly IPlacesSectionOpener placesSections;
 
@@ -25,8 +30,15 @@ namespace DCL.ExplorePanel
             this.placesSections = placesSections;
         }
 
-        protected override void OnBeforeViewShow() =>
-            section.AttachTo(viewInstance!.SectionHost);
+        protected override void OnBeforeViewShow()
+        {
+            if (inputData.Section == ExploreSections.Shop)
+                viewInstance!.SetFrame(SHOP_LAYOUT_SIZE, SHOP_SCALE);
+            else
+                viewInstance!.ResetFrame();
+
+            section.AttachTo(viewInstance.SectionHost);
+        }
 
         protected override void OnViewShow()
         {
