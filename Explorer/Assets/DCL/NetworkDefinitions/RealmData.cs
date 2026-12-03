@@ -17,7 +17,6 @@ namespace ECS
         private readonly ReactiveProperty<RealmKind> realmType = new (RealmKind.Uninitialized);
 
         private IIpfsRealm ipfs = InvalidIpfsRealm.Instance;
-        private URLDomain publicBaseUrl = URLDomain.EMPTY;
         private bool hasSceneURNs;
         private string pendingWorldCommsSecret = string.Empty;
         private URLDomain? pendingSecretScope;
@@ -27,6 +26,7 @@ namespace ECS
         public string CommsAdapter { get; private set; }
         public string Protocol { get; private set; }
         public string Hostname { get; private set; }
+        public URLDomain PublicBaseUrl { get; private set; } = URLDomain.EMPTY;
         public bool IsLocalSceneDevelopment { get; private set; }
         public string WorldCommsSecret { get; private set; }
         public bool Configured { get; private set; }
@@ -70,15 +70,6 @@ namespace ECS
             }
         }
 
-        public URLDomain PublicBaseUrl
-        {
-            get
-            {
-                Validate();
-                return publicBaseUrl;
-            }
-        }
-
         public bool ScenesAreFixed
         {
             get
@@ -116,7 +107,7 @@ namespace ECS
             Reconfigure(ipfsRealm, ipfsRealm.CatalystBaseUrl, string.Empty, DEFAULT_NETWORK_ID, string.Empty, string.Empty, string.Empty, false, WorldManifest.Empty);
         }
 
-        public void Reconfigure(IIpfsRealm ipfsRealm, URLDomain publicRealmUrl, string realmName, int networkId, string commsAdapter, string protocol,
+        public void Reconfigure(IIpfsRealm ipfsRealm, URLDomain publicBaseUrl, string realmName, int networkId, string commsAdapter, string protocol,
             string hostname, bool isLocalSceneDevelopment, WorldManifest worldManifest, float? skyboxFixedHour = null,
             URLDomain realmUrl = default) // Security: omitting realmUrl clears any pending world secret (fail-closed).
         {
@@ -125,7 +116,7 @@ namespace ECS
             RealmName = realmName;
             hasSceneURNs = ipfsRealm.SceneUrns is { Count: > 0 };
             ipfs = ipfsRealm;
-            publicBaseUrl = publicRealmUrl;
+            PublicBaseUrl = publicBaseUrl;
             CommsAdapter = commsAdapter;
             Protocol = protocol;
             NetworkId = networkId;
@@ -176,7 +167,7 @@ namespace ECS
             // Pending survives so a password validated for the upcoming realm isn't lost before Reconfigure applies it.
             WorldCommsSecret = string.Empty;
             ipfs = InvalidIpfsRealm.Instance;
-            publicBaseUrl = URLDomain.EMPTY;
+            PublicBaseUrl = URLDomain.EMPTY;
             WorldManifest.Dispose();
             WorldManifest = WorldManifest.Empty;
             SkyboxFixedHour = null;

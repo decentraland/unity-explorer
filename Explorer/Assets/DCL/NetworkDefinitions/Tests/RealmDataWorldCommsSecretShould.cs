@@ -9,6 +9,7 @@ namespace ECS.Tests
     {
         private static readonly URLDomain WORLD_A = URLDomain.FromString("https://worlds.example.com/world/private-world.dcl.eth");
         private static readonly URLDomain REALM_B = URLDomain.FromString("https://attacker.example.com");
+        private static readonly URLDomain PUBLIC_WORLD_A = URLDomain.FromString("https://public.example.com/world/private-world.dcl.eth");
         private const string PASSWORD = "example-password-123";
 
         private RealmData realmData = null!;
@@ -139,6 +140,20 @@ namespace ECS.Tests
         }
 
         [Test]
+        public void NotApplySecretScopedToThePublicUrl()
+        {
+            //Arrange
+            realmData.SetPendingWorldCommsSecret(PUBLIC_WORLD_A, PASSWORD);
+
+            //Act
+            Reconfigure(WORLD_A);
+
+            //Assert
+            Assert.IsEmpty(realmData.WorldCommsSecret);
+            Assert.AreEqual(PUBLIC_WORLD_A, realmData.PublicBaseUrl);
+        }
+
+        [Test]
         public void DropPendingSecretOnClear()
         {
             //Arrange
@@ -153,6 +168,6 @@ namespace ECS.Tests
         }
 
         private void Reconfigure(URLDomain realmUrl) =>
-            realmData.Reconfigure(ipfsRealm, realmUrl, "realm", 1, "wss://comms.example.com", "v3", "hostname.example.com", false, WorldManifest.Empty, realmUrl: realmUrl);
+            realmData.Reconfigure(ipfsRealm, PUBLIC_WORLD_A, "realm", 1, "wss://comms.example.com", "v3", "hostname.example.com", false, WorldManifest.Empty, realmUrl: realmUrl);
     }
 }
