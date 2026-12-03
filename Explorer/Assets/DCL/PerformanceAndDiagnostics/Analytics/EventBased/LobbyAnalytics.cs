@@ -98,9 +98,7 @@ namespace DCL.PerformanceAndDiagnostics.Analytics.EventBased
                     analytics.Track(AnalyticsEvents.Events.EVENTS_SECTION_OPENED, VisitPayload());
                     break;
                 case ExploreSections.Shop:
-                    JObject shopPayload = VisitPayload();
-                    shopPayload.Add(AnalyticsEvents.MarketplaceCredits.PLATFORM_KEY, AnalyticsEvents.MarketplaceCredits.PLATFORM_VALUE);
-                    analytics.Track(AnalyticsEvents.Shop.SHOP_SECTION_OPENED, shopPayload);
+                    analytics.Track(AnalyticsEvents.Shop.SHOP_SECTION_OPENED, ShopAnalytics.WithPlatform(VisitPayload()));
                     break;
             }
         }

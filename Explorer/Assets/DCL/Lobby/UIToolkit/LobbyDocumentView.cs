@@ -109,6 +109,7 @@ namespace DCL.Lobby
         /// <summary>Exists only while the view is shown.</summary>
         public Button EventsButton => Element<Button>(EVENTS_BUTTON_NAME);
 
+        /// <summary>Exists only while the view is shown.</summary>
         public Button ShopButton => Element<Button>(SHOP_BUTTON_NAME);
 
         /// <summary>Exists only while the view is shown.</summary>
