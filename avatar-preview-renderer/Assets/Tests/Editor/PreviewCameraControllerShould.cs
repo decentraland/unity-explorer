@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using UnityEngine;
 
 namespace Preview.Tests
 {
@@ -34,6 +35,23 @@ namespace Preview.Tests
 
             // Assert
             Assert.AreEqual(0.525f, size, TOLERANCE);
+        }
+
+        [Test]
+        public void RaiseTheCameraForAPositiveOrbit()
+        {
+            // Arrange: the camera stands back from the pivot and looks at it, as the preview's do.
+            var pivot = new Vector3(0f, 1f, 0f);
+            var camera = new Vector3(0f, 1f, 7f);
+            var cameraRight = Quaternion.LookRotation(Vector3.back) * Vector3.right;
+            var orbit = Quaternion.AngleAxis(20f, cameraRight);
+
+            // Act
+            var orbited = PreviewCameraController.OrbitAround(pivot, camera, orbit);
+
+            // Assert
+            Assert.Greater(orbited.y, camera.y);
+            Assert.AreEqual(Vector3.Distance(pivot, camera), Vector3.Distance(pivot, orbited), TOLERANCE);
         }
     }
 }

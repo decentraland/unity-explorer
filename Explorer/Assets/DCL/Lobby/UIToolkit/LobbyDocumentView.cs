@@ -36,6 +36,7 @@ namespace DCL.Lobby
         private const string MAP_BUTTON_NAME = "MapButton";
         private const string PLACES_BUTTON_NAME = "PlacesButton";
         private const string EVENTS_BUTTON_NAME = "EventsButton";
+        private const string SHOP_BUTTON_NAME = "ShopButton";
         private const string CREDITS_SLOT_NAME = "CreditsSlot";
         private const string PROFILE_SLOT_NAME = "ProfileSlot";
         private const string NOTIFICATIONS_NAME = "Notifications";
@@ -107,6 +108,9 @@ namespace DCL.Lobby
 
         /// <summary>Exists only while the view is shown.</summary>
         public Button EventsButton => Element<Button>(EVENTS_BUTTON_NAME);
+
+        /// <summary>Exists only while the view is shown.</summary>
+        public Button ShopButton => Element<Button>(SHOP_BUTTON_NAME);
 
         /// <summary>Exists only while the view is shown.</summary>
         public Button NotificationsButton => Element<Button>(NOTIFICATIONS_NAME);

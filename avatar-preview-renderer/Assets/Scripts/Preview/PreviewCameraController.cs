@@ -60,6 +60,9 @@ namespace Preview
         // The shown scene boundaries' cylinder, which the avatar views frame along with the avatar.
         private Bounds? _boundaries;
 
+        // Its tilt orbits the avatar views' cameras, so the avatar stays upright on its floor.
+        private DragRotator _avatarTilt;
+
         // Wheel delta multiplier from the page's wheel precision; 1 at Babylon's default.
         private float _wheelSensitivity = 1f;
 
@@ -124,6 +127,12 @@ namespace Preview
             _wearableFraming.Zoom = _zoomRange.Clamp(_wearableFraming.Zoom);
             _builderFraming.Zoom = _zoomRange.Clamp(_builderFraming.Zoom);
         }
+
+        /// <summary>
+        /// Orbits the avatar and Builder views up and down by <paramref name="rotator"/>'s tilt, around
+        /// the fitted subject's centre. The item view is tilted by its own rotator instead.
+        /// </summary>
+        public void FollowAvatarTilt(DragRotator rotator) => _avatarTilt = rotator;
 
         /// <summary>
         /// Takes the page's auto-centre option on reload, before the fit it changes.
@@ -261,14 +270,14 @@ namespace Preview
             _offsetDepth = depth;
             _active.UserPan = offset;
 
-            ApplyPan(_avatarFraming);
-            ApplyPan(_wearableFraming);
-            ApplyPan(_builderFraming);
+            ApplyCameraPose(_avatarFraming);
+            ApplyCameraPose(_wearableFraming);
+            ApplyCameraPose(_builderFraming);
         }
 
         /// <summary>
         /// Pans the camera by a drag, as a fraction of the panel height (see
-        /// <see cref="PreviewUIPresenter"/>). Unsmoothed, so the subject stays glued to the cursor.
+        /// <see cref="UI.Manipulators.DragManipulator"/>). Unsmoothed, so the subject stays glued to the cursor.
         /// <paramref name="deltaTime"/> is unused: the offset tracks distance dragged, not time.
         /// </summary>
         public void Pan(Vector2 normalizedDelta, float deltaTime)
@@ -285,16 +294,31 @@ namespace Preview
             var dragged = _active.UserPan - _startOffset + new Vector2(-normalizedDelta.x, normalizedDelta.y) * worldHeightAtSubject;
             _active.UserPan = _startOffset + Vector2.ClampMagnitude(dragged, maxPanOffset);
 
-            ApplyPan(_active);
+            ApplyCameraPose(_active);
         }
 
         private void Update()
         {
             RefitIfFramingInputsChanged();
+            OrbitAvatarViews();
 
             LerpLens(_avatarFraming);
             LerpLens(_wearableFraming);
             LerpLens(_builderFraming);
+        }
+
+        private void OrbitAvatarViews()
+        {
+            if (_avatarTilt == null) return;
+
+            // The rotator's positive tilt shows more of the subject's underside, so it lowers the camera.
+            var pitch = -_avatarTilt.Pitch;
+            if (Mathf.Approximately(pitch, _avatarFraming.OrbitPitch)) return;
+
+            _avatarFraming.OrbitPitch = pitch;
+            _builderFraming.OrbitPitch = pitch;
+            ApplyCameraPose(_avatarFraming);
+            ApplyCameraPose(_builderFraming);
         }
 
         // Writes only the fit - the user's zoom and pan sit on top of it, so they survive a refit.
@@ -374,7 +398,12 @@ namespace Preview
                 ? parent.TransformPoint(framing.InitialLocalPosition)
                 : framing.InitialLocalPosition;
 
-            var rotation = camTransform.rotation;
+            // The unorbited pose: the orbit turns the camera rigidly around the subject's centre, which
+            // leaves its depth and on-screen offset as they are unorbited.
+            var rotation = parent != null
+                ? parent.rotation * framing.InitialLocalRotation
+                : framing.InitialLocalRotation;
+
             var toSubject = framing.SubjectCenter - unpannedPosition;
 
             // Depth along the view axis, not straight-line distance: the cameras look slightly down and
@@ -399,7 +428,7 @@ namespace Preview
             framing.FitOffset = Vector2.ClampMagnitude(
                 new Vector2(inCameraSpace.x, inCameraSpace.y), maxPanOffset);
 
-            ApplyPan(framing);
+            ApplyCameraPose(framing);
         }
 
         private void ResetFraming(CameraFraming framing)
@@ -412,7 +441,7 @@ namespace Preview
             framing.Camera.Lens.FieldOfView = TargetFieldOfView(framing);
             framing.Camera.Lens.OrthographicSize = TargetOrthoSize(framing);
 
-            ApplyPan(framing);
+            ApplyCameraPose(framing);
         }
 
         private void ResetZoomAndPan(CameraFraming framing)
@@ -420,7 +449,7 @@ namespace Preview
             framing.Zoom = _zoomRange.Start;
             framing.UserPan = _startOffset;
 
-            ApplyPan(framing);
+            ApplyCameraPose(framing);
         }
 
         private float MarginFor(CameraFraming framing) =>
@@ -483,15 +512,34 @@ namespace Preview
         private static float TargetOrthoSize(CameraFraming framing) =>
             framing.FittedOrthoSize / (framing.Zoom * framing.Scale);
 
-        private void ApplyPan(CameraFraming framing)
+        internal static Vector3 OrbitAround(Vector3 pivot, Vector3 position, Quaternion orbit) =>
+            pivot + orbit * (position - pivot);
+
+        private void ApplyCameraPose(CameraFraming framing)
         {
             var camTransform = framing.Camera.transform;
             var offset = framing.FitOffset + framing.UserPan;
 
-            // localRotation keeps the offset screen-aligned however the camera is oriented. The depth
+            // The orbit raises or lowers the unpanned camera around the subject's centre, about the
+            // camera's own horizontal axis; positive looks down on it from higher up.
+            var orbit = Quaternion.identity;
+            var orbitedPosition = framing.InitialLocalPosition;
+
+            if (framing.HasSubject && !Mathf.Approximately(framing.OrbitPitch, 0f))
+            {
+                var parent = camTransform.parent;
+                var pivot = parent != null ? parent.InverseTransformPoint(framing.SubjectCenter) : framing.SubjectCenter;
+
+                orbit = Quaternion.AngleAxis(framing.OrbitPitch, framing.InitialLocalRotation * Vector3.right);
+                orbitedPosition = OrbitAround(pivot, framing.InitialLocalPosition, orbit);
+            }
+
+            var rotation = orbit * framing.InitialLocalRotation;
+            camTransform.localRotation = rotation;
+
+            // The rotation keeps the offset screen-aligned however the camera is oriented. The depth
             // moves the lens back along its axis, which only a perspective view shows, as in Babylon.
-            camTransform.localPosition = framing.InitialLocalPosition +
-                                         camTransform.localRotation * new Vector3(offset.x, offset.y, -_offsetDepth);
+            camTransform.localPosition = orbitedPosition + rotation * new Vector3(offset.x, offset.y, -_offsetDepth);
         }
 
         // The fitted subject is kept so the fit can re-run on an aspect change without the caller
@@ -501,6 +549,7 @@ namespace Preview
         {
             public readonly CinemachineCamera Camera;
             public readonly Vector3 InitialLocalPosition;
+            public readonly Quaternion InitialLocalRotation;
             public readonly float InitialFOV;
             public readonly float InitialOrthoSize;
 
@@ -514,6 +563,9 @@ namespace Preview
             // from Babylon's default. Not the user's, so a reload recomputes it.
             public float Scale = 1f;
             public Vector2 UserPan;
+
+            // Degrees the camera is raised around the subject's centre; positive looks down on it.
+            public float OrbitPitch;
 
             public bool HasSubject;
             public Vector3 SubjectCenter;
@@ -530,6 +582,7 @@ namespace Preview
             {
                 Camera = camera;
                 InitialLocalPosition = camera.transform.localPosition;
+                InitialLocalRotation = camera.transform.localRotation;
                 InitialFOV = initialFOV;
                 InitialOrthoSize = initialOrthoSize;
                 FittedFOV = initialFOV;

@@ -104,7 +104,7 @@ namespace CrdtEcsBridge.JsModulesImplementation
             }
 
             var realmInfo = new IRuntime.RealmInfo(
-                new Uri(realmData.Ipfs.CatalystBaseUrl.Value).GetLeftPart(UriPartial.Authority),
+                new Uri(realmData.PublicBaseUrl.Value).GetLeftPart(UriPartial.Authority),
                 realmData.RealmName,
                 realmData.NetworkId,
                 realmData.CommsAdapter,

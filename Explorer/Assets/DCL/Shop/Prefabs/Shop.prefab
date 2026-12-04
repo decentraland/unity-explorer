@@ -7923,6 +7923,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3aa241e5f1ee4a63aa9c87862a2148de, type: 3}
   m_Name: 
   m_EditorClassIdentifier: DCL.Social::DCL.Shop.ShopView
+  <HeaderControls>k__BackingField: {fileID: 1836139537500358496}
   <SectionTabs>k__BackingField:
   - Section: 0
     Tab: {fileID: 7649309726213589521}

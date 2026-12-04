@@ -134,6 +134,7 @@ MonoBehaviour:
   <raycaster>k__BackingField: {fileID: 2000000000000000014}
   <CanvasGroup>k__BackingField: {fileID: 2000000000000000015}
   <SectionHost>k__BackingField: {fileID: 2000000000000000051}
+  <Panel>k__BackingField: {fileID: 2000000000000000031}
   <CloseButton>k__BackingField: {fileID: 1207930630560093098}
 --- !u!1 &2000000000000000020
 GameObject:

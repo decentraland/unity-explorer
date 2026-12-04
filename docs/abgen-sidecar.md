@@ -1,6 +1,6 @@
 # Local asset bundles via the abgen sidecar
 
-**Pinned:** abgen v0.21.0 · **Gated** by the `alfa-lsd-forced-ab` feature flag, read at startup
+**Pinned:** abgen v0.28.2 · **Gated** by the `alfa-lsd-forced-ab` feature flag, read at startup
 (off or unreachable means raw GLTFs and no sidecar); no Editor switch, no opt-in argument (Creator
 Hub's legacy `local-ab=true` is accepted and ignored); `--lsd-raw-gltf` is the opt-out and skips the
 sidecar entirely · **Guarantee:** every scene-model failure — install, launch, manifest, a single
@@ -14,7 +14,7 @@ abgen's **default bind** (`127.0.0.1:5147`) — the endpoint is deliberately not
 abgen's `HTTP_SERVER_HOST`/`HTTP_SERVER_PORT` are generic names that would leak into every child
 process spawned afterwards; a second local-scene instance loses the port and its scene degrades
 to raw GLTFs. Everything else is env-configured (preview content server as `ABGEN_CATALYST_URL`,
-`ABGEN_UPSTREAM_AB_CDN` read-through, `ABGEN_JIT_CONTENT_DIGEST=1` so edits reconvert under the
+`ABGEN_UPSTREAM_AB_CDN` read-through, `ABGEN_UPSTREAM_AB_REGISTRY` pass-through, `ABGEN_JIT_CONTENT_DIGEST=1` so edits reconvert under the
 preview server's path-derived hashes, persistent disk cache under `persistentDataPath/abgen-lsd`,
 and `ABGEN_GPU_BACKEND=off` — see below), health-checked, restarted up to 3× on unexpected exit.
 
@@ -37,8 +37,8 @@ mode no sidecar object is ever constructed.
 The sidecar's base URL becomes the optimized-assets source
 (`AssetBundlesCDN` / `LodGeneratorCDN` / `AssetBundleRegistry`): the server JIT-converts the local
 scene and answers everything else — wearables, emotes, LODs, registry records — from the base
-domain's upstream (`ab-cdn.<base domain>`, with the registry abgen derives beside it) via its
-built-in ab-cdn read-through and registry pass-through, so no lane
+domain's upstream (`abgen-cdn.<base domain>` and `asset-bundle-registry-abgen.<base domain>`, both named by the explorer) via its
+built-in CDN read-through and registry pass-through, so no lane
 loses content. The loading flow is untouched: bundles stream over loopback via
 `DownloadHandlerAssetBundle` directly into native memory (no managed copies), requested on the
 standard v25+ hash-in-path lane (`{version}/{sceneID}/{hash}`). Deps digests are skipped in LSD

@@ -4,6 +4,7 @@ using DCL.CrdtEcsBridge.JsModulesImplementation;
 using DCL.Diagnostics;
 using DCL.ECSComponents;
 using DCL.ExplorePanel;
+using DCL.Shop;
 using DCL.UI;
 using Decentraland.Kernel.Apis;
 using ECS.Unity.ExplorerUiEvents;
@@ -116,7 +117,7 @@ namespace DCL.Infrastructure.CrdtEcsBridge.JsModulesImplementation.RestrictedAct
         {
             try
             {
-                try { await mvcManager.ShowAsync(ExplorePanelController.IssueCommand(new ExplorePanelParameter(section))); }
+                try { await mvcManager.ShowAsync(ExplorePanelController.IssueCommand(new ExplorePanelParameter(section, shopSection: ShopSectionOf(ui)))); }
                 finally
                 {
                     showPending = false;
@@ -129,5 +130,13 @@ namespace DCL.Infrastructure.CrdtEcsBridge.JsModulesImplementation.RestrictedAct
 
         private void Enqueue(ExplorerUi ui, ExplorerUiEventKind kind, uint requestId) =>
             events.Enqueue(new ExplorerUiEvent(ui, kind, requestId, sceneStateProvider.TickNumber));
+
+        private static ShopSection? ShopSectionOf(ExplorerUi ui) =>
+            ui switch
+            {
+                ExplorerUi.EuShop => ShopSection.All,
+                ExplorerUi.EuShopNames => ShopSection.Names,
+                _ => null,
+            };
     }
 }
