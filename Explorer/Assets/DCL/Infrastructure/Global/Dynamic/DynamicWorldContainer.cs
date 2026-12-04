@@ -1,4 +1,4 @@
-using Arch.Core;
+﻿using Arch.Core;
 using CrdtEcsBridge.RestrictedActions;
 using Cysharp.Threading.Tasks;
 using DCL.ApplicationGuards;
@@ -689,6 +689,7 @@ namespace Global.Dynamic
                     staticContainer.SmartWearableCache,
                     uiShellContainer.SupportRequestService,
                     placesAndEventsContainer.EventsApiService,
+                    voiceChatContainer.JoinedCommunitiesVoiceLiveTracker,
                     marketplaceCreditsApiClient,
                     inWorldCameraToggle,
                     generalAudioMixer,

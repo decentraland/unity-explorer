@@ -30,8 +30,6 @@ namespace DCL.UI.Sidebar
         [field: SerializeField] internal MenuElementView discoverEventsOption { get; private set; } = null!;
         [field: SerializeField] internal MenuElementView discoverCommunitiesOption { get; private set; } = null!;
         [field: SerializeField] internal ButtonView discoverCloseButton { get; private set; } = null!;
-        [field: SerializeField] internal TMP_Text liveEventsCounterText { get; private set; } = null!;
-        [field: SerializeField] internal GameObject liveEventsCounterContainer { get; private set; } = null!;
 
         [field: Header("Shop")]
         [field: SerializeField] public SimpleHoverableButton ShopButton { get; private set; } = null!;
@@ -73,6 +71,9 @@ namespace DCL.UI.Sidebar
         [field: SerializeField] public PersistentFriendPanelOpenerView PersistentFriendsPanelOpener { get; private set; } = null!;
         [field: SerializeField] public NotificationIndicatorView FriendRequestNotificationIndicator { get; private set; } = null!;
 
+        [field: Header("Backpack")]
+        [field: SerializeField] public SimpleHoverableButton BackpackButton { get; private set; } = null!;
+
         [field: Header("Emotes")]
         [field: SerializeField] public SimpleHoverableButton EmotesButton { get; private set; } = null!;
 
@@ -87,12 +88,10 @@ namespace DCL.UI.Sidebar
         [field: SerializeField] public TMP_Text ProfileWalletAddressLabel { get; private set; } = null!;
         [field: SerializeField] public Button ProfileCopyWalletButton { get; private set; } = null!;
         [field: SerializeField] public Button ProfileInviteFriendsButton { get; private set; } = null!;
-        [field: SerializeField] public ProfilePictureView ProfilePicture { get; private set; } = null!;
         [field: SerializeField] public WarningNotificationView ProfileCopyWalletToast { get; private set; } = null!;
         [field: SerializeField] public WarningNotificationView ProfileInviteToast { get; private set; } = null!;
         [field: SerializeField] internal MenuElementView profileBadgesOption { get; private set; } = null!;
         [field: SerializeField] internal MenuElementView profileProfileOption { get; private set; } = null!;
-        [field: SerializeField] internal MenuElementView profileBackpackOption { get; private set; } = null!;
         [field: SerializeField] internal MenuElementView profileSignOutOption { get; private set; } = null!;
         [field: SerializeField] internal MenuElementView profileExitOption { get; private set; } = null!;
         [field: SerializeField] internal ButtonView profileCloseButton { get; private set; } = null!;
@@ -123,12 +122,6 @@ namespace DCL.UI.Sidebar
         public void UnblockSidebar()
         {
             BlockStatusChanged?.Invoke(false);
-        }
-
-        public void SetLiveEventsCounter(int count)
-        {
-            liveEventsCounterText.text = count.ToString();
-            liveEventsCounterContainer.SetActive(count > 0);
         }
     }
 }
