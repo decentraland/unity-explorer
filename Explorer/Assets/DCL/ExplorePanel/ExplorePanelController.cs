@@ -97,7 +97,7 @@ namespace DCL.ExplorePanel
             NavmapController = navmapController;
             SettingsController = settingsController;
             this.backpackController = backpackController;
-            hostableSections = new IHostableSection[] { backpackController, navmapController, placesController, eventsController, settingsController, cameraReelController, communitiesBrowserController };
+            hostableSections = new IHostableSection[] { backpackController, navmapController, placesController, eventsController, settingsController, cameraReelController, communitiesBrowserController, shopController };
             CameraReelController = cameraReelController;
             this.profileButtonPresenter = profileButtonPresenter;
             dclInput = DCLInput.Instance;

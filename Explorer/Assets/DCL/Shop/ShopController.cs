@@ -36,7 +36,7 @@ using BigInteger = System.Numerics.BigInteger;
 
 namespace DCL.Shop
 {
-    public class ShopController : ISection, IDisposable
+    public class ShopController : IHostableSection, IDisposable
     {
         private const int COUNTDOWN_TICK_MS = 1000;
         private const int BOTTOM_RIGHT_CORNER = 3;
@@ -50,7 +50,7 @@ namespace DCL.Shop
 
         private readonly ShopView view;
         private readonly Vector3[] cornersCache = new Vector3[4];
-        private readonly RectTransform rectTransform;
+        private readonly RectTransform homeHost;
         private readonly ICursor cursor;
         private readonly IInputBlock inputBlock;
         private readonly IMVCManager mvcManager;
@@ -94,6 +94,10 @@ namespace DCL.Shop
 
         public ShopSection CurrentSection { get; private set; }
 
+        public RectTransform? CurrentHost => view.transform.parent as RectTransform;
+
+        public bool IsAtHome => CurrentHost == homeHost;
+
         public event Action<ShopSection>? SectionViewed;
 
         public ShopController(
@@ -125,7 +129,7 @@ namespace DCL.Shop
             Func<CancellationToken, UniTask> openBuyCreditsAsync)
         {
             this.view = view;
-            rectTransform = view.transform.parent.GetComponent<RectTransform>();
+            homeHost = view.transform.parent.GetComponent<RectTransform>();
             this.cursor = cursor;
             this.inputBlock = inputBlock;
             this.mvcManager = mvcManager;
@@ -307,7 +311,22 @@ namespace DCL.Shop
             view.ResetAnimator();
 
         public RectTransform GetRectTransform() =>
-            rectTransform;
+            homeHost;
+
+        public void AttachTo(RectTransform host)
+        {
+            var viewRect = (RectTransform)view.transform;
+
+            if (isSectionActivated && viewRect.parent != host)
+                Deactivate();
+
+            if (!SectionHosting.MoveUnder(viewRect, host)) return;
+
+            view.SetCompactLayout(host != homeHost);
+        }
+
+        public void AttachToHome() =>
+            AttachTo(homeHost);
 
         /// <summary>
         ///     Shows <paramref name="section" /> now if the shop is active, otherwise on its next activation. Unreleased sections are ignored.

@@ -169,7 +169,7 @@ namespace DCL.PerformanceAndDiagnostics.Analytics.EventBased
                 _ => AnalyticsEvents.Shop.PAGE_OVERVIEW,
             };
 
-        private static JObject WithPlatform(JObject props)
+        internal static JObject WithPlatform(JObject props)
         {
             props.Add(AnalyticsEvents.MarketplaceCredits.PLATFORM_KEY, AnalyticsEvents.MarketplaceCredits.PLATFORM_VALUE);
             return props;
