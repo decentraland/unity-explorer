@@ -1,4 +1,4 @@
-using CommunicationData.URLHelpers;
+﻿using CommunicationData.URLHelpers;
 using Cysharp.Threading.Tasks;
 using DCL.Browser;
 using DCL.Audio;
@@ -29,6 +29,7 @@ using DCL.UI.ProfileElements;
 using DCL.UI.UpgradeGuestAccountPopup;
 using DCL.Utilities.Extensions;
 using DCL.Utility.Types;
+using DCL.VoiceChat;
 using DCL.VoiceChat.UI;
 using DCL.Web3.Identities;
 using MVC;
@@ -71,6 +72,7 @@ namespace DCL.UI.Sidebar
         private readonly SmartWearablesSideBarTooltipController smartWearablesTooltipController;
         private readonly IReadonlyReactiveProperty<bool> hasRunningSmartWearables;
         private readonly HttpEventsApiService eventsApiService;
+        private readonly JoinedCommunitiesVoiceLiveTracker joinedCommunitiesVoiceLiveTracker;
         private readonly SidebarProfileMenuPresenter profileMenuPresenter;
         private readonly InWorldCameraToggle cameraToggle;
         private readonly AudioMixer generalAudioMixer;
@@ -85,6 +87,7 @@ namespace DCL.UI.Sidebar
         private CancellationTokenSource checkForLiveEventsCts = new ();
         private CancellationTokenSource smartWearablesTooltipCts = new ();
         private ReactivePropertyExtensions.DisposableSubscription<bool>? smartWearablesSubscription;
+        private ReactivePropertyExtensions.DisposableSubscription<int>? liveCommunitiesSubscription;
 
         private Type? openSubMenu;
         private MenuElementView? highlightedOption;
@@ -105,6 +108,7 @@ namespace DCL.UI.Sidebar
             SmartWearablesSideBarTooltipController smartWearablesTooltipController,
             IReadonlyReactiveProperty<bool> hasRunningSmartWearables,
             HttpEventsApiService eventsApiService,
+            JoinedCommunitiesVoiceLiveTracker joinedCommunitiesVoiceLiveTracker,
             SidebarProfileMenuPresenter profileMenuPresenter,
             InWorldCameraToggle cameraToggle,
             AudioMixer generalAudioMixer,
@@ -116,6 +120,7 @@ namespace DCL.UI.Sidebar
             this.smartWearablesTooltipController = smartWearablesTooltipController;
             this.hasRunningSmartWearables = hasRunningSmartWearables;
             this.eventsApiService = eventsApiService;
+            this.joinedCommunitiesVoiceLiveTracker = joinedCommunitiesVoiceLiveTracker;
             this.profileMenuPresenter = profileMenuPresenter;
             this.cameraToggle = cameraToggle;
             this.generalAudioMixer = generalAudioMixer;
@@ -156,6 +161,7 @@ namespace DCL.UI.Sidebar
                 viewInstance.GalleryButton.onClick.RemoveListener(OnGalleryButtonClicked);
                 viewInstance.NotificationsButton.onClick.RemoveListener(OnNotificationsButtonClicked);
                 viewInstance.ProfileWidget.OpenProfileButton.onClick.RemoveListener(OnProfileButtonClicked);
+                viewInstance.BackpackButton.onClick.RemoveListener(OnBackpackButtonClicked);
                 viewInstance.EmotesButton.onClick.RemoveListener(OnEmotesButtonClicked);
                 viewInstance.UnreadMessagesButton.onClick.RemoveListener(OnUnreadMessagesButtonClicked);
                 viewInstance.SmartWearablesButton.OnButtonHover -= OnSmartWearablesButtonHover;
@@ -180,7 +186,6 @@ namespace DCL.UI.Sidebar
 
                 UnsubscribeFromOption(viewInstance.profileBadgesOption, profileMenuPresenter.OpenBadges);
                 UnsubscribeFromOption(viewInstance.profileProfileOption, profileMenuPresenter.OpenProfile);
-                UnsubscribeFromOption(viewInstance.profileBackpackOption, profileMenuPresenter.OpenBackpack);
                 UnsubscribeFromOption(viewInstance.profileSignOutOption, profileMenuPresenter.SignOut);
                 UnsubscribeFromOption(viewInstance.profileExitOption, profileMenuPresenter.Exit);
                 viewInstance.profileCloseButton.onClick.RemoveListener(CloseOpenMenu);
@@ -209,6 +214,7 @@ namespace DCL.UI.Sidebar
             checkForLiveEventsCts.SafeCancelAndDispose();
             smartWearablesTooltipCts.SafeCancelAndDispose();
             smartWearablesSubscription?.Dispose();
+            liveCommunitiesSubscription?.Dispose();
 
             NotificationsBusController.Instance.UnsubscribeFromNotificationTypeClick(NotificationType.REFERRAL_NEW_TIER_REACHED, OnReferralNewTierNotificationClicked);
         }
@@ -235,10 +241,13 @@ namespace DCL.UI.Sidebar
 
             OnChatViewFoldingChanged(true);
 
-            viewInstance.SetLiveEventsCounter(0);
+            viewInstance.discoverEventsOption.SetNotificationCount(0);
 
             smartWearablesSubscription = hasRunningSmartWearables.UseCurrentValueAndSubscribeToUpdate(
                 this, static (hasAny, controller) => controller.OnRunningSmartWearablesChanged(hasAny), CancellationToken.None);
+
+            liveCommunitiesSubscription = joinedCommunitiesVoiceLiveTracker.LiveJoinedCommunitiesCount.UseCurrentValueAndSubscribeToUpdate(
+                this, static (count, controller) => controller.OnLiveJoinedCommunitiesCountChanged(count), CancellationToken.None);
         }
 
         protected override void OnViewShow()
@@ -251,6 +260,9 @@ namespace DCL.UI.Sidebar
             checkForLiveEventsCts = checkForLiveEventsCts.SafeRestart();
             FillLiveEventsAsync(checkForLiveEventsCts.Token).Forget();
         }
+
+        private void OnLiveJoinedCommunitiesCountChanged(int count) =>
+            viewInstance?.discoverCommunitiesOption.SetNotificationCount(count);
 
         private void OnRunningSmartWearablesChanged(bool hasAny)
         {
@@ -289,7 +301,9 @@ namespace DCL.UI.Sidebar
                 if (ct.IsCancellationRequested)
                     return;
 
-                viewInstance!.SetLiveEventsCounter(liveEventsResult.Success ? liveEventsResult.Value.Count : 0);
+                int liveEventsCount = liveEventsResult.Success ? liveEventsResult.Value.Count : 0;
+
+                viewInstance!.discoverEventsOption.SetNotificationCount(liveEventsCount);
                 await UniTask.Delay(TimeSpan.FromMinutes(3), cancellationToken: ct);
             }
         }
@@ -310,6 +324,7 @@ namespace DCL.UI.Sidebar
             viewInstance.GalleryButton.onClick.AddListener(OnGalleryButtonClicked);
             viewInstance.NotificationsButton.onClick.AddListener(OnNotificationsButtonClicked);
             viewInstance.ProfileWidget.OpenProfileButton.onClick.AddListener(OnProfileButtonClicked);
+            viewInstance.BackpackButton.onClick.AddListener(OnBackpackButtonClicked);
             viewInstance.EmotesButton.onClick.AddListener(OnEmotesButtonClicked);
             viewInstance.UnreadMessagesButton.onClick.AddListener(OnUnreadMessagesButtonClicked);
             viewInstance.SmartWearablesButton.OnButtonHover += OnSmartWearablesButtonHover;
@@ -328,7 +343,6 @@ namespace DCL.UI.Sidebar
 
             SubscribeToOption(viewInstance.profileBadgesOption, profileMenuPresenter.OpenBadges);
             SubscribeToOption(viewInstance.profileProfileOption, profileMenuPresenter.OpenProfile);
-            SubscribeToOption(viewInstance.profileBackpackOption, profileMenuPresenter.OpenBackpack);
             SubscribeToOption(viewInstance.profileSignOutOption, profileMenuPresenter.SignOut);
             SubscribeToOption(viewInstance.profileExitOption, profileMenuPresenter.Exit);
             viewInstance.profileCloseButton.onClick.AddListener(CloseOpenMenu);
@@ -530,6 +544,9 @@ namespace DCL.UI.Sidebar
             CloseOpenMenu();
             webBrowser.OpenUrlMainThreadOnly(url);
         }
+
+        private void OnBackpackButtonClicked() =>
+            OpenPanelAsync(viewInstance!.BackpackButton, ExplorePanelController.IssueCommand(new ExplorePanelParameter(ExploreSections.Backpack))).Forget();
 
         private void OpenExplorePanelInSection(ExploreSections section) =>
             OpenPanelAsync(null, ExplorePanelController.IssueCommand(new ExplorePanelParameter(section))).Forget();
