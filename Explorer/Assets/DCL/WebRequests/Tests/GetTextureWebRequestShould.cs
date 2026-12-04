@@ -9,6 +9,41 @@ namespace DCL.WebRequests.Tests
     {
         private const string URL = "https://example.com/a.png";
 
+        private const string CONVERTER_URL_TEMPLATE = "https://converter.invalid/convert?url={0}";
+        private const string CONVERTED_URL = "https://converter.invalid/convert?url=https%3A%2F%2Fexample.com%2Fa.png";
+
+        [TearDown]
+        public void TearDown()
+        {
+            KtxNativeSupport.Reset();
+        }
+
+        [TestCase(TextureType.Albedo, CONVERTED_URL)]
+        [TestCase(TextureType.NormalMap, CONVERTED_URL + "&imageFormat=png")]
+        [TestCase(TextureType.Skybox, CONVERTED_URL + "&imageFormat=uastc_skybox")]
+        public void NameTheConversionForTheTextureType_WhenRoutedToTheConverter(TextureType textureType, string expectedUrl)
+        {
+            // Arrange
+            KtxNativeSupport.probeOverride = static () => true;
+            IDecentralandUrlsSource urlsSource = Substitute.For<IDecentralandUrlsSource>();
+            urlsSource.Url(DecentralandUrl.MediaConverter).Returns(CONVERTER_URL_TEMPLATE);
+
+            // Act
+            using UnityWebRequest request = GetTextureWebRequest.Initialize(URL, new GetTextureArguments(textureType), urlsSource, true).UnityWebRequest;
+
+            // Assert
+            Assert.AreEqual(expectedUrl, request.url);
+        }
+
+        [TestCase(TextureType.NormalMap)]
+        [TestCase(TextureType.Skybox)]
+        public void KeepTheOriginalUrl_WhenNotRoutedToTheConverter(TextureType textureType)
+        {
+            using UnityWebRequest request = GetTextureWebRequest.Initialize(URL, new GetTextureArguments(textureType), Substitute.For<IDecentralandUrlsSource>(), false).UnityWebRequest;
+
+            Assert.AreEqual(URL, request.url);
+        }
+
         [Test]
         public void SetRedirectLimitZero_WhenRedirectsAreDisabled()
         {
