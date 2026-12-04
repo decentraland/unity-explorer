@@ -19,6 +19,7 @@ namespace Global.Dynamic
     public sealed class AbgenSidecarBootstrap : IDisposable
     {
         private readonly string baseDomain;
+        private readonly AbgenSidecarPin pin;
         private readonly AbgenConversionMetrics metrics;
         private readonly CancellationTokenSource lifeCycleCancellationTokenSource = new ();
 
@@ -33,9 +34,10 @@ namespace Global.Dynamic
         /// </summary>
         public UniTask WarmUpTask { get; private set; } = UniTask.CompletedTask;
 
-        public AbgenSidecarBootstrap(string baseDomain, AbgenConversionMetrics metrics)
+        public AbgenSidecarBootstrap(string baseDomain, AbgenSidecarPin pin, AbgenConversionMetrics metrics)
         {
             this.baseDomain = baseDomain;
+            this.pin = pin;
             this.metrics = metrics;
         }
 
@@ -58,7 +60,7 @@ namespace Global.Dynamic
 
             try
             {
-                AbgenSidecar? created = AbgenSidecar.TryCreate(BaseUrl, baseDomain, metrics,
+                AbgenSidecar? created = AbgenSidecar.TryCreate(BaseUrl, baseDomain, pin, metrics,
                     realmRootOverride: realmRoot, jitContentDigest: true);
 
                 if (created == null)
@@ -66,10 +68,10 @@ namespace Global.Dynamic
                     // First run: download the pinned binary; the AB panel is asked to open so the wait is visible.
                     metrics.RequestPanelOpen();
 
-                    if (!await AbgenSidecar.EnsurePinnedBinaryAsync(metrics, ct))
+                    if (!await AbgenSidecar.EnsurePinnedBinaryAsync(pin, metrics, ct))
                         return DegradeToRawGltfs("the abgen binary could not be installed");
 
-                    created = AbgenSidecar.TryCreate(BaseUrl, baseDomain, metrics,
+                    created = AbgenSidecar.TryCreate(BaseUrl, baseDomain, pin, metrics,
                         realmRootOverride: realmRoot, jitContentDigest: true);
 
                     if (created == null)
