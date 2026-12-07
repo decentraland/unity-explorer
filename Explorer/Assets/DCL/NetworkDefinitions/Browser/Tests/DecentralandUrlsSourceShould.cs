@@ -286,7 +286,6 @@ namespace DCL.Browser.DecentralandUrls.Tests
             Assert.AreEqual("https://dcl.dev/lambdas", urls.Url(DecentralandUrl.Lambdas));
             Assert.AreEqual("https://dcl.dev/content/entities/active", urls.Url(DecentralandUrl.EntitiesActive));
             Assert.AreEqual("https://asset-bundle-registry-abgen.decentraland.org/entities/active", urls.Url(DecentralandUrl.EntitiesActiveElements));
-            // dcl.dev's converted assets live under a path of their own on the CDN; the registry is a host of its own.
             Assert.AreEqual("https://abgen-cdn.decentraland.org/dcl-dev", urls.Url(DecentralandUrl.AssetBundlesCDN));
             Assert.AreEqual("https://abgen-cdn.decentraland.org/dcl-dev", urls.Url(DecentralandUrl.LodAssetBundlesCDN));
             Assert.AreEqual("https://abgen-cdn.decentraland.org/dcl-dev/LOD", urls.Url(DecentralandUrl.LodGeneratorCDN));

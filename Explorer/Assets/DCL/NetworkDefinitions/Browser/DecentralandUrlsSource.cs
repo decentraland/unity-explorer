@@ -353,7 +353,10 @@ namespace DCL.Browser.DecentralandUrls
                 DecentralandUrl.MinimumSpecs => $"https://docs.{BaseDomain}/player/FAQs/decentraland-101/#what-hardware-do-i-need-to-run-decentraland",
                 DecentralandUrl.Market => $"https://market.{BaseDomain}",
                 // Asset bundles and the registry that describes them live on the abgen hosts: the registry's versions
-                // and statuses describe abgen-cdn's content, so the two are always resolved as a pair.
+                // and statuses describe the content at abgen-cdn's root, so the two are resolved as a pair. The registry
+                // is a host of its own and takes no sub-path. A sub-path (assetCdnSubPath) holds a copy of the root taken
+                // at one point in time, plus what its own converter publishes: a version the registry names after that
+                // copy is missing there until it is copied again.
                 DecentralandUrl.AssetBundlesCDN => ResolveOptimizedAssetsUrl($"https://abgen-cdn.{assetCdnDomain}{assetCdnSubPath}"),
 
                 // LOD bundles ({base}/LOD/{level}/{sceneId}_{level}_{platform}) and ISS descriptors
