@@ -44,6 +44,7 @@ namespace DCL.SDKComponents.Skybox.Systems
         private readonly ISceneData sceneData;
         private readonly IPartitionComponent scenePartition;
         private readonly ISceneStateProvider sceneStateProvider;
+        private readonly TextureType skyTextureType;
         private readonly SingleInstanceEntity globalSkyboxEntity;
 
         internal SceneSkyboxHandlerSystem(World world,
@@ -51,13 +52,15 @@ namespace DCL.SDKComponents.Skybox.Systems
             Entity rootEntity,
             ISceneData sceneData,
             IPartitionComponent scenePartition,
-            ISceneStateProvider sceneStateProvider) : base(world)
+            ISceneStateProvider sceneStateProvider,
+            TextureType skyTextureType) : base(world)
         {
             this.globalWorld = globalWorld;
             this.rootEntity = rootEntity;
             this.sceneData = sceneData;
             this.scenePartition = scenePartition;
             this.sceneStateProvider = sceneStateProvider;
+            this.skyTextureType = skyTextureType;
 
             globalSkyboxEntity = new SingleInstanceEntity(GLOBAL_SKYBOX_QUERY, globalWorld);
         }
@@ -185,7 +188,7 @@ namespace DCL.SDKComponents.Skybox.Systems
 
             bool released = Release(ref slot);
 
-            var intention = new GetTextureIntention(url, fileHash, SKY_WRAP_MODE, SKY_FILTER_MODE, TextureType.Skybox,
+            var intention = new GetTextureIntention(url, fileHash, SKY_WRAP_MODE, SKY_FILTER_MODE, skyTextureType,
                 nameof(SceneSkyboxHandlerSystem), attemptsCount: GET_TEXTURE_MAX_ATTEMPT_COUNT);
 
             slot.LoadingIntention = intention;

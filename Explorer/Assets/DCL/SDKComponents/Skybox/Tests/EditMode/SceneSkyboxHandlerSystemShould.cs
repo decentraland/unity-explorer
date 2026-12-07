@@ -7,6 +7,7 @@ using DCL.ECSComponents;
 using DCL.SDKComponents.Skybox.Systems;
 using DCL.SkyBox;
 using DCL.SkyBox.Components;
+using DCL.WebRequests;
 using Decentraland.Common;
 using ECS.Prioritization.Components;
 using ECS.StreamableLoading.Common;
@@ -71,7 +72,7 @@ namespace DCL.SDKComponents.Skybox.Tests
 
             rootEntity = world.Create(new CRDTEntity(SpecialEntitiesID.SCENE_ROOT_ENTITY));
 
-            system = new SceneSkyboxHandlerSystem(world, globalWorld, rootEntity, sceneData, PartitionComponent.TOP_PRIORITY, sceneStateProvider);
+            system = new SceneSkyboxHandlerSystem(world, globalWorld, rootEntity, sceneData, PartitionComponent.TOP_PRIORITY, sceneStateProvider, TextureType.Skybox);
             system.Initialize();
         }
 
@@ -231,6 +232,19 @@ namespace DCL.SDKComponents.Skybox.Tests
             Assert.That(intention.FileHash, Is.EqualTo(SRC_A + "-hash"));
             Assert.That(intention.WrapMode, Is.EqualTo(TextureWrapMode.Repeat));
             Assert.That(intention.FilterMode, Is.EqualTo(FilterMode.Bilinear));
+        }
+
+        [Test]
+        public void RequestTheSkyTextureWithTheTextureTypeItWasGiven()
+        {
+            // Arrange
+            AddPbSkybox(SRC_A);
+
+            // Act
+            system.Update(0);
+
+            // Assert
+            Assert.That(Slot().LoadingPromise!.Value.LoadingIntention.TextureType, Is.EqualTo(TextureType.Skybox));
         }
 
         [TestCase(true)]
@@ -708,7 +722,7 @@ namespace DCL.SDKComponents.Skybox.Tests
         {
             // Arrange: portable experiences flag themselves current from the facade constructor, before the systems initialize
             Entity otherRoot = world.Create(new CRDTEntity(SpecialEntitiesID.SCENE_ROOT_ENTITY));
-            var uninitialized = new SceneSkyboxHandlerSystem(world, globalWorld, otherRoot, sceneData, PartitionComponent.TOP_PRIORITY, sceneStateProvider);
+            var uninitialized = new SceneSkyboxHandlerSystem(world, globalWorld, otherRoot, sceneData, PartitionComponent.TOP_PRIORITY, sceneStateProvider, TextureType.Skybox);
             world.Add(otherRoot, new PBSun { IsDirty = true, Intensity = 2f });
 
             // Act
