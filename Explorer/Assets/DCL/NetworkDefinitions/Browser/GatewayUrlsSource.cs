@@ -14,6 +14,7 @@ namespace DCL.Browser
     public class GatewayUrlsSource : DecentralandUrlsSource
     {
         private const string GATEWAY_SUBDOMAIN = "gateway";
+        private const string DCL_DEV_ASSET_CDN_SUB_PATH = "/dcl-dev";
         private const int HTTPS_PREFIX_LENGTH = 8; // "https://".Length
         private const string DCL_DEV_FAQS_URL = DclDevGateway.ORIGIN + "/docs/player/faqs/decentraland-101/";
 
@@ -133,6 +134,9 @@ namespace DCL.Browser
         // Under dcl.dev the asset flags of the feature-flags document are not read, and the converted-asset hosts are decentraland.org's.
         protected override bool useRemoteAssetFlags => !isDclDevGateway;
         protected override string assetCdnDomain => isDclDevGateway ? IDecentralandUrlsSource.ORG_DOMAIN : BaseDomain;
+
+        // dcl.dev's converted assets are published under a path of their own on that CDN.
+        protected override string assetCdnSubPath => isDclDevGateway ? DCL_DEV_ASSET_CDN_SUB_PATH : string.Empty;
 
         public GatewayUrlsSource(
             DecentralandEnvironment environment,

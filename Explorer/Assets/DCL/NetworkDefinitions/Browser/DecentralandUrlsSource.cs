@@ -73,6 +73,13 @@ namespace DCL.Browser.DecentralandUrls
         /// </summary>
         protected virtual string assetCdnDomain => BaseDomain;
 
+        /// <summary>
+        ///     The path under the asset CDN's host that holds the converted assets: the asset bundles, the LODs and their
+        ///     descriptors, and the satellite tiles. Empty for the host's root; otherwise it starts with a slash and has no
+        ///     trailing one. The asset-bundle registry is a host of its own and takes none.
+        /// </summary>
+        protected virtual string assetCdnSubPath => string.Empty;
+
         private bool useRegistryForScenePointers =>
             !useRealmScenePointers && launchMode.CurrentMode != LaunchMode.LocalSceneDevelopment
                                    && FeatureFlagsConfiguration.Instance.IsEnabled(FeatureFlagsStrings.ASSET_BUNDLE_FALLBACK);
@@ -347,13 +354,13 @@ namespace DCL.Browser.DecentralandUrls
                 DecentralandUrl.Market => $"https://market.{BaseDomain}",
                 // Asset bundles and the registry that describes them live on the abgen hosts: the registry's versions
                 // and statuses describe abgen-cdn's content, so the two are always resolved as a pair.
-                DecentralandUrl.AssetBundlesCDN => ResolveOptimizedAssetsUrl($"https://abgen-cdn.{assetCdnDomain}"),
+                DecentralandUrl.AssetBundlesCDN => ResolveOptimizedAssetsUrl($"https://abgen-cdn.{assetCdnDomain}{assetCdnSubPath}"),
 
                 // LOD bundles ({base}/LOD/{level}/{sceneId}_{level}_{platform}) and ISS descriptors
                 // ({base}/lods-unity/manifests/{sceneId}_InitialSceneState.json) live on abgen-cdn beside the asset
                 // bundles; the descriptors are nested under ABGEN_LODS_DESCRIPTOR_SUBPATH there.
-                DecentralandUrl.LodAssetBundlesCDN => ResolveOptimizedAssetsUrl($"https://abgen-cdn.{assetCdnDomain}"),
-                DecentralandUrl.LodGeneratorCDN => ResolveOptimizedAssetsUrl($"https://abgen-cdn.{assetCdnDomain}{ABGEN_LODS_DESCRIPTOR_SUBPATH}"),
+                DecentralandUrl.LodAssetBundlesCDN => ResolveOptimizedAssetsUrl($"https://abgen-cdn.{assetCdnDomain}{assetCdnSubPath}"),
+                DecentralandUrl.LodGeneratorCDN => ResolveOptimizedAssetsUrl($"https://abgen-cdn.{assetCdnDomain}{assetCdnSubPath}{ABGEN_LODS_DESCRIPTOR_SUBPATH}"),
                 DecentralandUrl.ArchipelagoStatus => $"https://archipelago-ea-stats.{BaseDomain}/status",
                 DecentralandUrl.ArchipelagoHotScenes => $"https://archipelago-ea-stats.{BaseDomain}/hot-scenes",
                 DecentralandUrl.GatekeeperStatus => $"{RawUrl(DecentralandUrl.Gatekeeper).Url!}/status",
@@ -384,7 +391,7 @@ namespace DCL.Browser.DecentralandUrls
                 DecentralandUrl.CommunitiesV2 => $"https://social-api.{BaseDomain}/v2/communities",
                 DecentralandUrl.ReferralProgress => $"https://social-api.{BaseDomain}/v1/referral-progress",
                 DecentralandUrl.CommunityThumbnail => $"https://assets-cdn.{BaseDomain}/social/communities/{{0}}/raw-thumbnail.png",
-                DecentralandUrl.SatelliteMapTiles => $"https://abgen-cdn.{assetCdnDomain}/SatelliteMaps",
+                DecentralandUrl.SatelliteMapTiles => $"https://abgen-cdn.{assetCdnDomain}{assetCdnSubPath}/SatelliteMaps",
                 DecentralandUrl.Members => $"https://social-api.{BaseDomain}/v1/members",
                 DecentralandUrl.MembersV2 => $"https://social-api.{BaseDomain}/v2/members",
                 DecentralandUrl.CommunityProfileLink => $"https://{BaseDomain}/social/communities/{{0}}?utm_org=dcl&utm_source=explorer&utm_medium=organic&utm_campaign=communities",
