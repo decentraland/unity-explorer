@@ -2,7 +2,6 @@
 using DCL.ECSComponents;
 using Google.Protobuf;
 using Google.Protobuf.Reflection;
-using JetBrains.Annotations;
 using System;
 using System.Runtime.InteropServices;
 using UnityEngine;
@@ -49,7 +48,6 @@ namespace CrdtEcsBridge.Components.Transform
             IsDirty = false;
         }
 
-        [NotNull]
         public override string ToString() =>
             $"({nameof(SDKTransform)} {nameof(ParentId)}: {ParentId}; {nameof(Position)}: {Position}; {nameof(Rotation)}: {Rotation}; {nameof(Scale)}: {Scale}; {nameof(IsDirty)} {IsDirty})";
     }
