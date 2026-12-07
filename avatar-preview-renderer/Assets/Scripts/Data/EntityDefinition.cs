@@ -67,12 +67,12 @@ namespace Data
         }
 
         /// <summary>
-        /// Whether a model loaded from <paramref name="other"/> also renders this definition. The Builder
-        /// keeps an item's id when its model is replaced, so the id alone cannot tell.
+        /// Whether a model loaded from <paramref name="other"/> can be reused for this definition: the same
+        /// category and files. The Builder keeps an item's id when its model is replaced, so the id alone
+        /// cannot tell.
         /// </summary>
         public bool HasSameContent(EntityDefinition other) =>
             Category == other.Category &&
-            Flags == other.Flags &&
             Representation.HaveSameFiles(_representations[BodyShape.Male], other._representations[BodyShape.Male]) &&
             Representation.HaveSameFiles(_representations[BodyShape.Female], other._representations[BodyShape.Female]);
 

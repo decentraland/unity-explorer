@@ -54,20 +54,6 @@ namespace Tests
             Assert.IsFalse(same);
         }
 
-        [Test]
-        public void TellApartTheSameItemThatOptedOutOfTheOutline()
-        {
-            // Arrange
-            var loaded = EntityDefinition.FromDefinitionJson(WearableJson(""));
-            var optedOut = EntityDefinition.FromDefinitionJson(WearableJson("\"outlineCompatible\":false,"));
-
-            // Act
-            var same = loaded.HasSameContent(optedOut);
-
-            // Assert
-            Assert.IsFalse(same);
-        }
-
         private static string WearableJson(string outlineField, string modelHash = "QmFake") =>
             "{\"id\":\"urn:test:earrings\",\"data\":{\"category\":\"earring\"," + outlineField +
             "\"representations\":[{\"bodyShapes\":[\"" + WearablesConstants.BODY_SHAPE_MALE + "\"]," +

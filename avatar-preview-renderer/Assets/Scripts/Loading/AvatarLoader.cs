@@ -162,6 +162,18 @@ namespace Loading
                 Destroy(value.Root);
             }
 
+            // A reused model or feature takes the definition just requested, so what is read from it on every
+            // load (the outline flag, the spring-bone params) follows an edit that kept the files.
+            foreach (var definition in definitions)
+            {
+                if (!reusedURNs.Contains(definition.URN)) continue;
+
+                if (_loadedModels.TryGetValue(definition.URN, out var model))
+                    _loadedModels[definition.URN] = new LoadedModel(definition, model.Root, model.Disposable, model.Metrics);
+                else if (_loadedFacialFeatures.TryGetValue(definition.URN, out var feature))
+                    _loadedFacialFeatures[definition.URN] = new LoadedFacialFeature(definition, feature.Main, feature.Mask);
+            }
+
             // Add new ones
             foreach (var loadedModel in newModels)
             {
