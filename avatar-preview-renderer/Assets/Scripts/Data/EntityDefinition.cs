@@ -72,6 +72,7 @@ namespace Data
         /// </summary>
         public bool HasSameContent(EntityDefinition other) =>
             Category == other.Category &&
+            Flags == other.Flags &&
             Representation.HaveSameFiles(_representations[BodyShape.Male], other._representations[BodyShape.Male]) &&
             Representation.HaveSameFiles(_representations[BodyShape.Female], other._representations[BodyShape.Female]);
 
