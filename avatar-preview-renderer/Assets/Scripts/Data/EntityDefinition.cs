@@ -66,6 +66,15 @@ namespace Data
             }
         }
 
+        /// <summary>
+        /// Whether a model loaded from <paramref name="other"/> also renders this definition. The Builder
+        /// keeps an item's id when its model is replaced, so the id alone cannot tell.
+        /// </summary>
+        public bool HasSameContent(EntityDefinition other) =>
+            Category == other.Category &&
+            Representation.HaveSameFiles(_representations[BodyShape.Male], other._representations[BodyShape.Male]) &&
+            Representation.HaveSameFiles(_representations[BodyShape.Female], other._representations[BodyShape.Female]);
+
         public bool HasRepresentation(BodyShape bodyShape)
         {
             return _representations[bodyShape] != null;
@@ -104,6 +113,15 @@ namespace Data
                 MainFileHash = mainFileHash;
                 Hides = hides;
                 RemovesDefaultHiding = removesDefaultHiding;
+            }
+
+            public static bool HaveSameFiles([CanBeNull] Representation a, [CanBeNull] Representation b)
+            {
+                if (a == null || b == null) return a == b;
+
+                return string.Equals(a.MainFile, b.MainFile, StringComparison.OrdinalIgnoreCase) &&
+                       a.Files.Count == b.Files.Count &&
+                       a.Files.All(f => b.Files.TryGetValue(f.Key, out var url) && url == f.Value);
             }
 
             [CanBeNull]

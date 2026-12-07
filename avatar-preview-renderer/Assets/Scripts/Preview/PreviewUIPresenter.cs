@@ -33,6 +33,7 @@ namespace Preview
             nameof(JSBridge.SetZoomLevel), nameof(JSBridge.SetWheelZoom), nameof(JSBridge.SetWheelStart),
             nameof(JSBridge.SetOffset), nameof(JSBridge.SetCameraPosition), nameof(JSBridge.SetCamera),
             nameof(JSBridge.SetLockAlpha), nameof(JSBridge.SetLockBeta), nameof(JSBridge.SetLockRadius),
+            nameof(JSBridge.SetFreeOrbit),
             nameof(JSBridge.SetPanning), nameof(JSBridge.SetDisableAutoRotate),
             nameof(JSBridge.SetAutoRotateSpeed), nameof(JSBridge.SetShowThumbnailBoundaries),
             nameof(JSBridge.SetBackground), nameof(JSBridge.SetShowSceneBoundaries),
@@ -381,4 +382,4 @@ namespace Preview
             WearableLocked
         }
     }
-}
+}

@@ -71,9 +71,10 @@ namespace Loading
             var hiddenCategories = AvatarUtils.HideWearables(bodyShape, definitions, forceRenderCategories);
 
             var hasBodyShapeChanged = bodyShape != _loadedBodyShape;
-            var definitionsToLoad = hasBodyShapeChanged
-                ? definitions
-                : definitions.Where(ed => !_loadedModels.ContainsKey(ed.URN) && !_loadedFacialFeatures.ContainsKey(ed.URN));
+            var reusedURNs = hasBodyShapeChanged
+                ? new HashSet<string>()
+                : definitions.Where(IsLoadedWithSameContent).Select(ed => ed.URN).ToHashSet();
+            var definitionsToLoad = definitions.Where(ed => !reusedURNs.Contains(ed.URN));
 
             var modelLoadTasks = new List<Task<LoadedModel>>();
             var facialFeaturesLoadTasks = new List<Task<LoadedFacialFeature>>();
@@ -154,7 +155,7 @@ namespace Loading
             // Remove already loaded models
             foreach (var urn in _loadedModels.Keys.ToList())
             {
-                if (!hasBodyShapeChanged && definitions.Any(ed => ed.URN == urn)) continue;
+                if (reusedURNs.Contains(urn)) continue;
 
                 _loadedModels.Remove(urn, out var value);
                 value.Disposable?.Dispose();
@@ -170,7 +171,7 @@ namespace Loading
             // Remove already loaded facial features
             foreach (var urn in _loadedFacialFeatures.Keys.ToList())
             {
-                if (!hasBodyShapeChanged && definitions.Any(ed => ed.URN == urn)) continue;
+                if (reusedURNs.Contains(urn)) continue;
 
                 _loadedFacialFeatures.Remove(urn, out var value);
 
@@ -291,6 +292,12 @@ namespace Loading
             // Update character bounds for background highlight
             UpdateHighlight();
         }
+
+        private bool IsLoadedWithSameContent(EntityDefinition definition) =>
+            _loadedModels.TryGetValue(definition.URN, out var model)
+                ? model.Entity.HasSameContent(definition)
+                : _loadedFacialFeatures.TryGetValue(definition.URN, out var feature) &&
+                  feature.Entity.HasSameContent(definition);
 
         /// <summary>
         /// The rig's Idle clip at a fixed time, as bone-local TRS keyed by bone name. The item view

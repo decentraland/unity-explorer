@@ -382,6 +382,12 @@ public class PreviewConfiguration
     public bool LockRadius { get; private set; }
 
     /// <summary>
+    /// Lets the avatar views' camera orbit nearly pole to pole, under the floor included, as Babylon's
+    /// does. Off by default: only the item editors opt in, the shop keeps its narrow range.
+    /// </summary>
+    public bool FreeOrbit { get; private set; }
+
+    /// <summary>
     /// Whether right-drag pans the view. On by default, as the wrapper defaults it.
     /// </summary>
     public bool Panning { get; private set; } = true;
@@ -472,6 +478,8 @@ public class PreviewConfiguration
     public void SetLockBeta(string value) => LockBeta = ParseToggle(value, "lockBeta", LockBeta);
 
     public void SetLockRadius(string value) => LockRadius = ParseToggle(value, "lockRadius", LockRadius);
+
+    public void SetFreeOrbit(string value) => FreeOrbit = ParseToggle(value, "freeOrbit", FreeOrbit);
 
     public void SetPanning(string value) => Panning = ParseToggle(value, "panning", Panning);
 
@@ -708,6 +716,9 @@ public class PreviewConfiguration
                 case "lockRadius":
                     Instance.SetLockRadius(value);
                     break;
+                case "freeOrbit":
+                    Instance.SetFreeOrbit(value);
+                    break;
                 case "panning":
                     Instance.SetPanning(value);
                     break;
@@ -839,6 +850,7 @@ public class PreviewConfiguration
         Append(sb, "lockAlpha", LockAlpha);
         Append(sb, "lockBeta", LockBeta);
         Append(sb, "lockRadius", LockRadius);
+        Append(sb, "freeOrbit", FreeOrbit);
         Append(sb, "panning", Panning);
         Append(sb, "disableAutoRotate", DisableAutoRotate);
         Append(sb, "autoRotateSpeed", AutoRotateSpeed);
