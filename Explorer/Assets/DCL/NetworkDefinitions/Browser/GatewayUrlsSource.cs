@@ -133,7 +133,8 @@ namespace DCL.Browser
 
         // Under dcl.dev the asset flags of the feature-flags document are not read, and the converted-asset hosts are decentraland.org's.
         protected override bool useRemoteAssetFlags => !isDclDevGateway;
-        protected override string assetCdnDomain => isDclDevGateway ? IDecentralandUrlsSource.ORG_DOMAIN : BaseDomain;
+        // TEST ONLY, not for merge: dcl.dev is wired to the dev converter, which publishes to decentraland.zone's CDN.
+        protected override string assetCdnDomain => isDclDevGateway ? IDecentralandUrlsSource.ZONE_DOMAIN : BaseDomain;
 
         // dcl.dev's converted assets are published under a path of their own on that CDN.
         protected override string assetCdnSubPath => isDclDevGateway ? DCL_DEV_ASSET_CDN_SUB_PATH : string.Empty;
