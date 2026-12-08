@@ -286,11 +286,11 @@ namespace DCL.Browser.DecentralandUrls.Tests
             Assert.AreEqual("https://dcl.dev/lambdas", urls.Url(DecentralandUrl.Lambdas));
             Assert.AreEqual("https://dcl.dev/content/entities/active", urls.Url(DecentralandUrl.EntitiesActive));
             Assert.AreEqual("https://asset-bundle-registry-abgen.decentraland.org/entities/active", urls.Url(DecentralandUrl.EntitiesActiveElements));
-            Assert.AreEqual("https://abgen-cdn.decentraland.org", urls.Url(DecentralandUrl.AssetBundlesCDN));
-            Assert.AreEqual("https://abgen-cdn.decentraland.org", urls.Url(DecentralandUrl.LodAssetBundlesCDN));
-            Assert.AreEqual("https://abgen-cdn.decentraland.org/LOD", urls.Url(DecentralandUrl.LodGeneratorCDN));
-            Assert.AreEqual("https://abgen-cdn.decentraland.org/SatelliteMaps", urls.Url(DecentralandUrl.SatelliteMapTiles));
-            Assert.AreEqual("abgen-lods-https---abgen-cdn-decentraland-org", urls.AbgenLodsCacheKey);
+            Assert.AreEqual("https://abgen-cdn.decentraland.org/dcl-dev", urls.Url(DecentralandUrl.AssetBundlesCDN));
+            Assert.AreEqual("https://abgen-cdn.decentraland.org/dcl-dev", urls.Url(DecentralandUrl.LodAssetBundlesCDN));
+            Assert.AreEqual("https://abgen-cdn.decentraland.org/dcl-dev/LOD", urls.Url(DecentralandUrl.LodGeneratorCDN));
+            Assert.AreEqual("https://abgen-cdn.decentraland.org/dcl-dev/SatelliteMaps", urls.Url(DecentralandUrl.SatelliteMapTiles));
+            Assert.AreEqual("abgen-lods-https---abgen-cdn-decentraland-org-dcl-dev", urls.AbgenLodsCacheKey);
             Assert.AreEqual("https://dcl.dev/notifications/notifications", urls.GetOriginalUrl("https://dcl.dev/notifications/notifications"));
         }
 
