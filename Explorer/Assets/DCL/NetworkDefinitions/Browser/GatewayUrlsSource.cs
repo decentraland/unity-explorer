@@ -34,6 +34,8 @@ namespace DCL.Browser
             [DecentralandUrl.MinimumSpecs] = DCL_DEV_FAQS_URL + "#what-hardware-do-i-need-to-run-decentraland",
             [DecentralandUrl.SocialServiceMutes] = DclDevGateway.ORIGIN + "/social-api/v1/mutes",
             [DecentralandUrl.ReferralProgress] = DclDevGateway.ORIGIN + "/social-api/v1/referral-progress",
+            [DecentralandUrl.WorldPermissions] = DclDevGateway.ORIGIN + "/worlds-content-server/world/{0}/permissions",
+            [DecentralandUrl.WorldComms] = DclDevGateway.ORIGIN + "/worlds-content-server/worlds/{0}/comms",
             [DecentralandUrl.ShopServer] = DclDevGateway.ORIGIN + "/shop-api",
             [DecentralandUrl.BuilderApiDtos] = DclDevGateway.ORIGIN + "/builder-api/v1/collections/[COL-ID]/items",
             [DecentralandUrl.BuilderApiContent] = DclDevGateway.ORIGIN + "/builder-api/v1/storage/contents/",
@@ -77,8 +79,6 @@ namespace DCL.Browser
             DecentralandUrl.LodAssetBundlesCDN,
             DecentralandUrl.WorldServer,
             DecentralandUrl.WorldContentServer,
-            DecentralandUrl.WorldPermissions,
-            DecentralandUrl.WorldComms,
 
             DecentralandUrl.Genesis,
             DecentralandUrl.Badges,

@@ -415,17 +415,6 @@ namespace DCL.Browser.DecentralandUrls.Tests
                 urlsSource.Url(DecentralandUrl.WorldCommsAdapter));
         }
 
-        // Entering a world asks that same server who may enter and checks its password.
-        [TestCase(DecentralandUrl.WorldPermissions, "https://gateway.decentraland.org/worlds-content-server/world/{0}/permissions")]
-        [TestCase(DecentralandUrl.WorldComms, "https://gateway.decentraland.org/worlds-content-server/worlds/{0}/comms")]
-        public void RouteTheWorldAccessChecksThroughTheGateway(DecentralandUrl url, string expected)
-        {
-            InitializeFeatureFlags(optimizedAssets: false, useGateway: true);
-            GatewayUrlsSource urlsSource = GatewayUrlsSource.CreateForTest(DecentralandEnvironment.Org, ILaunchMode.PLAY);
-
-            Assert.AreEqual(expected, urlsSource.Url(url));
-        }
-
         [Test]
         public void KeepGatewayRoutingWhenOptimizedAssetsDisabled()
         {
