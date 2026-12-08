@@ -38,7 +38,7 @@ namespace DCL.Browser.DecentralandUrls
         // (see GetFeatureFlagsUrl), so the subdomain is shared rather than the whole url.
         private const string FEATURE_FLAGS_SUBDOMAIN = "feature-flags";
 
-        // An abgen source keeps its LOD generation under a single "LOD/" prefix, beside the asset bundles on the
+        // abgen-cdn keeps its LOD generation under a single "LOD/" prefix, beside the asset bundles on the
         // same CDN: LOD/{level}/{sceneId}_{level}_{platform} for the bundles, whose "LOD/{level}" comes from the
         // manifest version, and LOD/lods-unity/manifests/{sceneId}_InitialSceneState.json for the descriptors,
         // whose path carries no such segment — so the descriptor base is the one that takes the prefix.
@@ -54,8 +54,6 @@ namespace DCL.Browser.DecentralandUrls
         private readonly DecentralandEnvironment environment;
         private readonly string? gatekeeperBaseOverride;
         private readonly string? localAbBaseOverride;
-        private readonly bool abgenPipelineForced;
-        private readonly bool abgenLodsForced;
         private readonly string? pulseHost;
         private readonly bool useRealmScenePointers;
 
@@ -71,9 +69,16 @@ namespace DCL.Browser.DecentralandUrls
 
         /// <summary>
         ///     The domain the converted-asset hosts are composed under: the asset-bundle, LOD and satellite-tile CDNs and the
-        ///     abgen registry. The regular asset-bundle registry and the profile endpoints stay on <see cref="BaseDomain" />.
+        ///     asset-bundle registry. The profile endpoints stay on <see cref="BaseDomain" />.
         /// </summary>
         protected virtual string assetCdnDomain => BaseDomain;
+
+        /// <summary>
+        ///     The path under the asset CDN's host that holds the converted assets: the asset bundles, the LODs and their
+        ///     descriptors, and the satellite tiles. Empty for the host's root; otherwise it starts with a slash and has no
+        ///     trailing one. The asset-bundle registry is a host of its own and takes none.
+        /// </summary>
+        protected virtual string assetCdnSubPath => string.Empty;
 
         private bool useRegistryForScenePointers =>
             !useRealmScenePointers && launchMode.CurrentMode != LaunchMode.LocalSceneDevelopment
@@ -88,8 +93,6 @@ namespace DCL.Browser.DecentralandUrls
             string? cliGatekeeperUrl = null,
             string? localAbBaseUrl = null,
             string? customBaseDomain = null,
-            bool abgenPipelineForced = false,
-            bool abgenLodsForced = false,
             string? pulseHost = null,
             bool useRealmScenePointers = false)
         {
@@ -100,10 +103,6 @@ namespace DCL.Browser.DecentralandUrls
             gatekeeperBaseOverride = ResolveGatekeeperOverride(gatekeeperMode, customGatekeeperUrl, cliGatekeeperUrl, out string source);
             ReportHub.Log(ReportCategory.STARTUP, $"Gatekeeper base override: {gatekeeperBaseOverride ?? "(default)"} (source: {source})");
             localAbBaseOverride = localAbBaseUrl?.TrimEnd('/');
-            this.abgenPipelineForced = abgenPipelineForced;
-
-            // A running local sidecar outranks the forced abgen LOD source, as it does the forced abgen pipeline.
-            this.abgenLodsForced = abgenLodsForced && string.IsNullOrEmpty(localAbBaseOverride);
             this.pulseHost = pulseHost;
             this.useRealmScenePointers = useRealmScenePointers;
 
@@ -271,68 +270,13 @@ namespace DCL.Browser.DecentralandUrls
         private UrlData ComposeRegistryUrl(string path) =>
             new (RawUrl(DecentralandUrl.AssetBundleRegistry).Caching, $"{Url(DecentralandUrl.AssetBundleRegistry)}{path}");
 
-        /// <summary>
-        ///     The abgen parallel pipeline: registry and CDN must flip together — the abgen registry's versions and
-        ///     statuses describe abgen-cdn's content. The "--abgen-pipeline" arg forces it on without the flag.
-        ///     FeatureFlagsDependent defers caching until flags load; the hosts themselves are subdomains of this
-        ///     deployment, so <see cref="GatewayUrlsSource" /> routes them like the regular ones.
-        /// </summary>
-        private UrlData ResolveAbgenPipelineUrl(string regularHost, string abgenHost)
-        {
-            if (abgenPipelineForced)
-                return new UrlData(CacheBehaviour.FeatureFlagsDependent, abgenHost);
-
-            if (!useRemoteAssetFlags)
-                return regularHost;
-
-            FeatureFlagsConfiguration featureFlags = FeatureFlagsConfiguration.Instance;
-
-            if (featureFlags.IsEmpty)
-                return new UrlData(CacheBehaviour.FeatureFlagsDependent, regularHost);
-
-            return featureFlags.IsEnabled(FeatureFlagsStrings.ABGEN_PIPELINE)
-                ? new UrlData(CacheBehaviour.FeatureFlagsDependent, abgenHost)
-                : regularHost;
-        }
-
-        /// <summary>
-        ///     The abgen LOD source. LOD bundles and ISS descriptors flip together: the descriptors and the bundles
-        ///     describe one generation, as the abgen registry and abgen-cdn do for asset bundles. The "--abgen-lods"
-        ///     arg forces it on without the flag, exactly as "--abgen-pipeline" does for the asset bundles.
-        ///     <paramref name="abgenSubPath" /> is appended to the abgen host and left off the regular one, which
-        ///     lays its LOD generation out differently (see <see cref="ABGEN_LODS_DESCRIPTOR_SUBPATH" />).
-        ///     FeatureFlagsDependent for the same reasons as <see cref="ResolveAbgenPipelineUrl" />.
-        /// </summary>
-        private UrlData ResolveAbgenLodsUrl(UrlData regularHost, string abgenSubPath)
-        {
-            string abgenHost = $"https://abgen-cdn.{assetCdnDomain}{abgenSubPath}";
-
-            if (abgenLodsForced)
-                return new UrlData(CacheBehaviour.FeatureFlagsDependent, abgenHost);
-
-            if (!useRemoteAssetFlags)
-                return regularHost;
-
-            FeatureFlagsConfiguration featureFlags = FeatureFlagsConfiguration.Instance;
-
-            if (featureFlags.IsEmpty)
-                return new UrlData(CacheBehaviour.FeatureFlagsDependent, regularHost.Url!);
-
-            return featureFlags.IsEnabled(FeatureFlagsStrings.ABGEN_LODS)
-                ? new UrlData(CacheBehaviour.FeatureFlagsDependent, abgenHost)
-                : regularHost;
-        }
-
-        private bool abgenLodsActive =>
-            abgenLodsForced
-            || (useRemoteAssetFlags && !FeatureFlagsConfiguration.Instance.IsEmpty && FeatureFlagsConfiguration.Instance.IsEnabled(FeatureFlagsStrings.ABGEN_LODS));
-
         /// <inheritdoc />
         public string? AbgenLodsCacheKey
         {
             get
             {
-                if (!abgenLodsActive)
+                // The local sidecar serves its own LODs under the historical cache keys.
+                if (localAbBaseOverride is { Length: > 0 })
                     return null;
 
                 // The resolved base identifies the source; sanitised so it can travel in file names and hash payloads.
@@ -408,14 +352,18 @@ namespace DCL.Browser.DecentralandUrls
                 DecentralandUrl.Account => $"https://{BaseDomain}/account/",
                 DecentralandUrl.MinimumSpecs => $"https://docs.{BaseDomain}/player/FAQs/decentraland-101/#what-hardware-do-i-need-to-run-decentraland",
                 DecentralandUrl.Market => $"https://market.{BaseDomain}",
-                DecentralandUrl.AssetBundlesCDN => ResolveOptimizedAssetsUrl(ResolveAbgenPipelineUrl($"https://ab-cdn.{assetCdnDomain}", $"https://abgen-cdn.{assetCdnDomain}")),
+                // Asset bundles and the registry that describes them live on the abgen hosts: the registry's versions
+                // and statuses describe the content at abgen-cdn's root, so the two are resolved as a pair. The registry
+                // is a host of its own and takes no sub-path. A sub-path (assetCdnSubPath) holds a copy of the root taken
+                // at one point in time, plus what its own converter publishes: a version the registry names after that
+                // copy is missing there until it is copied again.
+                DecentralandUrl.AssetBundlesCDN => ResolveOptimizedAssetsUrl($"https://abgen-cdn.{assetCdnDomain}{assetCdnSubPath}"),
 
                 // LOD bundles ({base}/LOD/{level}/{sceneId}_{level}_{platform}) and ISS descriptors
-                // ({base}/lods-unity/manifests/{sceneId}_InitialSceneState.json) come from the regular pipeline unless the
-                // abgen-lods flip moves both onto an abgen source, which nests them under ABGEN_LODS_DESCRIPTOR_SUBPATH;
-                // they never follow the asset-bundle abgen flip on their own.
-                DecentralandUrl.LodAssetBundlesCDN => ResolveAbgenLodsUrl(ResolveOptimizedAssetsUrl($"https://ab-cdn.{assetCdnDomain}"), string.Empty),
-                DecentralandUrl.LodGeneratorCDN => ResolveAbgenLodsUrl(ResolveOptimizedAssetsUrl($"https://lod-generator-unity-cdn.{assetCdnDomain}"), ABGEN_LODS_DESCRIPTOR_SUBPATH),
+                // ({base}/lods-unity/manifests/{sceneId}_InitialSceneState.json) live on abgen-cdn beside the asset
+                // bundles; the descriptors are nested under ABGEN_LODS_DESCRIPTOR_SUBPATH there.
+                DecentralandUrl.LodAssetBundlesCDN => ResolveOptimizedAssetsUrl($"https://abgen-cdn.{assetCdnDomain}{assetCdnSubPath}"),
+                DecentralandUrl.LodGeneratorCDN => ResolveOptimizedAssetsUrl($"https://abgen-cdn.{assetCdnDomain}{assetCdnSubPath}{ABGEN_LODS_DESCRIPTOR_SUBPATH}"),
                 DecentralandUrl.ArchipelagoStatus => $"https://archipelago-ea-stats.{BaseDomain}/status",
                 DecentralandUrl.ArchipelagoHotScenes => $"https://archipelago-ea-stats.{BaseDomain}/hot-scenes",
                 DecentralandUrl.GatekeeperStatus => $"{RawUrl(DecentralandUrl.Gatekeeper).Url!}/status",
@@ -429,7 +377,7 @@ namespace DCL.Browser.DecentralandUrls
                 DecentralandUrl.CameraReelLink => $"https://{BaseDomain}/reels",
                 DecentralandUrl.Blocklist => $"https://config.{BaseDomain}/denylist.json",
                 DecentralandUrl.ApiFriends => $"wss://rpc-social-service-ea.{BaseDomain}",
-                DecentralandUrl.AssetBundleRegistry => ResolveOptimizedAssetsUrl(ResolveAbgenPipelineUrl($"https://asset-bundle-registry.{BaseDomain}", $"https://asset-bundle-registry-abgen.{assetCdnDomain}")),
+                DecentralandUrl.AssetBundleRegistry => ResolveOptimizedAssetsUrl($"https://asset-bundle-registry-abgen.{assetCdnDomain}"),
 
                 DecentralandUrl.AssetBundleRegistryVersion => ComposeRegistryUrl("/entities/versions"),
                 DecentralandUrl.MarketplaceClaimName => $"https://{BaseDomain}/marketplace/names/claim",
@@ -446,7 +394,7 @@ namespace DCL.Browser.DecentralandUrls
                 DecentralandUrl.CommunitiesV2 => $"https://social-api.{BaseDomain}/v2/communities",
                 DecentralandUrl.ReferralProgress => $"https://social-api.{BaseDomain}/v1/referral-progress",
                 DecentralandUrl.CommunityThumbnail => $"https://assets-cdn.{BaseDomain}/social/communities/{{0}}/raw-thumbnail.png",
-                DecentralandUrl.SatelliteMapTiles => $"https://abgen-cdn.{assetCdnDomain}/SatelliteMaps",
+                DecentralandUrl.SatelliteMapTiles => $"https://abgen-cdn.{assetCdnDomain}{assetCdnSubPath}/SatelliteMaps",
                 DecentralandUrl.Members => $"https://social-api.{BaseDomain}/v1/members",
                 DecentralandUrl.MembersV2 => $"https://social-api.{BaseDomain}/v2/members",
                 DecentralandUrl.CommunityProfileLink => $"https://{BaseDomain}/social/communities/{{0}}?utm_org=dcl&utm_source=explorer&utm_medium=organic&utm_campaign=communities",

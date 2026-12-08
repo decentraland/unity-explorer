@@ -132,6 +132,7 @@ namespace DCL.Lobby
         private readonly LobbyWidgetHost widgetHost = new ();
         private readonly LobbyLayoutEditor layoutEditor;
         private readonly bool includeDiscover;
+        private readonly bool includeInGameShop;
 
         private LobbyPlacesRail? recentPlacesRail;
         private LobbyPlacesRail? recentPlaces4By2Rail;
@@ -270,6 +271,7 @@ namespace DCL.Lobby
             this.cameraReel = cameraReel;
             this.identityCache = identityCache;
             includeDiscover = FeaturesRegistry.Instance.IsEnabled(FeatureId.Discover);
+            includeInGameShop = FeaturesRegistry.Instance.IsEnabled(FeatureId.InGameShop);
 
             avatarGesture = new ClickOrDragManipulator
             {
@@ -357,6 +359,9 @@ namespace DCL.Lobby
             viewInstance.EventsButton.clicked -= ShowEvents;
             viewInstance.EventsButton.clicked += ShowEvents;
             viewInstance.EventsButton.SetDisplayed(includeDiscover);
+            viewInstance.ShopButton.clicked -= ShowShop;
+            viewInstance.ShopButton.clicked += ShowShop;
+            viewInstance.ShopButton.SetDisplayed(includeInGameShop);
             viewInstance.BackButton.clicked -= RequestClose;
             viewInstance.BackButton.clicked += RequestClose;
             viewInstance.SetBackButtonDisplayed(!inputData.IsStartup);
@@ -1467,6 +1472,9 @@ namespace DCL.Lobby
 
         private void ShowEvents() =>
             ShowExploreSection(ExploreSections.Events);
+
+        private void ShowShop() =>
+            ShowExploreSection(ExploreSections.Shop);
 
         private void ShowCommunities() =>
             ShowExploreSection(ExploreSections.Communities);

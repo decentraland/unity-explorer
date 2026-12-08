@@ -89,7 +89,9 @@ namespace DCL.RealmNavigation
             if (!realmController.RealmData.Configured)
                 return false;
 
-            return realm == realmController.CurrentDomain || realm == realmController.RealmData.Ipfs.CatalystBaseUrl;
+            return realm == realmController.CurrentDomain
+                   || realm == realmController.RealmData.Ipfs.CatalystBaseUrl
+                   || realm == realmController.RealmData.PublicBaseUrl;
         }
 
         public async UniTask<EnumResult<ChangeRealmError>> TryChangeRealmAsync(

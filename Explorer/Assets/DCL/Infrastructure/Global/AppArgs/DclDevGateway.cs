@@ -22,16 +22,6 @@ namespace Global.AppArgs
             Uri.TryCreate(gateway, UriKind.Absolute, out Uri? uri)
             && uri.AbsoluteUri.TrimEnd('/') == ORIGIN;
 
-        /// <summary>
-        ///     Whether <paramref name="flag" /> forces its asset source on. Under dcl.dev the flag is a default the
-        ///     launch can turn off with the value "false"; elsewhere its presence alone decides.
-        /// </summary>
-        /// <param name="cliGatewayPrefix">The gateway the command line named, as captured before any deep link was merged</param>
-        public static bool UseAssetFlag(IAppArgs args, string flag, string? cliGatewayPrefix) =>
-            IsOrigin(cliGatewayPrefix)
-                ? args.ResolveFeatureFlagArg(flag, fallback: false, requireDebug: false)
-                : args.HasFlag(flag);
-
         internal static void ApplyLaunchDefaults(Dictionary<string, string> args)
         {
             if (!args.TryGetValue(AppArgsFlags.GATEWAY, out string? gateway) || !IsOrigin(gateway))
@@ -40,8 +30,6 @@ namespace Global.AppArgs
             args.TryAdd(AppArgsFlags.BASE_DOMAIN, DOMAIN);
             args.TryAdd(AppArgsFlags.REALM, ORIGIN);
             args.TryAdd(AppArgsFlags.POSITION, START_POSITION);
-            args.TryAdd(AppArgsFlags.ABGEN_PIPELINE, string.Empty);
-            args.TryAdd(AppArgsFlags.ABGEN_LODS, string.Empty);
             args.TryAdd(AppArgsFlags.FeatureFlags.URL, FEATURE_FLAGS_URL);
             args.TryAdd(AppArgsFlags.GATEKEEPER_URL, GATEKEEPER_URL);
             args.TryAdd(AppArgsFlags.PULSE_MULTIPLAYER, "true");

@@ -23,6 +23,9 @@ namespace DCL.ExplorePanel
         [field: SerializeField]
         public CanvasGroup CanvasGroup { get; private set; } = null!;
 
+        [field: SerializeField]
+        public RectTransform Panel { get; internal set; } = null!;
+
         /// <summary>The hosted section paints its own background over this whole slot, so this rect frames the modal.</summary>
         [field: SerializeField]
         public RectTransform SectionHost { get; internal set; } = null!;
@@ -30,6 +33,23 @@ namespace DCL.ExplorePanel
         /// <summary>The sections carry no close control of their own.</summary>
         [field: SerializeField]
         public Button CloseButton { get; internal set; } = null!;
+
+        private Vector2? authoredPanelSize;
+
+        public void SetFrame(Vector2 layoutSize, float scale)
+        {
+            authoredPanelSize ??= Panel.sizeDelta;
+            Panel.sizeDelta = layoutSize;
+            Panel.localScale = new Vector3(scale, scale, 1f);
+        }
+
+        public void ResetFrame()
+        {
+            if (authoredPanelSize == null) return;
+
+            Panel.sizeDelta = authoredPanelSize.Value;
+            Panel.localScale = Vector3.one;
+        }
 
         protected override UniTask PlayShowAnimationAsync(CancellationToken ct)
         {

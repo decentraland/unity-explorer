@@ -68,8 +68,7 @@ newly added url with a hand-written domain is caught.
 domain, and three groups of hosts do not follow it (`DclDevGateway`, `GatewayUrlsSource`):
 
 - **Converted assets**: the abgen registry, the abgen CDN, the LOD hosts and the satellite
-  map tiles resolve under `decentraland.org`. The launch arguments alone select these
-  sources (`--abgen-pipeline`, `--abgen-lods`); the asset flags of the feature-flags document
+  map tiles resolve under `decentraland.org`. The asset flags of the feature-flags document
   are not read for them.
 - **Pulse**: the relay is a host of its own, named by the launch default for
   [`--pulse-server`](app-arguments.md#pulse-server), not `pulse-server.<base-domain>`.

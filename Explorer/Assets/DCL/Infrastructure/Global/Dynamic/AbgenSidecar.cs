@@ -25,7 +25,7 @@ namespace Global.Dynamic
     /// <summary>
     ///     Runs the abgen JIT asset-bundle server as a supervised localhost sidecar. The client's unchanged
     ///     loading path consumes its base URL as the optimized-assets source; the server JIT-converts the
-    ///     local scene and answers everything else from the production upstream (ab-cdn read-through and
+    ///     local scene and answers everything else from the production upstream (abgen-cdn read-through and
     ///     registry pass-through), caching converted bundles on disk.
     ///     Two-step lifecycle: <see cref="ReserveBaseUrl" /> (synchronous — a loopback port only, so the
     ///     URL can seed the URL sources built early in startup), then <see cref="AbgenSidecarBootstrap" />
@@ -40,7 +40,7 @@ namespace Global.Dynamic
     /// </summary>
     public sealed class AbgenSidecar : IDisposable
     {
-        private const string PINNED_VERSION = "0.21.0";
+        private const string PINNED_VERSION = "0.28.2";
         private const int MAX_RESTARTS = 3;
         private const int HEALTH_TIMEOUT_MS = 15000;
         private const int HEALTH_POLL_MS = 250;
@@ -60,6 +60,7 @@ namespace Global.Dynamic
         private readonly string realmRoot;
         private readonly string catalystContentUrl;
         private readonly string upstreamCdnUrl;
+        private readonly string upstreamRegistryUrl;
         private readonly string cacheRoot;
         private readonly bool jitContentDigest;
         private readonly AbgenConversionMetrics metrics;
@@ -82,13 +83,14 @@ namespace Global.Dynamic
 
         public string BaseUrl { get; }
 
-        private AbgenSidecar(string baseUrl, string executablePath, string realmRoot, string upstreamCdnUrl, string cacheRoot, bool jitContentDigest, AbgenConversionMetrics metrics)
+        private AbgenSidecar(string baseUrl, string executablePath, string realmRoot, string upstreamCdnUrl, string upstreamRegistryUrl, string cacheRoot, bool jitContentDigest, AbgenConversionMetrics metrics)
         {
             BaseUrl = baseUrl;
             this.executablePath = executablePath;
             this.realmRoot = realmRoot;
             catalystContentUrl = realmRoot + CONTENT_PATH;
             this.upstreamCdnUrl = upstreamCdnUrl;
+            this.upstreamRegistryUrl = upstreamRegistryUrl;
             this.cacheRoot = cacheRoot;
             this.jitContentDigest = jitContentDigest;
             this.metrics = metrics;
@@ -133,7 +135,8 @@ namespace Global.Dynamic
             return new AbgenSidecar(baseUrl,
                 exe,
                 realmRootOverride?.TrimEnd('/') ?? $"https://peer.{baseDomain}",
-                $"https://ab-cdn.{baseDomain}",
+                $"https://abgen-cdn.{baseDomain}",
+                $"https://asset-bundle-registry-abgen.{baseDomain}",
                 cacheRoot ?? Path.Combine(Application.persistentDataPath, realmRootOverride == null ? AbgenBundleDiskCache.SIDECAR_DIR : AbgenBundleDiskCache.SIDECAR_LSD_DIR),
                 jitContentDigest,
                 metrics);
@@ -556,11 +559,11 @@ namespace Global.Dynamic
         private static (string target, string sha256)? Platform() =>
             Application.platform switch
             {
-                RuntimePlatform.WindowsPlayer or RuntimePlatform.WindowsEditor => ("x86_64-pc-windows-gnu", "b02f2711f4fcababf4afd6d2b4edc4a691a6685310897989428103d89ab0abec"),
+                RuntimePlatform.WindowsPlayer or RuntimePlatform.WindowsEditor => ("x86_64-pc-windows-gnu", "63827980bfd8b5615aebada707468a9d25ef1bd23c4ea5bd854e0e1e75aa68b1"),
                 RuntimePlatform.OSXPlayer or RuntimePlatform.OSXEditor => RuntimeInformation.ProcessArchitecture == Architecture.Arm64
-                    ? ("aarch64-apple-darwin", "ed1342fac6ea7db15467ad6946fcf4844f4b58b0ee539fc8c4a3973aee61c7fe")
-                    : ("x86_64-apple-darwin", "a02ac38a9c4c93a2627bbb34431e47f0fff561bd1bd4f6912ea7a7e13a4219f8"),
-                RuntimePlatform.LinuxPlayer or RuntimePlatform.LinuxEditor => ("x86_64-unknown-linux-gnu", "5c3f01ac22cbd44c665b188de2ad101463fc159d576a3ce7a04806dcda9093f1"),
+                    ? ("aarch64-apple-darwin", "3bcb23bedf610965edeaa7b0edbc9b54a2677dc9bb147c0800221cb52d1b255d")
+                    : ("x86_64-apple-darwin", "5db73b3393786311fa8807c0759f2c2f7f2f2231865dd3717ec4773162d81348"),
+                RuntimePlatform.LinuxPlayer or RuntimePlatform.LinuxEditor => ("x86_64-unknown-linux-gnu", "0671e259110c05383ad91120fb0ab364aa749dfed5e95e00633f061017f401d2"),
                 _ => null,
             };
 
@@ -780,6 +783,11 @@ namespace Global.Dynamic
                 Environment.SetEnvironmentVariable("ABGEN_OUT_ROOT", Path.Combine(cacheRoot, "out"));
                 Environment.SetEnvironmentVariable("ABGEN_CATALYST_URL", catalystContentUrl);
                 Environment.SetEnvironmentVariable("ABGEN_UPSTREAM_AB_CDN", upstreamCdnUrl);
+
+                // The registry that describes the upstream CDN's content. Named explicitly rather than left to the
+                // server to derive from the CDN host: the pairing is this client's decision, and the same one
+                // DecentralandUrlsSource makes for a regular session.
+                Environment.SetEnvironmentVariable("ABGEN_UPSTREAM_AB_REGISTRY", upstreamRegistryUrl);
                 Environment.SetEnvironmentVariable("ABGEN_JIT_CONTENT_DIGEST", jitContentDigest ? "1" : null);
 
                 // With no backend pinned abgen auto-tries its GPU BC7/BC5 encoder, and arming CUDA

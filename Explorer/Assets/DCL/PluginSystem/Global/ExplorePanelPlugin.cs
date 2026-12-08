@@ -660,6 +660,7 @@ namespace DCL.PluginSystem.Global
                         { ExploreSections.Settings, settingsController },
                         { ExploreSections.CameraReel, cameraReelController },
                         { ExploreSections.Communities, communitiesBrowserController },
+                        { ExploreSections.Shop, shopController },
                     },
                     placesController);
 
