@@ -67,6 +67,8 @@ namespace DCL.Browser
             DecentralandUrl.LodAssetBundlesCDN,
             DecentralandUrl.WorldServer,
             DecentralandUrl.WorldContentServer,
+            DecentralandUrl.WorldPermissions,
+            DecentralandUrl.WorldComms,
 
             DecentralandUrl.Genesis,
             DecentralandUrl.Badges,

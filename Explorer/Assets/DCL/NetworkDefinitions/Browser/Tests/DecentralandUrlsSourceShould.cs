@@ -283,6 +283,8 @@ namespace DCL.Browser.DecentralandUrls.Tests
             Assert.AreEqual("https://dcl.dev/docs/player/faqs/decentraland-101/#what-hardware-do-i-need-to-run-decentraland", urls.Url(DecentralandUrl.MinimumSpecs));
             Assert.AreEqual("https://dcl.dev/asset-bundle-registry/profiles", urls.Url(DecentralandUrl.Profiles));
             Assert.AreEqual("https://dcl.dev/asset-bundle-registry/profiles/metadata", urls.Url(DecentralandUrl.ProfilesMetadata));
+            Assert.AreEqual("https://dcl.dev/worlds-content-server/world/{0}/permissions", urls.Url(DecentralandUrl.WorldPermissions));
+            Assert.AreEqual("https://dcl.dev/worlds-content-server/worlds/{0}/comms", urls.Url(DecentralandUrl.WorldComms));
             Assert.AreEqual("https://dcl.dev/lambdas", urls.Url(DecentralandUrl.Lambdas));
             Assert.AreEqual("https://dcl.dev/content/entities/active", urls.Url(DecentralandUrl.EntitiesActive));
             Assert.AreEqual("https://asset-bundle-registry-abgen.decentraland.org/entities/active", urls.Url(DecentralandUrl.EntitiesActiveElements));
@@ -403,6 +405,17 @@ namespace DCL.Browser.DecentralandUrls.Tests
 
             Assert.AreEqual("https://gateway.decentraland.org/worlds-content-server/worlds/{0}/scenes/{1}/comms",
                 urlsSource.Url(DecentralandUrl.WorldCommsAdapter));
+        }
+
+        // Entering a world asks that same server who may enter and checks its password.
+        [TestCase(DecentralandUrl.WorldPermissions, "https://gateway.decentraland.org/worlds-content-server/world/{0}/permissions")]
+        [TestCase(DecentralandUrl.WorldComms, "https://gateway.decentraland.org/worlds-content-server/worlds/{0}/comms")]
+        public void RouteTheWorldAccessChecksThroughTheGateway(DecentralandUrl url, string expected)
+        {
+            InitializeFeatureFlags(optimizedAssets: false, useGateway: true);
+            GatewayUrlsSource urlsSource = GatewayUrlsSource.CreateForTest(DecentralandEnvironment.Org, ILaunchMode.PLAY);
+
+            Assert.AreEqual(expected, urlsSource.Url(url));
         }
 
         [Test]
