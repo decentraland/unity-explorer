@@ -79,9 +79,7 @@ public class RoadInstantiatorSystemShould : UnitySystemTestBase<RoadInstantiator
     public void InstantiateRoad()
     {
         // Arrange
-        var roadInfo = new RoadInfo
-        {
-        };
+        var roadInfo = new RoadInfo();
 
         var sceneEntityDefinition = new SceneEntityDefinition
         {

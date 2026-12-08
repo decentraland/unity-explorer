@@ -1,5 +1,4 @@
 ﻿using Cysharp.Threading.Tasks;
-using DCL.MapRenderer.Culling;
 using DCL.MapRenderer.MapLayers.Cluster;
 using DCL.PlacesAPIService;
 using System;
@@ -8,7 +7,7 @@ using UnityEngine;
 
 namespace DCL.MapRenderer.MapLayers.SearchResults
 {
-    internal interface ISearchResultMarker : IMapRendererMarker, IMapPositionProvider, IDisposable, IClusterableMarker
+    internal interface ISearchResultMarker : IDisposable, IClusterableMarker
     {
         bool IsVisible { get; }
 

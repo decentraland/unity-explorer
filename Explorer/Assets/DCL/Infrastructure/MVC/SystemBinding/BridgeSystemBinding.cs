@@ -1,5 +1,4 @@
-﻿using JetBrains.Annotations;
-using System;
+﻿using System;
 
 namespace MVC
 {
@@ -35,7 +34,7 @@ namespace MVC
             InjectSystem(system);
         }
 
-        public void InjectSystem([NotNull] TSystem systemInstance)
+        public void InjectSystem(TSystem systemInstance)
         {
             if (system != null)
                 throw new ArgumentException("System is already injected", nameof(systemInstance));

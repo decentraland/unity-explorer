@@ -1,5 +1,4 @@
-﻿using JetBrains.Annotations;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Diagnostics;
 #if UNITY_EDITOR
 using UnityEditor;
@@ -38,7 +37,7 @@ namespace Utility.ComputeShaders
         }
 
         [Conditional("UNITY_EDITOR")]
-        internal static void Invoke([NotNull] ComputeShader computeShader)
+        internal static void Invoke(ComputeShader computeShader)
         {
             // Invoke is called from the background (import) thread, schedule a call
 
