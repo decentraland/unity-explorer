@@ -149,6 +149,9 @@ namespace DCL.Browser
         // dcl.dev's converted assets are published under a path of their own on that CDN.
         protected override string assetCdnSubPath => IsDclDevGateway ? DCL_DEV_ASSET_CDN_SUB_PATH : string.Empty;
 
+        // dcl.dev's converted assets are published under a path of their own on that CDN.
+        protected override string assetCdnSubPath => isDclDevGateway ? DCL_DEV_ASSET_CDN_SUB_PATH : string.Empty;
+
         public GatewayUrlsSource(
             DecentralandEnvironment environment,
             IRealmData realmData,
