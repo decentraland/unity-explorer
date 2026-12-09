@@ -92,7 +92,12 @@ namespace DCL.Landscape.Systems
             ITerrain terrain = landscape.CurrentTerrain;
 
             if (!terrain.IsTerrainShown)
+            {
+                if (landscape.WorldsOnly && usedParcels.Count > 0)
+                    ClearColliders();
+
                 return;
+            }
 
             ApplyCharacterPositionsQuery(World);
 
@@ -336,7 +341,10 @@ namespace DCL.Landscape.Systems
             }
         }
 
-        private void OnTerrainLoaded(ITerrain terrain)
+        private void OnTerrainLoaded(ITerrain terrain) =>
+            ClearColliders();
+
+        private void ClearColliders()
         {
             freeParcels.AddRange(usedParcels);
             usedParcels.Clear();

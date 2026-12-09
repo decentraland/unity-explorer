@@ -71,6 +71,24 @@ namespace DCL.SceneLifeCycle.Tests
         }
 
         [Test]
+        public void LoadListedWorldEntitiesByIdEvenWhenTerrainHasOccupiedParcels()
+        {
+            Entity e = world.Create(new RealmComponent(new RealmData(new TestIpfsRealm(URNs))));
+            WorldManifest manifest = WorldManifest.Create(new[] { new int2(1, 2) });
+            manifest.ScenesByParcel = new Dictionary<int2, (string, int2)> { [new int2(1, 2)] = ("listed", new int2(1, 2)) };
+
+            try
+            {
+                realmData.WorldManifest.Returns(manifest);
+                system.Update(0);
+                Assert.IsTrue(world.TryGet(e, out FixedScenePointers pointers));
+                Assert.AreEqual(URNs.Length, pointers.Promises.Length);
+                Assert.IsFalse(pointers.ListPromise.HasValue);
+            }
+            finally { manifest.Dispose(); }
+        }
+
+        [Test]
         public void CreateWorldPromises()
         {
             // Arrange

@@ -261,7 +261,8 @@ namespace Global.Dynamic
                 globalWorld,
                 playerEntity);
 
-            var terrainContainer = TerrainContainer.Create(staticContainer, realmContainer, dynamicWorldParams.EnableLandscape, localSceneDevelopment);
+            var terrainContainer = TerrainContainer.Create(staticContainer, realmContainer, dynamicWorldParams.EnableLandscape,
+                worldsOnly: DclDevGateway.IsOrigin(bootstrapContainer.DecentralandUrlsSource.GatewayOrigin));
 
             // One fetch of the dev server’s entity id, shared by both transports: the gatekeeper scene room
             // keys its room on it and Pulse derives its realm from it, so two instances would double the start-up requests.

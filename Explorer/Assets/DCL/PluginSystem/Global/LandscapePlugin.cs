@@ -74,7 +74,8 @@ namespace DCL.PluginSystem.Global
         {
             landscapeData = await assetsProvisioner.ProvideMainAssetAsync(settings.landscapeData, ct);
 
-            floor = new SatelliteFloor(realmData, landscapeData.Value);
+            if (!landscape.WorldsOnly)
+                floor = new SatelliteFloor(realmData, landscapeData.Value);
 
             if (!enableLandscape) return;
 
@@ -101,7 +102,8 @@ namespace DCL.PluginSystem.Global
                 ReportHub.Log(ReportCategory.LANDSCAPE, $"LandscapePlugin: Registered Renderer Key {treeRendererKeys[prototypeIndex]} for prototype {prototypeIndex} ({treePrototypes[prototypeIndex].asset.name})");
             }
 
-            terrainGenerator.Initialize(landscapeData.Value.terrainData, treeRendererKeys, landscapeData.Value);
+            if (!landscape.WorldsOnly)
+                terrainGenerator.Initialize(landscapeData.Value.terrainData, treeRendererKeys, landscapeData.Value);
 
             await worldTerrainGenerator.InitializeAsync(landscapeData.Value.worldsTerrainData,
                 treeRendererKeys, landscapeData.Value);
@@ -109,15 +111,17 @@ namespace DCL.PluginSystem.Global
 
         public void InjectToWorld(ref ArchSystemsWorldBuilder<Arch.Core.World> builder, in GlobalPluginArguments arguments)
         {
-            LandscapeSatelliteSystem.InjectToWorld(ref builder, textureContainer, floor);
+            if (floor != null)
+                LandscapeSatelliteSystem.InjectToWorld(ref builder, textureContainer, floor);
 
             if (!enableLandscape) return;
 
-            LandscapeDebugSystem.InjectToWorld(ref builder, debugContainerBuilder, floor,
-                realmPartitionSettings, landscape, landscapeData.Value);
-
-            //LandscapeTerrainCullingSystem.InjectToWorld(ref builder, landscapeData.Value, terrainGenerator);
-            LandscapeMiscCullingSystem.InjectToWorld(ref builder, landscapeData.Value, terrainGenerator);
+            if (floor != null)
+            {
+                LandscapeDebugSystem.InjectToWorld(ref builder, debugContainerBuilder, floor,
+                    realmPartitionSettings, landscape, landscapeData.Value);
+                LandscapeMiscCullingSystem.InjectToWorld(ref builder, landscapeData.Value, terrainGenerator);
+            }
 
             //LandscapeCollidersCullingSystem.InjectToWorld(ref builder, terrainGenerator, scenesCache, loadingStatus);
             RenderGroundSystem.InjectToWorld(ref builder, landscape, landscapeData.Value);

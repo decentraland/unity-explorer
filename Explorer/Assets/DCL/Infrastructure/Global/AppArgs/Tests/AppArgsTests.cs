@@ -40,10 +40,17 @@ namespace Global.AppArgs.Tests
             Assert.AreEqual("dcl-one-poc-rt.decentraland.zone", values[AppArgsFlags.PULSE_SERVER]);
             Assert.AreEqual("true", values[AppArgsFlags.PULSE_MULTIPLAYER]);
             Assert.AreEqual("0,0", values[AppArgsFlags.POSITION]);
-            Assert.AreEqual("false", values[AppArgsFlags.LANDSCAPE_TERRAIN_ENABLED]);
+            Assert.IsFalse(values.ContainsKey(AppArgsFlags.LANDSCAPE_TERRAIN_ENABLED), "Terrain depends on the destination realm");
             Assert.IsTrue(args.HasFlag(AppArgsFlags.AUTH_BRIDGE_ONLY));
             Assert.IsTrue(args.HasFlag(AppArgsFlags.REALM_SCENE_POINTERS));
             Assert.IsFalse(args.HasFlag(AppArgsFlags.SKIP_AUTH_SCREEN));
+        }
+
+        [Test]
+        public void AllowDisablingWorldsTerrainOnDclDev()
+        {
+            var args = new ApplicationParametersParser(false, "--gateway", "https://dcl.dev", "--landscape-terrain-enabled", "false");
+            Assert.IsTrue(args.HasFlagWithValueFalse(AppArgsFlags.LANDSCAPE_TERRAIN_ENABLED));
         }
 
         [Test]

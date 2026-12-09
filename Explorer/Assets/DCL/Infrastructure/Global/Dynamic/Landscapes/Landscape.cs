@@ -24,14 +24,16 @@ namespace Global.Dynamic.Landscapes
         private readonly WorldTerrainGenerator worldsTerrain;
         private readonly bool landscapeEnabled;
         public readonly Transform Root;
+        public bool WorldsOnly { get; }
         public Action<ITerrain>? TerrainLoaded;
 
-        public Landscape(IGlobalRealmController realmController, TerrainGenerator genesisTerrain, WorldTerrainGenerator worldsTerrain, bool landscapeEnabled)
+        public Landscape(IGlobalRealmController realmController, TerrainGenerator genesisTerrain, WorldTerrainGenerator worldsTerrain, bool landscapeEnabled, bool worldsOnly = false)
         {
             this.realmController = realmController;
             this.genesisTerrain = genesisTerrain;
             this.worldsTerrain = worldsTerrain;
             this.landscapeEnabled = landscapeEnabled;
+            WorldsOnly = worldsOnly;
             Root = new GameObject(nameof(Landscape)).transform;
         }
 
@@ -44,6 +46,12 @@ namespace Global.Dynamic.Landscapes
 
             if (landscapeEnabled == false)
                 return EnumResult<LandscapeError>.ErrorResult(LandscapeError.LandscapeDisabled);
+
+            if (WorldsOnly && (!realmController.RealmData.IsWorld() || realmController.RealmData.WorldManifest.ScenesByParcel == null))
+            {
+                worldsTerrain.Hide();
+                return EnumResult<LandscapeError>.ErrorResult(LandscapeError.LandscapeDisabled);
+            }
 
             if (realmController.RealmData.IsGenesis())
             {
