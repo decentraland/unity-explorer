@@ -6,6 +6,8 @@ namespace DCL.Ipfs
     [Serializable]
     public class ServerAbout
     {
+        // ReSharper disable once InconsistentNaming -- JsonUtility requires the wire name.
+        public string spawnCoordinates = string.Empty;
         public ServerConfiguration configurations;
         public ContentEndpoint content;
         public ContentEndpoint lambdas;
@@ -26,6 +28,7 @@ namespace DCL.Ipfs
         /// </summary>
         public void Clear()
         {
+            spawnCoordinates = string.Empty;
             configurations.networkId = 0;
             configurations.realmName = string.Empty;
             configurations.scenesUrn.Clear();

@@ -52,7 +52,10 @@ namespace ECS
                 //World Analysis
                 //Means that this is a single scene world or that this world does not have access to the
                 //a gatekeeper per room
-                if(WorldManifest.IsEmpty)
+                if (WorldManifest.ScenesByParcel != null)
+                    return ipfs.SceneUrns.Count == 1;
+
+                if (WorldManifest.IsEmpty)
                     return true;
 
                 return false;
