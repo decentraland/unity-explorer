@@ -310,6 +310,11 @@ namespace OutfitStudio.Editor
         [SerializeField] private float turntableDuration = 6f;
         [SerializeField] private float rotationSnapAngle;
         [SerializeField] private bool cleanGameView = true;
+
+        // The renderer's floor shadow and floor glow (shadow= / glow=) default to on for the web
+        // embeds; the studio keeps them off unless the Debug tab turns them on.
+        [SerializeField] private bool avatarShadow;
+        [SerializeField] private bool floorSpotlight;
         [SerializeField] private bool autoFrameItem = true;
 
         // Off by default, and stays off across domain reloads only because it's serialized like the rest.
@@ -347,7 +352,14 @@ namespace OutfitStudio.Editor
         private Button[] _faceCategoryButtons;
 
         private static readonly Dictionary<string, Texture2D> THUMBNAIL_CACHE = new();
-        private static readonly HashSet<string> THUMBNAILS_IN_FLIGHT = new();
+
+        // A grid page asks for ~36 thumbnails at once; the catalyst resets some of them when they all
+        // share one HTTP/2 connection, so downloads are queued with a cap and one retry.
+        private const int MAX_THUMBNAIL_DOWNLOADS = 6;
+        private const int THUMBNAIL_RETRIES = 1;
+        private static readonly Dictionary<string, List<Action<Texture2D>>> THUMBNAIL_CALLBACKS = new();
+        private static readonly Queue<string> THUMBNAIL_QUEUE = new();
+        private static int _thumbnailDownloads;
 
         // UI references
         private VisualElement _grid;
@@ -499,6 +511,10 @@ namespace OutfitStudio.Editor
             // PreviewController re-enables the overlay controls after every reload,
             // so Clean View re-enforces suppression on a cadence instead of one-shot
             root.schedule.Execute(EnforceCleanGameView).Every(500);
+
+            // Bootstrap's initial load, URL presets and Random Profile all rebuild or reload the config
+            // with the renderer's defaults, so the floor toggles are re-asserted on the same cadence.
+            root.schedule.Execute(SyncFloorEffects).Every(500);
 
             // Stress Mode's minute cadence. One permanent scheduled item that no-ops while the toggle is
             // off, rather than starting and stopping a schedule: the tick is cheap, and a paused-item
@@ -1291,6 +1307,29 @@ namespace OutfitStudio.Editor
             });
             pane.Add(aaPopup);
 
+            // --- Floor effects (the renderer's shadow= / glow= params)
+            pane.Add(Header("Floor Effects"));
+            pane.Add(new Label("Off by default in the studio. Play mode only.")
+            {
+                style = { fontSize = 10, unityFontStyleAndWeight = FontStyle.Italic, whiteSpace = WhiteSpace.Normal, marginBottom = 4 }
+            });
+
+            var shadowToggle = new Toggle("Avatar Shadow") { value = avatarShadow, tooltip = "The avatar's shadow on the floor (shadow=)" };
+            shadowToggle.RegisterValueChangedCallback(evt =>
+            {
+                avatarShadow = evt.newValue;
+                SyncFloorEffects();
+            });
+            pane.Add(shadowToggle);
+
+            var spotlightToggle = new Toggle("Floor Spotlight") { value = floorSpotlight, tooltip = "The light pool on the floor under the avatar (glow=)" };
+            spotlightToggle.RegisterValueChangedCallback(evt =>
+            {
+                floorSpotlight = evt.newValue;
+                SyncFloorEffects();
+            });
+            pane.Add(spotlightToggle);
+
             // --- Misc debug actions
             pane.Add(Header("Actions"));
 
@@ -2059,27 +2098,61 @@ namespace OutfitStudio.Editor
                 THUMBNAIL_CACHE.Remove(url);
             }
 
+            // A tile already waiting on this URL shares its download instead of starting another
+            if (THUMBNAIL_CALLBACKS.TryGetValue(url, out var waiting))
+            {
+                waiting.Add(callback);
+                return;
+            }
+
+            THUMBNAIL_CALLBACKS[url] = new List<Action<Texture2D>> { callback };
+            THUMBNAIL_QUEUE.Enqueue(url);
+            PumpThumbnailQueue();
+        }
+
+        private static void PumpThumbnailQueue()
+        {
+            while (_thumbnailDownloads < MAX_THUMBNAIL_DOWNLOADS && THUMBNAIL_QUEUE.Count > 0)
+                DownloadThumbnail(THUMBNAIL_QUEUE.Dequeue(), THUMBNAIL_RETRIES);
+        }
+
+        private static void DownloadThumbnail(string url, int retriesLeft)
+        {
+            _thumbnailDownloads++;
+
             var request = UnityWebRequestTexture.GetTexture(url);
             var operation = request.SendWebRequest();
-            THUMBNAILS_IN_FLIGHT.Add(url);
 
             operation.completed += _ =>
             {
-                THUMBNAILS_IN_FLIGHT.Remove(url);
+                _thumbnailDownloads--;
+
+                // The catalyst resets some HTTP/2 streams under load (Curl error 92); those surface as
+                // ConnectionError and usually succeed on a second try. HTTP errors are not retried.
+                if (request.result == UnityWebRequest.Result.ConnectionError && retriesLeft > 0)
+                {
+                    request.Dispose();
+                    DownloadThumbnail(url, retriesLeft - 1);
+                    return;
+                }
+
+                Texture2D texture = null;
 
                 if (request.result == UnityWebRequest.Result.Success)
                 {
-                    var texture = ((DownloadHandlerTexture)request.downloadHandler).texture;
+                    texture = ((DownloadHandlerTexture)request.downloadHandler).texture;
                     texture.hideFlags = HideFlags.HideAndDontSave;
                     THUMBNAIL_CACHE[url] = texture;
-                    callback(texture);
-                }
-                else
-                {
-                    callback(null);
                 }
 
                 request.Dispose();
+
+                // Pumped before the callbacks so a throwing tile callback cannot stall the queue
+                PumpThumbnailQueue();
+
+                if (THUMBNAIL_CALLBACKS.Remove(url, out var callbacks))
+                    foreach (var callback in callbacks)
+                        callback(texture);
             };
         }
 
@@ -4121,6 +4194,7 @@ namespace OutfitStudio.Editor
             // Single-Item mode: body geometry is dropped after the load (PreviewController honours this
             // right after LoadAvatar). The skeleton stays, so the item still skins and poses.
             config.HideBodyShape = outfit.soloItem;
+            ApplyFloorEffects(config);
 
             // Draft (builder) items — LoadForBuilder gives base64 per-category priority
             // and a base64 emote overrides the pose
@@ -4180,6 +4254,7 @@ namespace OutfitStudio.Editor
             // (ResolveBuilderEmote hardcodes loop:true) — without this a single-frame pose would end
             // instantly and revert to the base idle, and a multi-frame animation wouldn't hold either.
             config.EmoteLoop = true;
+            ApplyFloorEffects(config);
 
             pc.gameObject.SetActive(true);
             pc.InvokeReload();
@@ -4217,6 +4292,30 @@ namespace OutfitStudio.Editor
             }
 
             return result;
+        }
+
+        private void ApplyFloorEffects(PreviewConfiguration config)
+        {
+            config.SetShadow(avatarShadow ? "on" : "off");
+            config.SetGlow(floorSpotlight ? "on" : "off");
+        }
+
+        /// <summary>
+        /// Reloads only when the config's floor flags differ from the toggles; PreviewController sets
+        /// the catchers' active state from the config on every reload.
+        /// </summary>
+        private void SyncFloorEffects()
+        {
+            if (!Application.isPlaying) return;
+
+            var config = PreviewConfiguration.Instance;
+            if (config.Shadow == avatarShadow && config.Glow == floorSpotlight) return;
+
+            var pc = FindPreviewController();
+            if (pc == null) return;
+
+            ApplyFloorEffects(config);
+            pc.InvokeReload();
         }
 
         private static PreviewController FindPreviewController() =>

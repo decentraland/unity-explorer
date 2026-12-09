@@ -2500,3 +2500,37 @@ behavior verified as noted above. **Not yet exercised in the editor** — needs 
 4. Share code round-trip with a base item equipped → **Load from code** reproduces it.
 5. Toggle off → the marketplace grid and the artist's previous On Sale / Primary Sales state return.
 6. Emotes tab → the Base toggle is gone; switching back to Wearables restores it still on.
+
+## 26. Floor shadow and floor glow off by default (2026-12-09)
+
+The dev merge brought the renderer's `ShadowCatcher` / `GlowCatcher` / `WearableGlowCatcher`
+(PR #9963), and `455ce478c` copied them into `Scenes/OutfitStudio.unity` because
+`PreviewController` now references them. Its `shadow=` / `glow=` params default to **on** for the
+web embeds, so the studio started rendering both.
+
+- The three catchers are saved **inactive** in the studio scene, so edit mode never shows them.
+- The window owns two serialized flags, `avatarShadow` and `floorSpotlight` (default false), shown
+  as **Avatar Shadow** / **Floor Spotlight** under *Floor Effects* in the Debug tab.
+- `ApplyFloorEffects` writes them into the config in `Apply` and `ApplyPoseOnly`, before the reload.
+- `SyncFloorEffects` runs every 500 ms (like Clean View): Bootstrap's initial load, URL presets
+  (`RecreateFrom` builds a fresh config) and Random Profile all come back with the renderer's
+  defaults, so when the config disagrees with the toggles it rewrites them and reloads once.
+  `PreviewController` sets the catchers' active state from the config on every reload.
+- Play mode only. No renderer code changed.
+
+## 27. Thumbnail download queue (2026-12-09)
+
+Changing page in the grid fired ~36 `UnityWebRequestTexture` downloads at once against
+`peer.decentraland.org/lambdas/collections/contents/<urn>/thumbnail`. Unity multiplexes them over
+one HTTP/2 connection and the catalyst resets some streams (`Curl error 92: HTTP/2 stream N reset by
+server (error 0x2 INTERNAL_ERROR)`), leaving those tiles blank. The same 36 URLs over HTTP/1.1 all
+return 200, so the server is fine; it's the burst.
+
+`LoadThumbnail` now goes through a queue:
+- At most `MAX_THUMBNAIL_DOWNLOADS = 6` in flight; the rest wait in `THUMBNAIL_QUEUE`.
+- Tiles asking for a URL already queued or downloading share that download (`THUMBNAIL_CALLBACKS`).
+- A `ConnectionError` (the stream reset) is retried `THUMBNAIL_RETRIES = 1` time; HTTP errors are not.
+- The cache (`THUMBNAIL_CACHE`) is unchanged. The unused `THUMBNAILS_IN_FLIGHT` set was removed.
+
+Unity still logs the Curl error itself when a reset happens, so an occasional red line can remain;
+the tile fills on the retry.

@@ -80,6 +80,9 @@ Random Profile, zoom) lives in the window's **Debug** tab. The **Clean View** to
 rotation and the loading spinner keep working. Toggle it off to get the classic in-game overlay
 back (plain play mode without the window is unaffected either way).
 
+The renderer's floor shadow and floor light pool are **off** in the studio. Turn them on under
+**Floor Effects** in the Debug tab: **Avatar Shadow** and **Floor Spotlight** (play mode only).
+
 ## Load from Collection (Debug tab)
 
 Preview a whole collection like the explorer's `--self-preview-builder-collections`:
