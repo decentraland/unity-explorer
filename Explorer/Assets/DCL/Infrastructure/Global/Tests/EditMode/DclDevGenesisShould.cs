@@ -41,7 +41,7 @@ namespace Global.Tests.EditMode
         public void ScopeDiscoveryToTheGatewayAndCity(string? gateway, string realm, bool expected)
         {
             var urls = Substitute.For<IDecentralandUrlsSource>();
-            urls.IsDclDevGateway.Returns(Global.AppArgs.DclDevGateway.IsOrigin(gateway));
+            urls.IsDclDevGateway.Returns(AppArgs.DclDevGateway.IsOrigin(gateway));
             urls.Url(DecentralandUrl.Genesis).Returns(RETURN_REALM);
             Assert.AreEqual(expected, DclDevGenesis.Matches(urls, URLDomain.FromString(realm)));
         }

@@ -20,9 +20,17 @@ namespace Global.Dynamic
 {
     public class WorldManifestProvider
     {
+        /// <summary>Maximum page size supported by the Worlds server.</summary>
         private const int SCENES_PAGE_SIZE = 100;
+
+        /// <summary>Bounds the number of requests even when the server returns short pages.</summary>
         private const int MAX_LISTING_PAGES = 100;
+
+        /// <summary>Maximum scene count accepted before building the World listing.</summary>
         private const int MAX_LISTED_SCENES = MAX_LISTING_PAGES * SCENES_PAGE_SIZE;
+
+        /// <summary>World deployment bound on both axes, applied before sizing the terrain occupancy texture.</summary>
+        private const int MAX_PARCEL_COORDINATE = 150;
 
         private readonly IWebRequestController webRequestController;
         private readonly IDecentralandUrlsSource urls;
@@ -191,7 +199,7 @@ namespace Global.Dynamic
                 throw new JsonException("Invalid or repeated World scene");
 
             foreach (char c in entry.entityId)
-                if (!char.IsLetterOrDigit(c))
+                if (c is not (>= 'a' and <= 'z' or >= 'A' and <= 'Z' or >= '0' and <= '9'))
                     throw new JsonException("Invalid World scene ID");
 
             int2 sceneBase = TryParseParcel(entry.entity?.metadata?.scene?.@base, out int2 declaredBase)
@@ -210,7 +218,11 @@ namespace Global.Dynamic
         }
 
         private static int2 ParseParcel(string value) =>
-            TryParseParcel(value, out int2 parcel) ? parcel : throw new JsonException("Invalid World parcel");
+            TryParseParcel(value, out int2 parcel)
+            && parcel.x is >= -MAX_PARCEL_COORDINATE and <= MAX_PARCEL_COORDINATE
+            && parcel.y is >= -MAX_PARCEL_COORDINATE and <= MAX_PARCEL_COORDINATE
+                ? parcel
+                : throw new JsonException("Invalid World parcel");
 
         private static bool TryParseParcel(string? value, out int2 parcel)
         {
