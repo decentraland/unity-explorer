@@ -84,6 +84,7 @@ namespace DCL.CharacterMotion.Systems
                     + externalDelta
                     + slopeModifier);
 
+            DCL.CharacterMotion.LocomotionRecorder.UnityLatencyCapture.Applied(characterTransform);
             Vector3 deltaMovement = characterTransform.position - prevPos;
             bool hasGroundedFlag = deltaMovement.y <= 0 &&
                 EnumUtils.HasFlag(collisionFlags, CollisionFlags.Below);
