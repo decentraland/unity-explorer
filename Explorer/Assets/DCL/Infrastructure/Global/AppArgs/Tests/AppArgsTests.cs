@@ -39,7 +39,7 @@ namespace Global.AppArgs.Tests
             Assert.AreEqual("https://dcl.dev/comms-gatekeeper", values[AppArgsFlags.GATEKEEPER_URL]);
             Assert.AreEqual("dcl-one-poc-rt.decentraland.zone", values[AppArgsFlags.PULSE_SERVER]);
             Assert.AreEqual("true", values[AppArgsFlags.PULSE_MULTIPLAYER]);
-            Assert.AreEqual("100,100", values[AppArgsFlags.POSITION]);
+            Assert.AreEqual("0,0", values[AppArgsFlags.POSITION]);
             Assert.AreEqual("false", values[AppArgsFlags.LANDSCAPE_TERRAIN_ENABLED]);
             Assert.IsTrue(args.HasFlag(AppArgsFlags.AUTH_BRIDGE_ONLY));
             Assert.IsTrue(args.HasFlag(AppArgsFlags.REALM_SCENE_POINTERS));
