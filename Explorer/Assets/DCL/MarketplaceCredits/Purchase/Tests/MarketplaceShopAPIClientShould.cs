@@ -38,6 +38,7 @@ namespace DCL.MarketplaceCredits.Purchase.Tests
                 Search = " cool hat ",
                 Sort = ShopSort.MostExpensive,
                 SmartOnly = true,
+                DealsOnly = true,
             };
 
             // Act
@@ -46,7 +47,29 @@ namespace DCL.MarketplaceCredits.Purchase.Tests
             // Assert
             Assert.AreEqual(
                 $"{MARKETPLACE}/v3/catalog/unified?first=48&skip=96&category=wearable&wearableCategory=hat,helmet&rarity=epic,mythic"
-                + "&minPriceCredits=10&maxPriceCredits=500&search=cool%20hat&sortBy=most_expensive&isSmart=true&listingType=primary&groupBy=item",
+                + "&minPriceCredits=10&maxPriceCredits=500&search=cool%20hat&sortBy=most_expensive&isSmart=true&discounted=true&listingType=primary&groupBy=item",
+                url);
+        }
+
+        [Test]
+        public void BuildTheUnifiedFeedUrlNarrowedToCollectionsAndItems()
+        {
+            // Arrange
+            var query = new ShopCatalogQuery
+            {
+                First = 48,
+                Category = ShopItemCategory.Any,
+                Sort = ShopSort.Newest,
+                ContractAddresses = new[] { "0xc0ffee", "0xdecaf" },
+                ItemIds = new[] { "0xbeef-0", "0xbeef-2" },
+            };
+
+            // Act
+            string url = MarketplaceShopAPIClient.BuildShopItemsUrl(urlsSource, query);
+
+            // Assert
+            Assert.AreEqual(
+                $"{MARKETPLACE}/v3/catalog/unified?first=48&contractAddress=0xc0ffee,0xdecaf&items=0xbeef-0,0xbeef-2&sortBy=newest&listingType=primary&groupBy=item",
                 url);
         }
 

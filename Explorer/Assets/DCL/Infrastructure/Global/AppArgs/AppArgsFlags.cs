@@ -24,6 +24,20 @@ namespace Global.AppArgs
         public const string GATEKEEPER_URL = "gatekeeper-url";
 
         /// <summary>
+        ///     The native Pulse relay to connect to instead of <c>pulse-server.{base-domain}</c>: a bare DNS hostname
+        ///     or IPv4 address. Command line only — it aims the session's signed Pulse handshake at the named host,
+        ///     so <c>DeepLinkAllowlist</c> denies it and accepting it in the denied-params dialog has no effect.
+        /// </summary>
+        public const string PULSE_SERVER = "pulse-server";
+
+        /// <summary>
+        ///     Resolves scene pointers against the selected realm even when the environment's asset-bundle fallback
+        ///     would send them to its registry. On when present, unless its value is "false". Command line only,
+        ///     like <see cref="PULSE_SERVER" />.
+        /// </summary>
+        public const string REALM_SCENE_POINTERS = "realm-scene-pointers";
+
+        /// <summary>
         ///     Lets a realm's comms adapter be served over cleartext http, as an e2e fixture's is, provided it
         ///     resolves to loopback. Command line only, and deliberately absent from the deep-link allowlist:
         ///     it lowers a transport guarantee, which is never a link's call to make.
@@ -132,6 +146,10 @@ namespace Global.AppArgs
 
         public const string IN_GAME_SHOP = "in-game-shop";
 
+        public const string MANA_PAYMENTS = "mana-payments";
+
+        public const string SHOP_JOLLYDAYS = "shop-jollydays";
+
         public const string SCENE_ITEM_PURCHASE = "scene-item-purchase";
 
         public const string FORCE_BACKFACE_CULLING = "force-backface-culling";
@@ -201,17 +219,6 @@ namespace Global.AppArgs
         ///     default; ignored outside local scene development.
         /// </summary>
         public const string LSD_RAW_GLTF = "lsd-raw-gltf";
-
-        /// <summary>Presence forces the abgen pipeline on without waiting for the abgen-pipeline feature flag.</summary>
-        public const string ABGEN_PIPELINE = "abgen-pipeline";
-
-        /// <summary>
-        ///     Presence forces LOD bundles and ISS descriptors onto the abgen LOD source (abgen-cdn) without waiting
-        ///     for the abgen-lods feature flag. Pair it with <see cref="ABGEN_PIPELINE" />: abgen publishes no LOD_0,
-        ///     level 0 comes from the ISS path instead, and both the descriptor's assets and the manifest that gates
-        ///     it on v49+ are resolved by the pipeline flip.
-        /// </summary>
-        public const string ABGEN_LODS = "abgen-lods";
 
         public const string NO_LIVEKIT_MODE = "no-livekit-mode";
 

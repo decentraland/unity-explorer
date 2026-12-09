@@ -56,7 +56,7 @@ namespace DCL.SDKComponents.RealmInfo
 
             ecsToCRDTWriter.PutMessage<PBRealmInfo, (IRealmData realmData, CommsRoomInfo commsRoomInfo)>(static (component, data) =>
             {
-                component.BaseUrl = data.realmData.Ipfs.CatalystBaseUrl.Value;
+                component.BaseUrl = data.realmData.PublicBaseUrl.Value;
                 component.RealmName = data.realmData.RealmName;
                 component.NetworkId = data.realmData.NetworkId;
                 component.CommsAdapter = data.realmData.CommsAdapter;

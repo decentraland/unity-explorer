@@ -2,7 +2,6 @@ using Arch.Core;
 using CommunicationData.URLHelpers;
 using DCL.AvatarRendering.Loading.Components;
 using DCL.ECSComponents;
-using DCL.Ipfs;
 using ECS.Prioritization.Components;
 using ECS.StreamableLoading;
 using ECS.StreamableLoading.GLTF;

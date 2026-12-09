@@ -1,5 +1,6 @@
 using Cysharp.Threading.Tasks;
 using DCL.CharacterPreview;
+using DCL.ExplorePanel;
 using DCL.UI;
 using DCL.UI.Credits;
 using DCL.UI.ProfileElements;
@@ -21,11 +22,19 @@ namespace DCL.Shop
         private const int SEARCH_DEBOUNCE_MS = 500;
         private const float CART_BUMP_SCALE = 0.25f;
         private const float CART_BUMP_DURATION = 0.3f;
+        private const float JOLLYDAYS_HOLD_SHARE = 0.4f;
+        private const float JOLLYDAYS_BLEND_SHARE = 0.1f;
+
+        private static readonly Vector3[] CORNERS = new Vector3[4];
 
         [field: Header("Header")]
+        [field: SerializeField] public RectTransform HeaderControls { get; private set; } = null!;
         [field: SerializeField] public SectionTab[] SectionTabs { get; private set; } = Array.Empty<SectionTab>();
         [field: SerializeField] public SearchBarView SearchBar { get; private set; } = null!;
         [field: SerializeField] public DropdownView SortDropdown { get; private set; } = null!;
+        [field: SerializeField] public ShopFiltersPanelView Filters { get; private set; } = null!;
+        [field: SerializeField] public GameObject ManaPanel { get; private set; } = null!;
+        [field: SerializeField] public TMP_Text ManaBalanceText { get; private set; } = null!;
         [field: SerializeField] public CreditsPanelView CreditsPanel { get; private set; } = null!;
         [field: SerializeField] public Button CartButton { get; private set; } = null!;
         [field: SerializeField] public GameObject CartBadge { get; private set; } = null!;
@@ -47,13 +56,24 @@ namespace DCL.Shop
         [field: SerializeField] public GameObject LandsRoot { get; private set; } = null!;
         [field: SerializeField] public ShopGridSectionView FavoritesView { get; private set; } = null!;
 
+        [field: Header("Jollydays")]
+        [field: SerializeField] public ShopJollydaysBackdropView JollydaysBackdrop { get; private set; } = null!;
+        [field: SerializeField] public GameObject JollydaysToggleRoot { get; private set; } = null!;
+        [field: SerializeField] public ToggleView JollydaysToggle { get; private set; } = null!;
+        [field: SerializeField] public TMP_Text JollydaysLabel { get; private set; } = null!;
+        [field: SerializeField] public Color JollydaysFirstColor { get; private set; } = new (1f, 0.302f, 0.369f);
+        [field: SerializeField] public Color JollydaysSecondColor { get; private set; } = new (0.239f, 0.863f, 0.518f);
+        [field: SerializeField] public float JollydaysCycleDuration { get; private set; } = 5f;
+
         [field: Header("Animators")]
         [field: SerializeField] public Animator PanelAnimator { get; private set; } = null!;
         [field: SerializeField] public Animator HeaderAnimator { get; private set; } = null!;
 
         private CancellationTokenSource? searchCts;
         private Tweener? cartBumpTween;
+        private Sequence? jollydaysTween;
         private float mainRightInset;
+        private bool isCompact;
         private List<TMP_Dropdown.OptionData>? allSortOptions;
 
         public bool IsSearchBarFocused => SearchBar.inputField.isFocused;
@@ -64,6 +84,7 @@ namespace DCL.Shop
         public event Action? SearchBarDeselected;
         public event Action<string>? SearchChanged;
         public event Action<ShopSortOption>? SortChanged;
+        public event Action<bool>? JollydaysToggleChanged;
 
         [JetBrains.Annotations.UsedImplicitly] // Unity event function
         private void Awake()
@@ -81,12 +102,16 @@ namespace DCL.Shop
             SearchBar.inputField.onSelect.AddListener(_ => SearchBarSelected?.Invoke());
             SearchBar.inputField.onDeselect.AddListener(_ => SearchBarDeselected?.Invoke());
             SortDropdown.Dropdown.onValueChanged.AddListener(index => SortChanged?.Invoke((ShopSortOption)index));
+            JollydaysToggle.Toggle.onValueChanged.AddListener(isOn => JollydaysToggleChanged?.Invoke(isOn));
             mainRightInset = -Main.offsetMax.x;
         }
 
         [JetBrains.Annotations.UsedImplicitly] // Unity event function
-        private void OnDisable() =>
+        private void OnDisable()
+        {
             ResetCartBump();
+            StopJollydaysCycle();
+        }
 
         [JetBrains.Annotations.UsedImplicitly] // Unity event function
         private void OnDestroy() =>
@@ -129,16 +154,65 @@ namespace DCL.Shop
             }
         }
 
+        public void SetCompactLayout(bool compact)
+        {
+            if (isCompact == compact) return;
+
+            isCompact = compact;
+            HeaderControls.anchoredPosition += new Vector2(compact ? -ExploreSectionModalView.CLOSE_BUTTON_SLOT_WIDTH : ExploreSectionModalView.CLOSE_BUTTON_SLOT_WIDTH, 0f);
+        }
+
         public void SetItemPanelOpen(bool open)
         {
             ItemPanel.gameObject.SetActive(open);
             Main.offsetMax = new Vector2(-(mainRightInset + (open ? ItemPanelInset : 0f)), Main.offsetMax.y);
+
+            // The item panel starts below the pills row, so the row keeps the width the panel takes from the grid
+            if (WearablesView.CategoryPills != null)
+                WearablesView.CategoryPills.SetRightOverflow(open ? ItemPanelInset : 0f);
+        }
+
+        /// <summary>
+        ///     Puts the top edge of the item panel on the first row of the given section.
+        /// </summary>
+        public void AlignItemPanelTop(ShopSection section)
+        {
+            ShopGridSectionView? grid = GridViewOf(section);
+
+            // A grid starts its first row below its top padding; the overview rows start at the top of their scroll area
+            RectTransform scrollArea = grid != null ? (RectTransform)grid.Grid.transform : (RectTransform)OverviewView.Scroll.transform;
+            float firstRowInset = grid != null ? grid.Grid.Padding.top : 0f;
+
+            var panel = (RectTransform)ItemPanel.transform;
+            var panelParent = (RectTransform)panel.parent;
+            scrollArea.GetWorldCorners(CORNERS);
+            float top = panelParent.InverseTransformPoint(CORNERS[1]).y - panelParent.rect.yMax - firstRowInset;
+            panel.offsetMax = new Vector2(panel.offsetMax.x, top);
         }
 
         public void SetSearchAndSortVisible(bool visible)
         {
             SearchBar.gameObject.SetActive(visible);
             SortDropdown.gameObject.SetActive(visible);
+        }
+
+        public void SetFiltersVisible(bool visible) =>
+            Filters.gameObject.SetActive(visible);
+
+        public void SetJollydaysToggleVisible(bool visible)
+        {
+            JollydaysToggleRoot.SetActive(visible);
+
+            if (!visible)
+                StopJollydaysCycle();
+            else if (jollydaysTween == null)
+                StartJollydaysCycle();
+        }
+
+        public void SetJollydaysToggle(bool isOn)
+        {
+            JollydaysToggle.Toggle.SetIsOnWithoutNotify(isOn);
+            JollydaysToggle.SetToggleGraphics(isOn);
         }
 
         /// <summary>
@@ -168,6 +242,15 @@ namespace DCL.Shop
             SearchBar.clearSearchButton.gameObject.SetActive(!string.IsNullOrEmpty(text));
         }
 
+        public void ShowManaBalance(string balance)
+        {
+            ManaBalanceText.text = balance;
+            ManaPanel.SetActive(true);
+        }
+
+        public void HideManaBalance() =>
+            ManaPanel.SetActive(false);
+
         public void SetCartBadge(int units)
         {
             CartBadge.SetActive(units > 0);
@@ -182,6 +265,36 @@ namespace DCL.Shop
 
         public void SetCartButtonVisible(bool visible) =>
             CartButton.gameObject.SetActive(visible);
+
+        private ShopGridSectionView? GridViewOf(ShopSection section) =>
+            section switch
+            {
+                ShopSection.Wearables => WearablesView,
+                ShopSection.Emotes => EmotesView,
+                ShopSection.Favorites => FavoritesView,
+                _ => null,
+            };
+
+        private void StartJollydaysCycle()
+        {
+            float hold = JollydaysCycleDuration * JOLLYDAYS_HOLD_SHARE;
+            float blend = JollydaysCycleDuration * JOLLYDAYS_BLEND_SHARE;
+
+            JollydaysLabel.color = JollydaysFirstColor;
+
+            jollydaysTween = DOTween.Sequence()
+                                    .AppendInterval(hold)
+                                    .Append(DOTween.To(() => JollydaysLabel.color, color => JollydaysLabel.color = color, JollydaysSecondColor, blend))
+                                    .AppendInterval(hold)
+                                    .Append(DOTween.To(() => JollydaysLabel.color, color => JollydaysLabel.color = color, JollydaysFirstColor, blend))
+                                    .SetLoops(-1);
+        }
+
+        private void StopJollydaysCycle()
+        {
+            jollydaysTween?.Kill();
+            jollydaysTween = null;
+        }
 
         private void ResetCartBump()
         {

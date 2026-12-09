@@ -26,7 +26,7 @@ namespace DCL.ECSComponents {
           string.Concat(
             "CilkZWNlbnRyYWxhbmQvc2RrL2NvbXBvbmVudHMvcmF5Y2FzdC5wcm90bxIb",
             "ZGVjZW50cmFsYW5kLnNkay5jb21wb25lbnRzGiFkZWNlbnRyYWxhbmQvY29t",
-            "bW9uL3ZlY3RvcnMucHJvdG8i/gMKCVBCUmF5Y2FzdBIWCgl0aW1lc3RhbXAY",
+            "bW9uL3ZlY3RvcnMucHJvdG8i9QQKCVBCUmF5Y2FzdBIWCgl0aW1lc3RhbXAY",
             "ASABKA1IAYgBARI4Cg1vcmlnaW5fb2Zmc2V0GAIgASgLMhwuZGVjZW50cmFs",
             "YW5kLmNvbW1vbi5WZWN0b3IzSAKIAQESNwoPbG9jYWxfZGlyZWN0aW9uGAYg",
             "ASgLMhwuZGVjZW50cmFsYW5kLmNvbW1vbi5WZWN0b3IzSAASOAoQZ2xvYmFs",
@@ -36,15 +36,18 @@ namespace DCL.ECSComponents {
             "X2Rpc3RhbmNlGAQgASgCEkEKCnF1ZXJ5X3R5cGUYBSABKA4yLS5kZWNlbnRy",
             "YWxhbmQuc2RrLmNvbXBvbmVudHMuUmF5Y2FzdFF1ZXJ5VHlwZRIXCgpjb250",
             "aW51b3VzGAggASgISAOIAQESGwoOY29sbGlzaW9uX21hc2sYCSABKA1IBIgB",
-            "AUILCglkaXJlY3Rpb25CDAoKX3RpbWVzdGFtcEIQCg5fb3JpZ2luX29mZnNl",
-            "dEINCgtfY29udGludW91c0IRCg9fY29sbGlzaW9uX21hc2sqRgoQUmF5Y2Fz",
-            "dFF1ZXJ5VHlwZRIRCg1SUVRfSElUX0ZJUlNUEAASEQoNUlFUX1FVRVJZX0FM",
-            "TBABEgwKCFJRVF9OT05FEAJCFKoCEURDTC5FQ1NDb21wb25lbnRzYgZwcm90",
-            "bzM="));
+            "ARI9CgVzaGFwZRgLIAEoDjIpLmRlY2VudHJhbGFuZC5zZGsuY29tcG9uZW50",
+            "cy5SYXljYXN0U2hhcGVIBYgBARIaCg1pbmNsdWRlX3dvcmxkGAwgASgISAaI",
+            "AQFCCwoJZGlyZWN0aW9uQgwKCl90aW1lc3RhbXBCEAoOX29yaWdpbl9vZmZz",
+            "ZXRCDQoLX2NvbnRpbnVvdXNCEQoPX2NvbGxpc2lvbl9tYXNrQggKBl9zaGFw",
+            "ZUIQCg5faW5jbHVkZV93b3JsZCpGChBSYXljYXN0UXVlcnlUeXBlEhEKDVJR",
+            "VF9ISVRfRklSU1QQABIRCg1SUVRfUVVFUllfQUxMEAESDAoIUlFUX05PTkUQ",
+            "AiopCgxSYXljYXN0U2hhcGUSCgoGUlNfUkFZEAASDQoJUlNfQVZBVEFSEAFC",
+            "FKoCEURDTC5FQ1NDb21wb25lbnRzYgZwcm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Decentraland.Common.VectorsReflection.Descriptor, },
-          new pbr::GeneratedClrTypeInfo(new[] {typeof(global::DCL.ECSComponents.RaycastQueryType), }, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::DCL.ECSComponents.PBRaycast), global::DCL.ECSComponents.PBRaycast.Parser, new[]{ "Timestamp", "OriginOffset", "LocalDirection", "GlobalDirection", "GlobalTarget", "TargetEntity", "MaxDistance", "QueryType", "Continuous", "CollisionMask" }, new[]{ "Direction", "Timestamp", "OriginOffset", "Continuous", "CollisionMask" }, null, null, null)
+          new pbr::GeneratedClrTypeInfo(new[] {typeof(global::DCL.ECSComponents.RaycastQueryType), typeof(global::DCL.ECSComponents.RaycastShape), }, null, new pbr::GeneratedClrTypeInfo[] {
+            new pbr::GeneratedClrTypeInfo(typeof(global::DCL.ECSComponents.PBRaycast), global::DCL.ECSComponents.PBRaycast.Parser, new[]{ "Timestamp", "OriginOffset", "LocalDirection", "GlobalDirection", "GlobalTarget", "TargetEntity", "MaxDistance", "QueryType", "Continuous", "CollisionMask", "Shape", "IncludeWorld" }, new[]{ "Direction", "Timestamp", "OriginOffset", "Continuous", "CollisionMask", "Shape", "IncludeWorld" }, null, null, null)
           }));
     }
     #endregion
@@ -67,6 +70,17 @@ namespace DCL.ECSComponents {
     /// Do not perform the raycast, only set the raycast result with empty hits
     /// </summary>
     [pbr::OriginalName("RQT_NONE")] RqtNone = 2,
+  }
+
+  public enum RaycastShape {
+    /// <summary>
+    /// cast a point, get collisions along a ray
+    /// </summary>
+    [pbr::OriginalName("RS_RAY")] RsRay = 0,
+    /// <summary>
+    /// cast the avatar collider shape, get collisions from sweeping the shape
+    /// </summary>
+    [pbr::OriginalName("RS_AVATAR")] RsAvatar = 1,
   }
 
   #endregion
@@ -121,6 +135,8 @@ namespace DCL.ECSComponents {
       queryType_ = other.queryType_;
       continuous_ = other.continuous_;
       collisionMask_ = other.collisionMask_;
+      shape_ = other.shape_;
+      includeWorld_ = other.includeWorld_;
       switch (other.DirectionCase) {
         case DirectionOneofCase.LocalDirection:
           LocalDirection = other.LocalDirection.Clone();
@@ -356,6 +372,66 @@ namespace DCL.ECSComponents {
       _hasBits0 &= ~4;
     }
 
+    /// <summary>Field number for the "shape" field.</summary>
+    public const int ShapeFieldNumber = 11;
+    private readonly static global::DCL.ECSComponents.RaycastShape ShapeDefaultValue = global::DCL.ECSComponents.RaycastShape.RsRay;
+
+    private global::DCL.ECSComponents.RaycastShape shape_;
+    /// <summary>
+    /// shape to cast, default ray
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::DCL.ECSComponents.RaycastShape Shape {
+      get { if ((_hasBits0 & 8) != 0) { return shape_; } else { return ShapeDefaultValue; } }
+      set {
+        _hasBits0 |= 8;
+        shape_ = value;
+      }
+    }
+    /// <summary>Gets whether the "shape" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasShape {
+      get { return (_hasBits0 & 8) != 0; }
+    }
+    /// <summary>Clears the value of the "shape" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearShape() {
+      _hasBits0 &= ~8;
+    }
+
+    /// <summary>Field number for the "include_world" field.</summary>
+    public const int IncludeWorldFieldNumber = 12;
+    private readonly static bool IncludeWorldDefaultValue = false;
+
+    private bool includeWorld_;
+    /// <summary>
+    /// include hits with entities from other scenes
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool IncludeWorld {
+      get { if ((_hasBits0 & 16) != 0) { return includeWorld_; } else { return IncludeWorldDefaultValue; } }
+      set {
+        _hasBits0 |= 16;
+        includeWorld_ = value;
+      }
+    }
+    /// <summary>Gets whether the "include_world" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasIncludeWorld {
+      get { return (_hasBits0 & 16) != 0; }
+    }
+    /// <summary>Clears the value of the "include_world" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearIncludeWorld() {
+      _hasBits0 &= ~16;
+    }
+
     private object direction_;
     /// <summary>Enum of possible cases for the "direction" oneof.</summary>
     public enum DirectionOneofCase {
@@ -404,6 +480,8 @@ namespace DCL.ECSComponents {
       if (QueryType != other.QueryType) return false;
       if (Continuous != other.Continuous) return false;
       if (CollisionMask != other.CollisionMask) return false;
+      if (Shape != other.Shape) return false;
+      if (IncludeWorld != other.IncludeWorld) return false;
       if (DirectionCase != other.DirectionCase) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
@@ -422,6 +500,8 @@ namespace DCL.ECSComponents {
       if (QueryType != global::DCL.ECSComponents.RaycastQueryType.RqtHitFirst) hash ^= QueryType.GetHashCode();
       if (HasContinuous) hash ^= Continuous.GetHashCode();
       if (HasCollisionMask) hash ^= CollisionMask.GetHashCode();
+      if (HasShape) hash ^= Shape.GetHashCode();
+      if (HasIncludeWorld) hash ^= IncludeWorld.GetHashCode();
       hash ^= (int) directionCase_;
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
@@ -481,6 +561,14 @@ namespace DCL.ECSComponents {
         output.WriteRawTag(80);
         output.WriteUInt32(TargetEntity);
       }
+      if (HasShape) {
+        output.WriteRawTag(88);
+        output.WriteEnum((int) Shape);
+      }
+      if (HasIncludeWorld) {
+        output.WriteRawTag(96);
+        output.WriteBool(IncludeWorld);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -531,6 +619,14 @@ namespace DCL.ECSComponents {
         output.WriteRawTag(80);
         output.WriteUInt32(TargetEntity);
       }
+      if (HasShape) {
+        output.WriteRawTag(88);
+        output.WriteEnum((int) Shape);
+      }
+      if (HasIncludeWorld) {
+        output.WriteRawTag(96);
+        output.WriteBool(IncludeWorld);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -571,6 +667,12 @@ namespace DCL.ECSComponents {
       if (HasCollisionMask) {
         size += 1 + pb::CodedOutputStream.ComputeUInt32Size(CollisionMask);
       }
+      if (HasShape) {
+        size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) Shape);
+      }
+      if (HasIncludeWorld) {
+        size += 1 + 1;
+      }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
       }
@@ -603,6 +705,12 @@ namespace DCL.ECSComponents {
       }
       if (other.HasCollisionMask) {
         CollisionMask = other.CollisionMask;
+      }
+      if (other.HasShape) {
+        Shape = other.Shape;
+      }
+      if (other.HasIncludeWorld) {
+        IncludeWorld = other.IncludeWorld;
       }
       switch (other.DirectionCase) {
         case DirectionOneofCase.LocalDirection:
@@ -705,6 +813,14 @@ namespace DCL.ECSComponents {
             TargetEntity = input.ReadUInt32();
             break;
           }
+          case 88: {
+            Shape = (global::DCL.ECSComponents.RaycastShape) input.ReadEnum();
+            break;
+          }
+          case 96: {
+            IncludeWorld = input.ReadBool();
+            break;
+          }
         }
       }
     #endif
@@ -780,6 +896,14 @@ namespace DCL.ECSComponents {
           }
           case 80: {
             TargetEntity = input.ReadUInt32();
+            break;
+          }
+          case 88: {
+            Shape = (global::DCL.ECSComponents.RaycastShape) input.ReadEnum();
+            break;
+          }
+          case 96: {
+            IncludeWorld = input.ReadBool();
             break;
           }
         }

@@ -115,6 +115,16 @@ For embedded links you will need to place value after `=` sign, instead of space
 --gateway https://gateway.localhost
 ```
 
+To sign in to dcl.dev, launch the CI player with a single argument:
+
+```powershell
+.\Decentraland.exe --gateway https://dcl.dev
+```
+
+Unity selects the dcl.dev realm on mainnet and uses its auth bridge, feature flags, Catalyst and profile registry. It resolves scene pointers against the realm and uses the public ABGen registry and CDN for converted assets, LODs and satellite map tiles. It starts at parcel `0,0` with the deployment's gatekeeper and Pulse relay. On dcl.dev, Unity generates terrain only for Worlds, using all pages of the World's `/scenes` listing for scene IDs and occupied parcels. Genesis terrain stays off. Pass `--landscape-terrain-enabled false` to disable Worlds terrain as well. Explicit launch arguments such as `--position` take precedence. The same holds for the other switches this launch turns on: `--realm-scene-pointers false`, `--login-bridge-only false` and `--skip-version-check false` each turn their default off.
+
+Not every host of this launch follows the base domain. See [what the dcl.dev launch takes from elsewhere](custom-base-domain.md#what-the-dcldev-launch-takes-from-elsewhere).
+
 ---
 
 ### `base-domain`
@@ -341,6 +351,34 @@ decentraland://?force-open-backpack=true
 
 ---
 
+### `mana-payments`
+**Type:** Boolean (`true` / `false`)
+**Description:** Overrides the `alfa-mana-payments` feature flag: enabled, the buy popup and the cart checkout popup offer Polygon MANA (alone or combined with credits) next to credits and show the MANA balance; disabled, they offer credits only. On by default in the Editor.
+
+Enabling it requires [`--debug`](#debug); `--mana-payments false` disables it in any build.
+
+**Usage:**
+```bash
+--debug --mana-payments true
+--mana-payments false
+```
+
+---
+
+### `shop-jollydays`
+**Type:** Boolean (`true` / `false`)
+**Description:** Overrides the `alfa-shop-jollydays` feature flag: enabled, the in-game shop shows the Jollydays banner at the top of the All section and the Jollydays toggle in the header of the Wearables and Emotes sections, which lists only the Jollydays items; disabled, the shop has neither. On by default in the Editor.
+
+Enabling it requires [`--debug`](#debug); `--shop-jollydays false` disables it in any build.
+
+**Usage:**
+```bash
+--debug --shop-jollydays true
+--shop-jollydays false
+```
+
+---
+
 ## Performance & Caching Flags
 
 ### `disable-disk-cache`
@@ -412,7 +450,7 @@ decentraland://?force-open-backpack=true
 
 ### `mcp-port`
 **Type:** String (integer port, 1024–65535)
-**Description:** Starts the embedded MCP server on a specific port (implies `mcp`). Use distinct ports when running multiple instances via `--multi-instance`.
+**Description:** Starts the embedded MCP server on a specific port (implies `mcp`); if that port is taken it moves to the next free one among the following 9. Pass distinct ports when running multiple instances via `--multi-instance` to keep their addresses stable.
 
 **Usage:**
 ```bash
@@ -501,6 +539,26 @@ decentraland://?force-open-backpack=true
 --pulse true
 --pulse false
 ```
+
+---
+
+### `pulse-server`
+
+Use `--pulse-server <host>` directly on the player command line to select a native Pulse relay independently of the service environment. Supply a DNS hostname or IPv4 address. The transport uses ENet on UDP port 7777. Use `--pulse true` to enable it regardless of the feature flag. The relay receives a signed handshake that is not bound to its host, so point it only at relays you trust with your identity.
+
+### `realm-scene-pointers`
+
+Pass this switch directly on the player command line to look up scenes in the selected realm even when the environment enables asset-bundle fallback. Wearables and emotes still use the environment's registry. Omit the switch, or pass `--realm-scene-pointers false`, to keep the normal scene lookup behavior.
+
+For example, to use a custom realm's Pulse and LiveKit services alongside the staging services:
+
+```sh
+Decentraland.exe --dclenv zone --realm https://realm.example.org --gatekeeper-url https://realm.example.org/comms-gatekeeper --pulse true --pulse-server realtime.example.org --realm-scene-pointers
+```
+
+The realm's `/about` response selects the island adapter. The gatekeeper issues the credentials for the scene room.
+
+The switch also covers profiles. A realm hosted outside the environment's base domain and gateway, as in this example, deploys profiles the environment's profile registry does not index. With the switch on, when the registry lacks a profile, the client asks that realm's Catalyst for it once. Without the switch, or for a realm inside the base domain or the gateway, the client never sends this request. The Catalyst a peer announces is never contacted.
 
 ---
 

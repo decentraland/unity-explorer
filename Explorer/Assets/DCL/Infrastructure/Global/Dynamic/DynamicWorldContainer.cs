@@ -1,4 +1,4 @@
-using Arch.Core;
+﻿using Arch.Core;
 using CrdtEcsBridge.RestrictedActions;
 using Cysharp.Threading.Tasks;
 using DCL.ApplicationGuards;
@@ -72,6 +72,7 @@ using ECS.Prioritization.Components;
 using ECS.SceneLifeCycle;
 using ECS.SceneLifeCycle.Realm;
 using Global.AppArgs;
+using Global.Dynamic.Landscapes;
 using Global.Dynamic.RealmUrl;
 using Global.Versioning;
 using MVC;
@@ -263,7 +264,10 @@ namespace Global.Dynamic
                 globalWorld,
                 playerEntity);
 
-            var terrainContainer = TerrainContainer.Create(staticContainer, realmContainer, dynamicWorldParams.EnableLandscape, localSceneDevelopment);
+            TerrainMode terrainMode = TerrainContainer.ResolveMode(dynamicWorldParams.EnableLandscape, bootstrapContainer.DecentralandUrlsSource.IsDclDevGateway,
+                appArgs.HasFlagWithValueFalse(AppArgsFlags.LANDSCAPE_TERRAIN_ENABLED));
+
+            var terrainContainer = new TerrainContainer(staticContainer, realmContainer, terrainMode);
 
             // One fetch of the dev server’s entity id, shared by both transports: the gatekeeper scene room
             // keys its room on it and Pulse derives its realm from it, so two instances would double the start-up requests.
@@ -347,6 +351,8 @@ namespace Global.Dynamic
 
             dynamicWorldDependencies.WorldInfoTool.Initialize(realmNavigatorContainer.WorldInfoHub);
 
+            var chatReactionsConfig = dynamicWorldDependencies.SettingsContainer.GetSettings<ChatPluginSettings>().ReactionsConfig;
+
             var chatContainer = ChatContainer.Create(
                 staticContainer,
                 bootstrapContainer,
@@ -355,6 +361,7 @@ namespace Global.Dynamic
                 profileContainer,
                 identityCache,
                 userBlockingCache,
+                chatReactionsConfig,
                 realmNavigatorContainer.WorldInfoHub,
                 realmContainer.ReloadSceneController,
                 realmContainer.TeleportController,
@@ -492,16 +499,24 @@ namespace Global.Dynamic
 
             CreditsFeatureAccess.Initialize(new CreditsFeatureAccess(identityCache, ct));
 
-            var creditsMetaTxRelayer = new CreditsManagerMetaTxRelayer(dynamicWorldDependencies.CompositeWeb3Provider, staticContainer.WebRequestsContainer.WebRequestController, bootstrapContainer.DecentralandUrlsSource, creditsChainConfig);
+            var creditsMetaTxRelayer = new MetaTxRelayer(dynamicWorldDependencies.CompositeWeb3Provider, staticContainer.WebRequestsContainer.WebRequestController, bootstrapContainer.DecentralandUrlsSource, creditsChainConfig);
             var creditsSettlementPoller = new PolygonSettlementPoller(dynamicWorldDependencies.CompositeWeb3Provider, creditsChainConfig);
-            var useCreditsExecutor = new UseCreditsExecutor(marketplaceCreditsApiClient, creditsMetaTxRelayer, creditsSettlementPoller);
+            var useCreditsExecutor = new UseCreditsExecutor(marketplaceCreditsApiClient, creditsMetaTxRelayer, creditsSettlementPoller, creditsChainConfig);
             var manaUsdRateReader = new ManaUsdRateReader(dynamicWorldDependencies.CompositeWeb3Provider, creditsChainConfig);
+            var manaTokenReader = new ManaTokenReader(dynamicWorldDependencies.CompositeWeb3Provider, creditsChainConfig);
+            var manaRail = new ManaRail(manaTokenReader, creditsMetaTxRelayer, creditsSettlementPoller, creditsChainConfig);
+            var paymentOptionsProvider = new PaymentOptionsProvider(marketplaceCreditsApiClient, manaTokenReader, manaUsdRateReader, creditsChainConfig,
+                FeaturesRegistry.Instance.IsEnabled(FeatureId.ManaPayments));
+            var relayedPurchaseGate = new RelayedPurchaseGate();
             bool isCreditsPurchaseEnabled = FeaturesRegistry.Instance.IsEnabled(FeatureId.CreditsWearablePurchase) && FeaturesRegistry.Instance.IsEnabled(FeatureId.UserCredits);
 
             ICreditsPurchaseService creditsPurchaseService = new CreditsPurchaseService(
                 marketplaceShopApiClient,
                 marketplaceCreditsApiClient,
                 useCreditsExecutor,
+                manaRail,
+                paymentOptionsProvider,
+                relayedPurchaseGate,
                 manaUsdRateReader,
                 creditsChainConfig,
                 identityCache,
@@ -512,6 +527,9 @@ namespace Global.Dynamic
                 marketplaceCreditsApiClient,
                 dynamicWorldDependencies.CompositeWeb3Provider,
                 useCreditsExecutor,
+                manaRail,
+                paymentOptionsProvider,
+                relayedPurchaseGate,
                 manaUsdRateReader,
                 new AcrossBridgeStatusPoller(staticContainer.WebRequestsContainer.WebRequestController, creditsChainConfig),
                 creditsChainConfig,
@@ -527,6 +545,9 @@ namespace Global.Dynamic
                 marketplaceShopApiClient,
                 marketplaceCreditsApiClient,
                 useCreditsExecutor,
+                manaRail,
+                paymentOptionsProvider,
+                relayedPurchaseGate,
                 manaUsdRateReader,
                 creditsChainConfig,
                 identityCache,
@@ -674,6 +695,7 @@ namespace Global.Dynamic
                     staticContainer.SmartWearableCache,
                     uiShellContainer.SupportRequestService,
                     placesAndEventsContainer.EventsApiService,
+                    voiceChatContainer.JoinedCommunitiesVoiceLiveTracker,
                     marketplaceCreditsApiClient,
                     inWorldCameraToggle,
                     generalAudioMixer,
@@ -709,7 +731,8 @@ namespace Global.Dynamic
                     staticContainer.LoadingStatus,
                     includeBannedUsersFromScene,
                     placesAndEventsContainer.HomePlaceEventBus,
-                    donationsService),
+                    donationsService,
+                    chatContainer.ChatEventBus),
                 chatContainer.CreatePlugin(staticContainer, bootstrapContainer, assetsProvisioner, uiShellContainer, commsContainer, profileContainer, communitiesContainer,
                     voiceChatContainer, socialServiceContainer, menusAccessFacade, dynamicSettings.NametagsData, hyperlinkTextFormatter, identityCache, userBlockingCache,
                     friendsEventBus, friendsServices?.FriendsService, communitiesDataService, globalWorld, playerEntity),
@@ -785,6 +808,7 @@ namespace Global.Dynamic
                     shopCart,
                     creditsPurchaseService,
                     cartCheckoutService,
+                    manaTokenReader,
                     nameClaimService,
                     lobbyStagePresetSetting
                 ),
@@ -976,7 +1000,7 @@ namespace Global.Dynamic
                         voiceChatContainer.NearbyStateModel)
                 );
 
-            if (!appArgs.HasFlagWithValueFalse(AppArgsFlags.LANDSCAPE_TERRAIN_ENABLED))
+            if (terrainMode != TerrainMode.Disabled)
                 globalPlugins.Add(terrainContainer.CreatePlugin(staticContainer, bootstrapContainer, mapRendererContainer, debugBuilder));
 
             if (localSceneDevelopment)
@@ -1028,6 +1052,9 @@ namespace Global.Dynamic
                         appArgs,
                         new GlobalWorldActions(globalWorld, playerEntity, localSceneDevelopment, FeaturesRegistry.Instance.IsEnabled(FeatureId.SelfPreviewBuilderCollections)),
                         chatContainer.ChatMessagesBus,
+                        chatContainer.ChatHistory,
+                        chatContainer.MessageReactionService,
+                        chatReactionsConfig.SafeTotalTiles,
                         staticContainer.ScenesCache,
                         commsContainer.CurrentSceneInfo,
                         staticContainer.LoadingStatus,

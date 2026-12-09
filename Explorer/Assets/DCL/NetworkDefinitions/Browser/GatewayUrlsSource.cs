@@ -3,6 +3,7 @@ using DCL.FeatureFlags;
 using DCL.Multiplayer.Connections.DecentralandUrls;
 using DCL.Utility;
 using ECS;
+using Global.AppArgs;
 using System;
 using System.Collections.Generic;
 using Utility;
@@ -13,7 +14,39 @@ namespace DCL.Browser
     public class GatewayUrlsSource : DecentralandUrlsSource
     {
         private const string GATEWAY_SUBDOMAIN = "gateway";
+        private const string DCL_DEV_ASSET_CDN_SUB_PATH = "/dcl-dev";
         private const int HTTPS_PREFIX_LENGTH = 8; // "https://".Length
+        private const string DCL_DEV_FAQS_URL = DclDevGateway.ORIGIN + "/docs/player/faqs/decentraland-101/";
+
+        // The urls dcl.dev serves under a path the subdomain-to-path gateway transform does not produce.
+        private static readonly IReadOnlyDictionary<DecentralandUrl, string> DCL_DEV_URLS = new Dictionary<DecentralandUrl, string>(EnumUtils.GetEqualityComparer<DecentralandUrl>())
+        {
+            [DecentralandUrl.FeatureFlags] = DclDevGateway.FEATURE_FLAGS_URL,
+            [DecentralandUrl.ApiFriends] = DclDevGateway.SOCIAL_RPC_URL,
+            [DecentralandUrl.PeerAbout] = DclDevGateway.ORIGIN + "/about",
+            [DecentralandUrl.PeerContent] = DclDevGateway.ORIGIN + "/content/contents",
+            [DecentralandUrl.Servers] = DclDevGateway.ORIGIN + "/lambdas/contracts/servers",
+            [DecentralandUrl.Blocklist] = DclDevGateway.ORIGIN + "/config/denylist.json",
+            [DecentralandUrl.MarketplaceServer] = DclDevGateway.ORIGIN + "/marketplace-api",
+            [DecentralandUrl.Market] = DclDevGateway.ORIGIN + "/marketplace",
+            [DecentralandUrl.CameraReelLink] = DclDevGateway.ORIGIN + "/reels",
+            [DecentralandUrl.Faqs] = DCL_DEV_FAQS_URL,
+            [DecentralandUrl.MinimumSpecs] = DCL_DEV_FAQS_URL + "#what-hardware-do-i-need-to-run-decentraland",
+            [DecentralandUrl.SocialServiceMutes] = DclDevGateway.ORIGIN + "/social-api/v1/mutes",
+            [DecentralandUrl.ReferralProgress] = DclDevGateway.ORIGIN + "/social-api/v1/referral-progress",
+            [DecentralandUrl.WorldPermissions] = DclDevGateway.ORIGIN + "/worlds-content-server/world/{0}/permissions",
+            [DecentralandUrl.WorldComms] = DclDevGateway.ORIGIN + "/worlds-content-server/worlds/{0}/comms",
+            [DecentralandUrl.ShopServer] = DclDevGateway.ORIGIN + "/shop-api",
+            [DecentralandUrl.BuilderApiDtos] = DclDevGateway.ORIGIN + "/builder-api/v1/collections/[COL-ID]/items",
+            [DecentralandUrl.BuilderApiContent] = DclDevGateway.ORIGIN + "/builder-api/v1/storage/contents/",
+            [DecentralandUrl.BuilderApiNewsletter] = DclDevGateway.ORIGIN + "/builder-api/v1/newsletter",
+            [DecentralandUrl.CastPresenterService] = DclDevGateway.ORIGIN + "/cast-presenter-service",
+
+            // dcl.dev runs no chain rpc or transactions relay of its own; it uses decentraland.org's.
+            [DecentralandUrl.ApiRpc] = "wss://rpc." + IDecentralandUrlsSource.ORG_DOMAIN,
+            [DecentralandUrl.ChainRpc] = "https://rpc." + IDecentralandUrlsSource.ORG_DOMAIN,
+            [DecentralandUrl.MetaTransactionServer] = "https://transactions-api." + IDecentralandUrlsSource.ORG_DOMAIN + "/v1/transactions",
+        };
 
         private static readonly HashSet<DecentralandUrl> SUPPORTED_URLS = new (EnumUtils.GetEqualityComparer<DecentralandUrl>())
         {
@@ -86,9 +119,9 @@ namespace DCL.Browser
         };
 
         /// <summary>
-        ///     The abgen pipeline's hosts, spelled as <see cref="DecentralandUrlsSource" /> composes them. They are
-        ///     this deployment's subdomains like the regular ones, so <see cref="RawUrl" /> routes them despite the
-        ///     flag-dependent caching the flip gives them.
+        ///     The abgen hosts, spelled as <see cref="DecentralandUrlsSource" /> composes them. They are this
+        ///     deployment's subdomains like the regular ones, so <see cref="RawUrl" /> routes them even while they
+        ///     carry flag-dependent caching.
         /// </summary>
         private static readonly string[] ABGEN_SUBDOMAINS =
         {
@@ -109,6 +142,13 @@ namespace DCL.Browser
         // deployment's call.
         private bool enabled => cliGatewayPrefix != null || FeatureFlagsConfiguration.Instance.IsEnabled(FeatureFlagsStrings.USE_GATEWAY);
 
+        // Under dcl.dev the asset flags of the feature-flags document are not read, and the converted-asset hosts are decentraland.org's.
+        protected override bool useRemoteAssetFlags => !IsDclDevGateway;
+        protected override string assetCdnDomain => IsDclDevGateway ? IDecentralandUrlsSource.ORG_DOMAIN : BaseDomain;
+
+        // dcl.dev's converted assets are published under a path of their own on that CDN.
+        protected override string assetCdnSubPath => IsDclDevGateway ? DCL_DEV_ASSET_CDN_SUB_PATH : string.Empty;
+
         public GatewayUrlsSource(
             DecentralandEnvironment environment,
             IRealmData realmData,
@@ -118,12 +158,13 @@ namespace DCL.Browser
             string? cliGatekeeperUrl = null,
             string? localAbBaseUrl = null,
             string? customBaseDomain = null,
-            bool abgenPipelineForced = false,
             string? cliGatewayPrefix = null,
-            bool abgenLodsForced = false)
-            : base(environment, realmData, launchMode, gatekeeperMode, customGatekeeperUrl, cliGatekeeperUrl, localAbBaseUrl, customBaseDomain, abgenPipelineForced, abgenLodsForced)
+            string? pulseHost = null,
+            bool useRealmScenePointers = false)
+            : base(environment, realmData, launchMode, gatekeeperMode, customGatekeeperUrl, cliGatekeeperUrl, localAbBaseUrl, customBaseDomain, pulseHost, useRealmScenePointers)
         {
             this.cliGatewayPrefix = cliGatewayPrefix;
+            IsDclDevGateway = DclDevGateway.IsOrigin(cliGatewayPrefix);
 
             resolvedNonClientHosts = new List<string>(SUPPORTED_SUBDOMAINS_OF_NON_CLIENT_ORIGIN.Length);
 
@@ -172,6 +213,8 @@ namespace DCL.Browser
         /// </summary>
         public override string? GatewayOrigin => enabled ? gatewayPrefix : null;
 
+        public override bool IsDclDevGateway { get; }
+
         /// <summary>
         ///     Transforms a 3rd party URL, DecentralandURLs are already transformed by <see cref="RawUrl" />
         /// </summary>
@@ -196,6 +239,9 @@ namespace DCL.Browser
 
         protected override UrlData RawUrl(DecentralandUrl decentralandUrl)
         {
+            if (IsDclDevGateway && DCL_DEV_URLS.TryGetValue(decentralandUrl, out string dclDevUrl))
+                return dclDevUrl;
+
             UrlData serviceUrl = base.RawUrl(decentralandUrl);
 
             if (!enabled || serviceUrl.Url == null || !SUPPORTED_URLS.Contains(decentralandUrl))
@@ -203,7 +249,7 @@ namespace DCL.Browser
 
             // FeatureFlagsDependent from base.RawUrl() signals a consolidated / optimized-assets URL that
             // must NOT be gateway-rewritten (it resolves to its own origin). The abgen hosts are the exception:
-            // they carry that caching because the flip decides them, not because they are their own origin.
+            // they carry that caching because flags are still loading, not because they are their own origin.
             // Custom hosts also pass through untouched.
             if ((serviceUrl.Caching == CacheBehaviour.FeatureFlagsDependent && !IsAbgenHost(serviceUrl.Url))
                 || !IsGatewayTransformable(serviceUrl.Url))
@@ -260,7 +306,8 @@ namespace DCL.Browser
 
         public override string GetOriginalUrl(string url)
         {
-            if (!enabled || !url.StartsWith(gatewayPrefix, StringComparison.OrdinalIgnoreCase))
+            // A dcl.dev url is signed as requested: the path it carries, service prefix included, already is the public one.
+            if (IsDclDevGateway || !enabled || !url.StartsWith(gatewayPrefix, StringComparison.OrdinalIgnoreCase))
                 return url;
 
             string original = ReverseGatewayTransform(url);

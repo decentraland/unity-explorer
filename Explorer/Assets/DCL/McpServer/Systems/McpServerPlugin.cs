@@ -2,6 +2,8 @@ using Arch.SystemGroups;
 using CrdtEcsBridge.RestrictedActions;
 using Cysharp.Threading.Tasks;
 using DCL.CharacterCamera;
+using DCL.Chat.ChatReactions.Networking;
+using DCL.Chat.History;
 using DCL.Chat.MessageBus;
 using DCL.Diagnostics;
 using DCL.McpServer.Core;
@@ -31,6 +33,7 @@ namespace DCL.McpServer.Systems
     public class McpServerPlugin : IDCLGlobalPluginWithoutSettings
     {
         private const int DEFAULT_PORT = 8123;
+        private const int PORT_ATTEMPTS = 10;
 
         private const int MIN_PORT = 1024;
         private const int MAX_PORT = 65535;
@@ -41,6 +44,9 @@ namespace DCL.McpServer.Systems
         private readonly ILoadingStatus loadingStatus;
 
         private readonly IChatMessagesBus chatMessagesBus;
+        private readonly IChatHistory chatHistory;
+        private readonly ChatMessageReactionService messageReactionService;
+        private readonly int reactionEmojiCount;
         private readonly ExposedCameraData exposedCameraData;
 
         private readonly Arch.Core.World globalWorld;
@@ -69,6 +75,9 @@ namespace DCL.McpServer.Systems
             IAppArgs appArgs,
             IGlobalWorldActions globalWorldActions,
             IChatMessagesBus chatMessagesBus,
+            IChatHistory chatHistory,
+            ChatMessageReactionService messageReactionService,
+            int reactionEmojiCount,
             IScenesCache scenesCache,
             ICurrentSceneInfo currentSceneInfo,
             ILoadingStatus loadingStatus,
@@ -91,6 +100,9 @@ namespace DCL.McpServer.Systems
 
             this.globalWorldActions = globalWorldActions;
             this.chatMessagesBus = chatMessagesBus;
+            this.chatHistory = chatHistory;
+            this.messageReactionService = messageReactionService;
+            this.reactionEmojiCount = reactionEmojiCount;
             this.scenesCache = scenesCache;
             this.currentSceneInfo = currentSceneInfo;
             this.loadingStatus = loadingStatus;
@@ -140,7 +152,9 @@ namespace DCL.McpServer.Systems
                           .Add(new SetCameraModeTool(globalWorld, exposedCameraData))
                           .Add(new SetCameraPoseTool(globalWorld, arguments.PlayerEntity, exposedCameraData))
                           .Add(new WalkTool(syntheticInput, globalWorld, arguments.PlayerEntity))
-                          .Add(new SendChatTool(chatMessagesBus))
+                          .Add(new SendChatTool(chatMessagesBus, loadingStatus))
+                          .Add(new GetChatHistoryTool(chatHistory))
+                          .Add(new ReactToChatMessageTool(chatHistory, messageReactionService, reactionEmojiCount))
                           .Add(new ReloadSceneTool(reloadSceneController, scenesCache, globalWorld, arguments.PlayerEntity, arguments.SkyboxEntity, coroutineRunner))
                           .Add(new ListSceneEntitiesTool(scenesCache))
                           .Add(new GetEntityDetailsTool(worldInfoHub))
@@ -162,7 +176,7 @@ namespace DCL.McpServer.Systems
 
             toolsRegistry.Build();
 
-            server = new McpHttpServer(toolsRegistry, port);
+            server = new McpHttpServer(toolsRegistry, port, PORT_ATTEMPTS);
             serverCts = serverCts.SafeRestart();
 
             bool started = server.TryStart();
@@ -187,7 +201,7 @@ namespace DCL.McpServer.Systems
                 if (started)
                     ReportHub.Log(LogType.Log, ReportCategory.MCP, $"MCP server listening on {endpointUrl}");
                 else
-                    ReportHub.LogError(ReportCategory.MCP, $"MCP server failed to start on port {port} — agent connections unavailable (pass a different --mcp-port)");
+                    ReportHub.LogError(ReportCategory.MCP, $"MCP server failed to start on ports {port}-{Math.Min(port + PORT_ATTEMPTS - 1, MAX_PORT)} — agent connections unavailable (pass a different --mcp-port)");
             }
             catch (OperationCanceledException)
             {

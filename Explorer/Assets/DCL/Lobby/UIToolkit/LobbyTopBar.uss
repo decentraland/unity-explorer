@@ -119,6 +119,10 @@
     background-image: url('/Assets/Textures/ExplorePanel/EventsOff.png');
 }
 
+.lobby__shop-icon {
+    background-image: url('/Assets/Textures/ExplorePanel/MarketplaceOff.png');
+}
+
 .lobby__top-bar-button {
     width: 42px;
     height: 42px;

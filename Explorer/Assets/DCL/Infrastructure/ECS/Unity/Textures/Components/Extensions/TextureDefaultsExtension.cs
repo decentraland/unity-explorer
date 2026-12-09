@@ -12,8 +12,9 @@ namespace ECS.Unity.Textures.Components.Extensions
     {
         public static TextureComponent? CreateTextureComponent(this TextureUnion? self, ISceneData data)
         {
-            // A scene's `texture: {}` sets no oneof case, so it carries no texture, same as an absent one
-            if (self == null || self.TexCase == TextureUnion.TexOneofCase.None)
+            // A scene's `texture: {}` sets no oneof case, so it carries no texture, same as an absent one.
+            // A UI canvas texture is not rendered here, so it carries no texture either.
+            if (self == null || self.TexCase is TextureUnion.TexOneofCase.None or TextureUnion.TexOneofCase.UiTexture)
                 return null;
 
             if (self.IsVideoTexture())

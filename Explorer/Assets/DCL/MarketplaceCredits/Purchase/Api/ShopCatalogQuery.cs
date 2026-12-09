@@ -29,7 +29,10 @@ namespace DCL.MarketplaceCredits.Purchase
         public string? Search;
         public ShopSort Sort;
         public bool SmartOnly;
+        public bool DealsOnly;
         public bool? IsOnSale;
+        public IReadOnlyList<string>? ContractAddresses;
+        public IReadOnlyList<string>? ItemIds;
     }
 
     public enum NamesSort

@@ -19,6 +19,8 @@ namespace Data
         public readonly EntityType Type;
         public readonly EntityFlags Flags;
 
+        public bool OutlineCompatible => (Flags & EntityFlags.NoOutline) == 0;
+
         [CanBeNull] private readonly SpringBonesDto _springBones;
 
         /// <summary>
@@ -64,6 +66,16 @@ namespace Data
             }
         }
 
+        /// <summary>
+        /// Whether a model loaded from <paramref name="other"/> can be reused for this definition: the same
+        /// category and files. The Builder keeps an item's id when its model is replaced, so the id alone
+        /// cannot tell.
+        /// </summary>
+        public bool HasSameContent(EntityDefinition other) =>
+            Category == other.Category &&
+            Representation.HaveSameFiles(_representations[BodyShape.Male], other._representations[BodyShape.Male]) &&
+            Representation.HaveSameFiles(_representations[BodyShape.Female], other._representations[BodyShape.Female]);
+
         public bool HasRepresentation(BodyShape bodyShape)
         {
             return _representations[bodyShape] != null;
@@ -102,6 +114,15 @@ namespace Data
                 MainFileHash = mainFileHash;
                 Hides = hides;
                 RemovesDefaultHiding = removesDefaultHiding;
+            }
+
+            public static bool HaveSameFiles([CanBeNull] Representation a, [CanBeNull] Representation b)
+            {
+                if (a == null || b == null) return a == b;
+
+                return string.Equals(a.MainFile, b.MainFile, StringComparison.OrdinalIgnoreCase) &&
+                       a.Files.Count == b.Files.Count &&
+                       a.Files.All(f => b.Files.TryGetValue(f.Key, out var url) && url == f.Value);
             }
 
             [CanBeNull]
@@ -188,6 +209,8 @@ namespace Data
                     WearablesConstants.BODY_SHAPE_MALE, StringComparison.OrdinalIgnoreCase)  ? EntityType.Body :
                 WearableCategories.FACIAL_FEATURES.Contains(category) ? EntityType.FacialFeature : EntityType.Wearable;
             var flags = entity.IsEmote && entity.metadata.emoteDataADR74.loop ? EntityFlags.Looping : EntityFlags.None;
+            if (!entity.IsEmote && !entity.metadata.data.outlineCompatible)
+                flags |= EntityFlags.NoOutline;
 
             var representations = new Dictionary<BodyShape, Representation>
             {
@@ -270,6 +293,8 @@ namespace Data
     {
         None = 0,
         Looping = 1 << 0,
+        // The wearable declares outlineCompatible: false.
+        NoOutline = 1 << 1,
     }
 
     public enum EntityType

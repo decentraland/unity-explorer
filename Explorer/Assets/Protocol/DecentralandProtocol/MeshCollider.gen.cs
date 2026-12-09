@@ -25,7 +25,7 @@ namespace DCL.ECSComponents {
       byte[] descriptorData = global::System.Convert.FromBase64String(
           string.Concat(
             "Ci9kZWNlbnRyYWxhbmQvc2RrL2NvbXBvbmVudHMvbWVzaF9jb2xsaWRlci5w",
-            "cm90bxIbZGVjZW50cmFsYW5kLnNkay5jb21wb25lbnRzIvgDCg5QQk1lc2hD",
+            "cm90bxIbZGVjZW50cmFsYW5kLnNkay5jb21wb25lbnRzIuoECg5QQk1lc2hD",
             "b2xsaWRlchIbCg5jb2xsaXNpb25fbWFzaxgBIAEoDUgBiAEBEkIKA2JveBgC",
             "IAEoCzIzLmRlY2VudHJhbGFuZC5zZGsuY29tcG9uZW50cy5QQk1lc2hDb2xs",
             "aWRlci5Cb3hNZXNoSAASSAoGc3BoZXJlGAMgASgLMjYuZGVjZW50cmFsYW5k",
@@ -33,25 +33,29 @@ namespace DCL.ECSComponents {
             "CghjeWxpbmRlchgEIAEoCzI4LmRlY2VudHJhbGFuZC5zZGsuY29tcG9uZW50",
             "cy5QQk1lc2hDb2xsaWRlci5DeWxpbmRlck1lc2hIABJGCgVwbGFuZRgFIAEo",
             "CzI1LmRlY2VudHJhbGFuZC5zZGsuY29tcG9uZW50cy5QQk1lc2hDb2xsaWRl",
-            "ci5QbGFuZU1lc2hIABoJCgdCb3hNZXNoGmQKDEN5bGluZGVyTWVzaBIXCgpy",
-            "YWRpdXNfdG9wGAEgASgCSACIAQESGgoNcmFkaXVzX2JvdHRvbRgCIAEoAkgB",
-            "iAEBQg0KC19yYWRpdXNfdG9wQhAKDl9yYWRpdXNfYm90dG9tGgsKCVBsYW5l",
-            "TWVzaBoMCgpTcGhlcmVNZXNoQgYKBG1lc2hCEQoPX2NvbGxpc2lvbl9tYXNr",
-            "KrICCg1Db2xsaWRlckxheWVyEgsKB0NMX05PTkUQABIOCgpDTF9QT0lOVEVS",
-            "EAESDgoKQ0xfUEhZU0lDUxACEg0KCUNMX1BMQVlFUhAEEhIKDkNMX01BSU5f",
-            "UExBWUVSEAgSEAoMQ0xfUkVTRVJWRUQzEBASEAoMQ0xfUkVTRVJWRUQ0ECAS",
-            "EAoMQ0xfUkVTRVJWRUQ1EEASEQoMQ0xfUkVTRVJWRUQ2EIABEg8KCkNMX0NV",
-            "U1RPTTEQgAISDwoKQ0xfQ1VTVE9NMhCABBIPCgpDTF9DVVNUT00zEIAIEg8K",
-            "CkNMX0NVU1RPTTQQgBASDwoKQ0xfQ1VTVE9NNRCAIBIPCgpDTF9DVVNUT002",
-            "EIBAEhAKCkNMX0NVU1RPTTcQgIABEhAKCkNMX0NVU1RPTTgQgIACQhSqAhFE",
-            "Q0wuRUNTQ29tcG9uZW50c2IGcHJvdG8z"));
+            "ci5QbGFuZU1lc2hIABJECgRnbHRmGAYgASgLMjQuZGVjZW50cmFsYW5kLnNk",
+            "ay5jb21wb25lbnRzLlBCTWVzaENvbGxpZGVyLkdsdGZNZXNoSAAaCQoHQm94",
+            "TWVzaBpkCgxDeWxpbmRlck1lc2gSFwoKcmFkaXVzX3RvcBgBIAEoAkgAiAEB",
+            "EhoKDXJhZGl1c19ib3R0b20YAiABKAJIAYgBAUINCgtfcmFkaXVzX3RvcEIQ",
+            "Cg5fcmFkaXVzX2JvdHRvbRoLCglQbGFuZU1lc2gaDAoKU3BoZXJlTWVzaBoq",
+            "CghHbHRmTWVzaBIQCghnbHRmX3NyYxgBIAEoCRIMCgRuYW1lGAIgASgJQgYK",
+            "BG1lc2hCEQoPX2NvbGxpc2lvbl9tYXNrKrICCg1Db2xsaWRlckxheWVyEgsK",
+            "B0NMX05PTkUQABIOCgpDTF9QT0lOVEVSEAESDgoKQ0xfUEhZU0lDUxACEg0K",
+            "CUNMX1BMQVlFUhAEEhIKDkNMX01BSU5fUExBWUVSEAgSEAoMQ0xfUkVTRVJW",
+            "RUQzEBASEAoMQ0xfUkVTRVJWRUQ0ECASEAoMQ0xfUkVTRVJWRUQ1EEASEQoM",
+            "Q0xfUkVTRVJWRUQ2EIABEg8KCkNMX0NVU1RPTTEQgAISDwoKQ0xfQ1VTVE9N",
+            "MhCABBIPCgpDTF9DVVNUT00zEIAIEg8KCkNMX0NVU1RPTTQQgBASDwoKQ0xf",
+            "Q1VTVE9NNRCAIBIPCgpDTF9DVVNUT002EIBAEhAKCkNMX0NVU1RPTTcQgIAB",
+            "EhAKCkNMX0NVU1RPTTgQgIACQhSqAhFEQ0wuRUNTQ29tcG9uZW50c2IGcHJv",
+            "dG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::DCL.ECSComponents.ColliderLayer), }, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::DCL.ECSComponents.PBMeshCollider), global::DCL.ECSComponents.PBMeshCollider.Parser, new[]{ "CollisionMask", "Box", "Sphere", "Cylinder", "Plane" }, new[]{ "Mesh", "CollisionMask" }, null, null, new pbr::GeneratedClrTypeInfo[] { new pbr::GeneratedClrTypeInfo(typeof(global::DCL.ECSComponents.PBMeshCollider.Types.BoxMesh), global::DCL.ECSComponents.PBMeshCollider.Types.BoxMesh.Parser, null, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::DCL.ECSComponents.PBMeshCollider), global::DCL.ECSComponents.PBMeshCollider.Parser, new[]{ "CollisionMask", "Box", "Sphere", "Cylinder", "Plane", "Gltf" }, new[]{ "Mesh", "CollisionMask" }, null, null, new pbr::GeneratedClrTypeInfo[] { new pbr::GeneratedClrTypeInfo(typeof(global::DCL.ECSComponents.PBMeshCollider.Types.BoxMesh), global::DCL.ECSComponents.PBMeshCollider.Types.BoxMesh.Parser, null, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::DCL.ECSComponents.PBMeshCollider.Types.CylinderMesh), global::DCL.ECSComponents.PBMeshCollider.Types.CylinderMesh.Parser, new[]{ "RadiusTop", "RadiusBottom" }, new[]{ "RadiusTop", "RadiusBottom" }, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::DCL.ECSComponents.PBMeshCollider.Types.PlaneMesh), global::DCL.ECSComponents.PBMeshCollider.Types.PlaneMesh.Parser, null, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::DCL.ECSComponents.PBMeshCollider.Types.SphereMesh), global::DCL.ECSComponents.PBMeshCollider.Types.SphereMesh.Parser, null, null, null, null, null)})
+            new pbr::GeneratedClrTypeInfo(typeof(global::DCL.ECSComponents.PBMeshCollider.Types.SphereMesh), global::DCL.ECSComponents.PBMeshCollider.Types.SphereMesh.Parser, null, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::DCL.ECSComponents.PBMeshCollider.Types.GltfMesh), global::DCL.ECSComponents.PBMeshCollider.Types.GltfMesh.Parser, new[]{ "GltfSrc", "Name" }, null, null, null, null)})
           }));
     }
     #endregion
@@ -160,6 +164,9 @@ namespace DCL.ECSComponents {
         case MeshOneofCase.Plane:
           Plane = other.Plane.Clone();
           break;
+        case MeshOneofCase.Gltf:
+          Gltf = other.Gltf.Clone();
+          break;
       }
 
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
@@ -249,6 +256,18 @@ namespace DCL.ECSComponents {
       }
     }
 
+    /// <summary>Field number for the "gltf" field.</summary>
+    public const int GltfFieldNumber = 6;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::DCL.ECSComponents.PBMeshCollider.Types.GltfMesh Gltf {
+      get { return meshCase_ == MeshOneofCase.Gltf ? (global::DCL.ECSComponents.PBMeshCollider.Types.GltfMesh) mesh_ : null; }
+      set {
+        mesh_ = value;
+        meshCase_ = value == null ? MeshOneofCase.None : MeshOneofCase.Gltf;
+      }
+    }
+
     private object mesh_;
     /// <summary>Enum of possible cases for the "mesh" oneof.</summary>
     public enum MeshOneofCase {
@@ -257,6 +276,7 @@ namespace DCL.ECSComponents {
       Sphere = 3,
       Cylinder = 4,
       Plane = 5,
+      Gltf = 6,
     }
     private MeshOneofCase meshCase_ = MeshOneofCase.None;
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -292,6 +312,7 @@ namespace DCL.ECSComponents {
       if (!object.Equals(Sphere, other.Sphere)) return false;
       if (!object.Equals(Cylinder, other.Cylinder)) return false;
       if (!object.Equals(Plane, other.Plane)) return false;
+      if (!object.Equals(Gltf, other.Gltf)) return false;
       if (MeshCase != other.MeshCase) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
@@ -305,6 +326,7 @@ namespace DCL.ECSComponents {
       if (meshCase_ == MeshOneofCase.Sphere) hash ^= Sphere.GetHashCode();
       if (meshCase_ == MeshOneofCase.Cylinder) hash ^= Cylinder.GetHashCode();
       if (meshCase_ == MeshOneofCase.Plane) hash ^= Plane.GetHashCode();
+      if (meshCase_ == MeshOneofCase.Gltf) hash ^= Gltf.GetHashCode();
       hash ^= (int) meshCase_;
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
@@ -344,6 +366,10 @@ namespace DCL.ECSComponents {
         output.WriteRawTag(42);
         output.WriteMessage(Plane);
       }
+      if (meshCase_ == MeshOneofCase.Gltf) {
+        output.WriteRawTag(50);
+        output.WriteMessage(Gltf);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -374,6 +400,10 @@ namespace DCL.ECSComponents {
         output.WriteRawTag(42);
         output.WriteMessage(Plane);
       }
+      if (meshCase_ == MeshOneofCase.Gltf) {
+        output.WriteRawTag(50);
+        output.WriteMessage(Gltf);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -398,6 +428,9 @@ namespace DCL.ECSComponents {
       }
       if (meshCase_ == MeshOneofCase.Plane) {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(Plane);
+      }
+      if (meshCase_ == MeshOneofCase.Gltf) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Gltf);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -438,6 +471,12 @@ namespace DCL.ECSComponents {
             Plane = new global::DCL.ECSComponents.PBMeshCollider.Types.PlaneMesh();
           }
           Plane.MergeFrom(other.Plane);
+          break;
+        case MeshOneofCase.Gltf:
+          if (Gltf == null) {
+            Gltf = new global::DCL.ECSComponents.PBMeshCollider.Types.GltfMesh();
+          }
+          Gltf.MergeFrom(other.Gltf);
           break;
       }
 
@@ -500,6 +539,15 @@ namespace DCL.ECSComponents {
             Plane = subBuilder;
             break;
           }
+          case 50: {
+            global::DCL.ECSComponents.PBMeshCollider.Types.GltfMesh subBuilder = new global::DCL.ECSComponents.PBMeshCollider.Types.GltfMesh();
+            if (meshCase_ == MeshOneofCase.Gltf) {
+              subBuilder.MergeFrom(Gltf);
+            }
+            input.ReadMessage(subBuilder);
+            Gltf = subBuilder;
+            break;
+          }
         }
       }
     #endif
@@ -557,6 +605,15 @@ namespace DCL.ECSComponents {
             }
             input.ReadMessage(subBuilder);
             Plane = subBuilder;
+            break;
+          }
+          case 50: {
+            global::DCL.ECSComponents.PBMeshCollider.Types.GltfMesh subBuilder = new global::DCL.ECSComponents.PBMeshCollider.Types.GltfMesh();
+            if (meshCase_ == MeshOneofCase.Gltf) {
+              subBuilder.MergeFrom(Gltf);
+            }
+            input.ReadMessage(subBuilder);
+            Gltf = subBuilder;
             break;
           }
         }
@@ -1330,6 +1387,250 @@ namespace DCL.ECSComponents {
               default:
                 _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
                 break;
+            }
+          }
+        }
+        #endif
+
+      }
+
+      /// <summary>
+      /// A collider constructed from a Gltf Mesh.
+      /// </summary>
+      [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+      public sealed partial class GltfMesh : pb::IMessage<GltfMesh>
+      #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+          , pb::IBufferMessage
+      #endif
+      {
+        private static readonly pb::MessageParser<GltfMesh> _parser = new pb::MessageParser<GltfMesh>(() => new GltfMesh());
+        private pb::UnknownFieldSet _unknownFields;
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public static pb::MessageParser<GltfMesh> Parser { get { return _parser; } }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public static pbr::MessageDescriptor Descriptor {
+          get { return global::DCL.ECSComponents.PBMeshCollider.Descriptor.NestedTypes[4]; }
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        pbr::MessageDescriptor pb::IMessage.Descriptor {
+          get { return Descriptor; }
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public GltfMesh() {
+          OnConstruction();
+        }
+
+        partial void OnConstruction();
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public GltfMesh(GltfMesh other) : this() {
+          gltfSrc_ = other.gltfSrc_;
+          name_ = other.name_;
+          _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public GltfMesh Clone() {
+          return new GltfMesh(this);
+        }
+
+        /// <summary>Field number for the "gltf_src" field.</summary>
+        public const int GltfSrcFieldNumber = 1;
+        private string gltfSrc_ = "";
+        /// <summary>
+        /// the GLTF file path as listed in the scene's manifest.
+        /// </summary>
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public string GltfSrc {
+          get { return gltfSrc_; }
+          set {
+            gltfSrc_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+          }
+        }
+
+        /// <summary>Field number for the "name" field.</summary>
+        public const int NameFieldNumber = 2;
+        private string name_ = "";
+        /// <summary>
+        /// the name of the mesh asset
+        /// </summary>
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public string Name {
+          get { return name_; }
+          set {
+            name_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+          }
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public override bool Equals(object other) {
+          return Equals(other as GltfMesh);
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public bool Equals(GltfMesh other) {
+          if (ReferenceEquals(other, null)) {
+            return false;
+          }
+          if (ReferenceEquals(other, this)) {
+            return true;
+          }
+          if (GltfSrc != other.GltfSrc) return false;
+          if (Name != other.Name) return false;
+          return Equals(_unknownFields, other._unknownFields);
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public override int GetHashCode() {
+          int hash = 1;
+          if (GltfSrc.Length != 0) hash ^= GltfSrc.GetHashCode();
+          if (Name.Length != 0) hash ^= Name.GetHashCode();
+          if (_unknownFields != null) {
+            hash ^= _unknownFields.GetHashCode();
+          }
+          return hash;
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public override string ToString() {
+          return pb::JsonFormatter.ToDiagnosticString(this);
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public void WriteTo(pb::CodedOutputStream output) {
+        #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+          output.WriteRawMessage(this);
+        #else
+          if (GltfSrc.Length != 0) {
+            output.WriteRawTag(10);
+            output.WriteString(GltfSrc);
+          }
+          if (Name.Length != 0) {
+            output.WriteRawTag(18);
+            output.WriteString(Name);
+          }
+          if (_unknownFields != null) {
+            _unknownFields.WriteTo(output);
+          }
+        #endif
+        }
+
+        #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+          if (GltfSrc.Length != 0) {
+            output.WriteRawTag(10);
+            output.WriteString(GltfSrc);
+          }
+          if (Name.Length != 0) {
+            output.WriteRawTag(18);
+            output.WriteString(Name);
+          }
+          if (_unknownFields != null) {
+            _unknownFields.WriteTo(ref output);
+          }
+        }
+        #endif
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public int CalculateSize() {
+          int size = 0;
+          if (GltfSrc.Length != 0) {
+            size += 1 + pb::CodedOutputStream.ComputeStringSize(GltfSrc);
+          }
+          if (Name.Length != 0) {
+            size += 1 + pb::CodedOutputStream.ComputeStringSize(Name);
+          }
+          if (_unknownFields != null) {
+            size += _unknownFields.CalculateSize();
+          }
+          return size;
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public void MergeFrom(GltfMesh other) {
+          if (other == null) {
+            return;
+          }
+          if (other.GltfSrc.Length != 0) {
+            GltfSrc = other.GltfSrc;
+          }
+          if (other.Name.Length != 0) {
+            Name = other.Name;
+          }
+          _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+        }
+
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        public void MergeFrom(pb::CodedInputStream input) {
+        #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+          input.ReadRawMessage(this);
+        #else
+          uint tag;
+          while ((tag = input.ReadTag()) != 0) {
+          if ((tag & 7) == 4) {
+            // Abort on any end group tag.
+            return;
+          }
+          switch(tag) {
+              default:
+                _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+                break;
+              case 10: {
+                GltfSrc = input.ReadString();
+                break;
+              }
+              case 18: {
+                Name = input.ReadString();
+                break;
+              }
+            }
+          }
+        #endif
+        }
+
+        #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+        [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+        void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+          uint tag;
+          while ((tag = input.ReadTag()) != 0) {
+          if ((tag & 7) == 4) {
+            // Abort on any end group tag.
+            return;
+          }
+          switch(tag) {
+              default:
+                _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+                break;
+              case 10: {
+                GltfSrc = input.ReadString();
+                break;
+              }
+              case 18: {
+                Name = input.ReadString();
+                break;
+              }
             }
           }
         }

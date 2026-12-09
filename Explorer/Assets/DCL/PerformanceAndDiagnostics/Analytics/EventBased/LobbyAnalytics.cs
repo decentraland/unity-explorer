@@ -97,6 +97,9 @@ namespace DCL.PerformanceAndDiagnostics.Analytics.EventBased
                 case ExploreSections.Events:
                     analytics.Track(AnalyticsEvents.Events.EVENTS_SECTION_OPENED, VisitPayload());
                     break;
+                case ExploreSections.Shop:
+                    analytics.Track(AnalyticsEvents.Shop.SHOP_SECTION_OPENED, ShopAnalytics.WithPlatform(VisitPayload()));
+                    break;
             }
         }
 

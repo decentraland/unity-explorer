@@ -26,64 +26,104 @@ namespace Decentraland.Kernel.Comms.V3 {
           string.Concat(
             "Ci5kZWNlbnRyYWxhbmQva2VybmVsL2NvbW1zL3YzL2FyY2hpcGVsYWdvLnBy",
             "b3RvEhxkZWNlbnRyYWxhbmQua2VybmVsLmNvbW1zLnYzGiFkZWNlbnRyYWxh",
-            "bmQvY29tbW9uL3ZlY3RvcnMucHJvdG8iUAoYQ2hhbGxlbmdlUmVzcG9uc2VN",
+            "bmQvY29tbW9uL3ZlY3RvcnMucHJvdG8iYQoYQ2hhbGxlbmdlUmVzcG9uc2VN",
             "ZXNzYWdlEhkKEWNoYWxsZW5nZV90b19zaWduGAEgASgJEhkKEWFscmVhZHlf",
-            "Y29ubmVjdGVkGAIgASgIIiEKDldlbGNvbWVNZXNzYWdlEg8KB3BlZXJfaWQY",
-            "ASABKAkihgIKFElzbGFuZENoYW5nZWRNZXNzYWdlEhEKCWlzbGFuZF9pZBgB",
-            "IAEoCRIQCghjb25uX3N0chgCIAEoCRIbCg5mcm9tX2lzbGFuZF9pZBgDIAEo",
-            "CUgAiAEBEkwKBXBlZXJzGAQgAygLMj0uZGVjZW50cmFsYW5kLmtlcm5lbC5j",
-            "b21tcy52My5Jc2xhbmRDaGFuZ2VkTWVzc2FnZS5QZWVyc0VudHJ5GksKClBl",
-            "ZXJzRW50cnkSCwoDa2V5GAEgASgJEiwKBXZhbHVlGAIgASgLMh0uZGVjZW50",
-            "cmFsYW5kLmNvbW1vbi5Qb3NpdGlvbjoCOAFCEQoPX2Zyb21faXNsYW5kX2lk",
-            "IjcKEUxlZnRJc2xhbmRNZXNzYWdlEhEKCWlzbGFuZF9pZBgBIAEoCRIPCgdw",
-            "ZWVyX2lkGAIgASgJIjcKEUpvaW5Jc2xhbmRNZXNzYWdlEhEKCWlzbGFuZF9p",
-            "ZBgBIAEoCRIPCgdwZWVyX2lkGAIgASgJIksKDUtpY2tlZE1lc3NhZ2USOgoG",
-            "cmVhc29uGAEgASgOMiouZGVjZW50cmFsYW5kLmtlcm5lbC5jb21tcy52My5L",
-            "aWNrZWRSZWFzb24izQMKDFNlcnZlclBhY2tldBJUChJjaGFsbGVuZ2VfcmVz",
-            "cG9uc2UYASABKAsyNi5kZWNlbnRyYWxhbmQua2VybmVsLmNvbW1zLnYzLkNo",
-            "YWxsZW5nZVJlc3BvbnNlTWVzc2FnZUgAEj8KB3dlbGNvbWUYAiABKAsyLC5k",
-            "ZWNlbnRyYWxhbmQua2VybmVsLmNvbW1zLnYzLldlbGNvbWVNZXNzYWdlSAAS",
-            "TAoOaXNsYW5kX2NoYW5nZWQYAyABKAsyMi5kZWNlbnRyYWxhbmQua2VybmVs",
-            "LmNvbW1zLnYzLklzbGFuZENoYW5nZWRNZXNzYWdlSAASRgoLbGVmdF9pc2xh",
-            "bmQYBCABKAsyLy5kZWNlbnRyYWxhbmQua2VybmVsLmNvbW1zLnYzLkxlZnRJ",
-            "c2xhbmRNZXNzYWdlSAASRgoLam9pbl9pc2xhbmQYBSABKAsyLy5kZWNlbnRy",
-            "YWxhbmQua2VybmVsLmNvbW1zLnYzLkpvaW5Jc2xhbmRNZXNzYWdlSAASPQoG",
-            "a2lja2VkGAYgASgLMisuZGVjZW50cmFsYW5kLmtlcm5lbC5jb21tcy52My5L",
-            "aWNrZWRNZXNzYWdlSABCCQoHbWVzc2FnZSIqChdDaGFsbGVuZ2VSZXF1ZXN0",
-            "TWVzc2FnZRIPCgdhZGRyZXNzGAEgASgJIjEKFlNpZ25lZENoYWxsZW5nZU1l",
-            "c3NhZ2USFwoPYXV0aF9jaGFpbl9qc29uGAEgASgJImgKCUhlYXJ0YmVhdBIv",
-            "Cghwb3NpdGlvbhgBIAEoCzIdLmRlY2VudHJhbGFuZC5jb21tb24uUG9zaXRp",
-            "b24SGQoMZGVzaXJlZF9yb29tGAIgASgJSACIAQFCDwoNX2Rlc2lyZWRfcm9v",
-            "bSL9AQoMQ2xpZW50UGFja2V0ElIKEWNoYWxsZW5nZV9yZXF1ZXN0GAEgASgL",
-            "MjUuZGVjZW50cmFsYW5kLmtlcm5lbC5jb21tcy52My5DaGFsbGVuZ2VSZXF1",
-            "ZXN0TWVzc2FnZUgAElAKEHNpZ25lZF9jaGFsbGVuZ2UYAiABKAsyNC5kZWNl",
-            "bnRyYWxhbmQua2VybmVsLmNvbW1zLnYzLlNpZ25lZENoYWxsZW5nZU1lc3Nh",
-            "Z2VIABI8CgloZWFydGJlYXQYAyABKAsyJy5kZWNlbnRyYWxhbmQua2VybmVs",
-            "LmNvbW1zLnYzLkhlYXJ0YmVhdEgAQgkKB21lc3NhZ2UieQoKSXNsYW5kRGF0",
-            "YRIKCgJpZBgBIAEoCRINCgVwZWVycxgCIAMoCRIRCgltYXhfcGVlcnMYAyAB",
-            "KA0SLQoGY2VudGVyGAQgASgLMh0uZGVjZW50cmFsYW5kLmNvbW1vbi5Qb3Np",
-            "dGlvbhIOCgZyYWRpdXMYBSABKAEiTQoTSXNsYW5kU3RhdHVzTWVzc2FnZRI2",
-            "CgRkYXRhGAEgAygLMiguZGVjZW50cmFsYW5kLmtlcm5lbC5jb21tcy52My5J",
-            "c2xhbmREYXRhImMKDVNlcnZpY2VTdGF0dXMSFAoMY3VycmVudF90aW1lGAEg",
-            "ASgEEhgKC2NvbW1pdF9oYXNoGAIgASgJSACIAQESEgoKdXNlcl9jb3VudBgD",
-            "IAEoDUIOCgxfY29tbWl0X2hhc2giawoXU2VydmljZURpc2NvdmVyeU1lc3Nh",
-            "Z2USEwoLc2VydmVyX25hbWUYASABKAkSOwoGc3RhdHVzGAIgASgLMisuZGVj",
-            "ZW50cmFsYW5kLmtlcm5lbC5jb21tcy52My5TZXJ2aWNlU3RhdHVzKiIKDEtp",
-            "Y2tlZFJlYXNvbhISCg5LUl9ORVdfU0VTU0lPThAAYgZwcm90bzM="));
+            "Y29ubmVjdGVkGAIgASgISgQIAxAEUglzZWxlY3Rpb24iMAoOV2VsY29tZU1l",
+            "c3NhZ2USDwoHcGVlcl9pZBgBIAEoCUoECAIQA1IHY29udGV4dCLTAgoUSXNs",
+            "YW5kQ2hhbmdlZE1lc3NhZ2USEQoJaXNsYW5kX2lkGAEgASgJEhAKCGNvbm5f",
+            "c3RyGAIgASgJEhsKDmZyb21faXNsYW5kX2lkGAMgASgJSACIAQESTAoFcGVl",
+            "cnMYBCADKAsyPS5kZWNlbnRyYWxhbmQua2VybmVsLmNvbW1zLnYzLklzbGFu",
+            "ZENoYW5nZWRNZXNzYWdlLlBlZXJzRW50cnkSSwoSYXNzaWdubWVudF9jb250",
+            "ZXh0GAUgASgLMi8uZGVjZW50cmFsYW5kLmtlcm5lbC5jb21tcy52My5Bc3Np",
+            "Z25tZW50Q29udGV4dBpLCgpQZWVyc0VudHJ5EgsKA2tleRgBIAEoCRIsCgV2",
+            "YWx1ZRgCIAEoCzIdLmRlY2VudHJhbGFuZC5jb21tb24uUG9zaXRpb246AjgB",
+            "QhEKD19mcm9tX2lzbGFuZF9pZCI3ChFMZWZ0SXNsYW5kTWVzc2FnZRIRCglp",
+            "c2xhbmRfaWQYASABKAkSDwoHcGVlcl9pZBgCIAEoCSI3ChFKb2luSXNsYW5k",
+            "TWVzc2FnZRIRCglpc2xhbmRfaWQYASABKAkSDwoHcGVlcl9pZBgCIAEoCSJL",
+            "Cg1LaWNrZWRNZXNzYWdlEjoKBnJlYXNvbhgBIAEoDjIqLmRlY2VudHJhbGFu",
+            "ZC5rZXJuZWwuY29tbXMudjMuS2lja2VkUmVhc29uItYECgxTZXJ2ZXJQYWNr",
+            "ZXQSVAoSY2hhbGxlbmdlX3Jlc3BvbnNlGAEgASgLMjYuZGVjZW50cmFsYW5k",
+            "Lmtlcm5lbC5jb21tcy52My5DaGFsbGVuZ2VSZXNwb25zZU1lc3NhZ2VIABI/",
+            "Cgd3ZWxjb21lGAIgASgLMiwuZGVjZW50cmFsYW5kLmtlcm5lbC5jb21tcy52",
+            "My5XZWxjb21lTWVzc2FnZUgAEkwKDmlzbGFuZF9jaGFuZ2VkGAMgASgLMjIu",
+            "ZGVjZW50cmFsYW5kLmtlcm5lbC5jb21tcy52My5Jc2xhbmRDaGFuZ2VkTWVz",
+            "c2FnZUgAEkYKC2xlZnRfaXNsYW5kGAQgASgLMi8uZGVjZW50cmFsYW5kLmtl",
+            "cm5lbC5jb21tcy52My5MZWZ0SXNsYW5kTWVzc2FnZUgAEkYKC2pvaW5faXNs",
+            "YW5kGAUgASgLMi8uZGVjZW50cmFsYW5kLmtlcm5lbC5jb21tcy52My5Kb2lu",
+            "SXNsYW5kTWVzc2FnZUgAEj0KBmtpY2tlZBgGIAEoCzIrLmRlY2VudHJhbGFu",
+            "ZC5rZXJuZWwuY29tbXMudjMuS2lja2VkTWVzc2FnZUgAEjAKA2FjaxgHIAEo",
+            "CzIhLmRlY2VudHJhbGFuZC5rZXJuZWwuY29tbXMudjMuQWNrSAASOwoFZXJy",
+            "b3IYCCABKAsyKi5kZWNlbnRyYWxhbmQua2VybmVsLmNvbW1zLnYzLkNvbnRy",
+            "b2xFcnJvckgAEhgKEHJlcXVlc3Rfc2VxdWVuY2UYDyABKARCCQoHbWVzc2Fn",
+            "ZSI3ChdDaGFsbGVuZ2VSZXF1ZXN0TWVzc2FnZRIPCgdhZGRyZXNzGAEgASgJ",
+            "SgQIAhADUgVvZmZlciJJChZTaWduZWRDaGFsbGVuZ2VNZXNzYWdlEhcKD2F1",
+            "dGhfY2hhaW5fanNvbhgBIAEoCUoECAIQA1IQdHlwZWRfYXV0aF9jaGFpbiKa",
+            "AQoJSGVhcnRiZWF0Ei8KCHBvc2l0aW9uGAEgASgLMh0uZGVjZW50cmFsYW5k",
+            "LmNvbW1vbi5Qb3NpdGlvbhIZCgxkZXNpcmVkX3Jvb20YAiABKAlIAIgBARIc",
+            "Cg9zYW1wbGVfc2VxdWVuY2UYAyABKARIAYgBAUIPCg1fZGVzaXJlZF9yb29t",
+            "QhIKEF9zYW1wbGVfc2VxdWVuY2UilAMKDENsaWVudFBhY2tldBJSChFjaGFs",
+            "bGVuZ2VfcmVxdWVzdBgBIAEoCzI1LmRlY2VudHJhbGFuZC5rZXJuZWwuY29t",
+            "bXMudjMuQ2hhbGxlbmdlUmVxdWVzdE1lc3NhZ2VIABJQChBzaWduZWRfY2hh",
+            "bGxlbmdlGAIgASgLMjQuZGVjZW50cmFsYW5kLmtlcm5lbC5jb21tcy52My5T",
+            "aWduZWRDaGFsbGVuZ2VNZXNzYWdlSAASPAoJaGVhcnRiZWF0GAMgASgLMicu",
+            "ZGVjZW50cmFsYW5kLmtlcm5lbC5jb21tcy52My5IZWFydGJlYXRIABIwCgNh",
+            "Y2sYBCABKAsyIS5kZWNlbnRyYWxhbmQua2VybmVsLmNvbW1zLnYzLkFja0gA",
+            "EkkKEHJlcXVlc3Rfc25hcHNob3QYBSABKAsyLS5kZWNlbnRyYWxhbmQua2Vy",
+            "bmVsLmNvbW1zLnYzLlJlcXVlc3RTbmFwc2hvdEgAEhgKEHJlcXVlc3Rfc2Vx",
+            "dWVuY2UYDyABKARCCQoHbWVzc2FnZSKiAQoRQXNzaWdubWVudENvbnRleHQS",
+            "EwoLbGFuZV9oYW5kbGUYASABKA0SGwoTYXNzaWdubWVudF9yZXZpc2lvbhgC",
+            "IAEoBBIWCg5yZWFsbV9yZXZpc2lvbhgDIAEoBBIVCg1mZW5jaW5nX3Rva2Vu",
+            "GAQgASgEEhsKE2xlYXNlX2V4cGlyZXNfYXRfbXMYBSABKAQSDwoHcmVtb3Zl",
+            "ZBgGIAEoCCI0CgNBY2sSEwoLbGFuZV9oYW5kbGUYASABKA0SGAoQYXBwbGll",
+            "ZF9yZXZpc2lvbhgCIAEoBCJUCg9SZXF1ZXN0U25hcHNob3QSEwoLbGFuZV9o",
+            "YW5kbGUYASABKA0SGgoNZnJvbV9yZXZpc2lvbhgCIAEoBEgAiAEBQhAKDl9m",
+            "cm9tX3JldmlzaW9uIroBCgxDb250cm9sRXJyb3ISPAoEY29kZRgBIAEoDjIu",
+            "LmRlY2VudHJhbGFuZC5rZXJuZWwuY29tbXMudjMuQ29udHJvbEVycm9yQ29k",
+            "ZRI+CgVyZXRyeRgCIAEoDjIvLmRlY2VudHJhbGFuZC5rZXJuZWwuY29tbXMu",
+            "djMuQ29udHJvbFJldHJ5Q2xhc3MSGgoNcHVibGljX2RldGFpbBgDIAEoCUgA",
+            "iAEBQhAKDl9wdWJsaWNfZGV0YWlsInkKCklzbGFuZERhdGESCgoCaWQYASAB",
+            "KAkSDQoFcGVlcnMYAiADKAkSEQoJbWF4X3BlZXJzGAMgASgNEi0KBmNlbnRl",
+            "chgEIAEoCzIdLmRlY2VudHJhbGFuZC5jb21tb24uUG9zaXRpb24SDgoGcmFk",
+            "aXVzGAUgASgBIk0KE0lzbGFuZFN0YXR1c01lc3NhZ2USNgoEZGF0YRgBIAMo",
+            "CzIoLmRlY2VudHJhbGFuZC5rZXJuZWwuY29tbXMudjMuSXNsYW5kRGF0YSJj",
+            "Cg1TZXJ2aWNlU3RhdHVzEhQKDGN1cnJlbnRfdGltZRgBIAEoBBIYCgtjb21t",
+            "aXRfaGFzaBgCIAEoCUgAiAEBEhIKCnVzZXJfY291bnQYAyABKA1CDgoMX2Nv",
+            "bW1pdF9oYXNoImsKF1NlcnZpY2VEaXNjb3ZlcnlNZXNzYWdlEhMKC3NlcnZl",
+            "cl9uYW1lGAEgASgJEjsKBnN0YXR1cxgCIAEoCzIrLmRlY2VudHJhbGFuZC5r",
+            "ZXJuZWwuY29tbXMudjMuU2VydmljZVN0YXR1cyoiCgxLaWNrZWRSZWFzb24S",
+            "EgoOS1JfTkVXX1NFU1NJT04QACrSAwoQQ29udHJvbEVycm9yQ29kZRIiCh5D",
+            "T05UUk9MX0VSUk9SX0NPREVfVU5TUEVDSUZJRUQQABIlCiBDT05UUk9MX0VS",
+            "Uk9SX0NPREVfSU5WQUxJRF9GUkFNRRDpBxIqCiVDT05UUk9MX0VSUk9SX0NP",
+            "REVfUFJPVE9DT0xfVklPTEFUSU9OEOoHEiMKHkNPTlRST0xfRVJST1JfQ09E",
+            "RV9BVVRIX0ZBSUxFRBDrBxIjCh5DT05UUk9MX0VSUk9SX0NPREVfU1RBTEVf",
+            "RVBPQ0gQ7AcSLQooQ09OVFJPTF9FUlJPUl9DT0RFX0FVVEhPUklUWV9VTkFW",
+            "QUlMQUJMRRDtBxIqCiVDT05UUk9MX0VSUk9SX0NPREVfQVVUSE9SSVRZX0NP",
+            "TkZMSUNUEO4HEi0KKENPTlRST0xfRVJST1JfQ09ERV9HQVBfUkVRVUlSRVNf",
+            "U05BUFNIT1QQ7wcSJgohQ09OVFJPTF9FUlJPUl9DT0RFX0xJTUlUX0VYQ0VF",
+            "REVEEPAHEiQKH0NPTlRST0xfRVJST1JfQ09ERV9JTlZBTElEX0xBTkUQ8QcS",
+            "JQogQ09OVFJPTF9FUlJPUl9DT0RFX1NUQUxFX1JFUVVFU1QQ8gcqnwEKEUNv",
+            "bnRyb2xSZXRyeUNsYXNzEiMKH0NPTlRST0xfUkVUUllfQ0xBU1NfVU5TUEVD",
+            "SUZJRUQQABIdChlDT05UUk9MX1JFVFJZX0NMQVNTX05FVkVSEAESJwojQ09O",
+            "VFJPTF9SRVRSWV9DTEFTU19BRlRFUl9SRUNPTk5FQ1QQAhIdChlDT05UUk9M",
+            "X1JFVFJZX0NMQVNTX0xBVEVSEANiBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Decentraland.Common.VectorsReflection.Descriptor, },
-          new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Decentraland.Kernel.Comms.V3.KickedReason), }, null, new pbr::GeneratedClrTypeInfo[] {
+          new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Decentraland.Kernel.Comms.V3.KickedReason), typeof(global::Decentraland.Kernel.Comms.V3.ControlErrorCode), typeof(global::Decentraland.Kernel.Comms.V3.ControlRetryClass), }, null, new pbr::GeneratedClrTypeInfo[] {
             new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Comms.V3.ChallengeResponseMessage), global::Decentraland.Kernel.Comms.V3.ChallengeResponseMessage.Parser, new[]{ "ChallengeToSign", "AlreadyConnected" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Comms.V3.WelcomeMessage), global::Decentraland.Kernel.Comms.V3.WelcomeMessage.Parser, new[]{ "PeerId" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Comms.V3.IslandChangedMessage), global::Decentraland.Kernel.Comms.V3.IslandChangedMessage.Parser, new[]{ "IslandId", "ConnStr", "FromIslandId", "Peers" }, new[]{ "FromIslandId" }, null, null, new pbr::GeneratedClrTypeInfo[] { null, }),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Comms.V3.IslandChangedMessage), global::Decentraland.Kernel.Comms.V3.IslandChangedMessage.Parser, new[]{ "IslandId", "ConnStr", "FromIslandId", "Peers", "AssignmentContext" }, new[]{ "FromIslandId" }, null, null, new pbr::GeneratedClrTypeInfo[] { null, }),
             new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Comms.V3.LeftIslandMessage), global::Decentraland.Kernel.Comms.V3.LeftIslandMessage.Parser, new[]{ "IslandId", "PeerId" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Comms.V3.JoinIslandMessage), global::Decentraland.Kernel.Comms.V3.JoinIslandMessage.Parser, new[]{ "IslandId", "PeerId" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Comms.V3.KickedMessage), global::Decentraland.Kernel.Comms.V3.KickedMessage.Parser, new[]{ "Reason" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Comms.V3.ServerPacket), global::Decentraland.Kernel.Comms.V3.ServerPacket.Parser, new[]{ "ChallengeResponse", "Welcome", "IslandChanged", "LeftIsland", "JoinIsland", "Kicked" }, new[]{ "Message" }, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Comms.V3.ServerPacket), global::Decentraland.Kernel.Comms.V3.ServerPacket.Parser, new[]{ "ChallengeResponse", "Welcome", "IslandChanged", "LeftIsland", "JoinIsland", "Kicked", "Ack", "Error", "RequestSequence" }, new[]{ "Message" }, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Comms.V3.ChallengeRequestMessage), global::Decentraland.Kernel.Comms.V3.ChallengeRequestMessage.Parser, new[]{ "Address" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Comms.V3.SignedChallengeMessage), global::Decentraland.Kernel.Comms.V3.SignedChallengeMessage.Parser, new[]{ "AuthChainJson" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Comms.V3.Heartbeat), global::Decentraland.Kernel.Comms.V3.Heartbeat.Parser, new[]{ "Position", "DesiredRoom" }, new[]{ "DesiredRoom" }, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Comms.V3.ClientPacket), global::Decentraland.Kernel.Comms.V3.ClientPacket.Parser, new[]{ "ChallengeRequest", "SignedChallenge", "Heartbeat" }, new[]{ "Message" }, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Comms.V3.Heartbeat), global::Decentraland.Kernel.Comms.V3.Heartbeat.Parser, new[]{ "Position", "DesiredRoom", "SampleSequence" }, new[]{ "DesiredRoom", "SampleSequence" }, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Comms.V3.ClientPacket), global::Decentraland.Kernel.Comms.V3.ClientPacket.Parser, new[]{ "ChallengeRequest", "SignedChallenge", "Heartbeat", "Ack", "RequestSnapshot", "RequestSequence" }, new[]{ "Message" }, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Comms.V3.AssignmentContext), global::Decentraland.Kernel.Comms.V3.AssignmentContext.Parser, new[]{ "LaneHandle", "AssignmentRevision", "RealmRevision", "FencingToken", "LeaseExpiresAtMs", "Removed" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Comms.V3.Ack), global::Decentraland.Kernel.Comms.V3.Ack.Parser, new[]{ "LaneHandle", "AppliedRevision" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Comms.V3.RequestSnapshot), global::Decentraland.Kernel.Comms.V3.RequestSnapshot.Parser, new[]{ "LaneHandle", "FromRevision" }, new[]{ "FromRevision" }, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Comms.V3.ControlError), global::Decentraland.Kernel.Comms.V3.ControlError.Parser, new[]{ "Code", "Retry", "PublicDetail" }, new[]{ "PublicDetail" }, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Comms.V3.IslandData), global::Decentraland.Kernel.Comms.V3.IslandData.Parser, new[]{ "Id", "Peers", "MaxPeers", "Center", "Radius" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Comms.V3.IslandStatusMessage), global::Decentraland.Kernel.Comms.V3.IslandStatusMessage.Parser, new[]{ "Data" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Comms.V3.ServiceStatus), global::Decentraland.Kernel.Comms.V3.ServiceStatus.Parser, new[]{ "CurrentTime", "CommitHash", "UserCount" }, new[]{ "CommitHash" }, null, null, null),
@@ -96,6 +136,27 @@ namespace Decentraland.Kernel.Comms.V3 {
   #region Enums
   public enum KickedReason {
     [pbr::OriginalName("KR_NEW_SESSION")] KrNewSession = 0,
+  }
+
+  public enum ControlErrorCode {
+    [pbr::OriginalName("CONTROL_ERROR_CODE_UNSPECIFIED")] Unspecified = 0,
+    [pbr::OriginalName("CONTROL_ERROR_CODE_INVALID_FRAME")] InvalidFrame = 1001,
+    [pbr::OriginalName("CONTROL_ERROR_CODE_PROTOCOL_VIOLATION")] ProtocolViolation = 1002,
+    [pbr::OriginalName("CONTROL_ERROR_CODE_AUTH_FAILED")] AuthFailed = 1003,
+    [pbr::OriginalName("CONTROL_ERROR_CODE_STALE_EPOCH")] StaleEpoch = 1004,
+    [pbr::OriginalName("CONTROL_ERROR_CODE_AUTHORITY_UNAVAILABLE")] AuthorityUnavailable = 1005,
+    [pbr::OriginalName("CONTROL_ERROR_CODE_AUTHORITY_CONFLICT")] AuthorityConflict = 1006,
+    [pbr::OriginalName("CONTROL_ERROR_CODE_GAP_REQUIRES_SNAPSHOT")] GapRequiresSnapshot = 1007,
+    [pbr::OriginalName("CONTROL_ERROR_CODE_LIMIT_EXCEEDED")] LimitExceeded = 1008,
+    [pbr::OriginalName("CONTROL_ERROR_CODE_INVALID_LANE")] InvalidLane = 1009,
+    [pbr::OriginalName("CONTROL_ERROR_CODE_STALE_REQUEST")] StaleRequest = 1010,
+  }
+
+  public enum ControlRetryClass {
+    [pbr::OriginalName("CONTROL_RETRY_CLASS_UNSPECIFIED")] Unspecified = 0,
+    [pbr::OriginalName("CONTROL_RETRY_CLASS_NEVER")] Never = 1,
+    [pbr::OriginalName("CONTROL_RETRY_CLASS_AFTER_RECONNECT")] AfterReconnect = 2,
+    [pbr::OriginalName("CONTROL_RETRY_CLASS_LATER")] Later = 3,
   }
 
   #endregion
@@ -576,6 +637,7 @@ namespace Decentraland.Kernel.Comms.V3 {
       connStr_ = other.connStr_;
       fromIslandId_ = other.fromIslandId_;
       peers_ = other.peers_.Clone();
+      assignmentContext_ = other.assignmentContext_ != null ? other.assignmentContext_.Clone() : null;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -646,6 +708,18 @@ namespace Decentraland.Kernel.Comms.V3 {
       get { return peers_; }
     }
 
+    /// <summary>Field number for the "assignment_context" field.</summary>
+    public const int AssignmentContextFieldNumber = 5;
+    private global::Decentraland.Kernel.Comms.V3.AssignmentContext assignmentContext_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Decentraland.Kernel.Comms.V3.AssignmentContext AssignmentContext {
+      get { return assignmentContext_; }
+      set {
+        assignmentContext_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -665,6 +739,7 @@ namespace Decentraland.Kernel.Comms.V3 {
       if (ConnStr != other.ConnStr) return false;
       if (FromIslandId != other.FromIslandId) return false;
       if (!Peers.Equals(other.Peers)) return false;
+      if (!object.Equals(AssignmentContext, other.AssignmentContext)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -676,6 +751,7 @@ namespace Decentraland.Kernel.Comms.V3 {
       if (ConnStr.Length != 0) hash ^= ConnStr.GetHashCode();
       if (HasFromIslandId) hash ^= FromIslandId.GetHashCode();
       hash ^= Peers.GetHashCode();
+      if (assignmentContext_ != null) hash ^= AssignmentContext.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -707,6 +783,10 @@ namespace Decentraland.Kernel.Comms.V3 {
         output.WriteString(FromIslandId);
       }
       peers_.WriteTo(output, _map_peers_codec);
+      if (assignmentContext_ != null) {
+        output.WriteRawTag(42);
+        output.WriteMessage(AssignmentContext);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -730,6 +810,10 @@ namespace Decentraland.Kernel.Comms.V3 {
         output.WriteString(FromIslandId);
       }
       peers_.WriteTo(ref output, _map_peers_codec);
+      if (assignmentContext_ != null) {
+        output.WriteRawTag(42);
+        output.WriteMessage(AssignmentContext);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -750,6 +834,9 @@ namespace Decentraland.Kernel.Comms.V3 {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(FromIslandId);
       }
       size += peers_.CalculateSize(_map_peers_codec);
+      if (assignmentContext_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(AssignmentContext);
+      }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
       }
@@ -772,6 +859,12 @@ namespace Decentraland.Kernel.Comms.V3 {
         FromIslandId = other.FromIslandId;
       }
       peers_.MergeFrom(other.peers_);
+      if (other.assignmentContext_ != null) {
+        if (assignmentContext_ == null) {
+          AssignmentContext = new global::Decentraland.Kernel.Comms.V3.AssignmentContext();
+        }
+        AssignmentContext.MergeFrom(other.AssignmentContext);
+      }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
 
@@ -807,6 +900,13 @@ namespace Decentraland.Kernel.Comms.V3 {
             peers_.AddEntriesFrom(input, _map_peers_codec);
             break;
           }
+          case 42: {
+            if (assignmentContext_ == null) {
+              AssignmentContext = new global::Decentraland.Kernel.Comms.V3.AssignmentContext();
+            }
+            input.ReadMessage(AssignmentContext);
+            break;
+          }
         }
       }
     #endif
@@ -840,6 +940,13 @@ namespace Decentraland.Kernel.Comms.V3 {
           }
           case 34: {
             peers_.AddEntriesFrom(ref input, _map_peers_codec);
+            break;
+          }
+          case 42: {
+            if (assignmentContext_ == null) {
+              AssignmentContext = new global::Decentraland.Kernel.Comms.V3.AssignmentContext();
+            }
+            input.ReadMessage(AssignmentContext);
             break;
           }
         }
@@ -1552,6 +1659,7 @@ namespace Decentraland.Kernel.Comms.V3 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public ServerPacket(ServerPacket other) : this() {
+      requestSequence_ = other.requestSequence_;
       switch (other.MessageCase) {
         case MessageOneofCase.ChallengeResponse:
           ChallengeResponse = other.ChallengeResponse.Clone();
@@ -1570,6 +1678,12 @@ namespace Decentraland.Kernel.Comms.V3 {
           break;
         case MessageOneofCase.Kicked:
           Kicked = other.Kicked.Clone();
+          break;
+        case MessageOneofCase.Ack:
+          Ack = other.Ack.Clone();
+          break;
+        case MessageOneofCase.Error:
+          Error = other.Error.Clone();
           break;
       }
 
@@ -1654,6 +1768,42 @@ namespace Decentraland.Kernel.Comms.V3 {
       }
     }
 
+    /// <summary>Field number for the "ack" field.</summary>
+    public const int AckFieldNumber = 7;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Decentraland.Kernel.Comms.V3.Ack Ack {
+      get { return messageCase_ == MessageOneofCase.Ack ? (global::Decentraland.Kernel.Comms.V3.Ack) message_ : null; }
+      set {
+        message_ = value;
+        messageCase_ = value == null ? MessageOneofCase.None : MessageOneofCase.Ack;
+      }
+    }
+
+    /// <summary>Field number for the "error" field.</summary>
+    public const int ErrorFieldNumber = 8;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Decentraland.Kernel.Comms.V3.ControlError Error {
+      get { return messageCase_ == MessageOneofCase.Error ? (global::Decentraland.Kernel.Comms.V3.ControlError) message_ : null; }
+      set {
+        message_ = value;
+        messageCase_ = value == null ? MessageOneofCase.None : MessageOneofCase.Error;
+      }
+    }
+
+    /// <summary>Field number for the "request_sequence" field.</summary>
+    public const int RequestSequenceFieldNumber = 15;
+    private ulong requestSequence_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ulong RequestSequence {
+      get { return requestSequence_; }
+      set {
+        requestSequence_ = value;
+      }
+    }
+
     private object message_;
     /// <summary>Enum of possible cases for the "message" oneof.</summary>
     public enum MessageOneofCase {
@@ -1664,6 +1814,8 @@ namespace Decentraland.Kernel.Comms.V3 {
       LeftIsland = 4,
       JoinIsland = 5,
       Kicked = 6,
+      Ack = 7,
+      Error = 8,
     }
     private MessageOneofCase messageCase_ = MessageOneofCase.None;
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -1700,6 +1852,9 @@ namespace Decentraland.Kernel.Comms.V3 {
       if (!object.Equals(LeftIsland, other.LeftIsland)) return false;
       if (!object.Equals(JoinIsland, other.JoinIsland)) return false;
       if (!object.Equals(Kicked, other.Kicked)) return false;
+      if (!object.Equals(Ack, other.Ack)) return false;
+      if (!object.Equals(Error, other.Error)) return false;
+      if (RequestSequence != other.RequestSequence) return false;
       if (MessageCase != other.MessageCase) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
@@ -1714,6 +1869,9 @@ namespace Decentraland.Kernel.Comms.V3 {
       if (messageCase_ == MessageOneofCase.LeftIsland) hash ^= LeftIsland.GetHashCode();
       if (messageCase_ == MessageOneofCase.JoinIsland) hash ^= JoinIsland.GetHashCode();
       if (messageCase_ == MessageOneofCase.Kicked) hash ^= Kicked.GetHashCode();
+      if (messageCase_ == MessageOneofCase.Ack) hash ^= Ack.GetHashCode();
+      if (messageCase_ == MessageOneofCase.Error) hash ^= Error.GetHashCode();
+      if (RequestSequence != 0UL) hash ^= RequestSequence.GetHashCode();
       hash ^= (int) messageCase_;
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
@@ -1757,6 +1915,18 @@ namespace Decentraland.Kernel.Comms.V3 {
         output.WriteRawTag(50);
         output.WriteMessage(Kicked);
       }
+      if (messageCase_ == MessageOneofCase.Ack) {
+        output.WriteRawTag(58);
+        output.WriteMessage(Ack);
+      }
+      if (messageCase_ == MessageOneofCase.Error) {
+        output.WriteRawTag(66);
+        output.WriteMessage(Error);
+      }
+      if (RequestSequence != 0UL) {
+        output.WriteRawTag(120);
+        output.WriteUInt64(RequestSequence);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -1791,6 +1961,18 @@ namespace Decentraland.Kernel.Comms.V3 {
         output.WriteRawTag(50);
         output.WriteMessage(Kicked);
       }
+      if (messageCase_ == MessageOneofCase.Ack) {
+        output.WriteRawTag(58);
+        output.WriteMessage(Ack);
+      }
+      if (messageCase_ == MessageOneofCase.Error) {
+        output.WriteRawTag(66);
+        output.WriteMessage(Error);
+      }
+      if (RequestSequence != 0UL) {
+        output.WriteRawTag(120);
+        output.WriteUInt64(RequestSequence);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -1819,6 +2001,15 @@ namespace Decentraland.Kernel.Comms.V3 {
       if (messageCase_ == MessageOneofCase.Kicked) {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(Kicked);
       }
+      if (messageCase_ == MessageOneofCase.Ack) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Ack);
+      }
+      if (messageCase_ == MessageOneofCase.Error) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Error);
+      }
+      if (RequestSequence != 0UL) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt64Size(RequestSequence);
+      }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
       }
@@ -1830,6 +2021,9 @@ namespace Decentraland.Kernel.Comms.V3 {
     public void MergeFrom(ServerPacket other) {
       if (other == null) {
         return;
+      }
+      if (other.RequestSequence != 0UL) {
+        RequestSequence = other.RequestSequence;
       }
       switch (other.MessageCase) {
         case MessageOneofCase.ChallengeResponse:
@@ -1867,6 +2061,18 @@ namespace Decentraland.Kernel.Comms.V3 {
             Kicked = new global::Decentraland.Kernel.Comms.V3.KickedMessage();
           }
           Kicked.MergeFrom(other.Kicked);
+          break;
+        case MessageOneofCase.Ack:
+          if (Ack == null) {
+            Ack = new global::Decentraland.Kernel.Comms.V3.Ack();
+          }
+          Ack.MergeFrom(other.Ack);
+          break;
+        case MessageOneofCase.Error:
+          if (Error == null) {
+            Error = new global::Decentraland.Kernel.Comms.V3.ControlError();
+          }
+          Error.MergeFrom(other.Error);
           break;
       }
 
@@ -1943,6 +2149,28 @@ namespace Decentraland.Kernel.Comms.V3 {
             Kicked = subBuilder;
             break;
           }
+          case 58: {
+            global::Decentraland.Kernel.Comms.V3.Ack subBuilder = new global::Decentraland.Kernel.Comms.V3.Ack();
+            if (messageCase_ == MessageOneofCase.Ack) {
+              subBuilder.MergeFrom(Ack);
+            }
+            input.ReadMessage(subBuilder);
+            Ack = subBuilder;
+            break;
+          }
+          case 66: {
+            global::Decentraland.Kernel.Comms.V3.ControlError subBuilder = new global::Decentraland.Kernel.Comms.V3.ControlError();
+            if (messageCase_ == MessageOneofCase.Error) {
+              subBuilder.MergeFrom(Error);
+            }
+            input.ReadMessage(subBuilder);
+            Error = subBuilder;
+            break;
+          }
+          case 120: {
+            RequestSequence = input.ReadUInt64();
+            break;
+          }
         }
       }
     #endif
@@ -2014,6 +2242,28 @@ namespace Decentraland.Kernel.Comms.V3 {
             }
             input.ReadMessage(subBuilder);
             Kicked = subBuilder;
+            break;
+          }
+          case 58: {
+            global::Decentraland.Kernel.Comms.V3.Ack subBuilder = new global::Decentraland.Kernel.Comms.V3.Ack();
+            if (messageCase_ == MessageOneofCase.Ack) {
+              subBuilder.MergeFrom(Ack);
+            }
+            input.ReadMessage(subBuilder);
+            Ack = subBuilder;
+            break;
+          }
+          case 66: {
+            global::Decentraland.Kernel.Comms.V3.ControlError subBuilder = new global::Decentraland.Kernel.Comms.V3.ControlError();
+            if (messageCase_ == MessageOneofCase.Error) {
+              subBuilder.MergeFrom(Error);
+            }
+            input.ReadMessage(subBuilder);
+            Error = subBuilder;
+            break;
+          }
+          case 120: {
+            RequestSequence = input.ReadUInt64();
             break;
           }
         }
@@ -2430,6 +2680,7 @@ namespace Decentraland.Kernel.Comms.V3 {
   {
     private static readonly pb::MessageParser<Heartbeat> _parser = new pb::MessageParser<Heartbeat>(() => new Heartbeat());
     private pb::UnknownFieldSet _unknownFields;
+    private int _hasBits0;
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pb::MessageParser<Heartbeat> Parser { get { return _parser; } }
@@ -2457,8 +2708,10 @@ namespace Decentraland.Kernel.Comms.V3 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public Heartbeat(Heartbeat other) : this() {
+      _hasBits0 = other._hasBits0;
       position_ = other.position_ != null ? other.position_.Clone() : null;
       desiredRoom_ = other.desiredRoom_;
+      sampleSequence_ = other.sampleSequence_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -2506,6 +2759,33 @@ namespace Decentraland.Kernel.Comms.V3 {
       desiredRoom_ = null;
     }
 
+    /// <summary>Field number for the "sample_sequence" field.</summary>
+    public const int SampleSequenceFieldNumber = 3;
+    private readonly static ulong SampleSequenceDefaultValue = 0UL;
+
+    private ulong sampleSequence_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ulong SampleSequence {
+      get { if ((_hasBits0 & 1) != 0) { return sampleSequence_; } else { return SampleSequenceDefaultValue; } }
+      set {
+        _hasBits0 |= 1;
+        sampleSequence_ = value;
+      }
+    }
+    /// <summary>Gets whether the "sample_sequence" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasSampleSequence {
+      get { return (_hasBits0 & 1) != 0; }
+    }
+    /// <summary>Clears the value of the "sample_sequence" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearSampleSequence() {
+      _hasBits0 &= ~1;
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -2523,6 +2803,7 @@ namespace Decentraland.Kernel.Comms.V3 {
       }
       if (!object.Equals(Position, other.Position)) return false;
       if (DesiredRoom != other.DesiredRoom) return false;
+      if (SampleSequence != other.SampleSequence) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -2532,6 +2813,7 @@ namespace Decentraland.Kernel.Comms.V3 {
       int hash = 1;
       if (position_ != null) hash ^= Position.GetHashCode();
       if (HasDesiredRoom) hash ^= DesiredRoom.GetHashCode();
+      if (HasSampleSequence) hash ^= SampleSequence.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -2558,6 +2840,10 @@ namespace Decentraland.Kernel.Comms.V3 {
         output.WriteRawTag(18);
         output.WriteString(DesiredRoom);
       }
+      if (HasSampleSequence) {
+        output.WriteRawTag(24);
+        output.WriteUInt64(SampleSequence);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -2576,6 +2862,10 @@ namespace Decentraland.Kernel.Comms.V3 {
         output.WriteRawTag(18);
         output.WriteString(DesiredRoom);
       }
+      if (HasSampleSequence) {
+        output.WriteRawTag(24);
+        output.WriteUInt64(SampleSequence);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -2591,6 +2881,9 @@ namespace Decentraland.Kernel.Comms.V3 {
       }
       if (HasDesiredRoom) {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(DesiredRoom);
+      }
+      if (HasSampleSequence) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt64Size(SampleSequence);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -2612,6 +2905,9 @@ namespace Decentraland.Kernel.Comms.V3 {
       }
       if (other.HasDesiredRoom) {
         DesiredRoom = other.DesiredRoom;
+      }
+      if (other.HasSampleSequence) {
+        SampleSequence = other.SampleSequence;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -2643,6 +2939,10 @@ namespace Decentraland.Kernel.Comms.V3 {
             DesiredRoom = input.ReadString();
             break;
           }
+          case 24: {
+            SampleSequence = input.ReadUInt64();
+            break;
+          }
         }
       }
     #endif
@@ -2671,6 +2971,10 @@ namespace Decentraland.Kernel.Comms.V3 {
           }
           case 18: {
             DesiredRoom = input.ReadString();
+            break;
+          }
+          case 24: {
+            SampleSequence = input.ReadUInt64();
             break;
           }
         }
@@ -2715,6 +3019,7 @@ namespace Decentraland.Kernel.Comms.V3 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public ClientPacket(ClientPacket other) : this() {
+      requestSequence_ = other.requestSequence_;
       switch (other.MessageCase) {
         case MessageOneofCase.ChallengeRequest:
           ChallengeRequest = other.ChallengeRequest.Clone();
@@ -2724,6 +3029,12 @@ namespace Decentraland.Kernel.Comms.V3 {
           break;
         case MessageOneofCase.Heartbeat:
           Heartbeat = other.Heartbeat.Clone();
+          break;
+        case MessageOneofCase.Ack:
+          Ack = other.Ack.Clone();
+          break;
+        case MessageOneofCase.RequestSnapshot:
+          RequestSnapshot = other.RequestSnapshot.Clone();
           break;
       }
 
@@ -2772,6 +3083,42 @@ namespace Decentraland.Kernel.Comms.V3 {
       }
     }
 
+    /// <summary>Field number for the "ack" field.</summary>
+    public const int AckFieldNumber = 4;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Decentraland.Kernel.Comms.V3.Ack Ack {
+      get { return messageCase_ == MessageOneofCase.Ack ? (global::Decentraland.Kernel.Comms.V3.Ack) message_ : null; }
+      set {
+        message_ = value;
+        messageCase_ = value == null ? MessageOneofCase.None : MessageOneofCase.Ack;
+      }
+    }
+
+    /// <summary>Field number for the "request_snapshot" field.</summary>
+    public const int RequestSnapshotFieldNumber = 5;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Decentraland.Kernel.Comms.V3.RequestSnapshot RequestSnapshot {
+      get { return messageCase_ == MessageOneofCase.RequestSnapshot ? (global::Decentraland.Kernel.Comms.V3.RequestSnapshot) message_ : null; }
+      set {
+        message_ = value;
+        messageCase_ = value == null ? MessageOneofCase.None : MessageOneofCase.RequestSnapshot;
+      }
+    }
+
+    /// <summary>Field number for the "request_sequence" field.</summary>
+    public const int RequestSequenceFieldNumber = 15;
+    private ulong requestSequence_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ulong RequestSequence {
+      get { return requestSequence_; }
+      set {
+        requestSequence_ = value;
+      }
+    }
+
     private object message_;
     /// <summary>Enum of possible cases for the "message" oneof.</summary>
     public enum MessageOneofCase {
@@ -2779,6 +3126,8 @@ namespace Decentraland.Kernel.Comms.V3 {
       ChallengeRequest = 1,
       SignedChallenge = 2,
       Heartbeat = 3,
+      Ack = 4,
+      RequestSnapshot = 5,
     }
     private MessageOneofCase messageCase_ = MessageOneofCase.None;
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -2812,6 +3161,9 @@ namespace Decentraland.Kernel.Comms.V3 {
       if (!object.Equals(ChallengeRequest, other.ChallengeRequest)) return false;
       if (!object.Equals(SignedChallenge, other.SignedChallenge)) return false;
       if (!object.Equals(Heartbeat, other.Heartbeat)) return false;
+      if (!object.Equals(Ack, other.Ack)) return false;
+      if (!object.Equals(RequestSnapshot, other.RequestSnapshot)) return false;
+      if (RequestSequence != other.RequestSequence) return false;
       if (MessageCase != other.MessageCase) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
@@ -2823,6 +3175,9 @@ namespace Decentraland.Kernel.Comms.V3 {
       if (messageCase_ == MessageOneofCase.ChallengeRequest) hash ^= ChallengeRequest.GetHashCode();
       if (messageCase_ == MessageOneofCase.SignedChallenge) hash ^= SignedChallenge.GetHashCode();
       if (messageCase_ == MessageOneofCase.Heartbeat) hash ^= Heartbeat.GetHashCode();
+      if (messageCase_ == MessageOneofCase.Ack) hash ^= Ack.GetHashCode();
+      if (messageCase_ == MessageOneofCase.RequestSnapshot) hash ^= RequestSnapshot.GetHashCode();
+      if (RequestSequence != 0UL) hash ^= RequestSequence.GetHashCode();
       hash ^= (int) messageCase_;
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
@@ -2854,6 +3209,18 @@ namespace Decentraland.Kernel.Comms.V3 {
         output.WriteRawTag(26);
         output.WriteMessage(Heartbeat);
       }
+      if (messageCase_ == MessageOneofCase.Ack) {
+        output.WriteRawTag(34);
+        output.WriteMessage(Ack);
+      }
+      if (messageCase_ == MessageOneofCase.RequestSnapshot) {
+        output.WriteRawTag(42);
+        output.WriteMessage(RequestSnapshot);
+      }
+      if (RequestSequence != 0UL) {
+        output.WriteRawTag(120);
+        output.WriteUInt64(RequestSequence);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -2876,6 +3243,18 @@ namespace Decentraland.Kernel.Comms.V3 {
         output.WriteRawTag(26);
         output.WriteMessage(Heartbeat);
       }
+      if (messageCase_ == MessageOneofCase.Ack) {
+        output.WriteRawTag(34);
+        output.WriteMessage(Ack);
+      }
+      if (messageCase_ == MessageOneofCase.RequestSnapshot) {
+        output.WriteRawTag(42);
+        output.WriteMessage(RequestSnapshot);
+      }
+      if (RequestSequence != 0UL) {
+        output.WriteRawTag(120);
+        output.WriteUInt64(RequestSequence);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -2895,6 +3274,15 @@ namespace Decentraland.Kernel.Comms.V3 {
       if (messageCase_ == MessageOneofCase.Heartbeat) {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(Heartbeat);
       }
+      if (messageCase_ == MessageOneofCase.Ack) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Ack);
+      }
+      if (messageCase_ == MessageOneofCase.RequestSnapshot) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(RequestSnapshot);
+      }
+      if (RequestSequence != 0UL) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt64Size(RequestSequence);
+      }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
       }
@@ -2906,6 +3294,9 @@ namespace Decentraland.Kernel.Comms.V3 {
     public void MergeFrom(ClientPacket other) {
       if (other == null) {
         return;
+      }
+      if (other.RequestSequence != 0UL) {
+        RequestSequence = other.RequestSequence;
       }
       switch (other.MessageCase) {
         case MessageOneofCase.ChallengeRequest:
@@ -2925,6 +3316,18 @@ namespace Decentraland.Kernel.Comms.V3 {
             Heartbeat = new global::Decentraland.Kernel.Comms.V3.Heartbeat();
           }
           Heartbeat.MergeFrom(other.Heartbeat);
+          break;
+        case MessageOneofCase.Ack:
+          if (Ack == null) {
+            Ack = new global::Decentraland.Kernel.Comms.V3.Ack();
+          }
+          Ack.MergeFrom(other.Ack);
+          break;
+        case MessageOneofCase.RequestSnapshot:
+          if (RequestSnapshot == null) {
+            RequestSnapshot = new global::Decentraland.Kernel.Comms.V3.RequestSnapshot();
+          }
+          RequestSnapshot.MergeFrom(other.RequestSnapshot);
           break;
       }
 
@@ -2974,6 +3377,28 @@ namespace Decentraland.Kernel.Comms.V3 {
             Heartbeat = subBuilder;
             break;
           }
+          case 34: {
+            global::Decentraland.Kernel.Comms.V3.Ack subBuilder = new global::Decentraland.Kernel.Comms.V3.Ack();
+            if (messageCase_ == MessageOneofCase.Ack) {
+              subBuilder.MergeFrom(Ack);
+            }
+            input.ReadMessage(subBuilder);
+            Ack = subBuilder;
+            break;
+          }
+          case 42: {
+            global::Decentraland.Kernel.Comms.V3.RequestSnapshot subBuilder = new global::Decentraland.Kernel.Comms.V3.RequestSnapshot();
+            if (messageCase_ == MessageOneofCase.RequestSnapshot) {
+              subBuilder.MergeFrom(RequestSnapshot);
+            }
+            input.ReadMessage(subBuilder);
+            RequestSnapshot = subBuilder;
+            break;
+          }
+          case 120: {
+            RequestSequence = input.ReadUInt64();
+            break;
+          }
         }
       }
     #endif
@@ -3020,6 +3445,1184 @@ namespace Decentraland.Kernel.Comms.V3 {
             Heartbeat = subBuilder;
             break;
           }
+          case 34: {
+            global::Decentraland.Kernel.Comms.V3.Ack subBuilder = new global::Decentraland.Kernel.Comms.V3.Ack();
+            if (messageCase_ == MessageOneofCase.Ack) {
+              subBuilder.MergeFrom(Ack);
+            }
+            input.ReadMessage(subBuilder);
+            Ack = subBuilder;
+            break;
+          }
+          case 42: {
+            global::Decentraland.Kernel.Comms.V3.RequestSnapshot subBuilder = new global::Decentraland.Kernel.Comms.V3.RequestSnapshot();
+            if (messageCase_ == MessageOneofCase.RequestSnapshot) {
+              subBuilder.MergeFrom(RequestSnapshot);
+            }
+            input.ReadMessage(subBuilder);
+            RequestSnapshot = subBuilder;
+            break;
+          }
+          case 120: {
+            RequestSequence = input.ReadUInt64();
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class AssignmentContext : pb::IMessage<AssignmentContext>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<AssignmentContext> _parser = new pb::MessageParser<AssignmentContext>(() => new AssignmentContext());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<AssignmentContext> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Decentraland.Kernel.Comms.V3.ArchipelagoReflection.Descriptor.MessageTypes[11]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public AssignmentContext() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public AssignmentContext(AssignmentContext other) : this() {
+      laneHandle_ = other.laneHandle_;
+      assignmentRevision_ = other.assignmentRevision_;
+      realmRevision_ = other.realmRevision_;
+      fencingToken_ = other.fencingToken_;
+      leaseExpiresAtMs_ = other.leaseExpiresAtMs_;
+      removed_ = other.removed_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public AssignmentContext Clone() {
+      return new AssignmentContext(this);
+    }
+
+    /// <summary>Field number for the "lane_handle" field.</summary>
+    public const int LaneHandleFieldNumber = 1;
+    private uint laneHandle_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint LaneHandle {
+      get { return laneHandle_; }
+      set {
+        laneHandle_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "assignment_revision" field.</summary>
+    public const int AssignmentRevisionFieldNumber = 2;
+    private ulong assignmentRevision_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ulong AssignmentRevision {
+      get { return assignmentRevision_; }
+      set {
+        assignmentRevision_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "realm_revision" field.</summary>
+    public const int RealmRevisionFieldNumber = 3;
+    private ulong realmRevision_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ulong RealmRevision {
+      get { return realmRevision_; }
+      set {
+        realmRevision_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "fencing_token" field.</summary>
+    public const int FencingTokenFieldNumber = 4;
+    private ulong fencingToken_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ulong FencingToken {
+      get { return fencingToken_; }
+      set {
+        fencingToken_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "lease_expires_at_ms" field.</summary>
+    public const int LeaseExpiresAtMsFieldNumber = 5;
+    private ulong leaseExpiresAtMs_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ulong LeaseExpiresAtMs {
+      get { return leaseExpiresAtMs_; }
+      set {
+        leaseExpiresAtMs_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "removed" field.</summary>
+    public const int RemovedFieldNumber = 6;
+    private bool removed_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Removed {
+      get { return removed_; }
+      set {
+        removed_ = value;
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as AssignmentContext);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(AssignmentContext other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (LaneHandle != other.LaneHandle) return false;
+      if (AssignmentRevision != other.AssignmentRevision) return false;
+      if (RealmRevision != other.RealmRevision) return false;
+      if (FencingToken != other.FencingToken) return false;
+      if (LeaseExpiresAtMs != other.LeaseExpiresAtMs) return false;
+      if (Removed != other.Removed) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (LaneHandle != 0) hash ^= LaneHandle.GetHashCode();
+      if (AssignmentRevision != 0UL) hash ^= AssignmentRevision.GetHashCode();
+      if (RealmRevision != 0UL) hash ^= RealmRevision.GetHashCode();
+      if (FencingToken != 0UL) hash ^= FencingToken.GetHashCode();
+      if (LeaseExpiresAtMs != 0UL) hash ^= LeaseExpiresAtMs.GetHashCode();
+      if (Removed != false) hash ^= Removed.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (LaneHandle != 0) {
+        output.WriteRawTag(8);
+        output.WriteUInt32(LaneHandle);
+      }
+      if (AssignmentRevision != 0UL) {
+        output.WriteRawTag(16);
+        output.WriteUInt64(AssignmentRevision);
+      }
+      if (RealmRevision != 0UL) {
+        output.WriteRawTag(24);
+        output.WriteUInt64(RealmRevision);
+      }
+      if (FencingToken != 0UL) {
+        output.WriteRawTag(32);
+        output.WriteUInt64(FencingToken);
+      }
+      if (LeaseExpiresAtMs != 0UL) {
+        output.WriteRawTag(40);
+        output.WriteUInt64(LeaseExpiresAtMs);
+      }
+      if (Removed != false) {
+        output.WriteRawTag(48);
+        output.WriteBool(Removed);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (LaneHandle != 0) {
+        output.WriteRawTag(8);
+        output.WriteUInt32(LaneHandle);
+      }
+      if (AssignmentRevision != 0UL) {
+        output.WriteRawTag(16);
+        output.WriteUInt64(AssignmentRevision);
+      }
+      if (RealmRevision != 0UL) {
+        output.WriteRawTag(24);
+        output.WriteUInt64(RealmRevision);
+      }
+      if (FencingToken != 0UL) {
+        output.WriteRawTag(32);
+        output.WriteUInt64(FencingToken);
+      }
+      if (LeaseExpiresAtMs != 0UL) {
+        output.WriteRawTag(40);
+        output.WriteUInt64(LeaseExpiresAtMs);
+      }
+      if (Removed != false) {
+        output.WriteRawTag(48);
+        output.WriteBool(Removed);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (LaneHandle != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(LaneHandle);
+      }
+      if (AssignmentRevision != 0UL) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt64Size(AssignmentRevision);
+      }
+      if (RealmRevision != 0UL) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt64Size(RealmRevision);
+      }
+      if (FencingToken != 0UL) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt64Size(FencingToken);
+      }
+      if (LeaseExpiresAtMs != 0UL) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt64Size(LeaseExpiresAtMs);
+      }
+      if (Removed != false) {
+        size += 1 + 1;
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(AssignmentContext other) {
+      if (other == null) {
+        return;
+      }
+      if (other.LaneHandle != 0) {
+        LaneHandle = other.LaneHandle;
+      }
+      if (other.AssignmentRevision != 0UL) {
+        AssignmentRevision = other.AssignmentRevision;
+      }
+      if (other.RealmRevision != 0UL) {
+        RealmRevision = other.RealmRevision;
+      }
+      if (other.FencingToken != 0UL) {
+        FencingToken = other.FencingToken;
+      }
+      if (other.LeaseExpiresAtMs != 0UL) {
+        LeaseExpiresAtMs = other.LeaseExpiresAtMs;
+      }
+      if (other.Removed != false) {
+        Removed = other.Removed;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 8: {
+            LaneHandle = input.ReadUInt32();
+            break;
+          }
+          case 16: {
+            AssignmentRevision = input.ReadUInt64();
+            break;
+          }
+          case 24: {
+            RealmRevision = input.ReadUInt64();
+            break;
+          }
+          case 32: {
+            FencingToken = input.ReadUInt64();
+            break;
+          }
+          case 40: {
+            LeaseExpiresAtMs = input.ReadUInt64();
+            break;
+          }
+          case 48: {
+            Removed = input.ReadBool();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 8: {
+            LaneHandle = input.ReadUInt32();
+            break;
+          }
+          case 16: {
+            AssignmentRevision = input.ReadUInt64();
+            break;
+          }
+          case 24: {
+            RealmRevision = input.ReadUInt64();
+            break;
+          }
+          case 32: {
+            FencingToken = input.ReadUInt64();
+            break;
+          }
+          case 40: {
+            LeaseExpiresAtMs = input.ReadUInt64();
+            break;
+          }
+          case 48: {
+            Removed = input.ReadBool();
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class Ack : pb::IMessage<Ack>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<Ack> _parser = new pb::MessageParser<Ack>(() => new Ack());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<Ack> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Decentraland.Kernel.Comms.V3.ArchipelagoReflection.Descriptor.MessageTypes[12]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public Ack() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public Ack(Ack other) : this() {
+      laneHandle_ = other.laneHandle_;
+      appliedRevision_ = other.appliedRevision_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public Ack Clone() {
+      return new Ack(this);
+    }
+
+    /// <summary>Field number for the "lane_handle" field.</summary>
+    public const int LaneHandleFieldNumber = 1;
+    private uint laneHandle_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint LaneHandle {
+      get { return laneHandle_; }
+      set {
+        laneHandle_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "applied_revision" field.</summary>
+    public const int AppliedRevisionFieldNumber = 2;
+    private ulong appliedRevision_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ulong AppliedRevision {
+      get { return appliedRevision_; }
+      set {
+        appliedRevision_ = value;
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as Ack);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(Ack other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (LaneHandle != other.LaneHandle) return false;
+      if (AppliedRevision != other.AppliedRevision) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (LaneHandle != 0) hash ^= LaneHandle.GetHashCode();
+      if (AppliedRevision != 0UL) hash ^= AppliedRevision.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (LaneHandle != 0) {
+        output.WriteRawTag(8);
+        output.WriteUInt32(LaneHandle);
+      }
+      if (AppliedRevision != 0UL) {
+        output.WriteRawTag(16);
+        output.WriteUInt64(AppliedRevision);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (LaneHandle != 0) {
+        output.WriteRawTag(8);
+        output.WriteUInt32(LaneHandle);
+      }
+      if (AppliedRevision != 0UL) {
+        output.WriteRawTag(16);
+        output.WriteUInt64(AppliedRevision);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (LaneHandle != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(LaneHandle);
+      }
+      if (AppliedRevision != 0UL) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt64Size(AppliedRevision);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(Ack other) {
+      if (other == null) {
+        return;
+      }
+      if (other.LaneHandle != 0) {
+        LaneHandle = other.LaneHandle;
+      }
+      if (other.AppliedRevision != 0UL) {
+        AppliedRevision = other.AppliedRevision;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 8: {
+            LaneHandle = input.ReadUInt32();
+            break;
+          }
+          case 16: {
+            AppliedRevision = input.ReadUInt64();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 8: {
+            LaneHandle = input.ReadUInt32();
+            break;
+          }
+          case 16: {
+            AppliedRevision = input.ReadUInt64();
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class RequestSnapshot : pb::IMessage<RequestSnapshot>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<RequestSnapshot> _parser = new pb::MessageParser<RequestSnapshot>(() => new RequestSnapshot());
+    private pb::UnknownFieldSet _unknownFields;
+    private int _hasBits0;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<RequestSnapshot> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Decentraland.Kernel.Comms.V3.ArchipelagoReflection.Descriptor.MessageTypes[13]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public RequestSnapshot() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public RequestSnapshot(RequestSnapshot other) : this() {
+      _hasBits0 = other._hasBits0;
+      laneHandle_ = other.laneHandle_;
+      fromRevision_ = other.fromRevision_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public RequestSnapshot Clone() {
+      return new RequestSnapshot(this);
+    }
+
+    /// <summary>Field number for the "lane_handle" field.</summary>
+    public const int LaneHandleFieldNumber = 1;
+    private uint laneHandle_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public uint LaneHandle {
+      get { return laneHandle_; }
+      set {
+        laneHandle_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "from_revision" field.</summary>
+    public const int FromRevisionFieldNumber = 2;
+    private readonly static ulong FromRevisionDefaultValue = 0UL;
+
+    private ulong fromRevision_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ulong FromRevision {
+      get { if ((_hasBits0 & 1) != 0) { return fromRevision_; } else { return FromRevisionDefaultValue; } }
+      set {
+        _hasBits0 |= 1;
+        fromRevision_ = value;
+      }
+    }
+    /// <summary>Gets whether the "from_revision" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasFromRevision {
+      get { return (_hasBits0 & 1) != 0; }
+    }
+    /// <summary>Clears the value of the "from_revision" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearFromRevision() {
+      _hasBits0 &= ~1;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as RequestSnapshot);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(RequestSnapshot other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (LaneHandle != other.LaneHandle) return false;
+      if (FromRevision != other.FromRevision) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (LaneHandle != 0) hash ^= LaneHandle.GetHashCode();
+      if (HasFromRevision) hash ^= FromRevision.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (LaneHandle != 0) {
+        output.WriteRawTag(8);
+        output.WriteUInt32(LaneHandle);
+      }
+      if (HasFromRevision) {
+        output.WriteRawTag(16);
+        output.WriteUInt64(FromRevision);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (LaneHandle != 0) {
+        output.WriteRawTag(8);
+        output.WriteUInt32(LaneHandle);
+      }
+      if (HasFromRevision) {
+        output.WriteRawTag(16);
+        output.WriteUInt64(FromRevision);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (LaneHandle != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt32Size(LaneHandle);
+      }
+      if (HasFromRevision) {
+        size += 1 + pb::CodedOutputStream.ComputeUInt64Size(FromRevision);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(RequestSnapshot other) {
+      if (other == null) {
+        return;
+      }
+      if (other.LaneHandle != 0) {
+        LaneHandle = other.LaneHandle;
+      }
+      if (other.HasFromRevision) {
+        FromRevision = other.FromRevision;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 8: {
+            LaneHandle = input.ReadUInt32();
+            break;
+          }
+          case 16: {
+            FromRevision = input.ReadUInt64();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 8: {
+            LaneHandle = input.ReadUInt32();
+            break;
+          }
+          case 16: {
+            FromRevision = input.ReadUInt64();
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class ControlError : pb::IMessage<ControlError>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<ControlError> _parser = new pb::MessageParser<ControlError>(() => new ControlError());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<ControlError> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Decentraland.Kernel.Comms.V3.ArchipelagoReflection.Descriptor.MessageTypes[14]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ControlError() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ControlError(ControlError other) : this() {
+      code_ = other.code_;
+      retry_ = other.retry_;
+      publicDetail_ = other.publicDetail_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public ControlError Clone() {
+      return new ControlError(this);
+    }
+
+    /// <summary>Field number for the "code" field.</summary>
+    public const int CodeFieldNumber = 1;
+    private global::Decentraland.Kernel.Comms.V3.ControlErrorCode code_ = global::Decentraland.Kernel.Comms.V3.ControlErrorCode.Unspecified;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Decentraland.Kernel.Comms.V3.ControlErrorCode Code {
+      get { return code_; }
+      set {
+        code_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "retry" field.</summary>
+    public const int RetryFieldNumber = 2;
+    private global::Decentraland.Kernel.Comms.V3.ControlRetryClass retry_ = global::Decentraland.Kernel.Comms.V3.ControlRetryClass.Unspecified;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Decentraland.Kernel.Comms.V3.ControlRetryClass Retry {
+      get { return retry_; }
+      set {
+        retry_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "public_detail" field.</summary>
+    public const int PublicDetailFieldNumber = 3;
+    private readonly static string PublicDetailDefaultValue = "";
+
+    private string publicDetail_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string PublicDetail {
+      get { return publicDetail_ ?? PublicDetailDefaultValue; }
+      set {
+        publicDetail_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+    /// <summary>Gets whether the "public_detail" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasPublicDetail {
+      get { return publicDetail_ != null; }
+    }
+    /// <summary>Clears the value of the "public_detail" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearPublicDetail() {
+      publicDetail_ = null;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as ControlError);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(ControlError other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (Code != other.Code) return false;
+      if (Retry != other.Retry) return false;
+      if (PublicDetail != other.PublicDetail) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (Code != global::Decentraland.Kernel.Comms.V3.ControlErrorCode.Unspecified) hash ^= Code.GetHashCode();
+      if (Retry != global::Decentraland.Kernel.Comms.V3.ControlRetryClass.Unspecified) hash ^= Retry.GetHashCode();
+      if (HasPublicDetail) hash ^= PublicDetail.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (Code != global::Decentraland.Kernel.Comms.V3.ControlErrorCode.Unspecified) {
+        output.WriteRawTag(8);
+        output.WriteEnum((int) Code);
+      }
+      if (Retry != global::Decentraland.Kernel.Comms.V3.ControlRetryClass.Unspecified) {
+        output.WriteRawTag(16);
+        output.WriteEnum((int) Retry);
+      }
+      if (HasPublicDetail) {
+        output.WriteRawTag(26);
+        output.WriteString(PublicDetail);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (Code != global::Decentraland.Kernel.Comms.V3.ControlErrorCode.Unspecified) {
+        output.WriteRawTag(8);
+        output.WriteEnum((int) Code);
+      }
+      if (Retry != global::Decentraland.Kernel.Comms.V3.ControlRetryClass.Unspecified) {
+        output.WriteRawTag(16);
+        output.WriteEnum((int) Retry);
+      }
+      if (HasPublicDetail) {
+        output.WriteRawTag(26);
+        output.WriteString(PublicDetail);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (Code != global::Decentraland.Kernel.Comms.V3.ControlErrorCode.Unspecified) {
+        size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) Code);
+      }
+      if (Retry != global::Decentraland.Kernel.Comms.V3.ControlRetryClass.Unspecified) {
+        size += 1 + pb::CodedOutputStream.ComputeEnumSize((int) Retry);
+      }
+      if (HasPublicDetail) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(PublicDetail);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(ControlError other) {
+      if (other == null) {
+        return;
+      }
+      if (other.Code != global::Decentraland.Kernel.Comms.V3.ControlErrorCode.Unspecified) {
+        Code = other.Code;
+      }
+      if (other.Retry != global::Decentraland.Kernel.Comms.V3.ControlRetryClass.Unspecified) {
+        Retry = other.Retry;
+      }
+      if (other.HasPublicDetail) {
+        PublicDetail = other.PublicDetail;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 8: {
+            Code = (global::Decentraland.Kernel.Comms.V3.ControlErrorCode) input.ReadEnum();
+            break;
+          }
+          case 16: {
+            Retry = (global::Decentraland.Kernel.Comms.V3.ControlRetryClass) input.ReadEnum();
+            break;
+          }
+          case 26: {
+            PublicDetail = input.ReadString();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 8: {
+            Code = (global::Decentraland.Kernel.Comms.V3.ControlErrorCode) input.ReadEnum();
+            break;
+          }
+          case 16: {
+            Retry = (global::Decentraland.Kernel.Comms.V3.ControlRetryClass) input.ReadEnum();
+            break;
+          }
+          case 26: {
+            PublicDetail = input.ReadString();
+            break;
+          }
         }
       }
     }
@@ -3045,7 +4648,7 @@ namespace Decentraland.Kernel.Comms.V3 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Decentraland.Kernel.Comms.V3.ArchipelagoReflection.Descriptor.MessageTypes[11]; }
+      get { return global::Decentraland.Kernel.Comms.V3.ArchipelagoReflection.Descriptor.MessageTypes[15]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -3389,7 +4992,7 @@ namespace Decentraland.Kernel.Comms.V3 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Decentraland.Kernel.Comms.V3.ArchipelagoReflection.Descriptor.MessageTypes[12]; }
+      get { return global::Decentraland.Kernel.Comms.V3.ArchipelagoReflection.Descriptor.MessageTypes[16]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -3576,7 +5179,7 @@ namespace Decentraland.Kernel.Comms.V3 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Decentraland.Kernel.Comms.V3.ArchipelagoReflection.Descriptor.MessageTypes[13]; }
+      get { return global::Decentraland.Kernel.Comms.V3.ArchipelagoReflection.Descriptor.MessageTypes[17]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -3862,7 +5465,7 @@ namespace Decentraland.Kernel.Comms.V3 {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Decentraland.Kernel.Comms.V3.ArchipelagoReflection.Descriptor.MessageTypes[14]; }
+      get { return global::Decentraland.Kernel.Comms.V3.ArchipelagoReflection.Descriptor.MessageTypes[18]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]

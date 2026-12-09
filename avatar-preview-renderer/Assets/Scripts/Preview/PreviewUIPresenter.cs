@@ -33,6 +33,7 @@ namespace Preview
             nameof(JSBridge.SetZoomLevel), nameof(JSBridge.SetWheelZoom), nameof(JSBridge.SetWheelStart),
             nameof(JSBridge.SetOffset), nameof(JSBridge.SetCameraPosition), nameof(JSBridge.SetCamera),
             nameof(JSBridge.SetLockAlpha), nameof(JSBridge.SetLockBeta), nameof(JSBridge.SetLockRadius),
+            nameof(JSBridge.SetFreeOrbit),
             nameof(JSBridge.SetPanning), nameof(JSBridge.SetDisableAutoRotate),
             nameof(JSBridge.SetAutoRotateSpeed), nameof(JSBridge.SetShowThumbnailBoundaries),
             nameof(JSBridge.SetBackground), nameof(JSBridge.SetShowSceneBoundaries),
@@ -94,7 +95,7 @@ namespace Preview
             _thumbnailBoundaries = root.Q("ThumbnailBoundaries");
 
             _controls.AddManipulator(new DragManipulator((d, dt) => ContainerDrag!(d, dt)));
-            _controls.AddManipulator(new DragManipulator(OnPanDrag, MouseButton.RightMouse, accumulateDelta: true,
+            _controls.AddManipulator(new DragManipulator(OnPanDrag, MouseButton.RightMouse,
                 activeChanged: OnPanActiveChanged));
             _controls.RegisterCallback<WheelEvent>(OnWheel);
             _wearableButton.AddManipulator(new Clickable(OnWearableButtonClicked));
@@ -252,13 +253,7 @@ namespace Preview
         {
             if (!_panEnabled) return;
 
-            // UI Toolkit deltas are in panel points and PreviewPanelSettings scales with screen size, so
-            // a point is not a pixel. Dividing by the panel height cancels that; points are square, so
-            // the same divisor suits both axes.
-            var panelHeight = _controls.panel.visualTree.layout.height;
-            if (panelHeight <= 0f) return;
-
-            ContainerPan!(delta / panelHeight, deltaTime);
+            ContainerPan!(delta, deltaTime);
         }
 
         // Gated on _panEnabled, so the modes without pan keep the rotate cursor through a right-drag.
@@ -387,4 +382,4 @@ namespace Preview
             WearableLocked
         }
     }
-}
+}

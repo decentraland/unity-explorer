@@ -69,6 +69,9 @@ namespace DCL.Multiplayer.Connections.DecentralandUrls
         /// </summary>
         string? GatewayOrigin { get; }
 
+        /// <summary>True when the selected gateway is the dcl.dev origin, enabling its World listing and terrain policy.</summary>
+        bool IsDclDevGateway { get; }
+
         /// <summary>
         ///     Get a raw url without caching at any moment (without dependency on FF)
         /// </summary>
@@ -87,11 +90,18 @@ namespace DCL.Multiplayer.Connections.DecentralandUrls
         string GetHostnameForFeatureFlag();
 
         /// <summary>
-        ///     Non-null while LODs come from an abgen source (see the abgen-lods flag and args). LOD bundles and ISS
+        ///     Non-null while LODs come from abgen-cdn or a host standing in for it. LOD bundles and ISS
         ///     descriptors are named by scene id only, so every LOD source needs its own cache namespace: consumers
         ///     fold this into the LOD asset-bundle cache key and the ISS descriptor disk-cache key. Null means the
-        ///     regular pipeline and the historical cache keys.
+        ///     historical cache keys, which the local sidecar and sources that do not resolve LOD hosts use.
         /// </summary>
         string? AbgenLodsCacheKey => null;
+
+        /// <summary>
+        ///     True when the launch resolves scene pointers against the realm (<c>--realm-scene-pointers</c>), which
+        ///     declares a realm the registries of this environment do not index. Command-line only, so a deep link
+        ///     cannot turn it on.
+        /// </summary>
+        bool UsesRealmScenePointers => false;
     }
 }

@@ -151,7 +151,10 @@ namespace Global.Dynamic
                 GenericDownloadHandlerUtils.Adapter<GenericGetRequest, GenericGetArguments> genericGetRequest = webRequestController.GetAsync(new CommonArguments(url), ct, ReportCategory.REALM);
                 ServerAbout result = await genericGetRequest.OverwriteFromJsonAsync(serverAbout, WRJsonParser.Unity);
                 localSceneParcels = ParseLocalSceneParcels(result.configurations.localSceneParcels);
-                WorldManifest worldManifest = await worldManifestProvider.FetchWorldManifestAsync(URLDomain.FromString(decentralandUrlsSource.Url(DecentralandUrl.AssetBundleRegistry)), result.configurations.realmName, environment, ct);
+                (WorldManifest worldManifest, List<string>? sceneUrns) = await worldManifestProvider.FetchWorldManifestAsync(realm, result, environment, isLocalSceneDevelopment, ct);
+
+                if (sceneUrns != null)
+                    result.configurations.scenesUrn = sceneUrns;
 
                 // Custom Catalyst realms are Genesis realms, but they do not have the static Genesis City
                 // manifest hosted by the production environment. Use the local scene pointers advertised by
@@ -162,7 +165,8 @@ namespace Global.Dynamic
                     ReportHub.Log(ReportCategory.REALM, $"Using {localSceneParcels.Count} local scene parcel(s) as the Genesis terrain manifest.");
                 }
 
-                string hostname = ResolveHostname(realm, result);
+                // Requests may go through the gateway; the realm is named by its own URL.
+                (URLDomain publicRealm, string hostname) = ResolvePublicRealm(realm, result, decentralandUrlsSource, environment);
 
                 float? skyboxFixedHour = result.configurations.skybox is { fixedHour: >= 0 }
                     ? result.configurations.skybox.fixedHour
@@ -170,6 +174,7 @@ namespace Global.Dynamic
 
                 realmData.Reconfigure(
                     new IpfsRealm(realm, result),
+                    publicRealm,
                     result.configurations.realmName.EnsureNotNull("Realm name not found"),
                     result.configurations.networkId,
                     ResolveCommsAdapter(result),
@@ -382,11 +387,27 @@ namespace Global.Dynamic
             return allScenes;
         }
 
-        private string ResolveHostname(URLDomain realm, ServerAbout about)
+        internal static (URLDomain publicRealm, string hostname) ResolvePublicRealm(URLDomain realm, ServerAbout about, IDecentralandUrlsSource urlsSource,
+            DecentralandEnvironment decentralandEnvironment)
+        {
+            var publicRealm = URLDomain.FromString(urlsSource.GetOriginalUrl(realm.Value));
+            return (publicRealm, ResolveHostname(publicRealm, about, decentralandEnvironment, urlsSource.BaseDomain));
+        }
+
+        // A custom deployment may name a world by its label; its realm url still ends in /world/<name>.eth.
+        private static bool IsWorldUrl(URLDomain realm)
+        {
+            const string WORLD_SEGMENT = "/world/";
+            string path = new Uri(realm.Value).AbsolutePath.TrimEnd('/');
+            int segment = path.LastIndexOf(WORLD_SEGMENT, StringComparison.Ordinal);
+            return segment >= 0 && path[(segment + WORLD_SEGMENT.Length)..].IsEns();
+        }
+
+        private static string ResolveHostname(URLDomain realm, ServerAbout about, DecentralandEnvironment decentralandEnvironment, string baseDomain)
         {
             string hostname;
 
-            if (about.configurations.realmName.IsEns())
+            if (about.configurations.realmName.IsEns() || (decentralandEnvironment == DecentralandEnvironment.Custom && IsWorldUrl(realm)))
             {
                 var uri = new Uri(realm.Value);
                 hostname = $"{uri.Host}{uri.AbsolutePath}";
@@ -396,12 +417,12 @@ namespace Global.Dynamic
             else
             {
                 // Consider it as the "main" realm which shares the comms with many catalysts
-                string realmProviderDomain = environment switch
+                string realmProviderDomain = decentralandEnvironment switch
                                              {
                                                  // A custom deployment runs its own realm provider; grouping its comms
                                                  // under decentraland.org would drop its players into decentraland's
                                                  // main-realm island.
-                                                 DecentralandEnvironment.Custom => decentralandUrlsSource.BaseDomain,
+                                                 DecentralandEnvironment.Custom => baseDomain,
 
                                                  // TODO: take in consideration the web3-network. If its sepolia then it should be .zone
                                                  _ => IDecentralandUrlsSource.ORG_DOMAIN,

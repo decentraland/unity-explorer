@@ -24,42 +24,55 @@ using DCL.Passport.Modules;
 using DCL.Profiles.Self;
 using DCL.UI;
 using DCL.UI.Profiles.Helpers;
+using DCL.Utilities.Extensions;
+using DCL.Utility.Types;
 using DCL.Web3.Identities;
 using MVC;
 using System;
 using System.Threading;
 using UnityEngine;
 using Utility;
+using BigInteger = System.Numerics.BigInteger;
 
 namespace DCL.Shop
 {
-    public class ShopController : ISection, IDisposable
+    public class ShopController : IHostableSection, IDisposable
     {
         private const int COUNTDOWN_TICK_MS = 1000;
         private const int BOTTOM_RIGHT_CORNER = 3;
         private const string FAVORITE_ERROR_MESSAGE = "Your favorites could not be updated. Please try again.";
+
+        // 0.01 MANA, the smallest balance the header counter can show as a number other than zero
+        private static readonly BigInteger MIN_SHOWN_MANA_WEI = BigInteger.Pow(10, 16);
 
         // Hidden until those sections ship; the tabs stay in the prefab so they only need removing from this list
         private static readonly ShopSection[] UNRELEASED_SECTIONS = { ShopSection.Lands };
 
         private readonly ShopView view;
         private readonly Vector3[] cornersCache = new Vector3[4];
-        private readonly RectTransform rectTransform;
+        private readonly RectTransform homeHost;
         private readonly ICursor cursor;
         private readonly IInputBlock inputBlock;
         private readonly IMVCManager mvcManager;
         private readonly ICreditsPurchaseService purchaseService;
         private readonly CreditsCartCheckoutService cartCheckoutService;
+        private readonly NameClaimService nameClaimService;
+        private readonly ManaTokenReader manaTokenReader;
+        private readonly IWeb3IdentityCache identityCache;
         private readonly ShopCatalogService catalog;
         private readonly ShopCreatorCache creators;
         private readonly ShopItemCardPresenter presenter;
         private readonly Func<CancellationToken, UniTask> openBuyCreditsAsync;
+        private readonly bool isJollydaysEnabled;
 
         private CancellationTokenSource? countdownCts;
         private CancellationTokenSource? modalCts;
+        private CancellationTokenSource? manaBalanceCts;
+        private string? manaBalanceOwner;
         private bool isSectionActivated;
         private bool isSectionShown;
         private bool isItemPanelOpen;
+        private readonly ShopPendingSection pendingSection = new (UNRELEASED_SECTIONS);
 
         public ShopOverviewController OverviewController { get; }
 
@@ -81,6 +94,10 @@ namespace DCL.Shop
 
         public ShopSection CurrentSection { get; private set; }
 
+        public RectTransform? CurrentHost => view.transform.parent as RectTransform;
+
+        public bool IsAtHome => CurrentHost == homeHost;
+
         public event Action<ShopSection>? SectionViewed;
 
         public ShopController(
@@ -92,6 +109,7 @@ namespace DCL.Shop
             ShopCart cart,
             ICreditsPurchaseService purchaseService,
             CreditsCartCheckoutService cartCheckoutService,
+            ManaTokenReader manaTokenReader,
             NameClaimService nameClaimService,
             CreditPurchaseBuyHandler buyHandler,
             IWearableStylingCatalog styling,
@@ -111,12 +129,15 @@ namespace DCL.Shop
             Func<CancellationToken, UniTask> openBuyCreditsAsync)
         {
             this.view = view;
-            rectTransform = view.transform.parent.GetComponent<RectTransform>();
+            homeHost = view.transform.parent.GetComponent<RectTransform>();
             this.cursor = cursor;
             this.inputBlock = inputBlock;
             this.mvcManager = mvcManager;
             this.purchaseService = purchaseService;
             this.cartCheckoutService = cartCheckoutService;
+            this.nameClaimService = nameClaimService;
+            this.manaTokenReader = manaTokenReader;
+            this.identityCache = identityCache;
             this.openBuyCreditsAsync = openBuyCreditsAsync;
             Cart = cart;
 
@@ -138,12 +159,22 @@ namespace DCL.Shop
             view.SearchBarDeselected += RestoreShortcutsInput;
             view.SearchChanged += OnSearchChanged;
             view.SortChanged += OnSortChanged;
+            view.JollydaysToggleChanged += SetJollydaysOnly;
+            view.Filters.Initialize(styling);
+            view.Filters.PriceRangeChanged += OnFilterPriceRangeChanged;
+            view.Filters.RaritySelected += OnFilterRaritySelected;
+            view.Filters.StatusChanged += OnFilterStatusChanged;
+            view.Filters.DealsChanged += OnFilterDealsChanged;
+            view.Filters.SmartChanged += OnFilterSmartChanged;
+            view.Filters.InputSelected += DisableShortcutsInput;
+            view.Filters.InputDeselected += RestoreShortcutsInput;
             view.NamesView.InputSelected += DisableShortcutsInput;
             NamesController.TabChanged += OnNamesTabChanged;
             view.NamesView.InputDeselected += RestoreShortcutsInput;
             OverviewController.ViewAllClicked += OnBrowseClicked;
             OverviewController.ItemClicked += OpenItem;
             OverviewController.OpenCartRequested += OnOpenCartRequested;
+            OverviewController.JollydaysBannerClicked += OnJollydaysBannerClicked;
             WearablesController.BrowseClicked += OnBrowseClicked;
             WearablesController.ItemClicked += OnGridItemClicked;
             EmotesController.BrowseClicked += OnBrowseClicked;
@@ -160,11 +191,16 @@ namespace DCL.Shop
             cart.ItemAdded += OnCartItemAdded;
             purchaseService.StateChanged += OnPurchaseStateChanged;
             cartCheckoutService.CheckoutCompleted += OnCartCheckoutCompleted;
+            nameClaimService.StageChanged += OnNameClaimStageChanged;
 
             view.SetItemPanelOpen(false);
+            view.HideManaBalance();
 
             foreach (ShopSection section in UNRELEASED_SECTIONS)
                 view.SetSectionTabVisible(section, false);
+
+            isJollydaysEnabled = FeaturesRegistry.Instance.IsEnabled(FeatureId.ShopJollydays);
+            OverviewController.SetJollydaysBannerVisible(isJollydaysEnabled);
         }
 
         public void Dispose()
@@ -175,11 +211,20 @@ namespace DCL.Shop
             view.SearchBarDeselected -= RestoreShortcutsInput;
             view.SearchChanged -= OnSearchChanged;
             view.SortChanged -= OnSortChanged;
+            view.JollydaysToggleChanged -= SetJollydaysOnly;
+            view.Filters.PriceRangeChanged -= OnFilterPriceRangeChanged;
+            view.Filters.RaritySelected -= OnFilterRaritySelected;
+            view.Filters.StatusChanged -= OnFilterStatusChanged;
+            view.Filters.DealsChanged -= OnFilterDealsChanged;
+            view.Filters.SmartChanged -= OnFilterSmartChanged;
+            view.Filters.InputSelected -= DisableShortcutsInput;
+            view.Filters.InputDeselected -= RestoreShortcutsInput;
             view.NamesView.InputSelected -= DisableShortcutsInput;
             NamesController.TabChanged -= OnNamesTabChanged;
             view.NamesView.InputDeselected -= RestoreShortcutsInput;
             OverviewController.ViewAllClicked -= OnBrowseClicked;
             OverviewController.ItemClicked -= OpenItem;
+            OverviewController.JollydaysBannerClicked -= OnJollydaysBannerClicked;
             WearablesController.BrowseClicked -= OnBrowseClicked;
             WearablesController.ItemClicked -= OnGridItemClicked;
             EmotesController.BrowseClicked -= OnBrowseClicked;
@@ -196,6 +241,7 @@ namespace DCL.Shop
             Cart.ItemAdded -= OnCartItemAdded;
             purchaseService.StateChanged -= OnPurchaseStateChanged;
             cartCheckoutService.CheckoutCompleted -= OnCartCheckoutCompleted;
+            nameClaimService.StageChanged -= OnNameClaimStageChanged;
 
             OverviewController.Dispose();
             WearablesController.Dispose();
@@ -208,6 +254,7 @@ namespace DCL.Shop
             creators.Dispose();
             countdownCts.SafeCancelAndDispose();
             modalCts.SafeCancelAndDispose();
+            manaBalanceCts.SafeCancelAndDispose();
         }
 
         public void Activate()
@@ -224,13 +271,14 @@ namespace DCL.Shop
             view.SetViewActive(true);
             view.SetCartButtonVisible(purchasesEnabled);
             view.SetCartBadge(Cart.TotalUnits);
+            RefreshManaBalance();
 
             WearablesController.ResetFilters();
             EmotesController.ResetFilters();
             isSectionShown = false;
             Favorites.Reload();
             Preview.Show();
-            ShowSection(ShopSection.All);
+            ShowSection(pendingSection.Take());
             cursor.Unlock();
 
             countdownCts = countdownCts.SafeRestart();
@@ -252,6 +300,7 @@ namespace DCL.Shop
             FavoritesController.Deactivate();
             DeactivateNames();
             countdownCts.SafeCancelAndDispose();
+            manaBalanceCts.SafeCancelAndDispose();
             view.SetViewActive(false);
         }
 
@@ -262,7 +311,33 @@ namespace DCL.Shop
             view.ResetAnimator();
 
         public RectTransform GetRectTransform() =>
-            rectTransform;
+            homeHost;
+
+        public void AttachTo(RectTransform host)
+        {
+            var viewRect = (RectTransform)view.transform;
+
+            if (isSectionActivated && viewRect.parent != host)
+                Deactivate();
+
+            if (!SectionHosting.MoveUnder(viewRect, host)) return;
+
+            view.SetCompactLayout(host != homeHost);
+        }
+
+        public void AttachToHome() =>
+            AttachTo(homeHost);
+
+        /// <summary>
+        ///     Shows <paramref name="section" /> now if the shop is active, otherwise on its next activation. Unreleased sections are ignored.
+        /// </summary>
+        public void RequestSection(ShopSection section)
+        {
+            if (isSectionActivated)
+                ShowSection(section);
+            else
+                pendingSection.Request(section);
+        }
 
         public void ShowSection(ShopSection section)
         {
@@ -307,6 +382,7 @@ namespace DCL.Shop
             {
                 isItemPanelOpen = true;
                 view.SetItemPanelOpen(true);
+                view.AlignItemPanelTop(CurrentSection);
                 SetCompact(true);
             }
 
@@ -351,18 +427,36 @@ namespace DCL.Shop
             bool resaleNames = CurrentSection == ShopSection.Names && NamesController.IsResaleShown;
 
             view.SetSearchAndSortVisible(filteredGrid != null || resaleNames);
+            view.SetJollydaysToggleVisible(isJollydaysEnabled && filteredGrid != null);
             view.LimitSortOptions(resaleNames ? ShopNamesResaleController.SORT_OPTION_COUNT : null);
 
             if (filteredGrid != null)
             {
                 view.SetSearchText(filteredGrid.Filters.SearchText);
                 view.SetSort(filteredGrid.Filters.Sort);
+                view.SetJollydaysToggle(filteredGrid.Filters.JollydaysOnly);
             }
             else if (resaleNames)
             {
                 view.SetSearchText(NamesController.Resale.SearchText);
                 view.SetSort(NamesController.Resale.Sort);
             }
+
+            RefreshJollydaysBackdrop();
+            RefreshFilters();
+        }
+
+        private void RefreshJollydaysBackdrop() =>
+            view.JollydaysBackdrop.SetVisible(isJollydaysEnabled && FilteredGridFor(CurrentSection) is { Filters: { JollydaysOnly: true } });
+
+        private void RefreshFilters()
+        {
+            ShopGridSectionController? filteredGrid = FilteredGridFor(CurrentSection);
+
+            view.SetFiltersVisible(filteredGrid != null);
+
+            if (filteredGrid != null)
+                view.Filters.ApplyState(filteredGrid.Filters, smartAvailable: CurrentSection == ShopSection.Wearables);
         }
 
         // A focused field that is hidden never reports its deselection, which would leave the shortcuts blocked
@@ -432,6 +526,20 @@ namespace DCL.Shop
         private void OnBrowseClicked() =>
             ShowSection(ShopSection.Wearables);
 
+        private void OnJollydaysBannerClicked()
+        {
+            SetJollydaysOnly(true);
+            ShowSection(ShopSection.Wearables);
+        }
+
+        private void SetJollydaysOnly(bool jollydaysOnly)
+        {
+            WearablesController.SetJollydaysOnly(jollydaysOnly);
+            EmotesController.SetJollydaysOnly(jollydaysOnly);
+            RefreshJollydaysBackdrop();
+            RefreshFilters();
+        }
+
         private void OnFavoriteToggleFailed() =>
             NotificationsBusController.Instance.AddNotification(new ServerErrorNotification(FAVORITE_ERROR_MESSAGE));
 
@@ -440,8 +548,31 @@ namespace DCL.Shop
             if (CurrentSection == ShopSection.Names)
                 NamesController.Resale.SetSearch(text);
             else
+            {
                 FilteredGridFor(CurrentSection)?.SetSearch(text);
+
+                // Searching switches the default status, which the panel shows
+                RefreshFilters();
+            }
         }
+
+        private void OnFilterPriceRangeChanged(int? minCredits, int? maxCredits) =>
+            FilteredGridFor(CurrentSection)?.SetPriceRange(minCredits, maxCredits);
+
+        private void OnFilterRaritySelected(string? rarity) =>
+            FilteredGridFor(CurrentSection)?.SetRarity(rarity);
+
+        private void OnFilterStatusChanged(ShopStatusFilter status)
+        {
+            FilteredGridFor(CurrentSection)?.SetStatus(status);
+            RefreshFilters();
+        }
+
+        private void OnFilterDealsChanged(bool deals) =>
+            FilteredGridFor(CurrentSection)?.SetDeals(deals);
+
+        private void OnFilterSmartChanged(bool smart) =>
+            FilteredGridFor(CurrentSection)?.SetSmart(smart);
 
         private void OnSortChanged(ShopSortOption sort)
         {
@@ -466,6 +597,45 @@ namespace DCL.Shop
         private void OnCartItemAdded(ShopCartLine line, ShopCartSource source) =>
             view.PlayCartBump();
 
+        /// <summary>
+        ///     Reads the Polygon MANA of the current identity into the header counter, which stays hidden for an
+        ///     empty balance and while MANA payments are off.
+        /// </summary>
+        private void RefreshManaBalance()
+        {
+            manaBalanceCts = manaBalanceCts.SafeRestart();
+
+            IWeb3Identity? identity = identityCache.Identity;
+            string? owner = identity == null ? null : (string)identity.Address;
+
+            // The balance left on screen while the new one loads must belong to the same account
+            if (owner != manaBalanceOwner)
+                view.HideManaBalance();
+
+            manaBalanceOwner = owner;
+
+            if (owner == null || !FeaturesRegistry.Instance.IsEnabled(FeatureId.ManaPayments))
+            {
+                view.HideManaBalance();
+                return;
+            }
+
+            RefreshManaBalanceAsync(owner, manaBalanceCts.Token).Forget();
+        }
+
+        private async UniTaskVoid RefreshManaBalanceAsync(string owner, CancellationToken ct)
+        {
+            Result<BigInteger> balance = await manaTokenReader.BalanceOfAsync(owner, ct).SuppressToResultAsync(ReportCategory.CREDITS_PURCHASE);
+
+            if (ct.IsCancellationRequested)
+                return;
+
+            if (balance.Success && balance.Value >= MIN_SHOWN_MANA_WEI)
+                view.ShowManaBalance(PaymentAmountFormat.ManaBalance(balance.Value));
+            else
+                view.HideManaBalance();
+        }
+
         private void OnPurchaseStateChanged(CreditsPurchaseState state)
         {
             if (state == CreditsPurchaseState.Success)
@@ -478,12 +648,21 @@ namespace DCL.Shop
                 InvalidateAndReload();
         }
 
+        private void OnNameClaimStageChanged(NameClaimStage stage)
+        {
+            // Registering starts once the payment settled, and a payment topped up with MANA drew from the balance.
+            if (stage == NameClaimStage.Registering && isSectionActivated)
+                RefreshManaBalance();
+        }
+
         private void InvalidateAndReload()
         {
             catalog.Invalidate();
 
             if (!isSectionActivated)
                 return;
+
+            RefreshManaBalance();
 
             OverviewController.Reload();
             SectionFor(CurrentSection)?.Reload();
@@ -503,15 +682,42 @@ namespace DCL.Shop
 
         private async UniTaskVoid ShowCartAsync(string source, CancellationToken ct)
         {
-            ((RectTransform)view.CartButton.transform).GetWorldCorners(cornersCache);
-            var parameter = new ShopCartModalParams(source, cornersCache[BOTTOM_RIGHT_CORNER], Favorites);
+            try
+            {
+                if (HasCheckoutToShow())
+                {
+                    await mvcManager.ShowAsync(ShopCartCheckoutModalController.IssueCommand(), ct);
+                    return;
+                }
 
-            try { await mvcManager.ShowAsync(ShopCartModalController.IssueCommand(parameter), ct); }
+                ((RectTransform)view.CartButton.transform).GetWorldCorners(cornersCache);
+                var parameter = new ShopCartModalParams(source, cornersCache[BOTTOM_RIGHT_CORNER], Favorites);
+                await mvcManager.ShowAsync(ShopCartModalController.IssueCommand(parameter), ct);
+            }
             catch (OperationCanceledException) { }
             catch (Exception e)
             {
                 ReportHub.LogException(e, new ReportData(ReportCategory.CREDITS_PURCHASE));
             }
+        }
+
+        // A checkout that is still running, or whose result was never seen, is shown by the checkout popup. A
+        // cancelled one bought and held nothing: it is dropped so the cart opens as usual.
+        private bool HasCheckoutToShow()
+        {
+            if (cartCheckoutService.IsCheckoutInFlight)
+                return true;
+
+            CartCheckoutResult? lastResult = cartCheckoutService.LastResult;
+
+            if (lastResult == null)
+                return false;
+
+            if (lastResult.Outcome != CartCheckoutOutcome.Cancelled)
+                return true;
+
+            cartCheckoutService.AcknowledgeResult();
+            return false;
         }
 
         private async UniTaskVoid OpenBuyCreditsAsync(CancellationToken ct)

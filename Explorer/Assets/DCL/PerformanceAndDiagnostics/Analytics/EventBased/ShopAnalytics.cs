@@ -83,6 +83,8 @@ namespace DCL.PerformanceAndDiagnostics.Analytics.EventBased
                         { "max_price_credits", filters.MaxPriceCredits },
                         { "status", ShopQueryMapper.ToAnalyticsStatus(filters.EffectiveStatus) },
                         { "smart", filters.Smart },
+                        { "deals", filters.Deals },
+                        { "jollydays", filters.JollydaysOnly },
                         { "sort", ShopQueryMapper.ToAnalyticsSort(filters.Sort) },
                     }
                 },
@@ -167,7 +169,7 @@ namespace DCL.PerformanceAndDiagnostics.Analytics.EventBased
                 _ => AnalyticsEvents.Shop.PAGE_OVERVIEW,
             };
 
-        private static JObject WithPlatform(JObject props)
+        internal static JObject WithPlatform(JObject props)
         {
             props.Add(AnalyticsEvents.MarketplaceCredits.PLATFORM_KEY, AnalyticsEvents.MarketplaceCredits.PLATFORM_VALUE);
             return props;
