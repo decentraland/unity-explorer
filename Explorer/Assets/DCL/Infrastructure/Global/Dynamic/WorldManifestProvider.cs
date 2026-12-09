@@ -13,7 +13,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using Unity.Mathematics;
-using Utility;
 
 namespace Global.Dynamic
 {
@@ -101,8 +100,8 @@ namespace Global.Dynamic
             {
                 ct.ThrowIfCancellationRequested();
                 URLAddress url = realm.Append(new URLPath($"/scenes?limit={SCENES_PAGE_SIZE}&offset={urns.Count}"));
-                WorldScenePage page = await webRequestController.GetAsync(new CommonArguments(url, RetryPolicy.NONE), ct, ReportCategory.REALM)
-                                                               .CreateFromNewtonsoftJsonAsync<WorldScenePage>();
+                WorldScenePage? page = await webRequestController.GetAsync(new CommonArguments(url, RetryPolicy.NONE), ct, ReportCategory.REALM)
+                                                                .CreateFromNewtonsoftJsonAsync<WorldScenePage>();
                 ct.ThrowIfCancellationRequested();
 
                 if (page == null || page.scenes.Length > SCENES_PAGE_SIZE || page.total > MAX_LISTED_SCENES ||
@@ -142,7 +141,9 @@ namespace Global.Dynamic
                 if (!char.IsLetterOrDigit(c))
                     throw new JsonException("Invalid World scene ID");
 
-            int2 sceneBase = entry.entity?.metadata?.scene?.DecodedBase.ToInt2() ?? ParseParcel(entry.parcels[0]);
+            int2 sceneBase = TryParseParcel(entry.entity?.metadata?.scene?.@base, out int2 declaredBase)
+                ? declaredBase
+                : ParseParcel(entry.parcels[0]);
             var scene = new ListedScene(entry.entityId, sceneBase);
 
             foreach (string parcel in entry.parcels)

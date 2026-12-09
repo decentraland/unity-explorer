@@ -95,6 +95,25 @@ namespace Global.Tests.EditMode
             Assert.AreEqual("https://dcl.dev/worlds-content-server/contents/", path.BaseUrl.Value);
         }
 
+        [TestCase("{}")]
+        [TestCase("{\"base\":\"bad\"}")]
+        [TestCase("{\"base\":\"1,2\",\"parcels\":[\"bad\"]}")]
+        public async Task UseTheFirstListedParcelWhenSceneMetadataIsIncomplete(string metadataScene)
+        {
+            // Arrange
+            pages.Enqueue(FIRST.Replace("{\"base\":\"1,3\"}", metadataScene));
+            pages.Enqueue(SECOND);
+
+            // Act
+            var result = await provider.FetchWorldManifestAsync(URLDomain.FromString(WORLD), about, DecentralandEnvironment.Custom, false, CancellationToken.None);
+            using WorldManifest manifest = result.Manifest;
+
+            // Assert
+            Assert.IsTrue(manifest.TryGetScene(new int2(1, 3), out ListedScene scene));
+            Assert.AreEqual(new int2(1, 2), scene.BaseParcel);
+            Assert.AreEqual(2, result.SceneUrns!.Count);
+        }
+
         [TestCase("https://dcl.dev")]
         [TestCase("https://other.example/worlds-content-server/world/test.eth")]
         [TestCase(WORLD + "/child")]
@@ -153,6 +172,7 @@ namespace Global.Tests.EditMode
 
         [TestCase("{\"total\":2,\"scenes\":[]}")]
         [TestCase(FIRST)]
+        [TestCase("{\"total\":2,\"scenes\":[{\"entityId\":\"valid\",\"parcels\":[\"0,0\"],\"entity\":{\"metadata\":{\"scene\":{\"base\":\"9,9\"}}}}]}")]
         [TestCase("{\"total\":2,\"scenes\":[{\"entityId\":\"bad?&baseUrl=x\",\"parcels\":[\"0,0\"]}]}")]
         [TestCase("{\"total\":2,\"scenes\":[{\"entityId\":\"valid\",\"parcels\":[\"1,2\"]}]}")]
         [TestCase("{\"total\":3,\"scenes\":[{\"entityId\":\"valid\",\"parcels\":[\"0,0\"]}]}")]
@@ -177,6 +197,7 @@ namespace Global.Tests.EditMode
         [TestCase("{\"total\":2147483647,\"scenes\":[{\"entityId\":\"valid\",\"parcels\":[\"0,0\"]}]}")]
         [TestCase("{\"total\":1,\"scenes\":[{\"entityId\":\"valid\",\"parcels\":null}]}")]
         [TestCase("bad json")]
+        [TestCase("null")]
         public async Task ReturnAnEmptyManifestEvenWithoutAboutPointers(string page)
         {
             // Arrange

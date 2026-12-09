@@ -1,4 +1,3 @@
-using DCL.Ipfs;
 using Newtonsoft.Json;
 using System;
 
@@ -29,7 +28,13 @@ namespace Global.Dynamic
         [Serializable]
         internal sealed class Metadata
         {
-            public SceneMetadataScene? scene;
+            public SceneInfo? scene;
+        }
+
+        [Serializable]
+        internal sealed class SceneInfo
+        {
+            public string? @base;
         }
     }
 }

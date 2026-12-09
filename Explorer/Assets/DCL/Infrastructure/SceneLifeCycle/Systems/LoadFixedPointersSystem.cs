@@ -45,7 +45,6 @@ namespace ECS.SceneLifeCycle.Systems
             if (!realmComponent.ScenesAreFixed)
                 return;
 
-            // Load listed World scenes by entity ID from scenesUrn.
             if (realmData.WorldManifest.IsEmpty || realmData.WorldManifest.HasSceneListing)
                 InitiateCatalystPromise(entity, realmComponent);
             else
