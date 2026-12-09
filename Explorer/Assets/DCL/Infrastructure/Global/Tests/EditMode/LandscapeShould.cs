@@ -4,6 +4,7 @@ using DCL.RealmNavigation;
 using DCL.Utilities;
 using ECS;
 using ECS.SceneLifeCycle.Realm;
+using Global.Dynamic;
 using Global.Dynamic.Landscapes;
 using NSubstitute;
 using NUnit.Framework;
@@ -51,8 +52,7 @@ namespace Global.Tests.EditMode
             realm.WorldManifest.Returns(WorldManifest.Empty);
             landscape = new Landscape(controller, genesis, worlds, TerrainMode.WorldsOnly);
             landscape.TerrainLoaded += _ => Assert.Fail("Disabled terrain must not trigger rendering");
-            ITerrain? hidden = null;
-            landscape.TerrainHidden += terrain => hidden = terrain;
+            landscape.TerrainHidden += _ => Assert.Fail("Terrain that was never shown must not trigger collider cleanup");
 
             // Act
             var result = await landscape.LoadTerrainAsync(AsyncLoadProcessReport.Create(CancellationToken.None), CancellationToken.None);
@@ -61,16 +61,19 @@ namespace Global.Tests.EditMode
             Assert.AreEqual(LandscapeError.LandscapeDisabled, result.Error?.State);
             Assert.IsFalse(genesis.IsTerrainGenerated);
             Assert.IsFalse(worlds.IsTerrainShown);
-            Assert.AreSame(worlds, hidden);
         }
 
-        [TestCase(TerrainMode.All, true, true, true)]
-        [TestCase(TerrainMode.SatelliteOnly, false, false, true)]
-        [TestCase(TerrainMode.WorldsOnly, true, false, false)]
-        [TestCase(TerrainMode.Disabled, false, false, false)]
-        public async Task ApplyTerrainModeToListedWorldsGenesisAndSatelliteFloor(TerrainMode mode, bool allowWorld, bool allowGenesis, bool allowFloor)
+        [TestCase(true, false, false, TerrainMode.All, true, true, true)]
+        [TestCase(false, false, false, TerrainMode.SatelliteOnly, false, false, true)]
+        [TestCase(true, true, false, TerrainMode.WorldsOnly, true, false, false)]
+        [TestCase(false, true, false, TerrainMode.Disabled, false, false, false)]
+        [TestCase(true, true, true, TerrainMode.Disabled, false, false, false)]
+        [TestCase(true, false, true, TerrainMode.Disabled, false, false, false)]
+        public async Task ApplyTerrainModeToListedWorldsGenesisAndSatelliteFloor(bool enableLandscape, bool isDclDevGateway, bool optedOut,
+            TerrainMode expected, bool allowWorld, bool allowGenesis, bool allowFloor)
         {
             // Arrange
+            TerrainMode mode = TerrainContainer.ResolveMode(enableLandscape, isDclDevGateway, optedOut);
             var scenes = new Dictionary<int2, ListedScene> { [int2.zero] = new ListedScene("bafyworld", int2.zero) };
             using var manifest = WorldManifest.CreateListed(scenes, int2.zero);
             realm.RealmType.Returns(new ReactiveProperty<RealmKind>(RealmKind.World));
@@ -81,6 +84,7 @@ namespace Global.Tests.EditMode
             var result = await landscape.LoadTerrainAsync(AsyncLoadProcessReport.Create(CancellationToken.None), CancellationToken.None);
 
             // Assert
+            Assert.AreEqual(expected, mode);
             Assert.AreEqual(allowWorld, result.Success);
             Assert.AreEqual(allowGenesis, landscape.GenesisTerrainEnabled);
             Assert.AreEqual(allowFloor, landscape.SatelliteFloorEnabled);

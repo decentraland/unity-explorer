@@ -122,8 +122,12 @@ namespace Global.Dynamic.Landscapes
 
         private void HideWorldTerrain()
         {
+            ITerrain terrain = worldsTerrain;
+            bool wasShown = terrain.IsTerrainShown;
             worldsTerrain.Hide();
-            TerrainHidden?.Invoke(worldsTerrain);
+
+            if (wasShown)
+                TerrainHidden?.Invoke(terrain);
         }
 
         private async UniTask<WorldsTerrainResult> GenerateStaticScenesTerrainAsync(AsyncLoadProcessReport landscapeLoadReport, CancellationToken ct)

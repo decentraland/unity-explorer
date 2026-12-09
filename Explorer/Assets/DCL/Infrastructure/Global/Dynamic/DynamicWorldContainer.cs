@@ -262,13 +262,8 @@ namespace Global.Dynamic
                 globalWorld,
                 playerEntity);
 
-            TerrainMode terrainMode = (dynamicWorldParams.EnableLandscape, bootstrapContainer.DecentralandUrlsSource.IsDclDevGateway) switch
-            {
-                (true, false) => TerrainMode.All,
-                (true, true) => TerrainMode.WorldsOnly,
-                (false, false) => TerrainMode.SatelliteOnly,
-                (false, true) => TerrainMode.Disabled,
-            };
+            TerrainMode terrainMode = TerrainContainer.ResolveMode(dynamicWorldParams.EnableLandscape, bootstrapContainer.DecentralandUrlsSource.IsDclDevGateway,
+                appArgs.HasFlagWithValueFalse(AppArgsFlags.LANDSCAPE_TERRAIN_ENABLED));
 
             var terrainContainer = new TerrainContainer(staticContainer, realmContainer, terrainMode);
 
@@ -1003,7 +998,7 @@ namespace Global.Dynamic
                         voiceChatContainer.NearbyStateModel)
                 );
 
-            if (!appArgs.HasFlagWithValueFalse(AppArgsFlags.LANDSCAPE_TERRAIN_ENABLED))
+            if (terrainMode != TerrainMode.Disabled)
                 globalPlugins.Add(terrainContainer.CreatePlugin(staticContainer, bootstrapContainer, mapRendererContainer, debugBuilder));
 
             if (localSceneDevelopment)

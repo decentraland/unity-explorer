@@ -14,6 +14,16 @@ namespace Global.Dynamic
 
         public WorldTerrainGenerator WorldsTerrain { get; }
 
+        internal static TerrainMode ResolveMode(bool enableLandscape, bool isDclDevGateway, bool optedOut) =>
+            (enableLandscape, isDclDevGateway, optedOut) switch
+            {
+                (_, _, true) => TerrainMode.Disabled,
+                (true, false, false) => TerrainMode.All,
+                (true, true, false) => TerrainMode.WorldsOnly,
+                (false, false, false) => TerrainMode.SatelliteOnly,
+                (false, true, false) => TerrainMode.Disabled,
+            };
+
         public LandscapePlugin CreatePlugin(StaticContainer staticContainer, BootstrapContainer bootstrapContainer, MapRendererContainer mapRendererContainer,
             IDebugContainerBuilder debugBuilder) =>
             new (staticContainer.RealmData, GenesisTerrain, WorldsTerrain, bootstrapContainer.AssetsProvisioner,

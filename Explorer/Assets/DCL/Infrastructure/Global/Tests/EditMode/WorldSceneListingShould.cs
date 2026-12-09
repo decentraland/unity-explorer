@@ -114,6 +114,28 @@ namespace Global.Tests.EditMode
             Assert.AreEqual(2, result.SceneUrns!.Count);
         }
 
+        [TestCase("-150,150", "bafyworld", true)]
+        [TestCase("150,-150", "QmABC123", true)]
+        [TestCase("-151,0", "bafyworld", false)]
+        [TestCase("0,151", "bafyworld", false)]
+        [TestCase("2147483647,0", "bafyworld", false)]
+        [TestCase("0,-2147483648", "bafyworld", false)]
+        [TestCase("0,0", "bafy\u00e9", false)]
+        [TestCase("0,0", "bafy\uff11", false)]
+        public async Task ValidateWorldBoundsAndEntityAlphabet(string parcel, string entityId, bool valid)
+        {
+            // Arrange
+            pages.Enqueue(JsonConvert.SerializeObject(new { total = 1, scenes = new[] { new { entityId, parcels = new[] { parcel } } } }));
+
+            // Act
+            var result = await provider.FetchWorldManifestAsync(URLDomain.FromString(WORLD), about, DecentralandEnvironment.Custom, false, CancellationToken.None);
+            using WorldManifest manifest = result.Manifest;
+
+            // Assert
+            Assert.AreEqual(valid, manifest.HasSceneListing);
+            Assert.AreEqual(valid, result.SceneUrns != null);
+        }
+
         [TestCase("https://dcl.dev")]
         [TestCase("https://other.example/worlds-content-server/world/test.eth")]
         [TestCase(WORLD + "/child")]
