@@ -391,11 +391,20 @@ namespace Global.Dynamic
             return (publicRealm, ResolveHostname(publicRealm, about, decentralandEnvironment, urlsSource.BaseDomain));
         }
 
+        // A custom deployment may name a world by its label; its realm url still ends in /world/<name>.eth.
+        private static bool IsWorldUrl(URLDomain realm)
+        {
+            const string WORLD_SEGMENT = "/world/";
+            string path = new Uri(realm.Value).AbsolutePath.TrimEnd('/');
+            int segment = path.LastIndexOf(WORLD_SEGMENT, StringComparison.Ordinal);
+            return segment >= 0 && path[(segment + WORLD_SEGMENT.Length)..].IsEns();
+        }
+
         private static string ResolveHostname(URLDomain realm, ServerAbout about, DecentralandEnvironment decentralandEnvironment, string baseDomain)
         {
             string hostname;
 
-            if (about.configurations.realmName.IsEns())
+            if (about.configurations.realmName.IsEns() || (decentralandEnvironment == DecentralandEnvironment.Custom && IsWorldUrl(realm)))
             {
                 var uri = new Uri(realm.Value);
                 hostname = $"{uri.Host}{uri.AbsolutePath}";
