@@ -17,6 +17,7 @@ namespace ECS
         public int total;
         public SpawnCoordinateData spawn_coordinate;
         public IReadOnlyDictionary<int2, (string EntityId, int2 BaseParcel)>? ScenesByParcel { get; set; }
+        public string? ActiveScenesRevision { get; set; }
         private NativeHashSet<int2> occupiedParcels;
         public bool IsEmpty { get; private set; }
 

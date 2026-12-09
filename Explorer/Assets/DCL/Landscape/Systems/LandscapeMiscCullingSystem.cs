@@ -29,7 +29,7 @@ namespace DCL.Landscape.Systems
         private readonly TerrainGenerator terrainGenerator;
         private readonly List<MeshRenderer> cliffRenderers = new ();
 
-        private bool isSetupDone;
+        private Transform? terrainRoot;
 
         private NativeArray<float4> nativeFrustumPlanes;
         private NativeArray<VisibleBounds> cliffsBoundaries;
@@ -62,20 +62,28 @@ namespace DCL.Landscape.Systems
 
         protected override void OnDispose()
         {
+            ReleaseBoundaries();
+            nativeFrustumPlanes.Dispose();
+        }
+
+        private void ReleaseBoundaries()
+        {
             cliffsJobHandle.Complete();
             waterJobHandle.Complete();
-            nativeFrustumPlanes.Dispose();
-            cliffsBoundaries.Dispose();
-            waterBoundaries.Dispose();
+            if (cliffsBoundaries.IsCreated) cliffsBoundaries.Dispose();
+            if (waterBoundaries.IsCreated) waterBoundaries.Dispose();
+            cliffRenderers.Clear();
+            cliffsUpdated = waterUpdated = false;
         }
 
         protected override void Update(float t)
         {
             if (!terrainGenerator.IsTerrainShown) return;
 
-            if (!isSetupDone)
+            if (terrainRoot != terrainGenerator.TerrainRoot)
             {
-                isSetupDone = true;
+                ReleaseBoundaries();
+                terrainRoot = terrainGenerator.TerrainRoot;
                 InitializeMiscVisibility();
                 InitializeWaterVisibility();
             }

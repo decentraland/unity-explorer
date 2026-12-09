@@ -93,6 +93,19 @@ namespace DCL.Landscape
                 UnityObjectUtils.SafeDestroyGameObject(TerrainRoot);
         }
 
+        public void ResetGeneratedTerrain()
+        {
+            Hide();
+            DestroyPartialTerrain();
+            Trees?.Dispose();
+            if (OccupancyMap != null)
+                UnityObjectUtils.SafeDestroy(OccupancyMap);
+
+            OccupancyMapData = default;
+            OccupancyMapSize = 0;
+            IsTerrainGenerated = false;
+        }
+
         public int GetChunkSize() =>
             terrainGenData.chunkSize;
 

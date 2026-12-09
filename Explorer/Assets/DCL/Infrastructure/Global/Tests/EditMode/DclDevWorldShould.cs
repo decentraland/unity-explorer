@@ -36,7 +36,7 @@ namespace Global.Tests.EditMode
             controller.RealmData.Returns(realm);
             using var genesis = new TerrainGenerator(Substitute.For<IMemoryProfiler>());
             using var worlds = new WorldTerrainGenerator();
-            var landscape = new Landscape(controller, genesis, worlds, true, worldsOnly: true);
+            var landscape = new Landscape(controller, genesis, worlds, true, isDclDevGateway: true);
             landscape.TerrainLoaded += _ => Assert.Fail("Disabled terrain must not trigger rendering");
 
             try

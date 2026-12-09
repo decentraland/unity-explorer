@@ -6,10 +6,13 @@ using DCL.Utilities.Extensions;
 using DCL.Utility.Types;
 using DCL.WebRequests;
 using ECS;
+using Global.AppArgs;
 using Newtonsoft.Json;
 using System;
 using System.Linq;
 using System.Threading;
+using Unity.Mathematics;
+using Utility.Multithreading;
 
 namespace Global.Dynamic
 {
@@ -23,10 +26,63 @@ namespace Global.Dynamic
         private const string DCL_WORLD_NAME = "dcl.eth";
 
         private WorldManifest? cachedMainManifest;
+        private int2[]? cachedDevParcels;
+        private string? devETag;
+        private string? devRevision;
 
         public WorldManifestProvider(IWebRequestController webRequestController)
         {
             this.webRequestController = webRequestController;
+        }
+
+        internal async UniTask<WorldManifest> FetchDclDevGenesisAsync(CancellationToken ct)
+        {
+            var url = URLAddress.FromString(DclDevGateway.ORIGIN + "/content/entities/active/scenes");
+            WebRequestHeadersInfo? headers = devETag == null ? null : new WebRequestHeadersInfo().Add("If-None-Match", devETag);
+
+            try
+            {
+                var response = await webRequestController.GetAsync<ActiveScenesOp, (string? body, string? etag)>(
+                    new CommonArguments(url, RetryPolicy.NONE), new ActiveScenesOp(), ct, ReportCategory.REALM, headers);
+
+                if (response.body != null)
+                {
+                    int2[] parcels = await DCLTask.RunOnThreadPool(() => DclDevGenesis.Parse(response.body, ct), cancellationToken: ct);
+                    ct.ThrowIfCancellationRequested();
+                    cachedDevParcels = parcels;
+                    devETag = response.etag;
+                    devRevision = devETag ?? Guid.NewGuid().ToString("N");
+                }
+
+                ct.ThrowIfCancellationRequested();
+                if (cachedDevParcels == null)
+                    throw new JsonException("No cached Genesis layout to revalidate");
+
+                // RealmData disposes its native set on unload. Only the managed coordinates survive a realm change.
+                WorldManifest manifest = WorldManifest.Create(cachedDevParcels);
+                manifest.ActiveScenesRevision = devRevision;
+                return manifest;
+            }
+            catch (OperationCanceledException) { throw; }
+            catch (Exception e)
+            {
+                ReportHub.LogWarning(ReportCategory.REALM, $"Genesis occupancy unavailable, continuing with nearby scene requests: {e.Message}");
+                return WorldManifest.Empty;
+            }
+        }
+
+        private readonly struct ActiveScenesOp : IWebRequestOp<GenericGetRequest, (string? body, string? etag)>
+        {
+            public UniTask<(string? body, string? etag)> ExecuteAsync(GenericGetRequest request, CancellationToken ct)
+            {
+                var response = request.UnityWebRequest;
+                return response.responseCode switch
+                {
+                    304 => UniTask.FromResult<(string?, string?)>((null, null)),
+                    200 => UniTask.FromResult<(string?, string?)>((response.downloadHandler.text ?? string.Empty, response.GetResponseHeader("ETag"))),
+                    _ => throw new InvalidOperationException($"Unexpected active scene response {response.responseCode}"),
+                };
+            }
         }
 
         public async UniTask<WorldManifest> FetchWorldManifestAsync(URLDomain assetBundleRegistry, string realmName, DecentralandEnvironment environment, CancellationToken ct)

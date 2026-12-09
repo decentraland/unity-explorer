@@ -74,7 +74,7 @@ namespace DCL.PluginSystem.Global
         {
             landscapeData = await assetsProvisioner.ProvideMainAssetAsync(settings.landscapeData, ct);
 
-            if (!landscape.WorldsOnly)
+            if (!landscape.IsDclDevGateway)
                 floor = new SatelliteFloor(realmData, landscapeData.Value);
 
             if (!enableLandscape) return;
@@ -102,8 +102,7 @@ namespace DCL.PluginSystem.Global
                 ReportHub.Log(ReportCategory.LANDSCAPE, $"LandscapePlugin: Registered Renderer Key {treeRendererKeys[prototypeIndex]} for prototype {prototypeIndex} ({treePrototypes[prototypeIndex].asset.name})");
             }
 
-            if (!landscape.WorldsOnly)
-                terrainGenerator.Initialize(landscapeData.Value.terrainData, treeRendererKeys, landscapeData.Value);
+            terrainGenerator.Initialize(landscapeData.Value.terrainData, treeRendererKeys, landscapeData.Value);
 
             await worldTerrainGenerator.InitializeAsync(landscapeData.Value.worldsTerrainData,
                 treeRendererKeys, landscapeData.Value);
@@ -120,8 +119,9 @@ namespace DCL.PluginSystem.Global
             {
                 LandscapeDebugSystem.InjectToWorld(ref builder, debugContainerBuilder, floor,
                     realmPartitionSettings, landscape, landscapeData.Value);
-                LandscapeMiscCullingSystem.InjectToWorld(ref builder, landscapeData.Value, terrainGenerator);
             }
+
+            LandscapeMiscCullingSystem.InjectToWorld(ref builder, landscapeData.Value, terrainGenerator);
 
             //LandscapeCollidersCullingSystem.InjectToWorld(ref builder, terrainGenerator, scenesCache, loadingStatus);
             RenderGroundSystem.InjectToWorld(ref builder, landscape, landscapeData.Value);

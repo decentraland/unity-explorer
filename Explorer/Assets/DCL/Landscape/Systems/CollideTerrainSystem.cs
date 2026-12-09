@@ -93,7 +93,7 @@ namespace DCL.Landscape.Systems
 
             if (!terrain.IsTerrainShown)
             {
-                if (landscape.WorldsOnly && usedParcels.Count > 0)
+                if (landscape.IsDclDevGateway && usedParcels.Count > 0)
                     ClearColliders();
 
                 return;

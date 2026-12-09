@@ -23,14 +23,14 @@ namespace Global.Dynamic
                 debugBuilder, mapRendererContainer.TextureContainer, landscapeEnabled,
                 (Landscape)Landscape);
 
-        public static TerrainContainer Create(StaticContainer staticContainer, RealmContainer realmContainer, bool enableLandscape, bool worldsOnly)
+        public static TerrainContainer Create(StaticContainer staticContainer, RealmContainer realmContainer, bool enableLandscape, bool isDclDevGateway)
         {
             var genesisTerrain = new TerrainGenerator(staticContainer.Profiler);
             var worldsTerrain = new WorldTerrainGenerator();
 
             return new TerrainContainer
             {
-                Landscape = new Landscape(realmContainer.RealmController, genesisTerrain, worldsTerrain, enableLandscape, worldsOnly),
+                Landscape = new Landscape(realmContainer.RealmController, genesisTerrain, worldsTerrain, enableLandscape, isDclDevGateway),
                 GenesisTerrain = genesisTerrain,
                 WorldsTerrain = worldsTerrain,
                 landscapeEnabled = enableLandscape,

@@ -151,9 +151,16 @@ namespace Global.Dynamic
                 GenericDownloadHandlerUtils.Adapter<GenericGetRequest, GenericGetArguments> genericGetRequest = webRequestController.GetAsync(new CommonArguments(url), ct, ReportCategory.REALM);
                 ServerAbout result = await genericGetRequest.OverwriteFromJsonAsync(serverAbout, WRJsonParser.Unity);
                 localSceneParcels = ParseLocalSceneParcels(result.configurations.localSceneParcels);
-                WorldManifest worldManifest = !isLocalSceneDevelopment && DclDevWorld.Matches(decentralandUrlsSource.GatewayOrigin, realm)
-                    ? await FetchDclDevWorldAsync(realm, result, ct)
-                    : await worldManifestProvider.FetchWorldManifestAsync(URLDomain.FromString(decentralandUrlsSource.Url(DecentralandUrl.AssetBundleRegistry)), result.configurations.realmName, environment, ct);
+                WorldManifest worldManifest;
+                if (!isLocalSceneDevelopment && DclDevWorld.Matches(decentralandUrlsSource.GatewayOrigin, realm))
+                    worldManifest = await FetchDclDevWorldAsync(realm, result, ct);
+                else if (!isLocalSceneDevelopment && result.configurations.scenesUrn.Count == 0 && localSceneParcels.Count == 0
+                         && DclDevGenesis.Matches(decentralandUrlsSource.GatewayOrigin, realm))
+                    worldManifest = appArgs.HasFlagWithValueFalse(AppArgsFlags.LANDSCAPE_TERRAIN_ENABLED)
+                        ? WorldManifest.Empty
+                        : await worldManifestProvider.FetchDclDevGenesisAsync(ct);
+                else
+                    worldManifest = await worldManifestProvider.FetchWorldManifestAsync(URLDomain.FromString(decentralandUrlsSource.Url(DecentralandUrl.AssetBundleRegistry)), result.configurations.realmName, environment, ct);
 
                 // Custom Catalyst realms are Genesis realms, but they do not have the static Genesis City
                 // manifest hosted by the production environment. Use the local scene pointers advertised by

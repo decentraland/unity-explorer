@@ -23,17 +23,18 @@ namespace Global.Dynamic.Landscapes
         private readonly TerrainGenerator genesisTerrain;
         private readonly WorldTerrainGenerator worldsTerrain;
         private readonly bool landscapeEnabled;
+        private string? generatedRevision;
         public readonly Transform Root;
-        public bool WorldsOnly { get; }
+        public bool IsDclDevGateway { get; }
         public Action<ITerrain>? TerrainLoaded;
 
-        public Landscape(IGlobalRealmController realmController, TerrainGenerator genesisTerrain, WorldTerrainGenerator worldsTerrain, bool landscapeEnabled, bool worldsOnly = false)
+        public Landscape(IGlobalRealmController realmController, TerrainGenerator genesisTerrain, WorldTerrainGenerator worldsTerrain, bool landscapeEnabled, bool isDclDevGateway = false)
         {
             this.realmController = realmController;
             this.genesisTerrain = genesisTerrain;
             this.worldsTerrain = worldsTerrain;
             this.landscapeEnabled = landscapeEnabled;
-            WorldsOnly = worldsOnly;
+            IsDclDevGateway = isDclDevGateway;
             Root = new GameObject(nameof(Landscape)).transform;
         }
 
@@ -47,24 +48,32 @@ namespace Global.Dynamic.Landscapes
             if (landscapeEnabled == false)
                 return EnumResult<LandscapeError>.ErrorResult(LandscapeError.LandscapeDisabled);
 
-            if (WorldsOnly && (!realmController.RealmData.IsWorld() || realmController.RealmData.WorldManifest.ScenesByParcel == null))
+            IRealmData realm = realmController.RealmData;
+            WorldManifest manifest = realm.WorldManifest;
+            if (IsDclDevGateway && !(realm.IsGenesis() && manifest.ActiveScenesRevision != null)
+                                && !(realm.IsWorld() && manifest.ScenesByParcel != null))
             {
+                genesisTerrain.Hide();
                 worldsTerrain.Hide();
                 return EnumResult<LandscapeError>.ErrorResult(LandscapeError.LandscapeDisabled);
             }
 
-            if (realmController.RealmData.IsGenesis())
+            if (realm.IsGenesis())
             {
-                //TODO (Juani): The globalWorld terrain would be hidden. We need to implement the re-usage when going back
                 worldsTerrain.SwitchVisibility(false);
 
+                if (IsDclDevGateway && generatedRevision != manifest.ActiveScenesRevision && genesisTerrain.IsTerrainGenerated)
+                    genesisTerrain.ResetGeneratedTerrain();
+
                 if (!genesisTerrain.IsTerrainGenerated)
-                    await genesisTerrain.GenerateGenesisTerrainAndShowAsync(
-                        realmController.RealmData.WorldManifest,
-                        processReport: landscapeLoadReport,
-                        cancellationToken: ct);
+                    await genesisTerrain.GenerateGenesisTerrainAndShowAsync(manifest, landscapeLoadReport, ct);
                 else
                     await genesisTerrain.ShowAsync(landscapeLoadReport, ct);
+
+                if (IsDclDevGateway && !genesisTerrain.IsTerrainShown)
+                    return EnumResult<LandscapeError>.ErrorResult(LandscapeError.TerrainDataUnavailable);
+
+                generatedRevision = manifest.ActiveScenesRevision;
             }
             else
             {
