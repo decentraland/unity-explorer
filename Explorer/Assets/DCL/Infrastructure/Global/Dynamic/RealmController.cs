@@ -151,9 +151,10 @@ namespace Global.Dynamic
                 GenericDownloadHandlerUtils.Adapter<GenericGetRequest, GenericGetArguments> genericGetRequest = webRequestController.GetAsync(new CommonArguments(url), ct, ReportCategory.REALM);
                 ServerAbout result = await genericGetRequest.OverwriteFromJsonAsync(serverAbout, WRJsonParser.Unity);
                 localSceneParcels = ParseLocalSceneParcels(result.configurations.localSceneParcels);
-                WorldManifest worldManifest = !isLocalSceneDevelopment && DclDevWorld.Matches(decentralandUrlsSource.GatewayOrigin, realm)
-                    ? await FetchDclDevWorldAsync(realm, result, ct)
-                    : await worldManifestProvider.FetchWorldManifestAsync(URLDomain.FromString(decentralandUrlsSource.Url(DecentralandUrl.AssetBundleRegistry)), result.configurations.realmName, environment, ct);
+                (WorldManifest worldManifest, List<string>? sceneUrns) = await worldManifestProvider.FetchWorldManifestAsync(realm, result, environment, isLocalSceneDevelopment, ct);
+
+                if (sceneUrns != null)
+                    result.configurations.scenesUrn = sceneUrns;
 
                 // Custom Catalyst realms are Genesis realms, but they do not have the static Genesis City
                 // manifest hosted by the production environment. Use the local scene pointers advertised by
@@ -218,23 +219,6 @@ namespace Global.Dynamic
             {
                 ReportHub.LogError(ReportCategory.REALM, $"Failed to connect to '{url}': {e.Message}");
                 throw new RealmChangeException($"Failed to connect to '{url}'", e);
-            }
-        }
-
-        private async UniTask<WorldManifest> FetchDclDevWorldAsync(URLDomain realm, ServerAbout about, CancellationToken ct)
-        {
-            async UniTask<string> FetchPageAsync(int offset)
-            {
-                URLAddress url = realm.Append(new URLPath($"/scenes?limit=100&offset={offset}"));
-                return await webRequestController.GetAsync(new CommonArguments(url), ct, ReportCategory.REALM).StoreTextAsync();
-            }
-
-            try { return await DclDevWorld.DiscoverAsync(about, FetchPageAsync, ct); }
-            catch (OperationCanceledException) { throw; }
-            catch (Exception e) when (about.configurations.scenesUrn.Count > 0)
-            {
-                ReportHub.LogWarning(ReportCategory.REALM, $"World discovery failed for '{realm.Value}', using /about scene pointers: {e.Message}");
-                return WorldManifest.Empty;
             }
         }
 

@@ -1,13 +1,14 @@
 using System;
 using System.Collections.Generic;
 
+// ReSharper disable InconsistentNaming
 namespace DCL.Ipfs
 {
+    // Server schema: decentraland/dcl-one services/catalyst/worlds/src/about.rs (spawnCoordinates is optional).
     [Serializable]
     public class ServerAbout
     {
-        // ReSharper disable once InconsistentNaming -- JsonUtility requires the wire name.
-        public string spawnCoordinates = string.Empty;
+        public string? spawnCoordinates;
         public ServerConfiguration configurations;
         public ContentEndpoint content;
         public ContentEndpoint lambdas;
@@ -28,7 +29,7 @@ namespace DCL.Ipfs
         /// </summary>
         public void Clear()
         {
-            spawnCoordinates = string.Empty;
+            spawnCoordinates = null;
             configurations.networkId = 0;
             configurations.realmName = string.Empty;
             configurations.scenesUrn.Clear();

@@ -69,6 +69,8 @@ namespace DCL.Multiplayer.Connections.DecentralandUrls
         /// </summary>
         string? GatewayOrigin { get; }
 
+        bool IsDclDevGateway { get; }
+
         /// <summary>
         ///     Get a raw url without caching at any moment (without dependency on FF)
         /// </summary>

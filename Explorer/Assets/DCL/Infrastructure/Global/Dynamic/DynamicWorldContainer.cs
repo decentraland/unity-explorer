@@ -70,6 +70,7 @@ using ECS.Prioritization.Components;
 using ECS.SceneLifeCycle;
 using ECS.SceneLifeCycle.Realm;
 using Global.AppArgs;
+using Global.Dynamic.Landscapes;
 using Global.Dynamic.RealmUrl;
 using Global.Versioning;
 using MVC;
@@ -261,8 +262,15 @@ namespace Global.Dynamic
                 globalWorld,
                 playerEntity);
 
-            var terrainContainer = TerrainContainer.Create(staticContainer, realmContainer, dynamicWorldParams.EnableLandscape,
-                worldsOnly: DclDevGateway.IsOrigin(bootstrapContainer.DecentralandUrlsSource.GatewayOrigin));
+            TerrainMode terrainMode = (dynamicWorldParams.EnableLandscape, bootstrapContainer.DecentralandUrlsSource.IsDclDevGateway) switch
+            {
+                (true, false) => TerrainMode.All,
+                (true, true) => TerrainMode.WorldsOnly,
+                (false, false) => TerrainMode.SatelliteOnly,
+                (false, true) => TerrainMode.Disabled,
+            };
+
+            var terrainContainer = new TerrainContainer(staticContainer, realmContainer, terrainMode);
 
             // One fetch of the dev server’s entity id, shared by both transports: the gatekeeper scene room
             // keys its room on it and Pulse derives its realm from it, so two instances would double the start-up requests.
