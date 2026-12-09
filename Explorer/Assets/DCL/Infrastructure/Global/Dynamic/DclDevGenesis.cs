@@ -1,4 +1,5 @@
 using CommunicationData.URLHelpers;
+using DCL.Multiplayer.Connections.DecentralandUrls;
 using Global.AppArgs;
 using Newtonsoft.Json;
 using System;
@@ -11,8 +12,10 @@ namespace Global.Dynamic
 {
     internal static class DclDevGenesis
     {
-        internal static bool Matches(string? gateway, URLDomain realm) =>
-            DclDevGateway.IsOrigin(gateway) && DclDevGateway.IsOrigin(realm.Value);
+        // Launch defaults use the gateway root. Returning from a World uses the routed Genesis URL.
+        internal static bool Matches(IDecentralandUrlsSource urls, URLDomain realm) =>
+            urls.IsDclDevGateway && (DclDevGateway.IsOrigin(realm.Value)
+                                      || string.Equals(realm.Value.TrimEnd('/'), urls.Url(DecentralandUrl.Genesis).TrimEnd('/'), StringComparison.Ordinal));
 
         internal static int2[] Parse(string json, CancellationToken ct)
         {

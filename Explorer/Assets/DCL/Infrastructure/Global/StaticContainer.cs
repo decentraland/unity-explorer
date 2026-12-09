@@ -340,7 +340,8 @@ namespace Global
                 promisesAnalyticsPlugin
             };
 
-            container.WorldManifestProvider = new WorldManifestProvider(container.WebRequestsContainer.WebRequestController);
+            container.WorldManifestProvider = new WorldManifestProvider(container.WebRequestsContainer.WebRequestController, decentralandUrlsSource,
+                enableGenesisTerrain: !appArgs.HasFlagWithValueFalse(AppArgsFlags.LANDSCAPE_TERRAIN_ENABLED));
 
             return (container, true);
         }

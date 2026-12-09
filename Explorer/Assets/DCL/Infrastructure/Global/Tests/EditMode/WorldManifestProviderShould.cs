@@ -1,7 +1,7 @@
 using CommunicationData.URLHelpers;
+using DCL.Ipfs;
 using DCL.Multiplayer.Connections.DecentralandUrls;
 using DCL.WebRequests;
-using ECS;
 using Global.Dynamic;
 using NSubstitute;
 using NUnit.Framework;
@@ -12,7 +12,7 @@ namespace Global.Tests.EditMode
 {
     public class WorldManifestProviderShould
     {
-        private static readonly URLDomain ASSET_BUNDLE_REGISTRY = URLDomain.FromString("https://asset-bundle-registry.interconnected.online");
+        private static readonly URLDomain REALM = URLDomain.FromString("https://example.org");
 
         /// <summary>
         ///     The genesis manifest is decentraland's own static artifact. A --base-domain deployment's realm can carry
@@ -23,12 +23,17 @@ namespace Global.Tests.EditMode
         [TestCase("baldr")]
         public async Task SkipTheGenesisFetchEntirelyForACustomDeployment(string realmName)
         {
+            // Arrange
             IWebRequestController webRequestController = Substitute.For<IWebRequestController>();
-            var provider = new WorldManifestProvider(webRequestController);
+            var provider = new WorldManifestProvider(webRequestController, Substitute.For<IDecentralandUrlsSource>());
+            var about = new ServerAbout();
+            about.configurations.realmName = realmName;
 
-            WorldManifest manifest = await provider.FetchWorldManifestAsync(ASSET_BUNDLE_REGISTRY, realmName, DecentralandEnvironment.Custom, CancellationToken.None);
+            // Act
+            var result = await provider.FetchWorldManifestAsync(REALM, about, DecentralandEnvironment.Custom, false, CancellationToken.None);
 
-            Assert.IsTrue(manifest.IsEmpty, "a custom deployment has no genesis manifest");
+            // Assert
+            Assert.IsTrue(result.Manifest.IsEmpty, "a custom deployment has no genesis manifest");
             CollectionAssert.IsEmpty(webRequestController.ReceivedCalls(), "no request may be issued for it");
         }
 
@@ -39,12 +44,17 @@ namespace Global.Tests.EditMode
         [Test]
         public async Task SkipTheFetchForARealmThatIsNeitherGenesisNorAWorld()
         {
+            // Arrange
             IWebRequestController webRequestController = Substitute.For<IWebRequestController>();
-            var provider = new WorldManifestProvider(webRequestController);
+            var provider = new WorldManifestProvider(webRequestController, Substitute.For<IDecentralandUrlsSource>());
+            var about = new ServerAbout();
+            about.configurations.realmName = "some-private-catalyst";
 
-            WorldManifest manifest = await provider.FetchWorldManifestAsync(ASSET_BUNDLE_REGISTRY, "some-private-catalyst", DecentralandEnvironment.Org, CancellationToken.None);
+            // Act
+            var result = await provider.FetchWorldManifestAsync(REALM, about, DecentralandEnvironment.Org, false, CancellationToken.None);
 
-            Assert.IsTrue(manifest.IsEmpty);
+            // Assert
+            Assert.IsTrue(result.Manifest.IsEmpty);
             CollectionAssert.IsEmpty(webRequestController.ReceivedCalls());
         }
     }

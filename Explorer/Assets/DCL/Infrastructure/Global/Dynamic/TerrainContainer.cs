@@ -1,40 +1,29 @@
-﻿using DCL.DebugUtilities;
+using DCL.DebugUtilities;
 using DCL.Landscape;
 using DCL.PluginSystem.Global;
 using DCL.RealmNavigation;
-using ECS.SceneLifeCycle.Realm;
 using Global.Dynamic.Landscapes;
 
 namespace Global.Dynamic
 {
     public class TerrainContainer
     {
-        public ILandscape Landscape { get; private init; }
+        public Landscape Landscape { get; }
 
-        public TerrainGenerator GenesisTerrain { get; private init; }
+        public TerrainGenerator GenesisTerrain { get; }
 
-        public WorldTerrainGenerator WorldsTerrain { get; private init; }
-
-        private bool landscapeEnabled { get; init; }
+        public WorldTerrainGenerator WorldsTerrain { get; }
 
         public LandscapePlugin CreatePlugin(StaticContainer staticContainer, BootstrapContainer bootstrapContainer, MapRendererContainer mapRendererContainer,
             IDebugContainerBuilder debugBuilder) =>
             new (staticContainer.RealmData, GenesisTerrain, WorldsTerrain, bootstrapContainer.AssetsProvisioner,
-                debugBuilder, mapRendererContainer.TextureContainer, landscapeEnabled,
-                (Landscape)Landscape);
+                debugBuilder, mapRendererContainer.TextureContainer, Landscape);
 
-        public static TerrainContainer Create(StaticContainer staticContainer, RealmContainer realmContainer, bool enableLandscape, bool isDclDevGateway)
+        public TerrainContainer(StaticContainer staticContainer, RealmContainer realmContainer, TerrainMode terrainMode)
         {
-            var genesisTerrain = new TerrainGenerator(staticContainer.Profiler);
-            var worldsTerrain = new WorldTerrainGenerator();
-
-            return new TerrainContainer
-            {
-                Landscape = new Landscape(realmContainer.RealmController, genesisTerrain, worldsTerrain, enableLandscape, isDclDevGateway),
-                GenesisTerrain = genesisTerrain,
-                WorldsTerrain = worldsTerrain,
-                landscapeEnabled = enableLandscape,
-            };
+            GenesisTerrain = new TerrainGenerator(staticContainer.Profiler);
+            WorldsTerrain = new WorldTerrainGenerator();
+            Landscape = new Landscape(realmContainer.RealmController, GenesisTerrain, WorldsTerrain, terrainMode);
         }
     }
 }

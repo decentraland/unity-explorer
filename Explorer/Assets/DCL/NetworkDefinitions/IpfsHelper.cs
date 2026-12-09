@@ -19,6 +19,9 @@ namespace DCL.Ipfs
             return new Vector2Int(int.Parse(firstPart), int.Parse(secondPart));
         }
 
+        public static string CreateUrn(string entityId, string contentBaseUrl) =>
+            $"{URN_PREFIX}{entityId}?baseUrl={contentBaseUrl}";
+
         // Example:
         // urn:decentraland:entity:bafkreia2eo3hbl74iddvaxbx7wuzdjjhbvdyyrywsviamdejppza6vrl4y?=&baseUrl=https://sdk-team-cdn.decentraland.org/ipfs/
         public static IpfsPath ParseUrn(string urn)

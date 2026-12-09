@@ -45,8 +45,7 @@ namespace ECS.SceneLifeCycle.Systems
             if (!realmComponent.ScenesAreFixed)
                 return;
 
-            // A World scene listing already gives us the entity IDs. Its realm's active endpoint can point to Genesis.
-            if (realmData.WorldManifest.IsEmpty || realmData.WorldManifest.ScenesByParcel != null)
+            if (realmData.WorldManifest.IsEmpty || realmData.WorldManifest.HasSceneListing)
                 InitiateCatalystPromise(entity, realmComponent);
             else
                 InitiateRegistryPromise(entity);

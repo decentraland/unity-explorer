@@ -22,19 +22,21 @@ namespace Global.Dynamic.Landscapes
         private readonly IGlobalRealmController realmController;
         private readonly TerrainGenerator genesisTerrain;
         private readonly WorldTerrainGenerator worldsTerrain;
-        private readonly bool landscapeEnabled;
+        private readonly TerrainMode terrainMode;
         private string? generatedRevision;
         public readonly Transform Root;
-        public bool IsDclDevGateway { get; }
-        public Action<ITerrain>? TerrainLoaded;
+        public bool TerrainEnabled => terrainMode is TerrainMode.All or TerrainMode.DclDev;
+        public bool SatelliteFloorEnabled => terrainMode is TerrainMode.All or TerrainMode.SatelliteOnly;
 
-        public Landscape(IGlobalRealmController realmController, TerrainGenerator genesisTerrain, WorldTerrainGenerator worldsTerrain, bool landscapeEnabled, bool isDclDevGateway = false)
+        public event Action<ITerrain>? TerrainLoaded;
+        public event Action<ITerrain>? TerrainHidden;
+
+        public Landscape(IGlobalRealmController realmController, TerrainGenerator genesisTerrain, WorldTerrainGenerator worldsTerrain, TerrainMode terrainMode)
         {
             this.realmController = realmController;
             this.genesisTerrain = genesisTerrain;
             this.worldsTerrain = worldsTerrain;
-            this.landscapeEnabled = landscapeEnabled;
-            IsDclDevGateway = isDclDevGateway;
+            this.terrainMode = terrainMode;
             Root = new GameObject(nameof(Landscape)).transform;
         }
 
@@ -45,39 +47,46 @@ namespace Global.Dynamic.Landscapes
             if (ct.IsCancellationRequested)
                 return EnumResult<LandscapeError>.CancelledResult(LandscapeError.MessageError);
 
-            if (landscapeEnabled == false)
+            if (!TerrainEnabled)
                 return EnumResult<LandscapeError>.ErrorResult(LandscapeError.LandscapeDisabled);
 
             IRealmData realm = realmController.RealmData;
             WorldManifest manifest = realm.WorldManifest;
-            if (IsDclDevGateway && !(realm.IsGenesis() && manifest.ActiveScenesRevision != null)
-                                && !(realm.IsWorld() && manifest.ScenesByParcel != null))
+            if (terrainMode == TerrainMode.DclDev && !(realm.IsGenesis() && manifest.ActiveScenesRevision != null)
+                                                   && !(realm.IsWorld() && manifest.HasSceneListing))
             {
-                genesisTerrain.Hide();
-                worldsTerrain.Hide();
+                HideGenesisTerrain();
+                HideWorldTerrain();
                 return EnumResult<LandscapeError>.ErrorResult(LandscapeError.LandscapeDisabled);
             }
 
             if (realm.IsGenesis())
             {
-                worldsTerrain.SwitchVisibility(false);
+                if (worldsTerrain.IsTerrainShown)
+                {
+                    worldsTerrain.SwitchVisibility(false);
+                    TerrainHidden?.Invoke(worldsTerrain);
+                }
 
-                if (IsDclDevGateway && generatedRevision != manifest.ActiveScenesRevision && genesisTerrain.IsTerrainGenerated)
+                if (terrainMode == TerrainMode.DclDev && generatedRevision != manifest.ActiveScenesRevision && genesisTerrain.IsTerrainGenerated)
+                {
+                    HideGenesisTerrain();
                     genesisTerrain.ResetGeneratedTerrain();
+                }
 
                 if (!genesisTerrain.IsTerrainGenerated)
                     await genesisTerrain.GenerateGenesisTerrainAndShowAsync(manifest, landscapeLoadReport, ct);
                 else
                     await genesisTerrain.ShowAsync(landscapeLoadReport, ct);
 
-                if (IsDclDevGateway && !genesisTerrain.IsTerrainShown)
+                if (terrainMode == TerrainMode.DclDev && !genesisTerrain.IsTerrainShown)
                     return EnumResult<LandscapeError>.ErrorResult(LandscapeError.TerrainDataUnavailable);
 
                 generatedRevision = manifest.ActiveScenesRevision;
             }
             else
             {
-                genesisTerrain.Hide();
+                HideGenesisTerrain();
 
                 WorldsTerrainResult result = realmController.RealmData.IsLocalScene()
                     ? await GenerateStaticScenesTerrainAsync(landscapeLoadReport, ct)
@@ -85,7 +94,7 @@ namespace Global.Dynamic.Landscapes
 
                 if (result != WorldsTerrainResult.Generated)
                 {
-                    worldsTerrain.Hide();
+                    HideWorldTerrain();
                     landscapeLoadReport.SetProgress(1f);
 
                     return result == WorldsTerrainResult.Disabled
@@ -116,6 +125,19 @@ namespace Global.Dynamic.Landscapes
             return terrain.TerrainModel != null && !terrain.TerrainModel.IsInsideBounds(parcel)
                 ? Result.ErrorResult($"Parcel {parcel} is outside of the bounds.")
                 : Result.SuccessResult();
+        }
+
+        private void HideGenesisTerrain()
+        {
+            if (!genesisTerrain.IsTerrainShown) return;
+            genesisTerrain.Hide();
+            TerrainHidden?.Invoke(genesisTerrain);
+        }
+
+        private void HideWorldTerrain()
+        {
+            worldsTerrain.Hide();
+            TerrainHidden?.Invoke(worldsTerrain);
         }
 
         private async UniTask<WorldsTerrainResult> GenerateStaticScenesTerrainAsync(AsyncLoadProcessReport landscapeLoadReport, CancellationToken ct)

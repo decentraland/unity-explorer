@@ -1,8 +1,12 @@
 using CommunicationData.URLHelpers;
+using Cysharp.Threading.Tasks;
+using DCL.Ipfs;
 using DCL.Landscape;
+using DCL.Multiplayer.Connections.DecentralandUrls;
 using DCL.Profiling;
 using DCL.RealmNavigation;
 using DCL.Utilities;
+using DCL.WebRequests;
 using ECS;
 using ECS.SceneLifeCycle.Realm;
 using Global.Dynamic;
@@ -21,14 +25,77 @@ namespace Global.Tests.EditMode
         private const string CITY = "https://dcl.dev";
         private const string SCENES = "[{\"id\":\"first\",\"pointers\":[\"-34,107\",\"-33,107\"]},{\"id\":\"second\",\"pointers\":[\"0,0\",\"163,59\"]}]";
 
+        private const string RETURN_REALM = CITY + "/realm-provider-ea/main";
+
         [TestCase(CITY, CITY, true)]
+        [TestCase(CITY, RETURN_REALM, true)]
+        [TestCase(CITY, RETURN_REALM + "/", true)]
+        [TestCase(CITY, RETURN_REALM + "/other", false)]
+        [TestCase(CITY, RETURN_REALM + "?other", false)]
+        [TestCase(null, RETURN_REALM, false)]
         [TestCase("https://DCL.DEV:443/", CITY + "/", true)]
         [TestCase(null, CITY, false)]
         [TestCase(CITY, "https://peer.decentraland.org", false)]
         [TestCase(CITY, CITY + "/worlds-content-server/world/example.dcl.eth", false)]
         [TestCase(CITY, "https://dcl.dev.example.org", false)]
-        public void ScopeDiscoveryToTheGatewayAndCity(string gateway, string realm, bool expected) =>
-            Assert.AreEqual(expected, DclDevGenesis.Matches(gateway, URLDomain.FromString(realm)));
+        public void ScopeDiscoveryToTheGatewayAndCity(string? gateway, string realm, bool expected)
+        {
+            var urls = Substitute.For<IDecentralandUrlsSource>();
+            urls.IsDclDevGateway.Returns(Global.AppArgs.DclDevGateway.IsOrigin(gateway));
+            urls.Url(DecentralandUrl.Genesis).Returns(RETURN_REALM);
+            Assert.AreEqual(expected, DclDevGenesis.Matches(urls, URLDomain.FromString(realm)));
+        }
+
+        [Test]
+        public async Task RevalidateOccupancyAfterReturningFromAWorld()
+        {
+            var urls = Substitute.For<IDecentralandUrlsSource>();
+            urls.IsDclDevGateway.Returns(true);
+            urls.Url(DecentralandUrl.Genesis).Returns(RETURN_REALM);
+            urls.Url(DecentralandUrl.WorldServer).Returns(CITY + "/worlds-content-server/world");
+            var web = Substitute.For<IWebRequestController>();
+            web.SendAsync<GenericGetRequest, GenericGetArguments, WorldManifestProvider.ActiveScenesOp, (string? body, string? etag)>(
+                    Arg.Any<RequestEnvelope<GenericGetRequest, GenericGetArguments>>(), Arg.Any<WorldManifestProvider.ActiveScenesOp>())
+               .Returns(UniTask.FromResult<(string?, string?)>((SCENES, "v1")),
+                    UniTask.FromResult<(string?, string?)>((null, null)),
+                    UniTask.FromResult<(string?, string?)>((SCENES.Replace("163,59", "163,58"), "v2")));
+
+            var provider = new WorldManifestProvider(web, urls);
+            var about = new ServerAbout();
+            about.configurations.realmName = "dcl-one-poc";
+
+            async Task<WorldManifest> Fetch(string url) =>
+                (await provider.FetchWorldManifestAsync(URLDomain.FromString(url), about, DecentralandEnvironment.Custom, false, CancellationToken.None)).Manifest;
+
+            using (WorldManifest first = await Fetch(CITY))
+                Assert.AreEqual("v1", first.ActiveScenesRevision);
+
+            using (WorldManifest second = await Fetch(RETURN_REALM))
+            {
+                Assert.AreEqual("v1", second.ActiveScenesRevision);
+                Assert.IsTrue(second.GetOccupiedParcels().Contains(new int2(163, 59)));
+            }
+
+            using WorldManifest changed = await Fetch(RETURN_REALM);
+            Assert.AreEqual("v2", changed.ActiveScenesRevision);
+            Assert.IsFalse(changed.GetOccupiedParcels().Contains(new int2(163, 59)));
+            Assert.IsTrue(changed.GetOccupiedParcels().Contains(new int2(163, 58)));
+        }
+
+        [TestCase(false, false)]
+        [TestCase(true, true)]
+        public async Task SkipDiscoveryWhenDisabledOrDevelopingLocally(bool enabled, bool local)
+        {
+            var urls = Substitute.For<IDecentralandUrlsSource>();
+            urls.IsDclDevGateway.Returns(true);
+            urls.Url(DecentralandUrl.WorldServer).Returns(CITY + "/worlds-content-server/world");
+            var web = Substitute.For<IWebRequestController>();
+            var provider = new WorldManifestProvider(web, urls, enabled);
+
+            var result = await provider.FetchWorldManifestAsync(URLDomain.FromString(CITY), new ServerAbout(), DecentralandEnvironment.Custom, local, CancellationToken.None);
+            Assert.IsTrue(result.Manifest.IsEmpty);
+            CollectionAssert.IsEmpty(web.ReceivedCalls());
+        }
 
         [Test]
         public void UseAllPointersIncludingParcelsMissingFromTheProductionManifest()
@@ -58,7 +125,7 @@ namespace Global.Tests.EditMode
             controller.RealmData.Returns(realm);
             using var genesis = new TerrainGenerator(Substitute.For<IMemoryProfiler>());
             using var worlds = new WorldTerrainGenerator();
-            var landscape = new Landscape(controller, genesis, worlds, true, isDclDevGateway: true);
+            var landscape = new Landscape(controller, genesis, worlds, TerrainMode.DclDev);
             landscape.TerrainLoaded += _ => Assert.Fail("Uninitialized terrain must never reach the renderer");
 
             try
