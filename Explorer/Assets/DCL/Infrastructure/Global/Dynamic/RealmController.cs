@@ -151,7 +151,10 @@ namespace Global.Dynamic
                 GenericDownloadHandlerUtils.Adapter<GenericGetRequest, GenericGetArguments> genericGetRequest = webRequestController.GetAsync(new CommonArguments(url), ct, ReportCategory.REALM);
                 ServerAbout result = await genericGetRequest.OverwriteFromJsonAsync(serverAbout, WRJsonParser.Unity);
                 localSceneParcels = ParseLocalSceneParcels(result.configurations.localSceneParcels);
-                WorldManifest worldManifest = await worldManifestProvider.FetchWorldManifestAsync(URLDomain.FromString(decentralandUrlsSource.Url(DecentralandUrl.AssetBundleRegistry)), result.configurations.realmName, environment, ct);
+                (WorldManifest worldManifest, List<string>? sceneUrns) = await worldManifestProvider.FetchWorldManifestAsync(realm, result, environment, isLocalSceneDevelopment, ct);
+
+                if (sceneUrns != null)
+                    result.configurations.scenesUrn = sceneUrns;
 
                 // Custom Catalyst realms are Genesis realms, but they do not have the static Genesis City
                 // manifest hosted by the production environment. Use the local scene pointers advertised by

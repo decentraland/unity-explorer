@@ -55,6 +55,17 @@ namespace DCL.Multiplayer.Connections.GateKeeper.Meta
             if (realmData.SingleScene)
                 return Result<MetaData>.SuccessResult(new MetaData(input.RealmName, Vector2Int.zero, input, identityCache.IsGuest()));
 
+            WorldManifest manifest = realmData.WorldManifest;
+
+            if (manifest.HasSceneListing)
+            {
+                MetaData metadata = manifest.TryGetScene(input.Parcel.ToInt2(), out ListedScene scene)
+                    ? new MetaData(scene.EntityId, scene.BaseParcel.ToVector2Int(), input, identityCache.IsGuest())
+                    : new MetaData(null, Vector2Int.zero, input, identityCache.IsGuest());
+
+                return Result<MetaData>.SuccessResult(metadata);
+            }
+
             using PooledObject<List<SceneEntityDefinition>> pooledEntityDefinitionList = ListPool<SceneEntityDefinition>.Get(out List<SceneEntityDefinition>? entityDefinitionList);
             using PooledObject<List<int2>> pooledPointersList = ListPool<int2>.Get(out List<int2>? pointersList);
 

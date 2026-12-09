@@ -1,40 +1,39 @@
-﻿using DCL.DebugUtilities;
+using DCL.DebugUtilities;
 using DCL.Landscape;
 using DCL.PluginSystem.Global;
 using DCL.RealmNavigation;
-using ECS.SceneLifeCycle.Realm;
 using Global.Dynamic.Landscapes;
 
 namespace Global.Dynamic
 {
     public class TerrainContainer
     {
-        public ILandscape Landscape { get; private init; }
+        public Landscape Landscape { get; }
 
-        public TerrainGenerator GenesisTerrain { get; private init; }
+        public TerrainGenerator GenesisTerrain { get; }
 
-        public WorldTerrainGenerator WorldsTerrain { get; private init; }
+        public WorldTerrainGenerator WorldsTerrain { get; }
 
-        private bool landscapeEnabled { get; init; }
+        public TerrainContainer(StaticContainer staticContainer, RealmContainer realmContainer, TerrainMode terrainMode)
+        {
+            GenesisTerrain = new TerrainGenerator(staticContainer.Profiler);
+            WorldsTerrain = new WorldTerrainGenerator();
+            Landscape = new Landscape(realmContainer.RealmController, GenesisTerrain, WorldsTerrain, terrainMode);
+        }
 
         public LandscapePlugin CreatePlugin(StaticContainer staticContainer, BootstrapContainer bootstrapContainer, MapRendererContainer mapRendererContainer,
             IDebugContainerBuilder debugBuilder) =>
             new (staticContainer.RealmData, GenesisTerrain, WorldsTerrain, bootstrapContainer.AssetsProvisioner,
-                debugBuilder, mapRendererContainer.TextureContainer, landscapeEnabled,
-                (Landscape)Landscape);
+                debugBuilder, mapRendererContainer.TextureContainer, Landscape);
 
-        public static TerrainContainer Create(StaticContainer staticContainer, RealmContainer realmContainer, bool enableLandscape, bool localSceneDevelopemnt)
-        {
-            var genesisTerrain = new TerrainGenerator(staticContainer.Profiler);
-            var worldsTerrain = new WorldTerrainGenerator();
-
-            return new TerrainContainer
+        internal static TerrainMode ResolveMode(bool enableLandscape, bool isDclDevGateway, bool optedOut) =>
+            (enableLandscape, isDclDevGateway, optedOut) switch
             {
-                Landscape = new Landscape(realmContainer.RealmController, genesisTerrain, worldsTerrain, enableLandscape),
-                GenesisTerrain = genesisTerrain,
-                WorldsTerrain = worldsTerrain,
-                landscapeEnabled = enableLandscape,
+                (_, _, true) => TerrainMode.Disabled,
+                (true, false, false) => TerrainMode.All,
+                (true, true, false) => TerrainMode.WorldsOnly,
+                (false, false, false) => TerrainMode.SatelliteOnly,
+                (false, true, false) => TerrainMode.Disabled,
             };
-        }
     }
 }

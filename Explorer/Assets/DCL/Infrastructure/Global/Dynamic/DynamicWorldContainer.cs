@@ -70,6 +70,7 @@ using ECS.Prioritization.Components;
 using ECS.SceneLifeCycle;
 using ECS.SceneLifeCycle.Realm;
 using Global.AppArgs;
+using Global.Dynamic.Landscapes;
 using Global.Dynamic.RealmUrl;
 using Global.Versioning;
 using MVC;
@@ -261,7 +262,10 @@ namespace Global.Dynamic
                 globalWorld,
                 playerEntity);
 
-            var terrainContainer = TerrainContainer.Create(staticContainer, realmContainer, dynamicWorldParams.EnableLandscape, localSceneDevelopment);
+            TerrainMode terrainMode = TerrainContainer.ResolveMode(dynamicWorldParams.EnableLandscape, bootstrapContainer.DecentralandUrlsSource.IsDclDevGateway,
+                appArgs.HasFlagWithValueFalse(AppArgsFlags.LANDSCAPE_TERRAIN_ENABLED));
+
+            var terrainContainer = new TerrainContainer(staticContainer, realmContainer, terrainMode);
 
             // One fetch of the dev server’s entity id, shared by both transports: the gatekeeper scene room
             // keys its room on it and Pulse derives its realm from it, so two instances would double the start-up requests.
@@ -994,7 +998,7 @@ namespace Global.Dynamic
                         voiceChatContainer.NearbyStateModel)
                 );
 
-            if (!appArgs.HasFlagWithValueFalse(AppArgsFlags.LANDSCAPE_TERRAIN_ENABLED))
+            if (terrainMode != TerrainMode.Disabled)
                 globalPlugins.Add(terrainContainer.CreatePlugin(staticContainer, bootstrapContainer, mapRendererContainer, debugBuilder));
 
             if (localSceneDevelopment)

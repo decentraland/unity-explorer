@@ -35,7 +35,6 @@ namespace Global.AppArgs
             args.TryAdd(AppArgsFlags.PULSE_MULTIPLAYER, "true");
             args.TryAdd(AppArgsFlags.PULSE_SERVER, PULSE_HOST);
             args.TryAdd(AppArgsFlags.REALM_SCENE_POINTERS, string.Empty);
-            args.TryAdd(AppArgsFlags.LANDSCAPE_TERRAIN_ENABLED, "false");
             args.TryAdd(AppArgsFlags.AUTH_BRIDGE_ONLY, string.Empty);
             args.TryAdd(AppArgsFlags.SKIP_VERSION_CHECK, string.Empty);
         }

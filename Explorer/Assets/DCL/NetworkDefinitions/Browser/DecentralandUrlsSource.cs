@@ -213,6 +213,8 @@ namespace DCL.Browser.DecentralandUrls
         /// <summary>This source routes nothing through a gateway; <see cref="GatewayUrlsSource" /> overrides it.</summary>
         public virtual string? GatewayOrigin => null;
 
+        public virtual bool IsDclDevGateway => false;
+
         public virtual string TransformUrl(string originalUrl) =>
             originalUrl;
 
