@@ -76,6 +76,60 @@ namespace Global.Tests.EditMode
             }
         }
 
+        [TestCase(false, "a", 0, 0)]
+        [TestCase(true, "a", 0, 1)]
+        [TestCase(true, "b", 1, 0)]
+        public async Task ReuseOnlyCompleteGenesisTerrainOfTheSameRevision(bool complete, string nextRevision, int hidden, int loaded)
+        {
+            // An empty input deliberately stops regeneration before it can create GPU resources.
+            WorldManifest manifest = WorldManifest.Create(System.Array.Empty<int2>());
+            manifest.ActiveScenesRevision = nextRevision;
+            realm.RealmType.Returns(new ReactiveProperty<RealmKind>(RealmKind.GenesisCity));
+            realm.WorldManifest.Returns(manifest);
+            landscape = new Landscape(controller, genesis, worlds, TerrainMode.DclDev);
+            var data = ScriptableObject.CreateInstance<LandscapeData>();
+            var generation = ScriptableObject.CreateInstance<TerrainGenerationData>();
+            var texture = new Texture2D(2, 2, TextureFormat.R8, false);
+            var root = new GameObject("Previous Genesis");
+
+            try
+            {
+                data.RenderTrees = false;
+                genesis.Initialize(generation, System.Array.Empty<int>(), data);
+                typeof(TerrainGenerator).GetProperty(nameof(TerrainGenerator.OccupancyMap)).SetValue(genesis, texture);
+                typeof(TerrainGenerator).GetProperty(nameof(TerrainGenerator.OccupancyMapData)).SetValue(genesis, texture.GetRawTextureData<byte>());
+                typeof(TerrainGenerator).GetProperty(nameof(TerrainGenerator.OccupancyMapSize)).SetValue(genesis, 2);
+                if (complete)
+                {
+                    typeof(TerrainGenerator).GetProperty(nameof(TerrainGenerator.TerrainRoot)).SetValue(genesis, root.transform);
+                    typeof(TerrainGenerator).GetProperty(nameof(TerrainGenerator.IsTerrainShown)).SetValue(genesis, true);
+                    typeof(TerrainGenerator).GetProperty(nameof(TerrainGenerator.IsTerrainGenerated)).SetValue(genesis, true);
+                    typeof(Landscape).GetField("generatedRevision", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                                     .SetValue(landscape, "a");
+                }
+
+                int hiddenCount = 0, loadedCount = 0;
+                landscape.TerrainHidden += _ => hiddenCount++;
+                landscape.TerrainLoaded += _ => loadedCount++;
+                var result = await landscape.LoadTerrainAsync(AsyncLoadProcessReport.Create(CancellationToken.None), CancellationToken.None);
+
+                Assert.AreEqual(hidden, hiddenCount);
+                Assert.AreEqual(loaded, loadedCount);
+                Assert.AreEqual(loaded == 1, result.Success);
+                Assert.AreEqual(loaded == 1, texture != null);
+                Assert.AreEqual(loaded == 1, genesis.OccupancyMapData.IsCreated);
+                Assert.AreEqual(loaded == 1 ? 2 : 0, genesis.OccupancyMapSize);
+            }
+            finally
+            {
+                manifest.Dispose();
+                if (texture != null) Object.DestroyImmediate(texture);
+                if (root != null) Object.DestroyImmediate(root);
+                Object.DestroyImmediate(generation);
+                Object.DestroyImmediate(data);
+            }
+        }
+
         [TestCase(true)]
         [TestCase(false)]
         public void CheckLocalTeleportsAgainstOnlyVisibleWorldTerrain(bool shown)

@@ -46,8 +46,9 @@ namespace Global.Tests.EditMode
             Assert.AreEqual(expected, DclDevGenesis.Matches(urls, URLDomain.FromString(realm)));
         }
 
-        [Test]
-        public async Task RevalidateOccupancyAfterReturningFromAWorld()
+        [TestCase(true)]
+        [TestCase(false)]
+        public async Task RevalidateOccupancyAfterReturningFromAWorld(bool hasETag)
         {
             var urls = Substitute.For<IDecentralandUrlsSource>();
             urls.IsDclDevGateway.Returns(true);
@@ -56,9 +57,9 @@ namespace Global.Tests.EditMode
             var web = Substitute.For<IWebRequestController>();
             web.SendAsync<GenericGetRequest, GenericGetArguments, WorldManifestProvider.ActiveScenesOp, (string? body, string? etag)>(
                     Arg.Any<RequestEnvelope<GenericGetRequest, GenericGetArguments>>(), Arg.Any<WorldManifestProvider.ActiveScenesOp>())
-               .Returns(UniTask.FromResult<(string?, string?)>((SCENES, "v1")),
-                    UniTask.FromResult<(string?, string?)>((null, null)),
-                    UniTask.FromResult<(string?, string?)>((SCENES.Replace("163,59", "163,58"), "v2")));
+               .Returns(UniTask.FromResult<(string?, string?)>((SCENES, hasETag ? "v1" : null)),
+                    UniTask.FromResult<(string?, string?)>((hasETag ? null : SCENES.Replace("0,0\",\"163,59", "163,59\",\"0,0"), null)),
+                    UniTask.FromResult<(string?, string?)>((SCENES.Replace("163,59", "163,58"), hasETag ? "v2" : null)));
 
             var provider = new WorldManifestProvider(web, urls);
             var about = new ServerAbout();
@@ -67,17 +68,20 @@ namespace Global.Tests.EditMode
             async Task<WorldManifest> Fetch(string url) =>
                 (await provider.FetchWorldManifestAsync(URLDomain.FromString(url), about, DecentralandEnvironment.Custom, false, CancellationToken.None)).Manifest;
 
+            string? firstRevision;
             using (WorldManifest first = await Fetch(CITY))
-                Assert.AreEqual("v1", first.ActiveScenesRevision);
+                firstRevision = first.ActiveScenesRevision;
+
+            Assert.IsNotNull(firstRevision);
 
             using (WorldManifest second = await Fetch(RETURN_REALM))
             {
-                Assert.AreEqual("v1", second.ActiveScenesRevision);
+                Assert.AreEqual(firstRevision, second.ActiveScenesRevision);
                 Assert.IsTrue(second.GetOccupiedParcels().Contains(new int2(163, 59)));
             }
 
             using WorldManifest changed = await Fetch(RETURN_REALM);
-            Assert.AreEqual("v2", changed.ActiveScenesRevision);
+            Assert.AreNotEqual(firstRevision, changed.ActiveScenesRevision);
             Assert.IsFalse(changed.GetOccupiedParcels().Contains(new int2(163, 59)));
             Assert.IsTrue(changed.GetOccupiedParcels().Contains(new int2(163, 58)));
         }
