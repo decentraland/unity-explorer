@@ -17,7 +17,7 @@ namespace Global.Dynamic
         internal static int2[] Parse(string json, CancellationToken ct)
         {
             ct.ThrowIfCancellationRequested();
-            ActiveScene[]? scenes = JsonConvert.DeserializeObject<ActiveScene[]>(json);
+            ActiveScene?[]? scenes = JsonConvert.DeserializeObject<ActiveScene?[]>(json);
 
             if (scenes == null || scenes.Length == 0)
                 throw new JsonException("Missing Genesis scene list");
@@ -25,14 +25,14 @@ namespace Global.Dynamic
             // A partial map would classify deployed scenes as empty and suppress their pointer requests.
             var occupied = new HashSet<int2>();
 
-            foreach (ActiveScene scene in scenes)
+            foreach (ActiveScene? scene in scenes)
             {
                 ct.ThrowIfCancellationRequested();
 
                 if (scene?.Pointers == null || scene.Pointers.Length == 0)
                     throw new JsonException("Missing Genesis scene pointers");
 
-                foreach (string pointer in scene.Pointers)
+                foreach (string? pointer in scene.Pointers)
                 {
                     int comma = pointer?.IndexOf(',') ?? -1;
 
@@ -54,7 +54,7 @@ namespace Global.Dynamic
         private sealed class ActiveScene
         {
             [JsonProperty("pointers")]
-            public string[]? Pointers { get; set; }
+            public string?[]? Pointers { get; set; }
         }
     }
 }

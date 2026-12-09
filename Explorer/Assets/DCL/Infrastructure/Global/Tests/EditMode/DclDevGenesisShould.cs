@@ -77,6 +77,7 @@ namespace Global.Tests.EditMode
         [TestCase("null")]
         [TestCase("[null]")]
         [TestCase("[{\"pointers\":[]}]")]
+        [TestCase("[{\"pointers\":[null]}]")]
         [TestCase("[{\"pointers\":[\"0,0\",\"bad\"]}]")]
         [TestCase("[{\"pointers\":[\"0,0\",\"999999,0\"]}]")]
         [TestCase("[{\"pointers\":[\"0,0\"]},{}]")]
