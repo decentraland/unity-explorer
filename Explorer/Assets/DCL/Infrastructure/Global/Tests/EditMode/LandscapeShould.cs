@@ -1,4 +1,5 @@
 using DCL.Landscape;
+using DCL.Landscape.Settings;
 using DCL.Profiling;
 using DCL.RealmNavigation;
 using DCL.Utilities;
@@ -11,6 +12,7 @@ using NUnit.Framework;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using Unity.Collections;
 using Unity.Mathematics;
 using UnityEngine;
 
@@ -40,6 +42,58 @@ namespace Global.Tests.EditMode
             Object.DestroyImmediate(landscape.Root.gameObject);
             genesis.Dispose();
             worlds.Dispose();
+        }
+
+        [Test]
+        public async Task DeactivateGenesisRootWhenShowWasInterruptedBeforeVisibilityWasPublished()
+        {
+            // Arrange
+            realm.RealmType.Returns(new ReactiveProperty<RealmKind>(RealmKind.World));
+            realm.WorldManifest.Returns(WorldManifest.Empty);
+            landscape = new Landscape(controller, genesis, worlds, TerrainMode.All);
+            var data = ScriptableObject.CreateInstance<LandscapeData>();
+            var generation = ScriptableObject.CreateInstance<TerrainGenerationData>();
+            var root = new GameObject("Partially shown Genesis");
+
+            try
+            {
+                genesis.Initialize(generation, System.Array.Empty<int>(), data);
+                typeof(TerrainGenerator).GetProperty(nameof(TerrainGenerator.TerrainRoot))!.SetValue(genesis, root.transform);
+                Assert.IsFalse(genesis.IsTerrainShown);
+                landscape.TerrainHidden += _ => Assert.Fail("Unpublished terrain did not have active colliders");
+
+                // Act
+                await landscape.LoadTerrainAsync(AsyncLoadProcessReport.Create(CancellationToken.None), CancellationToken.None);
+
+                // Assert
+                Assert.IsFalse(root.activeSelf);
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+                Object.DestroyImmediate(generation);
+                Object.DestroyImmediate(data);
+            }
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void CheckLocalTeleportsAgainstOnlyVisibleWorldTerrain(bool shown)
+        {
+            // Arrange
+            realm.RealmType.Returns(new ReactiveProperty<RealmKind>(RealmKind.World));
+            landscape = new Landscape(controller, genesis, worlds, TerrainMode.WorldsOnly);
+            using var parcels = new NativeHashSet<int2>(1, Allocator.Temp);
+            parcels.Add(int2.zero);
+            var model = new TerrainModel(16, parcels, 1);
+            typeof(WorldTerrainGenerator).GetProperty(nameof(WorldTerrainGenerator.TerrainModel))!.SetValue(worlds, model);
+            typeof(WorldTerrainGenerator).GetProperty(nameof(WorldTerrainGenerator.IsTerrainShown))!.SetValue(worlds, shown);
+
+            // Act
+            var result = landscape.IsParcelInsideTerrain(new Vector2Int(100, 100), true);
+
+            // Assert
+            Assert.AreEqual(!shown, result.Success);
         }
 
         [TestCase(RealmKind.GenesisCity)]

@@ -50,7 +50,7 @@ namespace Global.Dynamic.Landscapes
             if (!TerrainEnabled)
                 return EnumResult<LandscapeError>.ErrorResult(LandscapeError.LandscapeDisabled);
 
-            if (!GenesisTerrainEnabled && (!realmController.RealmData.IsWorld() || !realmController.RealmData.WorldManifest.HasSceneListing))
+            if (terrainMode == TerrainMode.WorldsOnly && (!realmController.RealmData.IsWorld() || !realmController.RealmData.WorldManifest.HasSceneListing))
             {
                 HideWorldTerrain();
                 return EnumResult<LandscapeError>.ErrorResult(LandscapeError.LandscapeDisabled);
@@ -75,11 +75,11 @@ namespace Global.Dynamic.Landscapes
             }
             else
             {
-                if (genesisTerrain.IsTerrainShown)
-                {
-                    genesisTerrain.Hide();
+                bool genesisWasShown = genesisTerrain.IsTerrainShown;
+                genesisTerrain.Hide();
+
+                if (genesisWasShown)
                     TerrainHidden?.Invoke(genesisTerrain);
-                }
 
                 WorldsTerrainResult result = realmController.RealmData.IsLocalScene()
                     ? await GenerateStaticScenesTerrainAsync(landscapeLoadReport, ct)
@@ -113,8 +113,9 @@ namespace Global.Dynamic.Landscapes
         {
             ITerrain terrain = isLocal && !realmController.RealmData.IsGenesis() ? worldsTerrain : genesisTerrain;
 
-            // If terrain is disabled, allow teleporting anywhere. We're in editor and can assume the
-            // user knows what they're doing.
+            if (terrain == worldsTerrain && !terrain.IsTerrainShown)
+                return Result.SuccessResult();
+
             return terrain.TerrainModel != null && !terrain.TerrainModel.IsInsideBounds(parcel)
                 ? Result.ErrorResult($"Parcel {parcel} is outside of the bounds.")
                 : Result.SuccessResult();
