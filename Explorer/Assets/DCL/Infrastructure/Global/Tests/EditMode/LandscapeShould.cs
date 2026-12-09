@@ -98,14 +98,14 @@ namespace Global.Tests.EditMode
                 genesis.Initialize(generation, System.Array.Empty<int>(), data);
                 var revision = typeof(Landscape).GetField("generatedRevision", BindingFlags.Instance | BindingFlags.NonPublic)
                                ?? throw new System.MissingFieldException(nameof(Landscape), "generatedRevision");
-                SetTerrainProperty(nameof(TerrainGenerator.OccupancyMap), texture);
-                SetTerrainProperty(nameof(TerrainGenerator.OccupancyMapData), texture.GetRawTextureData<byte>());
-                SetTerrainProperty(nameof(TerrainGenerator.OccupancyMapSize), 2);
+                genesis.SetTerrainProperty(nameof(TerrainGenerator.OccupancyMap), texture);
+                genesis.SetTerrainProperty(nameof(TerrainGenerator.OccupancyMapData), texture.GetRawTextureData<byte>());
+                genesis.SetTerrainProperty(nameof(TerrainGenerator.OccupancyMapSize), 2);
                 if (complete)
                 {
-                    SetTerrainProperty(nameof(TerrainGenerator.TerrainRoot), root.transform);
-                    SetTerrainProperty(nameof(TerrainGenerator.IsTerrainShown), true);
-                    SetTerrainProperty(nameof(TerrainGenerator.IsTerrainGenerated), true);
+                    genesis.SetTerrainProperty(nameof(TerrainGenerator.TerrainRoot), root.transform);
+                    genesis.SetTerrainProperty(nameof(TerrainGenerator.IsTerrainShown), true);
+                    genesis.SetTerrainProperty(nameof(TerrainGenerator.IsTerrainGenerated), true);
                     revision.SetValue(landscape, "a");
                 }
 
@@ -130,12 +130,29 @@ namespace Global.Tests.EditMode
                 Object.DestroyImmediate(generation);
                 Object.DestroyImmediate(data);
             }
+        }
 
-            void SetTerrainProperty(string name, object value)
-            {
-                var property = typeof(TerrainGenerator).GetProperty(name) ?? throw new System.MissingMemberException(nameof(TerrainGenerator), name);
-                property.SetValue(genesis, value);
-            }
+        [TestCase(TerrainMode.DclDev, false, false)]
+        [TestCase(TerrainMode.DclDev, true, true)]
+        [TestCase(TerrainMode.All, false, true)]
+        public void SampleGenesisHeightOnlyWhenApplicable(TerrainMode mode, bool shown, bool expectHeight)
+        {
+            // Arrange
+            realm.RealmType.Returns(new ReactiveProperty<RealmKind>(RealmKind.GenesisCity));
+            landscape = new Landscape(controller, genesis, worlds, mode);
+            using var heights = new NativeArray<byte>(new byte[] { 255, 255, 255, 255 }, Allocator.Temp);
+            genesis.SetTerrainProperty(nameof(TerrainGenerator.OccupancyMapData), heights);
+            genesis.SetTerrainProperty(nameof(TerrainGenerator.OccupancyMapSize), 2);
+            genesis.SetTerrainProperty(nameof(TerrainGenerator.ParcelSize), 16);
+            genesis.SetTerrainProperty(nameof(TerrainGenerator.MaxHeight), 100f);
+            genesis.SetTerrainProperty(nameof(TerrainGenerator.IsTerrainShown), shown);
+
+            // Act
+            float height = landscape.GetHeight(0f, 0f);
+
+            // Assert
+            if (expectHeight) Assert.Greater(height, 0f);
+            else Assert.AreEqual(0f, height);
         }
 
         [TestCase(true)]

@@ -42,7 +42,7 @@ namespace DCL.Landscape.Systems
         private List<MeshRenderer> waterRenderers;
         private Vector3 cameraPosition;
 
-        private LandscapeMiscCullingSystem(World world,
+        internal LandscapeMiscCullingSystem(World world,
             LandscapeData landscapeData,
             TerrainGenerator terrainGenerator) : base(world)
         {
