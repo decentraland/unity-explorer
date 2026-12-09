@@ -16,7 +16,7 @@ namespace Global.AppArgs
         private const string PULSE_HOST = "dcl-one-poc-rt.decentraland.zone";
 
         /// <summary>The parcel a dcl.dev launch starts on when no --position is given.</summary>
-        private const string START_POSITION = "100,100";
+        private const string START_POSITION = "0,0";
 
         public static bool IsOrigin(string? gateway) =>
             Uri.TryCreate(gateway, UriKind.Absolute, out Uri? uri)
