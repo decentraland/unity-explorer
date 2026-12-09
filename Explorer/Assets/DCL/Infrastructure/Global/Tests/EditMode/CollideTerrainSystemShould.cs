@@ -107,13 +107,13 @@ namespace Global.Tests.EditMode
             private readonly TreeData trees;
             private NativeArray<byte> occupancyMap = new (1, Allocator.Persistent);
 
-            bool ITerrain.IsTerrainShown => true;
             TreeData ITerrain.Trees => trees;
             NativeArray<byte> ITerrain.OccupancyMapData => occupancyMap;
             int ITerrain.OccupancyMapSize => 1;
 
             public FlatWorldTerrain(TerrainGenerationData data)
             {
+                typeof(WorldTerrainGenerator).GetProperty(nameof(IsTerrainShown))!.SetValue(this, true);
                 trees = new TreeData(Array.Empty<int>(), data);
             }
 

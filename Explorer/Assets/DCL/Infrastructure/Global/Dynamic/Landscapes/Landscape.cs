@@ -104,6 +104,9 @@ namespace Global.Dynamic.Landscapes
         {
             ITerrain terrain = CurrentTerrain;
 
+            if (terrain is WorldTerrainGenerator && !terrain.IsTerrainShown)
+                return 0f;
+
             return TerrainGenerator.GetParcelNoiseHeight(x, z, terrain.OccupancyMapData,
                 terrain.OccupancyMapSize, terrain.ParcelSize, terrain.OccupancyFloor,
                 terrain.MaxHeight);
@@ -111,10 +114,11 @@ namespace Global.Dynamic.Landscapes
 
         public Result IsParcelInsideTerrain(Vector2Int parcel, bool isLocal)
         {
-            ITerrain terrain = isLocal && !realmController.RealmData.IsGenesis() ? worldsTerrain : genesisTerrain;
-
-            if (terrain == worldsTerrain && !terrain.IsTerrainShown)
+            bool useWorldsTerrain = isLocal && !realmController.RealmData.IsGenesis();
+            if (useWorldsTerrain && !worldsTerrain.IsTerrainShown)
                 return Result.SuccessResult();
+
+            ITerrain terrain = useWorldsTerrain ? worldsTerrain : genesisTerrain;
 
             return terrain.TerrainModel != null && !terrain.TerrainModel.IsInsideBounds(parcel)
                 ? Result.ErrorResult($"Parcel {parcel} is outside of the bounds.")
@@ -123,12 +127,11 @@ namespace Global.Dynamic.Landscapes
 
         private void HideWorldTerrain()
         {
-            ITerrain terrain = worldsTerrain;
-            bool wasShown = terrain.IsTerrainShown;
+            bool wasShown = worldsTerrain.IsTerrainShown;
             worldsTerrain.Hide();
 
             if (wasShown)
-                TerrainHidden?.Invoke(terrain);
+                TerrainHidden?.Invoke(worldsTerrain);
         }
 
         private async UniTask<WorldsTerrainResult> GenerateStaticScenesTerrainAsync(AsyncLoadProcessReport landscapeLoadReport, CancellationToken ct)

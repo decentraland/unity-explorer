@@ -96,6 +96,28 @@ namespace Global.Tests.EditMode
             Assert.AreEqual(!shown, result.Success);
         }
 
+        [Test]
+        public void IgnoreHeightFromAPreviousWorldWhileItsTerrainIsHidden()
+        {
+            // Arrange
+            realm.RealmType.Returns(new ReactiveProperty<RealmKind>(RealmKind.World));
+            landscape = new Landscape(controller, genesis, worlds, TerrainMode.WorldsOnly);
+            using var heights = new NativeArray<byte>(new byte[] { 255, 255, 255, 255 }, Allocator.Temp);
+            typeof(WorldTerrainGenerator).GetProperty(nameof(WorldTerrainGenerator.OccupancyMapData))!.SetValue(worlds, heights);
+            typeof(WorldTerrainGenerator).GetProperty(nameof(WorldTerrainGenerator.OccupancyMapSize))!.SetValue(worlds, 2);
+            typeof(WorldTerrainGenerator).GetProperty(nameof(WorldTerrainGenerator.ParcelSize))!.SetValue(worlds, 16);
+            typeof(WorldTerrainGenerator).GetProperty(nameof(WorldTerrainGenerator.MaxHeight))!.SetValue(worlds, 100f);
+            typeof(WorldTerrainGenerator).GetProperty(nameof(WorldTerrainGenerator.IsInitialized))!.SetValue(worlds, true);
+            worlds.SwitchVisibility(true);
+            Assert.Greater(landscape.GetHeight(0f, 0f), 0f);
+
+            // Act
+            worlds.Hide();
+
+            // Assert
+            Assert.AreEqual(0f, landscape.GetHeight(0f, 0f));
+        }
+
         [TestCase(RealmKind.GenesisCity)]
         [TestCase(RealmKind.LocalScene)]
         [TestCase(RealmKind.World)]
@@ -124,7 +146,7 @@ namespace Global.Tests.EditMode
         [TestCase(true, true, true, TerrainMode.Disabled, false, false, false)]
         [TestCase(true, false, true, TerrainMode.Disabled, false, false, false)]
         public async Task ApplyTerrainModeToListedWorldsGenesisAndSatelliteFloor(bool enableLandscape, bool isDclDevGateway, bool optedOut,
-            TerrainMode expected, bool allowWorld, bool allowGenesis, bool allowFloor)
+            TerrainMode expected, bool passesWorldModeGate, bool allowGenesis, bool allowFloor)
         {
             // Arrange
             TerrainMode mode = TerrainContainer.ResolveMode(enableLandscape, isDclDevGateway, optedOut);
@@ -139,7 +161,7 @@ namespace Global.Tests.EditMode
 
             // Assert
             Assert.AreEqual(expected, mode);
-            Assert.AreEqual(allowWorld, result.Success);
+            Assert.AreEqual(passesWorldModeGate, result.Success, "This checks the mode gate with an uninitialized World generator.");
             Assert.AreEqual(allowGenesis, landscape.GenesisTerrainEnabled);
             Assert.AreEqual(allowFloor, landscape.SatelliteFloorEnabled);
         }

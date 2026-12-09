@@ -49,8 +49,14 @@ namespace Global.AppArgs.Tests
         [Test]
         public void AllowDisablingWorldsTerrainOnDclDev()
         {
+            // Arrange
             var args = new ApplicationParametersParser(false, "--gateway", "https://dcl.dev", "--landscape-terrain-enabled", "false");
-            Assert.IsTrue(args.HasFlagWithValueFalse(AppArgsFlags.LANDSCAPE_TERRAIN_ENABLED));
+
+            // Act
+            bool optedOut = args.HasFlagWithValueFalse(AppArgsFlags.LANDSCAPE_TERRAIN_ENABLED);
+
+            // Assert
+            Assert.IsTrue(optedOut);
         }
 
         [Test]
