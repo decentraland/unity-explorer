@@ -2,6 +2,7 @@ using System;
 using System.Globalization;
 using System.IO;
 using System.Runtime.InteropServices;
+using DCL.Utility;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
@@ -37,7 +38,7 @@ namespace DCL.CharacterMotion.LocomotionRecorder
             int.TryParse(Environment.GetEnvironmentVariable("DCL_LATENCY_FPS"), out fps);
             samples = new Sample[Capacity];
             InputSystem.onEvent += Observe;
-            Application.quitting += Save;
+            ExitUtils.RegisterCleanUpCandidate(new OnQuittingCleanUpCandidate(nameof(UnityLatencyCapture), Save));
         }
 
         internal static void Frame(Transform transform)
@@ -67,12 +68,13 @@ namespace DCL.CharacterMotion.LocomotionRecorder
 
         internal static void Applied(Transform transform)
         {
-            if (samples != null && ReferenceEquals(transform, player))
+            if (samples != null && transform == player)
                 Capture(Stage.Applied, transform.position);
         }
 
         private static void Observe(InputEventPtr input, InputDevice device)
         {
+            if (!input.IsA<StateEvent>() && !input.IsA<DeltaStateEvent>()) return;
             if (device is not Keyboard keyboard || !keyboard.wKey.ReadValueFromEvent(input, out float value)) return;
             bool pressed = value > 0.5f;
             if (pressed == down) return;
@@ -93,6 +95,7 @@ namespace DCL.CharacterMotion.LocomotionRecorder
 
         private static void Save()
         {
+            if (samples == null) return;
             InputSystem.onEvent -= Observe;
             string directory = Path.GetDirectoryName(Path.GetFullPath(outputPath));
             Directory.CreateDirectory(directory);
@@ -104,6 +107,7 @@ namespace DCL.CharacterMotion.LocomotionRecorder
                 writer.WriteLine(FormattableString.Invariant($"{{\"qpc\":{s.Qpc},\"frame\":{s.Frame},\"physics_tick\":{s.Tick},\"stage\":\"{s.Stage}\",\"x\":{s.Value.x:R},\"y\":{s.Value.y:R},\"z\":{s.Value.z:R},\"input_time_s\":{s.InputTime:R}}}"));
             }
             writer.WriteLine(string.Format(CultureInfo.InvariantCulture, "{{\"type\":\"footer\",\"written\":{0},\"dropped\":{1}}}", written, dropped));
+            samples = null;
         }
 
         private enum Stage { Down, Up, Consumed, Fixed, Applied, Pose }
