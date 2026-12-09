@@ -8,6 +8,7 @@ using System.Threading;
 using Unity.Mathematics;
 using Utility;
 
+// ReSharper disable InconsistentNaming
 namespace Global.Dynamic
 {
     internal static class DclDevGenesis
@@ -32,19 +33,15 @@ namespace Global.Dynamic
             {
                 ct.ThrowIfCancellationRequested();
 
-                if (scene?.Pointers == null || scene.Pointers.Length == 0)
+                if (scene?.pointers == null || scene.pointers.Length == 0)
                     throw new JsonException("Missing Genesis scene pointers");
 
-                foreach (string? pointer in scene.Pointers)
+                foreach (string? pointer in scene.pointers)
                 {
-                    int comma = pointer?.IndexOf(',') ?? -1;
-
-                    if (comma <= 0 || !int.TryParse(pointer.AsSpan(0, comma), out int x)
-                                   || !int.TryParse(pointer.AsSpan(comma + 1), out int y)
-                                   || !GenesisCityData.IsInsideBounds(x, y))
+                    if (!WorldManifestProvider.TryParseParcel(pointer, out int2 parcel) || !GenesisCityData.IsInsideBounds(parcel.x, parcel.y))
                         throw new JsonException("Invalid Genesis parcel");
 
-                    occupied.Add(new int2(x, y));
+                    occupied.Add(parcel);
                 }
             }
 
@@ -57,11 +54,11 @@ namespace Global.Dynamic
             return parcels;
         }
 
+        // Server schema: https://github.com/decentraland/dcl-one/blob/2a57c8614130b86f77803ad71838c8e160db7b36/services/catalyst/content/src/active_entities.rs#L141-L155
         [Serializable]
         private sealed class ActiveScene
         {
-            [JsonProperty("pointers")]
-            public string?[]? Pointers { get; set; }
+            public string?[]? pointers;
         }
     }
 }

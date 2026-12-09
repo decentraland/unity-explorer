@@ -10,7 +10,6 @@ using Global.Dynamic.Landscapes;
 using NSubstitute;
 using NUnit.Framework;
 using System.Collections.Generic;
-using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using Unity.Collections;
@@ -77,16 +76,34 @@ namespace Global.Tests.EditMode
             }
         }
 
+        [TestCase(false, LandscapeError.LandscapeDisabled)]
+        [TestCase(true, LandscapeError.TerrainDataUnavailable)]
+        public async Task NeverNotifyRenderersWithoutGeneratedTerrain(bool hasLayout, LandscapeError expected)
+        {
+            // Arrange
+            using WorldManifest manifest = hasLayout ? WorldManifest.CreateFromActiveScenes(new[] { int2.zero }, "revision") : WorldManifest.Empty;
+            realm.RealmType.Returns(new ReactiveProperty<RealmKind>(RealmKind.GenesisCity));
+            realm.WorldManifest.Returns(manifest);
+            landscape = new Landscape(controller, genesis, worlds, TerrainMode.DiscoveredLayoutsOnly);
+            landscape.TerrainLoaded += _ => Assert.Fail("Uninitialized terrain must never reach the renderer");
+
+            // Act
+            var result = await landscape.LoadTerrainAsync(AsyncLoadProcessReport.Create(CancellationToken.None), CancellationToken.None);
+
+            // Assert
+            Assert.AreEqual(expected, result.Error?.State);
+        }
+
         [TestCase(false, "a", 0, 0)]
         [TestCase(true, "a", 0, 1)]
         [TestCase(true, "b", 1, 0)]
         public async Task ReuseOnlyCompleteGenesisTerrainOfTheSameRevision(bool complete, string nextRevision, int hidden, int loaded)
         {
-            // An empty input deliberately stops regeneration before it can create GPU resources.
+            // Arrange. Empty input stops regeneration before it can create GPU resources.
             WorldManifest manifest = WorldManifest.CreateFromActiveScenes(System.Array.Empty<int2>(), nextRevision);
             realm.RealmType.Returns(new ReactiveProperty<RealmKind>(RealmKind.GenesisCity));
             realm.WorldManifest.Returns(manifest);
-            landscape = new Landscape(controller, genesis, worlds, TerrainMode.DclDev);
+            landscape = new Landscape(controller, genesis, worlds, TerrainMode.DiscoveredLayoutsOnly);
             var data = ScriptableObject.CreateInstance<LandscapeData>();
             var generation = ScriptableObject.CreateInstance<TerrainGenerationData>();
             var texture = new Texture2D(2, 2, TextureFormat.R8, false);
@@ -96,8 +113,6 @@ namespace Global.Tests.EditMode
             {
                 data.RenderTrees = false;
                 genesis.Initialize(generation, System.Array.Empty<int>(), data);
-                var revision = typeof(Landscape).GetField("generatedRevision", BindingFlags.Instance | BindingFlags.NonPublic)
-                               ?? throw new System.MissingFieldException(nameof(Landscape), "generatedRevision");
                 genesis.SetTerrainProperty(nameof(TerrainGenerator.OccupancyMap), texture);
                 genesis.SetTerrainProperty(nameof(TerrainGenerator.OccupancyMapData), texture.GetRawTextureData<byte>());
                 genesis.SetTerrainProperty(nameof(TerrainGenerator.OccupancyMapSize), 2);
@@ -106,18 +121,21 @@ namespace Global.Tests.EditMode
                     genesis.SetTerrainProperty(nameof(TerrainGenerator.TerrainRoot), root.transform);
                     genesis.SetTerrainProperty(nameof(TerrainGenerator.IsTerrainShown), true);
                     genesis.SetTerrainProperty(nameof(TerrainGenerator.IsTerrainGenerated), true);
-                    revision.SetValue(landscape, "a");
+                    genesis.SetTerrainProperty(nameof(TerrainGenerator.GeneratedRevision), "a");
                 }
 
                 int hiddenCount = 0, loadedCount = 0;
                 landscape.TerrainHidden += _ => hiddenCount++;
                 landscape.TerrainLoaded += _ => loadedCount++;
+
+                // Act
                 var result = await landscape.LoadTerrainAsync(AsyncLoadProcessReport.Create(CancellationToken.None), CancellationToken.None);
 
+                // Assert
                 Assert.AreEqual(hidden, hiddenCount);
                 Assert.AreEqual(loaded, loadedCount);
                 Assert.AreEqual(loaded == 1, result.Success);
-                Assert.AreEqual(complete ? "a" : null, revision.GetValue(landscape), "A failed rebuild must not publish the new revision");
+                Assert.AreEqual(loaded == 1 ? "a" : null, genesis.GeneratedRevision, "A failed rebuild must not publish a revision");
                 Assert.AreEqual(loaded == 1, texture != null);
                 Assert.AreEqual(loaded == 1, genesis.OccupancyMapData.IsCreated);
                 Assert.AreEqual(loaded == 1 ? 2 : 0, genesis.OccupancyMapSize);
@@ -132,8 +150,8 @@ namespace Global.Tests.EditMode
             }
         }
 
-        [TestCase(TerrainMode.DclDev, false, false)]
-        [TestCase(TerrainMode.DclDev, true, true)]
+        [TestCase(TerrainMode.DiscoveredLayoutsOnly, false, false)]
+        [TestCase(TerrainMode.DiscoveredLayoutsOnly, true, true)]
         [TestCase(TerrainMode.All, false, true)]
         public void SampleGenesisHeightOnlyWhenApplicable(TerrainMode mode, bool shown, bool expectHeight)
         {
@@ -161,7 +179,7 @@ namespace Global.Tests.EditMode
         {
             // Arrange
             realm.RealmType.Returns(new ReactiveProperty<RealmKind>(RealmKind.World));
-            landscape = new Landscape(controller, genesis, worlds, TerrainMode.DclDev);
+            landscape = new Landscape(controller, genesis, worlds, TerrainMode.DiscoveredLayoutsOnly);
             using var parcels = new NativeHashSet<int2>(1, Allocator.Temp);
             parcels.Add(int2.zero);
             var model = new TerrainModel(16, parcels, 1);
@@ -180,7 +198,7 @@ namespace Global.Tests.EditMode
         {
             // Arrange
             realm.RealmType.Returns(new ReactiveProperty<RealmKind>(RealmKind.World));
-            landscape = new Landscape(controller, genesis, worlds, TerrainMode.DclDev);
+            landscape = new Landscape(controller, genesis, worlds, TerrainMode.DiscoveredLayoutsOnly);
             using var heights = new NativeArray<byte>(new byte[] { 255, 255, 255, 255 }, Allocator.Temp);
             typeof(WorldTerrainGenerator).GetProperty(nameof(WorldTerrainGenerator.OccupancyMapData))!.SetValue(worlds, heights);
             typeof(WorldTerrainGenerator).GetProperty(nameof(WorldTerrainGenerator.OccupancyMapSize))!.SetValue(worlds, 2);
@@ -205,7 +223,7 @@ namespace Global.Tests.EditMode
             // Arrange
             realm.RealmType.Returns(new ReactiveProperty<RealmKind>(kind));
             realm.WorldManifest.Returns(WorldManifest.Empty);
-            landscape = new Landscape(controller, genesis, worlds, TerrainMode.DclDev);
+            landscape = new Landscape(controller, genesis, worlds, TerrainMode.DiscoveredLayoutsOnly);
             landscape.TerrainLoaded += _ => Assert.Fail("Disabled terrain must not trigger rendering");
             landscape.TerrainHidden += _ => Assert.Fail("Terrain that was never shown must not trigger collider cleanup");
 
@@ -220,7 +238,7 @@ namespace Global.Tests.EditMode
 
         [TestCase(true, false, false, TerrainMode.All, true, true)]
         [TestCase(false, false, false, TerrainMode.SatelliteOnly, false, true)]
-        [TestCase(true, true, false, TerrainMode.DclDev, true, false)]
+        [TestCase(true, true, false, TerrainMode.DiscoveredLayoutsOnly, true, false)]
         [TestCase(false, true, false, TerrainMode.Disabled, false, false)]
         [TestCase(true, true, true, TerrainMode.Disabled, false, false)]
         [TestCase(true, false, true, TerrainMode.Disabled, false, false)]

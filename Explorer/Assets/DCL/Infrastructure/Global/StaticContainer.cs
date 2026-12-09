@@ -169,6 +169,7 @@ namespace Global
             IDiskCache<PartialLoadingState> partialsDiskCache,
             CancellationToken ct,
             IAppArgs appArgs,
+            bool enableLandscape,
             bool enableGPUInstancing = true)
         {
             ProfilingCounters.CleanAllCounters();
@@ -341,7 +342,7 @@ namespace Global
             };
 
             container.WorldManifestProvider = new WorldManifestProvider(container.WebRequestsContainer.WebRequestController, decentralandUrlsSource,
-                enableGenesisTerrain: !appArgs.HasFlagWithValueFalse(AppArgsFlags.LANDSCAPE_TERRAIN_ENABLED));
+                enableGenesisTerrain: enableLandscape && !appArgs.HasFlagWithValueFalse(AppArgsFlags.LANDSCAPE_TERRAIN_ENABLED));
 
             return (container, true);
         }

@@ -23,9 +23,8 @@ namespace Global.Dynamic.Landscapes
         private readonly TerrainGenerator genesisTerrain;
         private readonly WorldTerrainGenerator worldsTerrain;
         private readonly TerrainMode terrainMode;
-        private string? generatedRevision;
         public readonly Transform Root;
-        public bool TerrainEnabled => terrainMode is TerrainMode.All or TerrainMode.DclDev;
+        public bool TerrainEnabled => terrainMode is TerrainMode.All or TerrainMode.DiscoveredLayoutsOnly;
         public bool SatelliteFloorEnabled => terrainMode is TerrainMode.All or TerrainMode.SatelliteOnly;
 
         public event Action<ITerrain>? TerrainLoaded;
@@ -52,8 +51,9 @@ namespace Global.Dynamic.Landscapes
 
             IRealmData realm = realmController.RealmData;
             WorldManifest manifest = realm.WorldManifest;
-            if (terrainMode == TerrainMode.DclDev && !(realm.IsGenesis() && manifest.ActiveScenesRevision != null)
-                                                   && !(realm.IsWorld() && manifest.HasSceneListing))
+            if (terrainMode == TerrainMode.DiscoveredLayoutsOnly
+                && !(realm.IsGenesis() && manifest.ActiveScenesRevision != null)
+                && !(realm.IsWorld() && manifest.HasSceneListing))
             {
                 HideGenesisTerrain();
                 HideWorldTerrain();
@@ -69,7 +69,8 @@ namespace Global.Dynamic.Landscapes
                 }
 
                 // A failed attempt can still own the height texture and native tree data until the next generation.
-                if (terrainMode == TerrainMode.DclDev && (!genesisTerrain.IsTerrainGenerated || generatedRevision != manifest.ActiveScenesRevision))
+                if (terrainMode == TerrainMode.DiscoveredLayoutsOnly
+                    && (!genesisTerrain.IsTerrainGenerated || genesisTerrain.GeneratedRevision != manifest.ActiveScenesRevision))
                 {
                     HideGenesisTerrain();
                     genesisTerrain.ResetGeneratedTerrain();
@@ -80,10 +81,8 @@ namespace Global.Dynamic.Landscapes
                 else
                     await genesisTerrain.ShowAsync(landscapeLoadReport, ct);
 
-                if (terrainMode == TerrainMode.DclDev && !genesisTerrain.IsTerrainShown)
+                if (terrainMode == TerrainMode.DiscoveredLayoutsOnly && !genesisTerrain.IsTerrainShown)
                     return EnumResult<LandscapeError>.ErrorResult(LandscapeError.TerrainDataUnavailable);
-
-                generatedRevision = manifest.ActiveScenesRevision;
             }
             else
             {
@@ -112,7 +111,7 @@ namespace Global.Dynamic.Landscapes
         {
             ITerrain terrain = CurrentTerrain;
 
-            if (terrain is WorldTerrainGenerator && !terrain.IsTerrainShown)
+            if (!terrain.IsTerrainShown && (terrain is WorldTerrainGenerator || terrainMode == TerrainMode.DiscoveredLayoutsOnly))
                 return 0f;
 
             return TerrainGenerator.GetParcelNoiseHeight(x, z, terrain.OccupancyMapData,

@@ -121,6 +121,7 @@ namespace Global.Tests.PlayMode
                 Substitute.For<IDiskCache<PartialLoadingState>>(),
                 ct,
                 appArgs,
+                enableLandscape: false,
                 enableGPUInstancing: false
             );
 

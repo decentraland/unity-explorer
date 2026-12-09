@@ -130,7 +130,8 @@ namespace Global.Dynamic
                 diskCache,
                 partialsDiskCache,
                 ct,
-                args
+                args,
+                enableLandscape: debugSettings.EnableLandscape
             );
 
         public async UniTask<(DynamicWorldContainer?, bool)> LoadDynamicWorldContainerAsync(
