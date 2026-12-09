@@ -68,7 +68,8 @@ namespace Global.Dynamic.Landscapes
                     TerrainHidden?.Invoke(worldsTerrain);
                 }
 
-                if (terrainMode == TerrainMode.DclDev && generatedRevision != manifest.ActiveScenesRevision && genesisTerrain.IsTerrainGenerated)
+                // A failed attempt can still own the height texture and native tree data until the next generation.
+                if (terrainMode == TerrainMode.DclDev && (!genesisTerrain.IsTerrainGenerated || generatedRevision != manifest.ActiveScenesRevision))
                 {
                     HideGenesisTerrain();
                     genesisTerrain.ResetGeneratedTerrain();

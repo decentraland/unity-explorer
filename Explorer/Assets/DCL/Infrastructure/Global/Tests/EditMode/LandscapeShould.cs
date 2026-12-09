@@ -10,6 +10,7 @@ using Global.Dynamic.Landscapes;
 using NSubstitute;
 using NUnit.Framework;
 using System.Collections.Generic;
+using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using Unity.Collections;
@@ -82,8 +83,7 @@ namespace Global.Tests.EditMode
         public async Task ReuseOnlyCompleteGenesisTerrainOfTheSameRevision(bool complete, string nextRevision, int hidden, int loaded)
         {
             // An empty input deliberately stops regeneration before it can create GPU resources.
-            WorldManifest manifest = WorldManifest.Create(System.Array.Empty<int2>());
-            manifest.ActiveScenesRevision = nextRevision;
+            WorldManifest manifest = WorldManifest.CreateFromActiveScenes(System.Array.Empty<int2>(), nextRevision);
             realm.RealmType.Returns(new ReactiveProperty<RealmKind>(RealmKind.GenesisCity));
             realm.WorldManifest.Returns(manifest);
             landscape = new Landscape(controller, genesis, worlds, TerrainMode.DclDev);
@@ -96,16 +96,17 @@ namespace Global.Tests.EditMode
             {
                 data.RenderTrees = false;
                 genesis.Initialize(generation, System.Array.Empty<int>(), data);
-                typeof(TerrainGenerator).GetProperty(nameof(TerrainGenerator.OccupancyMap)).SetValue(genesis, texture);
-                typeof(TerrainGenerator).GetProperty(nameof(TerrainGenerator.OccupancyMapData)).SetValue(genesis, texture.GetRawTextureData<byte>());
-                typeof(TerrainGenerator).GetProperty(nameof(TerrainGenerator.OccupancyMapSize)).SetValue(genesis, 2);
+                var revision = typeof(Landscape).GetField("generatedRevision", BindingFlags.Instance | BindingFlags.NonPublic)
+                               ?? throw new System.MissingFieldException(nameof(Landscape), "generatedRevision");
+                SetTerrainProperty(nameof(TerrainGenerator.OccupancyMap), texture);
+                SetTerrainProperty(nameof(TerrainGenerator.OccupancyMapData), texture.GetRawTextureData<byte>());
+                SetTerrainProperty(nameof(TerrainGenerator.OccupancyMapSize), 2);
                 if (complete)
                 {
-                    typeof(TerrainGenerator).GetProperty(nameof(TerrainGenerator.TerrainRoot)).SetValue(genesis, root.transform);
-                    typeof(TerrainGenerator).GetProperty(nameof(TerrainGenerator.IsTerrainShown)).SetValue(genesis, true);
-                    typeof(TerrainGenerator).GetProperty(nameof(TerrainGenerator.IsTerrainGenerated)).SetValue(genesis, true);
-                    typeof(Landscape).GetField("generatedRevision", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
-                                     .SetValue(landscape, "a");
+                    SetTerrainProperty(nameof(TerrainGenerator.TerrainRoot), root.transform);
+                    SetTerrainProperty(nameof(TerrainGenerator.IsTerrainShown), true);
+                    SetTerrainProperty(nameof(TerrainGenerator.IsTerrainGenerated), true);
+                    revision.SetValue(landscape, "a");
                 }
 
                 int hiddenCount = 0, loadedCount = 0;
@@ -116,6 +117,7 @@ namespace Global.Tests.EditMode
                 Assert.AreEqual(hidden, hiddenCount);
                 Assert.AreEqual(loaded, loadedCount);
                 Assert.AreEqual(loaded == 1, result.Success);
+                Assert.AreEqual(complete ? "a" : null, revision.GetValue(landscape), "A failed rebuild must not publish the new revision");
                 Assert.AreEqual(loaded == 1, texture != null);
                 Assert.AreEqual(loaded == 1, genesis.OccupancyMapData.IsCreated);
                 Assert.AreEqual(loaded == 1 ? 2 : 0, genesis.OccupancyMapSize);
@@ -127,6 +129,12 @@ namespace Global.Tests.EditMode
                 if (root != null) Object.DestroyImmediate(root);
                 Object.DestroyImmediate(generation);
                 Object.DestroyImmediate(data);
+            }
+
+            void SetTerrainProperty(string name, object value)
+            {
+                var property = typeof(TerrainGenerator).GetProperty(name) ?? throw new System.MissingMemberException(nameof(TerrainGenerator), name);
+                property.SetValue(genesis, value);
             }
         }
 

@@ -13,11 +13,11 @@ namespace Global.Dynamic
     internal static class DclDevGenesis
     {
         // Launch defaults use the gateway root. Returning from a World uses the routed Genesis URL.
-        internal static bool Matches(IDecentralandUrlsSource urls, URLDomain realm) =>
+        internal static bool IsGenesisRealm(IDecentralandUrlsSource urls, URLDomain realm) =>
             urls.IsDclDevGateway && (DclDevGateway.IsOrigin(realm.Value)
                                       || string.Equals(realm.Value.TrimEnd('/'), urls.Url(DecentralandUrl.Genesis).TrimEnd('/'), StringComparison.Ordinal));
 
-        internal static int2[] Parse(string json, CancellationToken ct)
+        internal static int2[] ParseOccupiedParcels(string json, int2[]? previous, CancellationToken ct)
         {
             ct.ThrowIfCancellationRequested();
             ActiveScene?[]? scenes = JsonConvert.DeserializeObject<ActiveScene?[]>(json);
@@ -47,6 +47,10 @@ namespace Global.Dynamic
                     occupied.Add(new int2(x, y));
                 }
             }
+
+            // Preserve layout identity even if the server reorders the scenes or omits its ETag.
+            if (previous != null && previous.Length == occupied.Count && occupied.SetEquals(previous))
+                return previous;
 
             var parcels = new int2[occupied.Count];
             occupied.CopyTo(parcels);

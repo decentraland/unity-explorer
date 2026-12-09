@@ -43,7 +43,7 @@ namespace Global.Tests.EditMode
             var urls = Substitute.For<IDecentralandUrlsSource>();
             urls.IsDclDevGateway.Returns(AppArgs.DclDevGateway.IsOrigin(gateway));
             urls.Url(DecentralandUrl.Genesis).Returns(RETURN_REALM);
-            Assert.AreEqual(expected, DclDevGenesis.Matches(urls, URLDomain.FromString(realm)));
+            Assert.AreEqual(expected, DclDevGenesis.IsGenesisRealm(urls, URLDomain.FromString(realm)));
         }
 
         [TestCase(true)]
@@ -54,6 +54,7 @@ namespace Global.Tests.EditMode
             urls.IsDclDevGateway.Returns(true);
             urls.Url(DecentralandUrl.Genesis).Returns(RETURN_REALM);
             urls.Url(DecentralandUrl.WorldServer).Returns(CITY + "/worlds-content-server/world");
+            urls.Url(DecentralandUrl.ActiveScenes).Returns(CITY + "/content/entities/active/scenes");
             var web = Substitute.For<IWebRequestController>();
             web.SendAsync<GenericGetRequest, GenericGetArguments, WorldManifestProvider.ActiveScenesOp, (string? body, string? etag)>(
                     Arg.Any<RequestEnvelope<GenericGetRequest, GenericGetArguments>>(), Arg.Any<WorldManifestProvider.ActiveScenesOp>())
@@ -61,7 +62,7 @@ namespace Global.Tests.EditMode
                     UniTask.FromResult<(string?, string?)>((hasETag ? null : SCENES.Replace("0,0\",\"163,59", "163,59\",\"0,0"), null)),
                     UniTask.FromResult<(string?, string?)>((SCENES.Replace("163,59", "163,58"), hasETag ? "v2" : null)));
 
-            var provider = new WorldManifestProvider(web, urls);
+            var provider = new WorldManifestProvider(web, urls, enableGenesisTerrain: true);
             var about = new ServerAbout();
             about.configurations.realmName = "dcl-one-poc";
 
@@ -73,6 +74,7 @@ namespace Global.Tests.EditMode
                 firstRevision = first.ActiveScenesRevision;
 
             Assert.IsNotNull(firstRevision);
+            if (hasETag) Assert.AreEqual("v1", firstRevision);
 
             using (WorldManifest second = await Fetch(RETURN_REALM))
             {
@@ -81,7 +83,9 @@ namespace Global.Tests.EditMode
             }
 
             using WorldManifest changed = await Fetch(RETURN_REALM);
+            Assert.IsNotNull(changed.ActiveScenesRevision);
             Assert.AreNotEqual(firstRevision, changed.ActiveScenesRevision);
+            if (hasETag) Assert.AreEqual("v2", changed.ActiveScenesRevision);
             Assert.IsFalse(changed.GetOccupiedParcels().Contains(new int2(163, 59)));
             Assert.IsTrue(changed.GetOccupiedParcels().Contains(new int2(163, 58)));
         }
@@ -104,14 +108,14 @@ namespace Global.Tests.EditMode
         [Test]
         public void UseAllPointersIncludingParcelsMissingFromTheProductionManifest()
         {
-            int2[] parcels = DclDevGenesis.Parse(SCENES, CancellationToken.None);
+            int2[] parcels = DclDevGenesis.ParseOccupiedParcels(SCENES, null, CancellationToken.None);
             CollectionAssert.AreEquivalent(new[] { new int2(-34, 107), new int2(-33, 107), int2.zero, new int2(163, 59) }, parcels);
         }
 
         [Test]
         public void DeduplicateEquivalentParcelCoordinates()
         {
-            int2[] parcels = DclDevGenesis.Parse("[{\"pointers\":[\"12,-7\",\"12, -7\"]}]", CancellationToken.None);
+            int2[] parcels = DclDevGenesis.ParseOccupiedParcels("[{\"pointers\":[\"12,-7\",\"12, -7\"]}]", null, CancellationToken.None);
             CollectionAssert.AreEqual(new[] { new int2(12, -7) }, parcels);
         }
 
@@ -119,8 +123,7 @@ namespace Global.Tests.EditMode
         [TestCase(true, LandscapeError.TerrainDataUnavailable)]
         public async Task NeverNotifyRenderersWithoutGeneratedTerrain(bool hasLayout, LandscapeError expected)
         {
-            WorldManifest manifest = hasLayout ? WorldManifest.Create(new[] { int2.zero }) : WorldManifest.Empty;
-            if (hasLayout) manifest.ActiveScenesRevision = "revision";
+            WorldManifest manifest = hasLayout ? WorldManifest.CreateFromActiveScenes(new[] { int2.zero }, "revision") : WorldManifest.Empty;
 
             var realm = Substitute.For<IRealmData>();
             realm.RealmType.Returns(new ReactiveProperty<RealmKind>(RealmKind.GenesisCity));
@@ -135,7 +138,7 @@ namespace Global.Tests.EditMode
             try
             {
                 var result = await landscape.LoadTerrainAsync(AsyncLoadProcessReport.Create(CancellationToken.None), CancellationToken.None);
-                Assert.AreEqual(expected, result.Error!.Value.State);
+                Assert.AreEqual(expected, result.Error?.State);
             }
             finally
             {
@@ -153,10 +156,10 @@ namespace Global.Tests.EditMode
         [TestCase("[{\"pointers\":[\"0,0\",\"999999,0\"]}]")]
         [TestCase("[{\"pointers\":[\"0,0\"]},{}]")]
         public void RejectAnIncompleteLayout(string json) =>
-            Assert.Catch<JsonException>(() => DclDevGenesis.Parse(json, CancellationToken.None));
+            Assert.Catch<JsonException>(() => DclDevGenesis.ParseOccupiedParcels(json, null, CancellationToken.None));
 
         [Test]
         public void StopOnCancellation() =>
-            Assert.Catch<System.OperationCanceledException>(() => DclDevGenesis.Parse(SCENES, new CancellationToken(true)));
+            Assert.Catch<System.OperationCanceledException>(() => DclDevGenesis.ParseOccupiedParcels(SCENES, null, new CancellationToken(true)));
     }
 }

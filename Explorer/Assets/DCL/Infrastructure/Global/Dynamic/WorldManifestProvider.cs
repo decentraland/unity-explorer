@@ -7,7 +7,6 @@ using DCL.Utilities.Extensions;
 using DCL.Utility.Types;
 using DCL.WebRequests;
 using ECS;
-using Global.AppArgs;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -18,6 +17,10 @@ using Utility.Multithreading;
 
 namespace Global.Dynamic
 {
+    /// <summary>
+    ///     Resolves manifests and caches Genesis layouts across realm changes. RealmController serializes requests
+    ///     with its realm change semaphore. Only parsing and comparing immutable parcel arrays run on a worker.
+    /// </summary>
     public class WorldManifestProvider
     {
         /// <summary>Maximum page size supported by the Worlds server.</summary>
@@ -46,7 +49,7 @@ namespace Global.Dynamic
         private string? devETag;
         private string? devRevision;
 
-        public WorldManifestProvider(IWebRequestController webRequestController, IDecentralandUrlsSource urls, bool enableGenesisTerrain = true)
+        public WorldManifestProvider(IWebRequestController webRequestController, IDecentralandUrlsSource urls, bool enableGenesisTerrain)
         {
             this.webRequestController = webRequestController;
             this.urls = urls;
@@ -64,7 +67,7 @@ namespace Global.Dynamic
                     return await FetchListingAsync(realm, about.spawnCoordinates, ct);
 
                 if (!isLocalSceneDevelopment && about.configurations.scenesUrn.Count == 0
-                    && about.configurations.localSceneParcels.Count == 0 && DclDevGenesis.Matches(urls, realm))
+                    && about.configurations.localSceneParcels.Count == 0 && DclDevGenesis.IsGenesisRealm(urls, realm))
                     return (enableGenesisTerrain ? await FetchDclDevGenesisAsync(ct) : WorldManifest.Empty, null);
 
                 if (MAIN_REALM_NAMES.Contains(realmName))
@@ -89,7 +92,7 @@ namespace Global.Dynamic
 
         private async UniTask<WorldManifest> FetchDclDevGenesisAsync(CancellationToken ct)
         {
-            var url = URLAddress.FromString(DclDevGateway.ORIGIN + "/content/entities/active/scenes");
+            var url = URLAddress.FromString(urls.Url(DecentralandUrl.ActiveScenes));
             WebRequestHeadersInfo? headers = devETag == null ? null : new WebRequestHeadersInfo().Add("If-None-Match", devETag);
 
             var response = await webRequestController.GetAsync<ActiveScenesOp, (string? body, string? etag)>(
@@ -97,22 +100,25 @@ namespace Global.Dynamic
 
             if (response.body != null)
             {
-                int2[] parcels = await DCLTask.RunOnThreadPool(() => DclDevGenesis.Parse(response.body, ct), cancellationToken: ct);
+                int2[]? previous = cachedDevParcels;
+                int2[] parcels = await DCLTask.RunOnThreadPool(() => DclDevGenesis.ParseOccupiedParcels(response.body, previous, ct), cancellationToken: ct);
                 ct.ThrowIfCancellationRequested();
-                cachedDevParcels = parcels;
+
                 devETag = response.etag;
-                devRevision = devETag ?? Guid.NewGuid().ToString("N");
+                if (!ReferenceEquals(parcels, previous))
+                {
+                    cachedDevParcels = parcels;
+                    devRevision = devETag ?? Guid.NewGuid().ToString("N");
+                }
             }
 
             ct.ThrowIfCancellationRequested();
-            if (cachedDevParcels == null)
+            if (cachedDevParcels == null || devRevision == null)
                 throw new JsonException("No cached Genesis layout to revalidate");
 
             // RealmData disposes its native set on unload. Only the managed coordinates survive a realm change.
             ReportHub.Log(ReportCategory.REALM, $"Genesis occupancy {(response.body == null ? "revalidated" : "loaded")} from dcl.dev: {cachedDevParcels.Length} parcels");
-            WorldManifest manifest = WorldManifest.Create(cachedDevParcels);
-            manifest.ActiveScenesRevision = devRevision;
-            return manifest;
+            return WorldManifest.CreateFromActiveScenes(cachedDevParcels, devRevision);
         }
 
         internal readonly struct ActiveScenesOp : IWebRequestOp<GenericGetRequest, (string? body, string? etag)>

@@ -182,5 +182,7 @@ namespace DCL.Multiplayer.Connections.DecentralandUrls
         CastPresenterService = 109,
 
         ShopServer = 110,
+
+        ActiveScenes = 111,
     }
 }
