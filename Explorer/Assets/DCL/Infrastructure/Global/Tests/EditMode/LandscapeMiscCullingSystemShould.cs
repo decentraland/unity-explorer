@@ -5,8 +5,6 @@ using DCL.Profiling;
 using ECS.TestSuite;
 using NSubstitute;
 using NUnit.Framework;
-using System.Reflection;
-using Unity.Jobs;
 using UnityEngine;
 
 namespace Global.Tests.EditMode
@@ -33,8 +31,7 @@ namespace Global.Tests.EditMode
                 Object.DestroyImmediate(first);
                 SetTerrain(second, 2);
                 system.Update(0f);
-                CompleteJob("cliffsJobHandle");
-                CompleteJob("waterJobHandle");
+                system.CompleteCullingJobs();
                 system.Update(0f);
 
                 // Assert. All three renderers are beyond the detail distance.
@@ -69,14 +66,6 @@ namespace Global.Tests.EditMode
             chunk.transform.SetParent(parent);
             chunk.AddComponent<MeshRenderer>().bounds = new Bounds(Vector3.right * 1000f, Vector3.one);
             return chunk.transform;
-        }
-
-        private void CompleteJob(string name)
-        {
-            var field = typeof(LandscapeMiscCullingSystem).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)
-                        ?? throw new System.MissingFieldException(nameof(LandscapeMiscCullingSystem), name);
-            var job = (JobHandle)field.GetValue(system);
-            job.Complete();
         }
     }
 }

@@ -44,17 +44,17 @@ namespace Global.Dynamic
 
         private readonly IWebRequestController webRequestController;
         private readonly IDecentralandUrlsSource urls;
-        private readonly bool enableGenesisTerrain;
+        private readonly bool discoverGenesisLayout;
         private WorldManifest? cachedMainManifest;
         private int2[]? cachedDevParcels;
         private string? devETag;
         private string? devRevision;
 
-        public WorldManifestProvider(IWebRequestController webRequestController, IDecentralandUrlsSource urls, bool enableGenesisTerrain)
+        public WorldManifestProvider(IWebRequestController webRequestController, IDecentralandUrlsSource urls, bool discoverGenesisLayout)
         {
             this.webRequestController = webRequestController;
             this.urls = urls;
-            this.enableGenesisTerrain = enableGenesisTerrain;
+            this.discoverGenesisLayout = discoverGenesisLayout;
         }
 
         public async UniTask<(WorldManifest Manifest, List<string>? SceneUrns)> FetchWorldManifestAsync(
@@ -69,7 +69,7 @@ namespace Global.Dynamic
 
                 if (!isLocalSceneDevelopment && about.configurations.scenesUrn.Count == 0
                     && about.configurations.localSceneParcels.Count == 0 && DclDevGenesis.IsGenesisRealm(urls, realm))
-                    return (enableGenesisTerrain ? await FetchDclDevGenesisAsync(ct) : WorldManifest.Empty, null);
+                    return (discoverGenesisLayout ? await FetchDclDevGenesisAsync(ct) : WorldManifest.Empty, null);
 
                 if (MAIN_REALM_NAMES.Contains(realmName))
                     return (GenesisManifestUrl(environment) is { } genesisManifestUrl
@@ -115,10 +115,11 @@ namespace Global.Dynamic
 
             ct.ThrowIfCancellationRequested();
             if (cachedDevParcels == null || devRevision == null)
-                throw new JsonException("No cached Genesis layout to revalidate");
+                throw new InvalidOperationException("dcl.dev returned 304 without a cached Genesis layout");
+
+            ReportHub.Log(ReportCategory.REALM, $"Genesis occupancy {(response.body == null ? "revalidated" : "loaded")} from dcl.dev: {cachedDevParcels.Length} parcels");
 
             // RealmData disposes its native set on unload. Only the managed coordinates survive a realm change.
-            ReportHub.Log(ReportCategory.REALM, $"Genesis occupancy {(response.body == null ? "revalidated" : "loaded")} from dcl.dev: {cachedDevParcels.Length} parcels");
             return WorldManifest.CreateFromActiveScenes(cachedDevParcels, devRevision);
         }
 

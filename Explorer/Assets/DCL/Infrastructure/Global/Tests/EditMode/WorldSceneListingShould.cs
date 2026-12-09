@@ -61,7 +61,7 @@ namespace Global.Tests.EditMode
 
             var urls = new GatewayUrlsSource(DecentralandEnvironment.Custom, new IRealmData.Fake(), ILaunchMode.PLAY,
                 customBaseDomain: "dcl.dev", cliGatewayPrefix: "https://dcl.dev/");
-            provider = new WorldManifestProvider(web, urls, enableGenesisTerrain: true);
+            provider = new WorldManifestProvider(web, urls, discoverGenesisLayout: true);
         }
 
         [TearDown]
@@ -163,7 +163,7 @@ namespace Global.Tests.EditMode
         {
             // Arrange
             if (!local)
-                provider = new WorldManifestProvider(web, DecentralandUrlsSource.CreateForTest(DecentralandEnvironment.Org, ILaunchMode.PLAY), enableGenesisTerrain: true);
+                provider = new WorldManifestProvider(web, DecentralandUrlsSource.CreateForTest(DecentralandEnvironment.Org, ILaunchMode.PLAY), discoverGenesisLayout: true);
 
             // Act
             var result = await provider.FetchWorldManifestAsync(URLDomain.FromString(WORLD), about, DecentralandEnvironment.Custom, local, CancellationToken.None);

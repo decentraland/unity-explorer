@@ -8,6 +8,7 @@ using Global.Dynamic;
 using Newtonsoft.Json;
 using NSubstitute;
 using NUnit.Framework;
+using System.Collections.Generic;
 using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
@@ -79,34 +80,46 @@ namespace Global.Tests.EditMode
             urls.Url(DecentralandUrl.WorldServer).Returns(CITY + "/worlds-content-server/world");
             urls.Url(DecentralandUrl.ActiveScenes).Returns(CITY + "/content/entities/active/scenes");
             var web = Substitute.For<IWebRequestController>();
+            var validators = new List<string?>();
             web.SendAsync<GenericGetRequest, GenericGetArguments, WorldManifestProvider.GetActiveScenesOp, (string? body, string? etag)>(
-                    Arg.Any<RequestEnvelope<GenericGetRequest, GenericGetArguments>>(), Arg.Any<WorldManifestProvider.GetActiveScenesOp>())
+                    Arg.Do<RequestEnvelope<GenericGetRequest, GenericGetArguments>>(request =>
+                    {
+                        using (request.Headers(out Dictionary<string, string> headers))
+                            validators.Add(headers.TryGetValue("If-None-Match", out string? etag) ? etag : null);
+                    }), Arg.Any<WorldManifestProvider.GetActiveScenesOp>())
                .Returns(UniTask.FromResult<(string?, string?)>((SCENES, hasETag ? "v1" : null)),
                     UniTask.FromResult<(string?, string?)>((hasETag ? null : SCENES.Replace("0,0\",\"163,59", "163,59\",\"0,0"), null)),
                     UniTask.FromResult<(string?, string?)>((SCENES.Replace("163,59", "163,58"), hasETag ? "v2" : null)));
 
-            var provider = new WorldManifestProvider(web, urls, enableGenesisTerrain: true);
+            var provider = new WorldManifestProvider(web, urls, discoverGenesisLayout: true);
             var about = new ServerAbout();
             about.configurations.realmName = "dcl-one-poc";
 
             async Task<WorldManifest> Fetch(string url) =>
                 (await provider.FetchWorldManifestAsync(URLDomain.FromString(url), about, DecentralandEnvironment.Custom, false, CancellationToken.None)).Manifest;
 
-            // Act & Assert. Each realm releases its native manifest before the next request.
+            // Act. Each realm releases its native manifest before the next request.
             string? firstRevision;
             using (WorldManifest first = await Fetch(CITY))
                 firstRevision = first.ActiveScenesRevision;
 
-            Assert.IsNotNull(firstRevision);
-            if (hasETag) Assert.AreEqual("v1", firstRevision);
-
+            string? secondRevision;
+            bool stillOccupied;
             using (WorldManifest second = await Fetch(RETURN_REALM))
             {
-                Assert.AreEqual(firstRevision, second.ActiveScenesRevision);
-                Assert.IsTrue(second.GetOccupiedParcels().Contains(new int2(163, 59)));
+                secondRevision = second.ActiveScenesRevision;
+                stillOccupied = second.GetOccupiedParcels().Contains(new int2(163, 59));
             }
 
             using WorldManifest changed = await Fetch(RETURN_REALM);
+
+            // Assert
+            string? expectedValidator = hasETag ? "v1" : null;
+            CollectionAssert.AreEqual(new[] { null, expectedValidator, expectedValidator }, validators);
+            Assert.IsNotNull(firstRevision);
+            if (hasETag) Assert.AreEqual("v1", firstRevision);
+            Assert.AreEqual(firstRevision, secondRevision);
+            Assert.IsTrue(stillOccupied);
             Assert.IsNotNull(changed.ActiveScenesRevision);
             Assert.AreNotEqual(firstRevision, changed.ActiveScenesRevision);
             if (hasETag) Assert.AreEqual("v2", changed.ActiveScenesRevision);

@@ -66,10 +66,15 @@ namespace DCL.Landscape.Systems
             nativeFrustumPlanes.Dispose();
         }
 
-        private void ReleaseBoundaries()
+        internal void CompleteCullingJobs()
         {
             cliffsJobHandle.Complete();
             waterJobHandle.Complete();
+        }
+
+        private void ReleaseBoundaries()
+        {
+            CompleteCullingJobs();
             if (cliffsBoundaries.IsCreated) cliffsBoundaries.Dispose();
             if (waterBoundaries.IsCreated) waterBoundaries.Dispose();
             cliffRenderers.Clear();
@@ -93,8 +98,7 @@ namespace DCL.Landscape.Systems
 
             if (cliffsJobHandle.IsCompleted && waterJobHandle.IsCompleted)
             {
-                cliffsJobHandle.Complete();
-                waterJobHandle.Complete();
+                CompleteCullingJobs();
                 UpdateCameraFrustumPlanesQuery(World);
             }
 

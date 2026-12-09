@@ -88,9 +88,9 @@ namespace Global.Dynamic.Landscapes
             {
                 HideGenesisTerrain();
 
-                WorldsTerrainResult result = realmController.RealmData.IsLocalScene()
+                WorldsTerrainResult result = realm.IsLocalScene()
                     ? await GenerateStaticScenesTerrainAsync(landscapeLoadReport, ct)
-                    : await GenerateFixedScenesTerrainAsync(realmController.RealmData.WorldManifest, landscapeLoadReport, ct);
+                    : await GenerateFixedScenesTerrainAsync(manifest, landscapeLoadReport, ct);
 
                 if (result != WorldsTerrainResult.Generated)
                 {

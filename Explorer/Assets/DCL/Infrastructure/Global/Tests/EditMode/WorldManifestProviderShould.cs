@@ -25,7 +25,7 @@ namespace Global.Tests.EditMode
         {
             // Arrange
             IWebRequestController webRequestController = Substitute.For<IWebRequestController>();
-            var provider = new WorldManifestProvider(webRequestController, Substitute.For<IDecentralandUrlsSource>(), enableGenesisTerrain: true);
+            var provider = new WorldManifestProvider(webRequestController, Substitute.For<IDecentralandUrlsSource>(), discoverGenesisLayout: true);
             var about = new ServerAbout();
             about.configurations.realmName = realmName;
 
@@ -46,7 +46,7 @@ namespace Global.Tests.EditMode
         {
             // Arrange
             IWebRequestController webRequestController = Substitute.For<IWebRequestController>();
-            var provider = new WorldManifestProvider(webRequestController, Substitute.For<IDecentralandUrlsSource>(), enableGenesisTerrain: true);
+            var provider = new WorldManifestProvider(webRequestController, Substitute.For<IDecentralandUrlsSource>(), discoverGenesisLayout: true);
             var about = new ServerAbout();
             about.configurations.realmName = "some-private-catalyst";
 
