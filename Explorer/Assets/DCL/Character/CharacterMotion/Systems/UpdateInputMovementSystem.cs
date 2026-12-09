@@ -36,10 +36,12 @@ namespace DCL.CharacterMotion.Systems
             if (!movementAxis.enabled || inputModifierComponent is { DisableAll: true } or { DisableWalk: true, DisableJog: true, DisableRun: true })
             {
                 inputToUpdate.Axes = Vector2.zero;
+                DCL.CharacterMotion.LocomotionRecorder.UnityLatencyCapture.Input(inputToUpdate.Axes);
                 return;
             }
 
             inputToUpdate.Axes = movementAxis.ReadValue<Vector2>();
+            DCL.CharacterMotion.LocomotionRecorder.UnityLatencyCapture.Input(inputToUpdate.Axes);
 
             if (inputToUpdate.Axes == Vector2.zero)
                 inputToUpdate.Kind = MovementKind.Idle;

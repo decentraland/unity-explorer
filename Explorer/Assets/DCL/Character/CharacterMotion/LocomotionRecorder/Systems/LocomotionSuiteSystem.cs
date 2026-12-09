@@ -76,6 +76,9 @@ namespace DCL.CharacterMotion.LocomotionRecorder
 
         protected override void Update(float t)
         {
+            if (World.Has<CharacterTransform>(playerEntity))
+                UnityLatencyCapture.Frame(World.Get<CharacterTransform>(playerEntity).Transform);
+
             switch (session.Phase)
             {
                 case LocomotionSuitePhase.WaitingForWorld:

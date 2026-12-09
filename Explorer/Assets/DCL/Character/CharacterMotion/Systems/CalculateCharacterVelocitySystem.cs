@@ -37,7 +37,9 @@ namespace DCL.Character.CharacterMotion.Systems
 
         protected override void Update(float t)
         {
-            ResolveVelocityQuery(World, t, fixedTick.GetPhysicsTickComponent(World).Tick, in camera.GetCameraComponent(World));
+            int tick = fixedTick.GetPhysicsTickComponent(World).Tick;
+            DCL.CharacterMotion.LocomotionRecorder.UnityLatencyCapture.Physics(tick);
+            ResolveVelocityQuery(World, t, tick, in camera.GetCameraComponent(World));
             ResolveRandomAvatarVelocityQuery(World, t, fixedTick.GetPhysicsTickComponent(World).Tick, in camera.GetCameraComponent(World));
         }
 
