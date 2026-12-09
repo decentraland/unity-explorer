@@ -14,6 +14,18 @@ namespace Global.Dynamic
 
         public WorldTerrainGenerator WorldsTerrain { get; }
 
+        public TerrainContainer(StaticContainer staticContainer, RealmContainer realmContainer, TerrainMode terrainMode)
+        {
+            GenesisTerrain = new TerrainGenerator(staticContainer.Profiler);
+            WorldsTerrain = new WorldTerrainGenerator();
+            Landscape = new Landscape(realmContainer.RealmController, GenesisTerrain, WorldsTerrain, terrainMode);
+        }
+
+        public LandscapePlugin CreatePlugin(StaticContainer staticContainer, BootstrapContainer bootstrapContainer, MapRendererContainer mapRendererContainer,
+            IDebugContainerBuilder debugBuilder) =>
+            new (staticContainer.RealmData, GenesisTerrain, WorldsTerrain, bootstrapContainer.AssetsProvisioner,
+                debugBuilder, mapRendererContainer.TextureContainer, Landscape);
+
         internal static TerrainMode ResolveMode(bool enableLandscape, bool isDclDevGateway, bool optedOut) =>
             (enableLandscape, isDclDevGateway, optedOut) switch
             {
@@ -23,17 +35,5 @@ namespace Global.Dynamic
                 (false, false, false) => TerrainMode.SatelliteOnly,
                 (false, true, false) => TerrainMode.Disabled,
             };
-
-        public LandscapePlugin CreatePlugin(StaticContainer staticContainer, BootstrapContainer bootstrapContainer, MapRendererContainer mapRendererContainer,
-            IDebugContainerBuilder debugBuilder) =>
-            new (staticContainer.RealmData, GenesisTerrain, WorldsTerrain, bootstrapContainer.AssetsProvisioner,
-                debugBuilder, mapRendererContainer.TextureContainer, Landscape);
-
-        public TerrainContainer(StaticContainer staticContainer, RealmContainer realmContainer, TerrainMode terrainMode)
-        {
-            GenesisTerrain = new TerrainGenerator(staticContainer.Profiler);
-            WorldsTerrain = new WorldTerrainGenerator();
-            Landscape = new Landscape(realmContainer.RealmController, GenesisTerrain, WorldsTerrain, terrainMode);
-        }
     }
 }

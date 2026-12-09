@@ -111,6 +111,9 @@ namespace Global.Dynamic.Landscapes
         {
             ITerrain terrain = CurrentTerrain;
 
+            if (terrain is WorldTerrainGenerator && !terrain.IsTerrainShown)
+                return 0f;
+
             return TerrainGenerator.GetParcelNoiseHeight(x, z, terrain.OccupancyMapData,
                 terrain.OccupancyMapSize, terrain.ParcelSize, terrain.OccupancyFloor,
                 terrain.MaxHeight);
@@ -118,10 +121,12 @@ namespace Global.Dynamic.Landscapes
 
         public Result IsParcelInsideTerrain(Vector2Int parcel, bool isLocal)
         {
-            ITerrain terrain = isLocal && !realmController.RealmData.IsGenesis() ? worldsTerrain : genesisTerrain;
+            bool useWorldsTerrain = isLocal && !realmController.RealmData.IsGenesis();
+            if (useWorldsTerrain && !worldsTerrain.IsTerrainShown)
+                return Result.SuccessResult();
 
-            // If terrain is disabled, allow teleporting anywhere. We're in editor and can assume the
-            // user knows what they're doing.
+            ITerrain terrain = useWorldsTerrain ? worldsTerrain : genesisTerrain;
+
             return terrain.TerrainModel != null && !terrain.TerrainModel.IsInsideBounds(parcel)
                 ? Result.ErrorResult($"Parcel {parcel} is outside of the bounds.")
                 : Result.SuccessResult();
@@ -129,19 +134,20 @@ namespace Global.Dynamic.Landscapes
 
         private void HideGenesisTerrain()
         {
-            if (!genesisTerrain.IsTerrainShown) return;
+            bool wasShown = genesisTerrain.IsTerrainShown;
             genesisTerrain.Hide();
-            TerrainHidden?.Invoke(genesisTerrain);
+
+            if (wasShown)
+                TerrainHidden?.Invoke(genesisTerrain);
         }
 
         private void HideWorldTerrain()
         {
-            ITerrain terrain = worldsTerrain;
-            bool wasShown = terrain.IsTerrainShown;
+            bool wasShown = worldsTerrain.IsTerrainShown;
             worldsTerrain.Hide();
 
             if (wasShown)
-                TerrainHidden?.Invoke(terrain);
+                TerrainHidden?.Invoke(worldsTerrain);
         }
 
         private async UniTask<WorldsTerrainResult> GenerateStaticScenesTerrainAsync(AsyncLoadProcessReport landscapeLoadReport, CancellationToken ct)

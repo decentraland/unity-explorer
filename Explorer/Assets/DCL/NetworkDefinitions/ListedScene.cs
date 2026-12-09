@@ -2,6 +2,7 @@ using Unity.Mathematics;
 
 namespace ECS
 {
+    /// <summary>Entity ID and base parcel shared by all parcels in a listed World scene.</summary>
     public readonly struct ListedScene
     {
         public readonly string EntityId;

@@ -271,6 +271,22 @@ namespace Global.Tests.EditMode
         }
 
         [Test]
+        public async Task StopFollowingShortPagesAtThePageLimit()
+        {
+            // Arrange
+            for (var i = 0; i < 101; i++)
+                pages.Enqueue(JsonConvert.SerializeObject(new { total = 10000, scenes = new[] { new { entityId = $"bafy{i}", parcels = new[] { $"{i},0" } } } }));
+
+            // Act
+            var result = await provider.FetchWorldManifestAsync(URLDomain.FromString(WORLD), about, DecentralandEnvironment.Custom, false, CancellationToken.None);
+
+            // Assert
+            Assert.AreEqual(100, requests.Count);
+            Assert.IsTrue(result.Manifest.IsEmpty);
+            Assert.IsNull(result.SceneUrns);
+        }
+
+        [Test]
         public void PropagateCancellationBeforeFetching()
         {
             // Arrange
