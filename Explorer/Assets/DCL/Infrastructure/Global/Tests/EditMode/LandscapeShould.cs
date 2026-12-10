@@ -238,7 +238,7 @@ namespace Global.Tests.EditMode
 
         [TestCase(true, false, false, TerrainMode.All, true, true)]
         [TestCase(false, false, false, TerrainMode.SatelliteOnly, false, true)]
-        [TestCase(true, true, false, TerrainMode.DiscoveredLayoutsOnly, true, false)]
+        [TestCase(true, true, false, TerrainMode.DiscoveredLayoutsOnly, true, true)]
         [TestCase(false, true, false, TerrainMode.Disabled, false, false)]
         [TestCase(true, true, true, TerrainMode.Disabled, false, false)]
         [TestCase(true, false, true, TerrainMode.Disabled, false, false)]
