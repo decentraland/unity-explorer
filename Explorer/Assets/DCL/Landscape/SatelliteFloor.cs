@@ -27,7 +27,7 @@ namespace DCL.Landscape
         private readonly Renderer[] satelliteRenderers = new Renderer[SATELLITE_MAP_RESOLUTION * SATELLITE_MAP_RESOLUTION];
 
         private GameObject? root;
-        private State state;
+        private State? state;
         private bool debugSettingEnabled;
 
         public SatelliteFloor(IRealmData realmData, LandscapeData config, MapRendererTextureContainer textures, SatelliteFloorPolicy policy)
@@ -146,7 +146,6 @@ namespace DCL.Landscape
 
         private enum State
         {
-            Initial,
             WaitingForTextures,
             OutsideGenesis,
             MissingLayout,

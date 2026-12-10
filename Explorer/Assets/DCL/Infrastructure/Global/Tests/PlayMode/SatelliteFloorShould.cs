@@ -22,7 +22,7 @@ namespace Global.Tests.PlayMode
         private WorldManifest manifest;
         private MapRendererTextureContainer textures = null!;
         private LandscapeData data = null!;
-        private SatelliteFloor floor = null!;
+        private SatelliteFloor? floor;
 
         [SetUp]
         public void SetUp()

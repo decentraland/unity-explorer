@@ -30,7 +30,7 @@ namespace DCL.PluginSystem.Global
         private readonly IDebugContainerBuilder debugContainerBuilder;
         private readonly MapRendererTextureContainer textureContainer;
 
-        private RealmPartitionSettingsAsset realmPartitionSettings;
+        private RealmPartitionSettingsAsset? realmPartitionSettings;
         private ProvidedAsset<LandscapeData> landscapeData;
         private ProvidedAsset<GPUIShaderBindings> gpuiShaderBindings;
         private NativeParallelHashSet<int2> emptyParcels;
@@ -120,7 +120,7 @@ namespace DCL.PluginSystem.Global
                 if (landscape.FloorPolicy == SatelliteFloorPolicy.VisualOnly)
                     debugContainerBuilder.TryAddWidget("Landscape")
                                          ?.AddToggleField("Satellite", evt => floor.SwitchVisibilitySetting(evt.newValue), landscapeData.Value.ShowSatelliteFloor);
-                else
+                else if (realmPartitionSettings != null)
                     LandscapeDebugSystem.InjectToWorld(ref builder, debugContainerBuilder, floor,
                         realmPartitionSettings, landscape, landscapeData.Value);
             }

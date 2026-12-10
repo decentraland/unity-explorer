@@ -12,8 +12,10 @@ namespace DCL.Landscape.Systems
     {
         private readonly SatelliteFloor floor;
 
-        internal LandscapeSatelliteSystem(World world, SatelliteFloor floor) : base(world) =>
+        internal LandscapeSatelliteSystem(World world, SatelliteFloor floor) : base(world)
+        {
             this.floor = floor;
+        }
 
         protected override void Update(float t) =>
             floor.Refresh();
