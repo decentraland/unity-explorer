@@ -236,14 +236,16 @@ namespace Global.Tests.EditMode
             Assert.IsFalse(worlds.IsTerrainShown);
         }
 
-        [TestCase(true, false, false, TerrainMode.All, true, true)]
-        [TestCase(false, false, false, TerrainMode.SatelliteOnly, false, true)]
-        [TestCase(true, true, false, TerrainMode.DiscoveredLayoutsOnly, true, true)]
-        [TestCase(false, true, false, TerrainMode.Disabled, false, false)]
-        [TestCase(true, true, true, TerrainMode.Disabled, false, false)]
-        [TestCase(true, false, true, TerrainMode.Disabled, false, false)]
+        [TestCase(true, false, false, TerrainMode.All, true, SatelliteFloorPolicy.Production)]
+        [TestCase(false, false, false, TerrainMode.SatelliteOnly, false, SatelliteFloorPolicy.Production)]
+        [TestCase(true, true, false, TerrainMode.DiscoveredLayoutsOnly, true, SatelliteFloorPolicy.VisualOnly)]
+        [TestCase(false, true, false, TerrainMode.Disabled, false, SatelliteFloorPolicy.Off)]
+        [TestCase(true, true, true, TerrainMode.Disabled, false, SatelliteFloorPolicy.Off)]
+        [TestCase(true, false, true, TerrainMode.Disabled, false, SatelliteFloorPolicy.Off)]
+        [TestCase(false, true, true, TerrainMode.Disabled, false, SatelliteFloorPolicy.Off)]
+        [TestCase(false, false, true, TerrainMode.Disabled, false, SatelliteFloorPolicy.Off)]
         public async Task ApplyTerrainModeToListedWorldsAndSatelliteFloor(bool enableLandscape, bool isDclDevGateway, bool optedOut,
-            TerrainMode expected, bool passesWorldModeGate, bool allowFloor)
+            TerrainMode expected, bool passesWorldModeGate, SatelliteFloorPolicy expectedFloor)
         {
             // Arrange
             TerrainMode mode = TerrainContainer.ResolveMode(enableLandscape, isDclDevGateway, optedOut);
@@ -260,7 +262,8 @@ namespace Global.Tests.EditMode
             Assert.AreEqual(expected, mode);
             Assert.AreEqual(passesWorldModeGate, result.Success, "This checks the mode gate with an uninitialized World generator.");
             Assert.AreEqual(passesWorldModeGate, landscape.TerrainEnabled);
-            Assert.AreEqual(allowFloor, landscape.SatelliteFloorEnabled);
+            Assert.AreEqual(expectedFloor, landscape.FloorPolicy);
+            Assert.AreEqual(expectedFloor != SatelliteFloorPolicy.Off, landscape.SatelliteFloorEnabled);
         }
     }
 }

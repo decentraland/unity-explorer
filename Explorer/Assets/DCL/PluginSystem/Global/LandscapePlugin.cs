@@ -60,6 +60,8 @@ namespace DCL.PluginSystem.Global
 
         public void Dispose()
         {
+            floor?.Dispose();
+
             if (landscape.TerrainEnabled)
             {
                 terrainGenerator.Dispose();
@@ -72,7 +74,7 @@ namespace DCL.PluginSystem.Global
             landscapeData = await assetsProvisioner.ProvideMainAssetAsync(settings.landscapeData, ct);
 
             if (landscape.SatelliteFloorEnabled)
-                floor = new SatelliteFloor(realmData, landscapeData.Value);
+                floor = new SatelliteFloor(realmData, landscapeData.Value, textureContainer, landscape.FloorPolicy);
 
             if (!landscape.TerrainEnabled) return;
 
@@ -108,13 +110,20 @@ namespace DCL.PluginSystem.Global
         public void InjectToWorld(ref ArchSystemsWorldBuilder<Arch.Core.World> builder, in GlobalPluginArguments arguments)
         {
             if (floor != null)
-                LandscapeSatelliteSystem.InjectToWorld(ref builder, textureContainer, floor);
+                LandscapeSatelliteSystem.InjectToWorld(ref builder, floor);
 
             if (!landscape.TerrainEnabled) return;
 
             if (floor != null)
-                LandscapeDebugSystem.InjectToWorld(ref builder, debugContainerBuilder, floor,
-                    realmPartitionSettings, landscape, landscapeData.Value);
+            {
+                // The full debug system also writes global LOD bias every frame.
+                if (landscape.FloorPolicy == SatelliteFloorPolicy.VisualOnly)
+                    debugContainerBuilder.TryAddWidget("Landscape")
+                                         ?.AddToggleField("Satellite", evt => floor.SwitchVisibilitySetting(evt.newValue), landscapeData.Value.ShowSatelliteFloor);
+                else
+                    LandscapeDebugSystem.InjectToWorld(ref builder, debugContainerBuilder, floor,
+                        realmPartitionSettings, landscape, landscapeData.Value);
+            }
 
             LandscapeMiscCullingSystem.InjectToWorld(ref builder, landscapeData.Value, terrainGenerator);
 

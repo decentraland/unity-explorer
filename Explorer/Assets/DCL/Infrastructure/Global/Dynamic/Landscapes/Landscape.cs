@@ -25,7 +25,14 @@ namespace Global.Dynamic.Landscapes
         private readonly TerrainMode terrainMode;
         public readonly Transform Root;
         public bool TerrainEnabled => terrainMode is TerrainMode.All or TerrainMode.DiscoveredLayoutsOnly;
-        public bool SatelliteFloorEnabled => terrainMode is TerrainMode.All or TerrainMode.SatelliteOnly;
+        public bool SatelliteFloorEnabled => FloorPolicy != SatelliteFloorPolicy.Off;
+
+        public SatelliteFloorPolicy FloorPolicy => terrainMode switch
+        {
+            TerrainMode.All or TerrainMode.SatelliteOnly => SatelliteFloorPolicy.Production,
+            TerrainMode.DiscoveredLayoutsOnly => SatelliteFloorPolicy.VisualOnly,
+            _ => SatelliteFloorPolicy.Off,
+        };
 
         public event Action<ITerrain>? TerrainLoaded;
         public event Action<ITerrain>? TerrainHidden;

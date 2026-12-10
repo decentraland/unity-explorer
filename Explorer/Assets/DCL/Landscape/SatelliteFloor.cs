@@ -1,12 +1,15 @@
-﻿using DCL.Landscape.Settings;
+﻿using DCL.Diagnostics;
+using DCL.Landscape.Settings;
 using DCL.MapRenderer.ComponentsFactory;
 using ECS;
+using System;
 using UnityEngine;
 using Utility;
+using Object = UnityEngine.Object;
 
 namespace DCL.Landscape
 {
-    public class SatelliteFloor
+    public sealed class SatelliteFloor : IDisposable
     {
         private const int PARCEL_SIZE = ParcelMathHelper.PARCEL_SIZE;
 
@@ -18,36 +21,96 @@ namespace DCL.Landscape
         private static readonly int BASE_MAP = Shader.PropertyToID("_BaseMap");
 
         private readonly IRealmData realmData;
+        private readonly LandscapeData landscapeData;
+        private readonly MapRendererTextureContainer textures;
+        private readonly SatelliteFloorPolicy policy;
+        private readonly Renderer[] satelliteRenderers = new Renderer[SATELLITE_MAP_RESOLUTION * SATELLITE_MAP_RESOLUTION];
 
-        private Renderer[] satelliteRenderers;
-
-        private Transform landscapeParentObject;
-        private MaterialPropertyBlock materialPropertyBlock;
-        private LandscapeData landscapeData;
-
-        private bool initialized;
-        private bool currentlyInGenesis;
+        private GameObject? root;
+        private State state;
         private bool debugSettingEnabled;
 
-        public SatelliteFloor(IRealmData realmData, LandscapeData config)
+        public SatelliteFloor(IRealmData realmData, LandscapeData config, MapRendererTextureContainer textures, SatelliteFloorPolicy policy)
         {
             this.realmData = realmData;
-
+            this.textures = textures;
+            this.policy = policy;
             landscapeData = config;
-
-            landscapeParentObject = new GameObject("Satellite View").transform;
-            materialPropertyBlock = new MaterialPropertyBlock();
-
-            satelliteRenderers = new Renderer[SATELLITE_MAP_RESOLUTION * SATELLITE_MAP_RESOLUTION];
-
-            debugSettingEnabled = landscapeData.ShowSatelliteFloor;
-
-            SetCurrentlyInGenesis(realmData.RealmType.Value);
-            realmData.RealmType.OnUpdate += SetCurrentlyInGenesis;
+            debugSettingEnabled = config.ShowSatelliteFloor;
+            realmData.RealmType.OnUpdate += OnRealmChanged;
         }
 
-        public void Create(MapRendererTextureContainer textureContainer)
+        public void Dispose()
         {
+            if (state == State.Disposed) return;
+
+            state = State.Disposed;
+            realmData.RealmType.OnUpdate -= OnRealmChanged;
+
+            if (root == null) return;
+
+            root.SetActive(false);
+            UnityObjectUtils.SafeDestroy(root);
+            root = null;
+        }
+
+        public void SwitchVisibilitySetting(bool newValue)
+        {
+            debugSettingEnabled = newValue;
+            Refresh();
+        }
+
+        // A Genesis reconfiguration can replace the layout without changing the realm kind.
+        public void Refresh()
+        {
+            if (state == State.Disposed || policy == SatelliteFloorPolicy.Off) return;
+
+            State next = GetState();
+            if (next == state) return;
+
+            bool visible = next == State.Visible;
+            bool visualOnly = policy == SatelliteFloorPolicy.VisualOnly;
+
+            if (root == null && (visible || (!visualOnly && textures.IsComplete())))
+            {
+                root = new GameObject("Satellite View");
+                root.SetActive(false);
+                CreateTiles(root.transform, visualOnly);
+            }
+
+            if (visualOnly)
+            {
+                if (root != null) root.SetActive(visible);
+                ReportHub.Log(ReportCategory.LANDSCAPE,
+                    $"Genesis satellite floor on dcl.dev: {next}, {textures.ReadyCount}/{satelliteRenderers.Length} textures, colliders disabled");
+            }
+            else if (root != null)
+            {
+                foreach (Renderer renderer in satelliteRenderers)
+                    renderer.forceRenderingOff = !visible;
+
+                root.SetActive(true);
+            }
+
+            state = next;
+        }
+
+        private State GetState()
+        {
+            if (!textures.IsComplete()) return State.WaitingForTextures;
+            if (!realmData.IsGenesis()) return State.OutsideGenesis;
+            if (policy == SatelliteFloorPolicy.VisualOnly && realmData.WorldManifest.ActiveScenesRevision == null)
+                return State.MissingLayout;
+
+            return debugSettingEnabled ? State.Visible : State.HiddenBySetting;
+        }
+
+        private void OnRealmChanged(RealmKind _) =>
+            Refresh();
+
+        private void CreateTiles(Transform parent, bool visualOnly)
+        {
+            var materialPropertyBlock = new MaterialPropertyBlock();
             int textureSize = CHUNK_SIZE * PARCEL_SIZE;
             var genesisCityOffset = new Vector3(GENESIS_HALF_PARCEL_WIDTH * PARCEL_SIZE, 0.2f, GENESIS_HALF_PARCEL_WIDTH * PARCEL_SIZE);
 
@@ -65,44 +128,31 @@ namespace DCL.Landscape
 
                 Vector3 coord = new Vector3(posX, 0, posZ) - genesisCityOffset + quadCenter + mapTextureMargins + zFightPrevention;
 
-                Transform groundTile = Object.Instantiate(landscapeData.mapChunk, landscapeParentObject, true);
+                Transform groundTile = Object.Instantiate(landscapeData.mapChunk, parent, true);
+                if (visualOnly && groundTile.TryGetComponent(out MeshCollider collider))
+                    collider.enabled = false;
+
                 groundTile.name = $"SatelliteView {x},{y}";
                 groundTile.SetPositionAndRotation(coord, Quaternion.Euler(90, 0, 0));
 
-                materialPropertyBlock.SetTexture(BASE_MAP, textureContainer.GetChunk(new Vector2Int(x, SATELLITE_MAP_RESOLUTION - 1 - y)));
+                materialPropertyBlock.SetTexture(BASE_MAP, textures.GetChunk(new Vector2Int(x, SATELLITE_MAP_RESOLUTION - 1 - y)));
 
                 Renderer satelliteRenderer = groundTile.GetComponent<Renderer>();
                 satelliteRenderer.SetPropertyBlock(materialPropertyBlock);
 
                 satelliteRenderers[x + (y * SATELLITE_MAP_RESOLUTION)] = satelliteRenderer;
             }
-
-            initialized = true;
-            SwitchVisibility();
         }
 
-        private void SetCurrentlyInGenesis(RealmKind realmKind)
+        private enum State
         {
-            currentlyInGenesis = realmKind is RealmKind.GenesisCity;
-            SwitchVisibility();
-        }
-
-        public void SwitchVisibilitySetting(bool newValue)
-        {
-            debugSettingEnabled = newValue;
-            SwitchVisibility();
-        }
-
-        private void SwitchVisibility()
-        {
-            var newVisibilityState = debugSettingEnabled && currentlyInGenesis;
-
-            if (!initialized)
-                return;
-
-            // Set rendering state for each renderer
-            foreach (Renderer satelliteRenderer in satelliteRenderers)
-                satelliteRenderer.forceRenderingOff = !newVisibilityState;
+            Initial,
+            WaitingForTextures,
+            OutsideGenesis,
+            MissingLayout,
+            HiddenBySetting,
+            Visible,
+            Disposed,
         }
     }
 }

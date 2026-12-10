@@ -7,6 +7,8 @@ namespace DCL.MapRenderer.ComponentsFactory
     {
         private readonly Dictionary<Vector2Int, Texture2D> chunks = new ();
 
+        public int ReadyCount => chunks.Count;
+
         public void AddChunk(Vector2Int position, Texture2D texture2D)
         {
             chunks[position] = texture2D;
