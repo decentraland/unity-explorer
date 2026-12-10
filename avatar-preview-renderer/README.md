@@ -52,6 +52,7 @@ The renderer can run in five different modes, depending on its usage: Marketplac
   * `wheelStart`: `0` to `100`, where the view starts in that range: `100` is the closest view, `0` the farthest. Default is `50`.
   * `camera`: `interactive` (default) or `static`. A static camera takes no rotation, zoom or pan, never auto-rotates, and holds the emote on its first frame.
   * `lockAlpha`, `lockBeta`, `lockRadius`: lock the turntable, the tilt and the wheel zoom respectively. Default is `false`.
+  * `freeOrbit`: lets the avatar views' camera orbit nearly straight up and down, under the floor included, as Babylon's does, instead of -10° to 40°. Default is `false`; the item editors turn it on.
   * `panning`: whether right-drag pans the view. Default is `true`.
   * `disableAutoRotate`: stops the idle turntable in every view. Default is `false`.
   * `autoRotateSpeed`: the idle turntable speed in radians per second. Default is `0.2`.

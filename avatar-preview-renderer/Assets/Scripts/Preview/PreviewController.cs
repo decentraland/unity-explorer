@@ -40,6 +40,11 @@ namespace Preview
         [SerializeField] private float avatarOrbitMinPitch = -10f;
         [SerializeField] private float avatarOrbitMaxPitch = 40f;
 
+        // The range with freeOrbit. The avatar cameras start looking about 8 degrees down, so these hold
+        // the view within a couple of degrees of straight down or up without flipping over the pole.
+        [SerializeField] private float freeOrbitMinPitch = -96f;
+        [SerializeField] private float freeOrbitMaxPitch = 80f;
+
         // Remembers the view the user last switched to. In WebGL PlayerPrefs is a per-origin
         // IndexedDB store, so this is shared by every app served from the preview origin and
         // survives across sessions: only ever a fallback, never an override of what was requested.
@@ -67,6 +72,9 @@ namespace Preview
         private bool _shouldReload;
         private bool _shouldCleanup;
         private bool _showingWearable;
+
+        // A free orbit can take the camera under the floor, where the shadow and glow would show from below.
+        private bool _cameraBelowFloor;
 
         // What the mode and the loaded content allow; the camera options narrow it further.
         private bool _cameraInputByMode;
@@ -113,9 +121,8 @@ namespace Preview
         private void Start()
         {
             // A tipped standing figure reads as falling over and leaves its floor, so the avatar only
-            // turns and its tilt orbits the camera instead; the tilt's range is the orbit's, negated.
+            // turns and its tilt orbits the camera instead.
             avatarRotator.TiltsSubject = false;
-            avatarRotator.SetPitchRange(-avatarOrbitMaxPitch, -avatarOrbitMinPitch);
             previewCameraController.FollowAvatarTilt(avatarRotator);
 
             previewUIPresenter.ShowAvatarClicked += OnShowAvatarClicked;
@@ -246,6 +253,9 @@ namespace Preview
             ApplyFloor();
 
             ConfigureRotator(avatarRotator, config, interactive);
+            // The tilt's range is the orbit's, negated.
+            avatarRotator.SetPitchRange(-(config.FreeOrbit ? freeOrbitMaxPitch : avatarOrbitMaxPitch),
+                -(config.FreeOrbit ? freeOrbitMinPitch : avatarOrbitMinPitch));
             ConfigureRotator(wearableRotator, config, interactive);
 
             // The avatar's tilt only shows where the camera orbits it, Marketplace and Builder. A solo
@@ -277,9 +287,18 @@ namespace Preview
             var config = PreviewConfiguration.Instance;
             var gridFloor = config.ShowAnimationReference || config.ShowSceneBoundaries;
 
-            shadowCatcher.SetActive(config.Shadow && !_showingWearable && !gridFloor);
-            glowCatcher.SetActive(config.Glow && !gridFloor);
+            shadowCatcher.SetActive(config.Shadow && !_showingWearable && !gridFloor && !_cameraBelowFloor);
+            glowCatcher.SetActive(config.Glow && !gridFloor && !_cameraBelowFloor);
             wearableGlowCatcher.SetActive(config.Glow && _showingWearable);
+        }
+
+        private void LateUpdate()
+        {
+            var belowFloor = mainCamera.transform.position.y < glowCatcher.transform.position.y;
+            if (belowFloor == _cameraBelowFloor) return;
+
+            _cameraBelowFloor = belowFloor;
+            ApplyFloor();
         }
 
         /// <summary>

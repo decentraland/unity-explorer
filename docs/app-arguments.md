@@ -121,7 +121,7 @@ To sign in to dcl.dev, launch the CI player with a single argument:
 .\Decentraland.exe --gateway https://dcl.dev
 ```
 
-Unity selects the dcl.dev realm on mainnet and uses its auth bridge, feature flags, Catalyst and profile registry. It resolves scene pointers against the realm and uses the public ABGen registry and CDN for converted assets, LODs and satellite map tiles. It starts at parcel `100,100` with the deployment's gatekeeper and Pulse relay, and landscape terrain disabled. Explicit launch arguments such as `--position` take precedence. The same holds for the other switches this launch turns on: `--realm-scene-pointers false`, `--login-bridge-only false` and `--skip-version-check false` each turn their default off.
+Unity selects the dcl.dev realm on mainnet and uses its auth bridge, feature flags, Catalyst and profile registry. It resolves scene pointers against the realm and uses the public ABGen registry and CDN for converted assets, LODs and satellite map tiles. It starts at parcel `0,0` with the deployment's gatekeeper and Pulse relay. On dcl.dev, Unity generates terrain only for Worlds, using all pages of the World's `/scenes` listing for scene IDs and occupied parcels. Genesis terrain stays off. Pass `--landscape-terrain-enabled false` to disable Worlds terrain as well. Explicit launch arguments such as `--position` take precedence. The same holds for the other switches this launch turns on: `--realm-scene-pointers false`, `--login-bridge-only false` and `--skip-version-check false` each turn their default off.
 
 Not every host of this launch follows the base domain. See [what the dcl.dev launch takes from elsewhere](custom-base-domain.md#what-the-dcldev-launch-takes-from-elsewhere).
 

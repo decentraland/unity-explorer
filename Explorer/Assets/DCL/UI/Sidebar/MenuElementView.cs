@@ -1,3 +1,4 @@
+﻿using DCL.Friends.UI.FriendPanel;
 using System;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -12,6 +13,7 @@ namespace DCL.UI.Sidebar
     {
         [field: SerializeField] public ButtonView Button { get; private set; } = null!;
         [field: SerializeField] internal GameObject selectedObject { get; private set; } = null!;
+        [field: SerializeField] internal NotificationIndicatorView notificationIndicator { get; private set; } = null!;
 
         public event Action<MenuElementView>? PointerEntered;
         public event Action<MenuElementView>? PointerExited;
@@ -19,6 +21,11 @@ namespace DCL.UI.Sidebar
         public void SetSelected(bool selected)
         {
             selectedObject.SetActive(selected);
+        }
+
+        public void SetNotificationCount(int count)
+        {
+            notificationIndicator.SetNotificationCount(count);
         }
 
         public void OnPointerEnter(PointerEventData eventData)

@@ -29,7 +29,6 @@ namespace DCL.PluginSystem.Global
         private readonly IAssetsProvisioner assetsProvisioner;
         private readonly IDebugContainerBuilder debugContainerBuilder;
         private readonly MapRendererTextureContainer textureContainer;
-        private readonly bool enableLandscape;
 
         private RealmPartitionSettingsAsset realmPartitionSettings;
         private ProvidedAsset<LandscapeData> landscapeData;
@@ -46,14 +45,12 @@ namespace DCL.PluginSystem.Global
             IAssetsProvisioner assetsProvisioner,
             IDebugContainerBuilder debugContainerBuilder,
             MapRendererTextureContainer textureContainer,
-            bool enableLandscape,
             Landscape landscape)
         {
             this.realmData = realmData;
             this.assetsProvisioner = assetsProvisioner;
             this.debugContainerBuilder = debugContainerBuilder;
             this.textureContainer = textureContainer;
-            this.enableLandscape = enableLandscape;
             this.terrainGenerator = terrainGenerator;
             this.worldTerrainGenerator = worldTerrainGenerator;
             this.landscape = landscape;
@@ -63,7 +60,7 @@ namespace DCL.PluginSystem.Global
 
         public void Dispose()
         {
-            if (enableLandscape)
+            if (landscape.TerrainEnabled)
             {
                 terrainGenerator.Dispose();
                 worldTerrainGenerator.Dispose();
@@ -74,9 +71,10 @@ namespace DCL.PluginSystem.Global
         {
             landscapeData = await assetsProvisioner.ProvideMainAssetAsync(settings.landscapeData, ct);
 
-            floor = new SatelliteFloor(realmData, landscapeData.Value);
+            if (landscape.SatelliteFloorEnabled)
+                floor = new SatelliteFloor(realmData, landscapeData.Value);
 
-            if (!enableLandscape) return;
+            if (!landscape.TerrainEnabled) return;
 
             realmPartitionSettings = settings.realmPartitionSettings;
 
@@ -101,7 +99,8 @@ namespace DCL.PluginSystem.Global
                 ReportHub.Log(ReportCategory.LANDSCAPE, $"LandscapePlugin: Registered Renderer Key {treeRendererKeys[prototypeIndex]} for prototype {prototypeIndex} ({treePrototypes[prototypeIndex].asset.name})");
             }
 
-            terrainGenerator.Initialize(landscapeData.Value.terrainData, treeRendererKeys, landscapeData.Value);
+            if (landscape.GenesisTerrainEnabled)
+                terrainGenerator.Initialize(landscapeData.Value.terrainData, treeRendererKeys, landscapeData.Value);
 
             await worldTerrainGenerator.InitializeAsync(landscapeData.Value.worldsTerrainData,
                 treeRendererKeys, landscapeData.Value);
@@ -109,15 +108,17 @@ namespace DCL.PluginSystem.Global
 
         public void InjectToWorld(ref ArchSystemsWorldBuilder<Arch.Core.World> builder, in GlobalPluginArguments arguments)
         {
-            LandscapeSatelliteSystem.InjectToWorld(ref builder, textureContainer, floor);
+            if (floor != null)
+                LandscapeSatelliteSystem.InjectToWorld(ref builder, textureContainer, floor);
 
-            if (!enableLandscape) return;
+            if (!landscape.TerrainEnabled) return;
 
-            LandscapeDebugSystem.InjectToWorld(ref builder, debugContainerBuilder, floor,
-                realmPartitionSettings, landscape, landscapeData.Value);
+            if (floor != null)
+                LandscapeDebugSystem.InjectToWorld(ref builder, debugContainerBuilder, floor,
+                    realmPartitionSettings, landscape, landscapeData.Value);
 
-            //LandscapeTerrainCullingSystem.InjectToWorld(ref builder, landscapeData.Value, terrainGenerator);
-            LandscapeMiscCullingSystem.InjectToWorld(ref builder, landscapeData.Value, terrainGenerator);
+            if (landscape.GenesisTerrainEnabled)
+                LandscapeMiscCullingSystem.InjectToWorld(ref builder, landscapeData.Value, terrainGenerator);
 
             //LandscapeCollidersCullingSystem.InjectToWorld(ref builder, terrainGenerator, scenesCache, loadingStatus);
             RenderGroundSystem.InjectToWorld(ref builder, landscape, landscapeData.Value);

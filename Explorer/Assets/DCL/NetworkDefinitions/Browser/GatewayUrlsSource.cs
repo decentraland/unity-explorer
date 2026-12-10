@@ -34,6 +34,18 @@ namespace DCL.Browser
             [DecentralandUrl.MinimumSpecs] = DCL_DEV_FAQS_URL + "#what-hardware-do-i-need-to-run-decentraland",
             [DecentralandUrl.SocialServiceMutes] = DclDevGateway.ORIGIN + "/social-api/v1/mutes",
             [DecentralandUrl.ReferralProgress] = DclDevGateway.ORIGIN + "/social-api/v1/referral-progress",
+            [DecentralandUrl.WorldPermissions] = DclDevGateway.ORIGIN + "/worlds-content-server/world/{0}/permissions",
+            [DecentralandUrl.WorldComms] = DclDevGateway.ORIGIN + "/worlds-content-server/worlds/{0}/comms",
+            [DecentralandUrl.ShopServer] = DclDevGateway.ORIGIN + "/shop-api",
+            [DecentralandUrl.BuilderApiDtos] = DclDevGateway.ORIGIN + "/builder-api/v1/collections/[COL-ID]/items",
+            [DecentralandUrl.BuilderApiContent] = DclDevGateway.ORIGIN + "/builder-api/v1/storage/contents/",
+            [DecentralandUrl.BuilderApiNewsletter] = DclDevGateway.ORIGIN + "/builder-api/v1/newsletter",
+            [DecentralandUrl.CastPresenterService] = DclDevGateway.ORIGIN + "/cast-presenter-service",
+
+            // dcl.dev runs no chain rpc or transactions relay of its own; it uses decentraland.org's.
+            [DecentralandUrl.ApiRpc] = "wss://rpc." + IDecentralandUrlsSource.ORG_DOMAIN,
+            [DecentralandUrl.ChainRpc] = "https://rpc." + IDecentralandUrlsSource.ORG_DOMAIN,
+            [DecentralandUrl.MetaTransactionServer] = "https://transactions-api." + IDecentralandUrlsSource.ORG_DOMAIN + "/v1/transactions",
         };
 
         private static readonly HashSet<DecentralandUrl> SUPPORTED_URLS = new (EnumUtils.GetEqualityComparer<DecentralandUrl>())
@@ -120,7 +132,6 @@ namespace DCL.Browser
         // The origin --gateway named, already normalized by TryNormalizeGatewayPrefix, or null to use
         // gateway.{BaseDomain}. Naming one is itself the opt-in, so it also stands in for the flag.
         private readonly string? cliGatewayPrefix;
-        private readonly bool isDclDevGateway;
         private readonly List<string> resolvedNonClientHosts;
         private readonly string[] abgenOrigins;
         private readonly string gatewayPrefix;
@@ -132,11 +143,11 @@ namespace DCL.Browser
         private bool enabled => cliGatewayPrefix != null || FeatureFlagsConfiguration.Instance.IsEnabled(FeatureFlagsStrings.USE_GATEWAY);
 
         // Under dcl.dev the asset flags of the feature-flags document are not read, and the converted-asset hosts are decentraland.org's.
-        protected override bool useRemoteAssetFlags => !isDclDevGateway;
-        protected override string assetCdnDomain => isDclDevGateway ? IDecentralandUrlsSource.ORG_DOMAIN : BaseDomain;
+        protected override bool useRemoteAssetFlags => !IsDclDevGateway;
+        protected override string assetCdnDomain => IsDclDevGateway ? IDecentralandUrlsSource.ORG_DOMAIN : BaseDomain;
 
         // dcl.dev's converted assets are published under a path of their own on that CDN.
-        protected override string assetCdnSubPath => isDclDevGateway ? DCL_DEV_ASSET_CDN_SUB_PATH : string.Empty;
+        protected override string assetCdnSubPath => IsDclDevGateway ? DCL_DEV_ASSET_CDN_SUB_PATH : string.Empty;
 
         public GatewayUrlsSource(
             DecentralandEnvironment environment,
@@ -153,7 +164,7 @@ namespace DCL.Browser
             : base(environment, realmData, launchMode, gatekeeperMode, customGatekeeperUrl, cliGatekeeperUrl, localAbBaseUrl, customBaseDomain, pulseHost, useRealmScenePointers)
         {
             this.cliGatewayPrefix = cliGatewayPrefix;
-            isDclDevGateway = DclDevGateway.IsOrigin(cliGatewayPrefix);
+            IsDclDevGateway = DclDevGateway.IsOrigin(cliGatewayPrefix);
 
             resolvedNonClientHosts = new List<string>(SUPPORTED_SUBDOMAINS_OF_NON_CLIENT_ORIGIN.Length);
 
@@ -202,6 +213,8 @@ namespace DCL.Browser
         /// </summary>
         public override string? GatewayOrigin => enabled ? gatewayPrefix : null;
 
+        public override bool IsDclDevGateway { get; }
+
         /// <summary>
         ///     Transforms a 3rd party URL, DecentralandURLs are already transformed by <see cref="RawUrl" />
         /// </summary>
@@ -226,7 +239,7 @@ namespace DCL.Browser
 
         protected override UrlData RawUrl(DecentralandUrl decentralandUrl)
         {
-            if (isDclDevGateway && DCL_DEV_URLS.TryGetValue(decentralandUrl, out string dclDevUrl))
+            if (IsDclDevGateway && DCL_DEV_URLS.TryGetValue(decentralandUrl, out string dclDevUrl))
                 return dclDevUrl;
 
             UrlData serviceUrl = base.RawUrl(decentralandUrl);
@@ -294,7 +307,7 @@ namespace DCL.Browser
         public override string GetOriginalUrl(string url)
         {
             // A dcl.dev url is signed as requested: the path it carries, service prefix included, already is the public one.
-            if (isDclDevGateway || !enabled || !url.StartsWith(gatewayPrefix, StringComparison.OrdinalIgnoreCase))
+            if (IsDclDevGateway || !enabled || !url.StartsWith(gatewayPrefix, StringComparison.OrdinalIgnoreCase))
                 return url;
 
             string original = ReverseGatewayTransform(url);

@@ -4,6 +4,7 @@ using DCL.FeatureFlags;
 using DCL.Ipfs;
 using DCL.Multiplayer.Connections.DecentralandUrls;
 using DCL.Utility;
+using ECS;
 using NUnit.Framework;
 using System.Collections.Generic;
 
@@ -39,6 +40,21 @@ namespace Global.Dynamic.Tests
 
             // Assert
             Assert.AreEqual(expectedPublicRealm, publicRealm.Value);
+            Assert.AreEqual(expectedHostname, hostname);
+        }
+
+        [TestCase("https://dcl.dev/worlds-content-server/world/foo.dcl.eth", "dcl.dev/worlds-content-server/world/foo.dcl.eth")]
+        [TestCase("https://dcl.dev", "dcl.dev")]
+        public void SignTheWorldUrlWhenACustomDeploymentNamesTheWorldByItsLabel(string realm, string expectedHostname)
+        {
+            var urlsSource = new GatewayUrlsSource(DecentralandEnvironment.Custom, new IRealmData.Fake(), ILaunchMode.PLAY, customBaseDomain: "dcl.dev", cliGatewayPrefix: "https://dcl.dev/");
+
+            var about = new ServerAbout(
+                new ServerConfiguration { realmName = "foo", scenesUrn = new List<string>(), localSceneParcels = new List<string>() },
+                comms: new CommsInfo());
+
+            (_, string hostname) = RealmController.ResolvePublicRealm(URLDomain.FromString(realm), about, urlsSource, DecentralandEnvironment.Custom);
+
             Assert.AreEqual(expectedHostname, hostname);
         }
 

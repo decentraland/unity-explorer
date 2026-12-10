@@ -33,7 +33,7 @@ namespace ECS
         public float? SkyboxFixedHour { get; private set; }
 
         /// <summary>
-        ///     World manifest from asset-bundle-registry (occupied parcels, spawn coordinate, total). Null when not fetched or not applicable.
+        ///     Occupancy and spawn data for the current realm, or an empty manifest when unavailable.
         /// </summary>
         public WorldManifest WorldManifest { get; private set; }
 
@@ -49,13 +49,7 @@ namespace ECS
                 if (RealmType.Value is RealmKind.LocalScene)
                     return true;
 
-                //World Analysis
-                //Means that this is a single scene world or that this world does not have access to the
-                //a gatekeeper per room
-                if(WorldManifest.IsEmpty)
-                    return true;
-
-                return false;
+                return WorldManifest.HasSceneListing ? ipfs.SceneUrns.Count == 1 : WorldManifest.IsEmpty;
             }
         }
 

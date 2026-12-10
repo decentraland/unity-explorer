@@ -69,6 +69,9 @@ namespace DCL.Multiplayer.Connections.DecentralandUrls
         /// </summary>
         string? GatewayOrigin { get; }
 
+        /// <summary>True when the selected gateway is the dcl.dev origin, enabling its World listing and terrain policy.</summary>
+        bool IsDclDevGateway { get; }
+
         /// <summary>
         ///     Get a raw url without caching at any moment (without dependency on FF)
         /// </summary>

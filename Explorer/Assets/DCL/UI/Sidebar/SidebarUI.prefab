@@ -65,6 +65,7 @@ MonoBehaviour:
   <canvas>k__BackingField: {fileID: 8069633883423024809}
   <raycaster>k__BackingField: {fileID: 4233404171620025052}
   <MapButton>k__BackingField: {fileID: 5509922065863824249}
+  <BackpackButton>k__BackingField: {fileID: 4475560801247347860}
   <minimapMenu>k__BackingField: {fileID: 7853431510012902412}
   <DiscoverButton>k__BackingField: {fileID: 3121560537287299383}
   <DiscoverMenu>k__BackingField: {fileID: 2634554035332895739}
@@ -72,8 +73,6 @@ MonoBehaviour:
   <discoverEventsOption>k__BackingField: {fileID: 2079476666965182732}
   <discoverCommunitiesOption>k__BackingField: {fileID: 6006232886007053828}
   <discoverCloseButton>k__BackingField: {fileID: 6677388511210789796}
-  <liveEventsCounterText>k__BackingField: {fileID: 321438779271017039}
-  <liveEventsCounterContainer>k__BackingField: {fileID: 415476879896928781}
   <ShopButton>k__BackingField: {fileID: 5179272728502281368}
   <ShopMenu>k__BackingField: {fileID: 55561153781118657}
   <shopEmotesBanner>k__BackingField: {fileID: 713774481650121677}
@@ -113,12 +112,10 @@ MonoBehaviour:
   <ProfileWalletAddressLabel>k__BackingField: {fileID: 2473837598335857326}
   <ProfileCopyWalletButton>k__BackingField: {fileID: 5940984512306858403}
   <ProfileInviteFriendsButton>k__BackingField: {fileID: 5752656879670958390}
-  <ProfilePicture>k__BackingField: {fileID: 8708585248726710792}
   <ProfileCopyWalletToast>k__BackingField: {fileID: 3956866490256315773}
   <ProfileInviteToast>k__BackingField: {fileID: 5810673258166019215}
   <profileBadgesOption>k__BackingField: {fileID: 1499709516105659484}
   <profileProfileOption>k__BackingField: {fileID: 1495501495118405127}
-  <profileBackpackOption>k__BackingField: {fileID: 1772788202998771751}
   <profileSignOutOption>k__BackingField: {fileID: 6277700361820993420}
   <profileExitOption>k__BackingField: {fileID: 8724980163292950270}
   <profileCloseButton>k__BackingField: {fileID: 6351706504337761997}
@@ -1253,22 +1250,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f5f98856662e433990572aac8494e9dc, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
---- !u!114 &321438779271017039 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 822036165821183732, guid: a78bfe36c05846b438aaf25abbe523cc, type: 3}
-  m_PrefabInstance: {fileID: 1089184277027898555}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
---- !u!1 &415476879896928781 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 781828981972575926, guid: a78bfe36c05846b438aaf25abbe523cc, type: 3}
-  m_PrefabInstance: {fileID: 1089184277027898555}
-  m_PrefabAsset: {fileID: 0}
 --- !u!114 &599237097637956580 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 526188483899952991, guid: a78bfe36c05846b438aaf25abbe523cc, type: 3}
@@ -1333,17 +1314,6 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1cdc6c1a43024e58bcd05d3e69a19db4, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
---- !u!114 &1772788202998771751 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 1695528491905119388, guid: a78bfe36c05846b438aaf25abbe523cc, type: 3}
-  m_PrefabInstance: {fileID: 1089184277027898555}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 84e76370cf0e414cb5224e89a90807da, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
 --- !u!114 &2079476666965182732 stripped
@@ -1516,6 +1486,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5af5e70507204a07acd1b718ece0311e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UI::DCL.UI.Buttons.SimpleHoverableButton
+--- !u!114 &4475560801247347860 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3531364726882861103, guid: a78bfe36c05846b438aaf25abbe523cc, type: 3}
+  m_PrefabInstance: {fileID: 1089184277027898555}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5af5e70507204a07acd1b718ece0311e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!114 &5509922065863824249 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 4857875164460095426, guid: a78bfe36c05846b438aaf25abbe523cc, type: 3}

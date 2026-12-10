@@ -283,6 +283,16 @@ namespace DCL.Browser.DecentralandUrls.Tests
             Assert.AreEqual("https://dcl.dev/docs/player/faqs/decentraland-101/#what-hardware-do-i-need-to-run-decentraland", urls.Url(DecentralandUrl.MinimumSpecs));
             Assert.AreEqual("https://dcl.dev/asset-bundle-registry/profiles", urls.Url(DecentralandUrl.Profiles));
             Assert.AreEqual("https://dcl.dev/asset-bundle-registry/profiles/metadata", urls.Url(DecentralandUrl.ProfilesMetadata));
+            Assert.AreEqual("https://dcl.dev/worlds-content-server/world/{0}/permissions", urls.Url(DecentralandUrl.WorldPermissions));
+            Assert.AreEqual("https://dcl.dev/worlds-content-server/worlds/{0}/comms", urls.Url(DecentralandUrl.WorldComms));
+            Assert.AreEqual("https://dcl.dev/shop-api", urls.Url(DecentralandUrl.ShopServer));
+            Assert.AreEqual("https://dcl.dev/builder-api/v1/collections/[COL-ID]/items", urls.Url(DecentralandUrl.BuilderApiDtos));
+            Assert.AreEqual("https://dcl.dev/builder-api/v1/storage/contents/", urls.Url(DecentralandUrl.BuilderApiContent));
+            Assert.AreEqual("https://dcl.dev/builder-api/v1/newsletter", urls.Url(DecentralandUrl.BuilderApiNewsletter));
+            Assert.AreEqual("https://dcl.dev/cast-presenter-service", urls.Url(DecentralandUrl.CastPresenterService));
+            Assert.AreEqual("wss://rpc.decentraland.org", urls.Url(DecentralandUrl.ApiRpc));
+            Assert.AreEqual("https://rpc.decentraland.org", urls.Url(DecentralandUrl.ChainRpc));
+            Assert.AreEqual("https://transactions-api.decentraland.org/v1/transactions", urls.Url(DecentralandUrl.MetaTransactionServer));
             Assert.AreEqual("https://dcl.dev/lambdas", urls.Url(DecentralandUrl.Lambdas));
             Assert.AreEqual("https://dcl.dev/content/entities/active", urls.Url(DecentralandUrl.EntitiesActive));
             Assert.AreEqual("https://asset-bundle-registry-abgen.decentraland.org/entities/active", urls.Url(DecentralandUrl.EntitiesActiveElements));

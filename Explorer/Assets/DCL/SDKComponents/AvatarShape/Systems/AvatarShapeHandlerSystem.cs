@@ -211,8 +211,6 @@ namespace ECS.Unity.AvatarShape.Systems
                 sdkAvatarShapeComponent.RealmSceneEmotePromise = null;
 
                 ProcessSceneEmotePromiseResult(sdkAvatarShapeComponent.GlobalWorldEntity, promiseResult);
-
-                return;
             }
         }
 

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Unity.Collections;
 using Unity.Mathematics;
 
@@ -6,69 +7,68 @@ using Unity.Mathematics;
 namespace ECS
 {
     /// <summary>
-    ///     World manifest from asset-bundle-registry (e.g. /worlds/{realmName}/manifest).
-    ///     Form: { "occupied": ["0,0", "10,10"], "spawn_coordinate": { "x": 0, "y": 0 }, "total": 2 }
-    ///     When non-empty, always has parsed parcel sets. Create from JSON via <see cref="WorldManifestDto" /> and <see cref="Create" />. Do not dispose returned sets.
+    ///     Occupied parcels and spawn for a registry manifest or a World scene listing.
+    ///     Use <see cref="Create(WorldManifestDto, bool)" /> for deserialized manifests. The manifest owns the occupied parcel set.
     /// </summary>
     [Serializable]
     public struct WorldManifest : IDisposable
     {
+        private readonly Dictionary<int2, ListedScene>? scenesByParcel;
+        private readonly int minX;
+        private readonly int maxX;
+        private readonly int minY;
+        private readonly int maxY;
+        private readonly bool persist;
+
+        private NativeHashSet<int2> occupiedParcels;
         public int total;
         public SpawnCoordinateData spawn_coordinate;
-        private NativeHashSet<int2> occupiedParcels;
+
         public bool IsEmpty { get; private set; }
+        public readonly bool HasSceneListing => scenesByParcel != null;
 
-        private int minX;
-        private int maxX;
-        private int minY;
-        private int maxY;
+        private WorldManifest(NativeHashSet<int2> occupied, int total, SpawnCoordinateData spawn, bool persist, Dictionary<int2, ListedScene>? scenes = null)
+        {
+            this.total = total;
+            spawn_coordinate = spawn;
+            occupiedParcels = occupied;
+            (minX, maxX, minY, maxY) = CalculateBounds(occupied);
+            this.persist = persist;
+            scenesByParcel = scenes;
+            IsEmpty = false;
+        }
 
-        //Avoid the dealloaction of occupiedParcels
-        //Used by Genesis to avoid losing the data on realm change
-        private bool persist;
-
-        /// <summary>
-        ///     Creates a WorldManifest with parsed parcel sets from a DTO. Call after JSON deserialization into <see cref="WorldManifestDto" />.
-        /// </summary>
         public static WorldManifest Create(WorldManifestDto dto, bool persist = false)
         {
             if (IsNullOrEmpty(dto.roads) && IsNullOrEmpty(dto.occupied) && IsNullOrEmpty(dto.empty))
                 return Empty;
 
-            var occupied = ParseParcelStringsToSet(dto.occupied);
-            var (minX, maxX, minY, maxY) = CalculateBounds(occupied);
-
-            return new WorldManifest
-            {
-                total = dto.total,
-                spawn_coordinate = dto.spawn_coordinate,
-                occupiedParcels = occupied,
-                minX = minX,
-                maxX = maxX,
-                minY = minY,
-                maxY = maxY,
-                IsEmpty = false,
-                persist = persist
-            };
+            return new WorldManifest(ParseParcelStringsToSet(dto.occupied), dto.total, dto.spawn_coordinate, persist);
         }
 
-        public static WorldManifest Create(int2[] valueOccupiedParcels, bool persist = false)
-        {
-            var occupied = ParcelArraysToSet(valueOccupiedParcels);
-            var (minX, maxX, minY, maxY) = CalculateBounds(occupied);
+        public static WorldManifest Create(int2[] valueOccupiedParcels, bool persist = false) =>
+            new (ParcelArraysToSet(valueOccupiedParcels), valueOccupiedParcels.Length, new SpawnCoordinateData(0, 0), persist);
 
-            return new WorldManifest
-            {
-                total = valueOccupiedParcels.Length,
-                spawn_coordinate = new SpawnCoordinateData(0, 0),
-                occupiedParcels = occupied,
-                minX = minX,
-                maxX = maxX,
-                minY = minY,
-                maxY = maxY,
-                IsEmpty = false,
-                persist = persist
-            };
+        /// <summary>
+        ///     Takes ownership of the parcel lookup and derives occupancy from its keys.
+        /// </summary>
+        public static WorldManifest CreateListed(Dictionary<int2, ListedScene> scenes, int2 spawn)
+        {
+            var occupied = new NativeHashSet<int2>(scenes.Count, Allocator.Persistent);
+
+            foreach (int2 parcel in scenes.Keys)
+                occupied.Add(parcel);
+
+            return new WorldManifest(occupied, scenes.Count, new SpawnCoordinateData(spawn.x, spawn.y), false, scenes);
+        }
+
+        public readonly bool TryGetScene(int2 parcel, out ListedScene scene)
+        {
+            if (scenesByParcel != null)
+                return scenesByParcel.TryGetValue(parcel, out scene);
+
+            scene = default;
+            return false;
         }
 
         public bool IsParcelInsideBoundaries(int x, int y) =>
@@ -151,7 +151,7 @@ namespace ECS
     }
 
     /// <summary>
-    ///     DTO for JSON deserialization of world manifest. Use <see cref="WorldManifest.Create" /> to obtain a <see cref="WorldManifest" /> with parsed sets.
+    ///     DTO for JSON deserialization of world manifest. Use <see cref="WorldManifest.Create(WorldManifestDto, bool)" /> to obtain a <see cref="WorldManifest" /> with parsed sets.
     /// </summary>
     [Serializable]
     public class WorldManifestDto
