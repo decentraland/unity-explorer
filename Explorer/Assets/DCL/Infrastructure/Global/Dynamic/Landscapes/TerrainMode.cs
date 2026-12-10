@@ -5,7 +5,7 @@ namespace Global.Dynamic.Landscapes
     {
         Disabled,
         SatelliteOnly,
-        WorldsOnly,
+        DiscoveredLayoutsOnly,
         All,
     }
 }

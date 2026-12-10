@@ -29,7 +29,7 @@ namespace DCL.Landscape.Systems
         private readonly TerrainGenerator terrainGenerator;
         private readonly List<MeshRenderer> cliffRenderers = new ();
 
-        private bool isSetupDone;
+        private Transform? terrainRoot;
 
         private NativeArray<float4> nativeFrustumPlanes;
         private NativeArray<VisibleBounds> cliffsBoundaries;
@@ -42,7 +42,7 @@ namespace DCL.Landscape.Systems
         private List<MeshRenderer> waterRenderers;
         private Vector3 cameraPosition;
 
-        private LandscapeMiscCullingSystem(World world,
+        internal LandscapeMiscCullingSystem(World world,
             LandscapeData landscapeData,
             TerrainGenerator terrainGenerator) : base(world)
         {
@@ -62,20 +62,33 @@ namespace DCL.Landscape.Systems
 
         protected override void OnDispose()
         {
+            ReleaseBoundaries();
+            nativeFrustumPlanes.Dispose();
+        }
+
+        internal void CompleteCullingJobs()
+        {
             cliffsJobHandle.Complete();
             waterJobHandle.Complete();
-            nativeFrustumPlanes.Dispose();
-            cliffsBoundaries.Dispose();
-            waterBoundaries.Dispose();
+        }
+
+        private void ReleaseBoundaries()
+        {
+            CompleteCullingJobs();
+            if (cliffsBoundaries.IsCreated) cliffsBoundaries.Dispose();
+            if (waterBoundaries.IsCreated) waterBoundaries.Dispose();
+            cliffRenderers.Clear();
+            cliffsUpdated = waterUpdated = false;
         }
 
         protected override void Update(float t)
         {
             if (!terrainGenerator.IsTerrainShown) return;
 
-            if (!isSetupDone)
+            if (terrainRoot != terrainGenerator.TerrainRoot)
             {
-                isSetupDone = true;
+                ReleaseBoundaries();
+                terrainRoot = terrainGenerator.TerrainRoot;
                 InitializeMiscVisibility();
                 InitializeWaterVisibility();
             }
@@ -85,8 +98,7 @@ namespace DCL.Landscape.Systems
 
             if (cliffsJobHandle.IsCompleted && waterJobHandle.IsCompleted)
             {
-                cliffsJobHandle.Complete();
-                waterJobHandle.Complete();
+                CompleteCullingJobs();
                 UpdateCameraFrustumPlanesQuery(World);
             }
 

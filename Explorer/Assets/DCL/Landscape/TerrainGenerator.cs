@@ -56,6 +56,7 @@ namespace DCL.Landscape
         public IReadOnlyList<Transform> Cliffs { get; private set; }
         private LandscapeData landscapeData;
         public bool IsTerrainGenerated { get; private set; }
+        public string? GeneratedRevision { get; private set; }
         public bool IsTerrainShown { get; private set; }
 
         public TerrainModel TerrainModel { get; private set; }
@@ -91,6 +92,20 @@ namespace DCL.Landscape
 
             if (TerrainRoot != null)
                 UnityObjectUtils.SafeDestroyGameObject(TerrainRoot);
+        }
+
+        public void ResetGeneratedTerrain()
+        {
+            Hide();
+            DestroyPartialTerrain();
+            Trees?.Dispose();
+            if (OccupancyMap != null)
+                UnityObjectUtils.SafeDestroy(OccupancyMap);
+
+            OccupancyMapData = default;
+            OccupancyMapSize = 0;
+            GeneratedRevision = null;
+            IsTerrainGenerated = false;
         }
 
         public int GetChunkSize() =>
@@ -208,6 +223,7 @@ namespace DCL.Landscape
 
                 // Marked only after a complete generation: a partial one is destroyed below and
                 // must not be treated as an existing terrain that can simply be shown again
+                GeneratedRevision = worldManifest.ActiveScenesRevision;
                 IsTerrainGenerated = true;
             }
             catch (OperationCanceledException)

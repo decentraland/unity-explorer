@@ -51,7 +51,7 @@ namespace Global.Tests.EditMode
             worlds.Dispose();
         }
 
-        [TestCase(TerrainMode.WorldsOnly)]
+        [TestCase(TerrainMode.DiscoveredLayoutsOnly)]
         [TestCase(TerrainMode.All)]
         public async Task DisableParcelCollidersAsSoonAsTerrainIsHidden(TerrainMode mode)
         {

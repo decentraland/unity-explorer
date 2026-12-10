@@ -11,11 +11,17 @@ using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net;
 using System.Threading;
 using Unity.Mathematics;
+using Utility.Multithreading;
 
 namespace Global.Dynamic
 {
+    /// <summary>
+    ///     Resolves manifests and caches Genesis layouts across realm changes. RealmController serializes requests
+    ///     with its realm change semaphore. Only parsing and comparing immutable parcel arrays run on a worker.
+    /// </summary>
     public class WorldManifestProvider
     {
         /// <summary>Maximum page size supported by the Worlds server.</summary>
@@ -30,20 +36,25 @@ namespace Global.Dynamic
         /// <summary>World deployment bound on both axes, applied before sizing the terrain occupancy texture.</summary>
         private const int MAX_PARCEL_COORDINATE = 150;
 
-        private readonly IWebRequestController webRequestController;
-        private readonly IDecentralandUrlsSource urls;
+        private const string DCL_WORLD_NAME = "dcl.eth";
 
         private static readonly URLAddress ORG_MANIFEST_URL = URLAddress.FromString("https://places-dcf8abb.s3.amazonaws.com/WorldManifest.json");
         private static readonly URLAddress ZONE_MANIFEST_URL = URLAddress.FromString("https://places-e22845c.s3.us-east-1.amazonaws.com/WorldManifest.json");
         private static readonly string[] MAIN_REALM_NAMES = { "main", "shiva", "hela", "heimdallr", "baldr", "artemis", "loki", "dg", "hephaestus", "unicorn", "marvel", "nftworld" };
-        private const string DCL_WORLD_NAME = "dcl.eth";
 
+        private readonly IWebRequestController webRequestController;
+        private readonly IDecentralandUrlsSource urls;
+        private readonly bool discoverGenesisLayout;
         private WorldManifest? cachedMainManifest;
+        private int2[]? cachedDevParcels;
+        private string? devETag;
+        private string? devRevision;
 
-        public WorldManifestProvider(IWebRequestController webRequestController, IDecentralandUrlsSource urls)
+        public WorldManifestProvider(IWebRequestController webRequestController, IDecentralandUrlsSource urls, bool discoverGenesisLayout)
         {
             this.webRequestController = webRequestController;
             this.urls = urls;
+            this.discoverGenesisLayout = discoverGenesisLayout;
         }
 
         public async UniTask<(WorldManifest Manifest, List<string>? SceneUrns)> FetchWorldManifestAsync(
@@ -55,6 +66,10 @@ namespace Global.Dynamic
             {
                 if (!isLocalSceneDevelopment && urls.IsDclDevGateway && IsWorldRealm(realm))
                     return await FetchListingAsync(realm, about.spawnCoordinates, ct);
+
+                if (!isLocalSceneDevelopment && about.configurations.scenesUrn.Count == 0
+                    && about.configurations.localSceneParcels.Count == 0 && DclDevGenesis.IsGenesisRealm(urls, realm))
+                    return (discoverGenesisLayout ? await FetchDclDevGenesisAsync(ct) : WorldManifest.Empty, null);
 
                 if (MAIN_REALM_NAMES.Contains(realmName))
                     return (GenesisManifestUrl(environment) is { } genesisManifestUrl
@@ -74,6 +89,38 @@ namespace Global.Dynamic
             }
 
             return (WorldManifest.Empty, null);
+        }
+
+        private async UniTask<WorldManifest> FetchDclDevGenesisAsync(CancellationToken ct)
+        {
+            var url = URLAddress.FromString(urls.Url(DecentralandUrl.ActiveScenes));
+            WebRequestHeadersInfo? headers = devETag == null ? null : new WebRequestHeadersInfo().Add("If-None-Match", devETag);
+
+            var response = await webRequestController.GetAsync<GetActiveScenesOp, (string? body, string? etag)>(
+                new CommonArguments(url, RetryPolicy.NONE), new GetActiveScenesOp(), ct, ReportCategory.REALM, headers);
+
+            if (response.body != null)
+            {
+                int2[]? previous = cachedDevParcels;
+                int2[] parcels = await DCLTask.RunOnThreadPool(() => DclDevGenesis.ParseOccupiedParcels(response.body, previous, ct), cancellationToken: ct);
+                ct.ThrowIfCancellationRequested();
+
+                devETag = response.etag;
+                if (!ReferenceEquals(parcels, previous))
+                {
+                    cachedDevParcels = parcels;
+                    devRevision = devETag ?? Guid.NewGuid().ToString("N");
+                }
+            }
+
+            ct.ThrowIfCancellationRequested();
+            if (cachedDevParcels == null || devRevision == null)
+                throw new InvalidOperationException("dcl.dev returned 304 without a cached Genesis layout");
+
+            ReportHub.Log(ReportCategory.REALM, $"Genesis occupancy {(response.body == null ? "revalidated" : "loaded")} from dcl.dev: {cachedDevParcels.Length} parcels");
+
+            // RealmData disposes its native set on unload. Only the managed coordinates survive a realm change.
+            return WorldManifest.CreateFromActiveScenes(cachedDevParcels, devRevision);
         }
 
         private bool IsWorldRealm(URLDomain realm)
@@ -171,7 +218,7 @@ namespace Global.Dynamic
                 ? parcel
                 : throw new JsonException("Invalid World parcel");
 
-        private static bool TryParseParcel(string? value, out int2 parcel)
+        internal static bool TryParseParcel(string? value, out int2 parcel)
         {
             parcel = default;
             if (value == null) return false;
@@ -255,6 +302,24 @@ namespace Global.Dynamic
                 ReportHub.LogWarning(ReportCategory.REALM, $"World manifest fetch failed for genesis: {e.Message}");
                 return WorldManifest.Empty;
             }
+        }
+
+        internal readonly struct GetActiveScenesOp : IWebRequestOp<GenericGetRequest, (string? body, string? etag)>
+        {
+            public UniTask<(string? body, string? etag)> ExecuteAsync(GenericGetRequest request, CancellationToken ct)
+            {
+                var response = request.UnityWebRequest;
+                var status = (HttpStatusCode)response.responseCode;
+                return UniTask.FromResult(ReadResponse(status, status == HttpStatusCode.OK ? response.downloadHandler.text : null, response.GetResponseHeader("ETag")));
+            }
+
+            internal static (string? body, string? etag) ReadResponse(HttpStatusCode status, string? body, string? etag) =>
+                status switch
+                {
+                    HttpStatusCode.NotModified => (null, null),
+                    HttpStatusCode.OK => (body ?? string.Empty, etag),
+                    _ => throw new InvalidOperationException($"Unexpected active scene response {(int)status}"),
+                };
         }
     }
 

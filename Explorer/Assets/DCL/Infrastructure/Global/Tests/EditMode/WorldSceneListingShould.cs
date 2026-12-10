@@ -61,7 +61,7 @@ namespace Global.Tests.EditMode
 
             var urls = new GatewayUrlsSource(DecentralandEnvironment.Custom, new IRealmData.Fake(), ILaunchMode.PLAY,
                 customBaseDomain: "dcl.dev", cliGatewayPrefix: "https://dcl.dev/");
-            provider = new WorldManifestProvider(web, urls);
+            provider = new WorldManifestProvider(web, urls, discoverGenesisLayout: true);
         }
 
         [TearDown]
@@ -136,7 +136,7 @@ namespace Global.Tests.EditMode
             Assert.AreEqual(valid, result.SceneUrns != null);
         }
 
-        [TestCase("https://dcl.dev")]
+        [TestCase("https://dcl.dev/other")]
         [TestCase("https://other.example/worlds-content-server/world/test.eth")]
         [TestCase(WORLD + "/child")]
         [TestCase(WORLD + "?query")]
@@ -163,7 +163,7 @@ namespace Global.Tests.EditMode
         {
             // Arrange
             if (!local)
-                provider = new WorldManifestProvider(web, DecentralandUrlsSource.CreateForTest(DecentralandEnvironment.Org, ILaunchMode.PLAY));
+                provider = new WorldManifestProvider(web, DecentralandUrlsSource.CreateForTest(DecentralandEnvironment.Org, ILaunchMode.PLAY), discoverGenesisLayout: true);
 
             // Act
             var result = await provider.FetchWorldManifestAsync(URLDomain.FromString(WORLD), about, DecentralandEnvironment.Custom, local, CancellationToken.None);

@@ -276,6 +276,7 @@ namespace DCL.Browser.DecentralandUrls.Tests
             Assert.AreEqual("https://dcl.dev/feature-flags", urls.Url(DecentralandUrl.FeatureFlags));
             Assert.AreEqual("wss://dcl.dev/social-rpc", urls.Url(DecentralandUrl.ApiFriends));
             Assert.AreEqual("https://dcl.dev/about", urls.Url(DecentralandUrl.PeerAbout));
+            Assert.AreEqual("https://dcl.dev/content/entities/active/scenes", urls.Url(DecentralandUrl.ActiveScenes));
             Assert.AreEqual("https://dcl.dev/marketplace-api", urls.Url(DecentralandUrl.MarketplaceServer));
             Assert.AreEqual("https://dcl.dev/marketplace", urls.Url(DecentralandUrl.Market));
             Assert.AreEqual("https://dcl.dev/reels", urls.Url(DecentralandUrl.CameraReelLink));

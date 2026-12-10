@@ -99,8 +99,7 @@ namespace DCL.PluginSystem.Global
                 ReportHub.Log(ReportCategory.LANDSCAPE, $"LandscapePlugin: Registered Renderer Key {treeRendererKeys[prototypeIndex]} for prototype {prototypeIndex} ({treePrototypes[prototypeIndex].asset.name})");
             }
 
-            if (landscape.GenesisTerrainEnabled)
-                terrainGenerator.Initialize(landscapeData.Value.terrainData, treeRendererKeys, landscapeData.Value);
+            terrainGenerator.Initialize(landscapeData.Value.terrainData, treeRendererKeys, landscapeData.Value);
 
             await worldTerrainGenerator.InitializeAsync(landscapeData.Value.worldsTerrainData,
                 treeRendererKeys, landscapeData.Value);
@@ -117,8 +116,7 @@ namespace DCL.PluginSystem.Global
                 LandscapeDebugSystem.InjectToWorld(ref builder, debugContainerBuilder, floor,
                     realmPartitionSettings, landscape, landscapeData.Value);
 
-            if (landscape.GenesisTerrainEnabled)
-                LandscapeMiscCullingSystem.InjectToWorld(ref builder, landscapeData.Value, terrainGenerator);
+            LandscapeMiscCullingSystem.InjectToWorld(ref builder, landscapeData.Value, terrainGenerator);
 
             //LandscapeCollidersCullingSystem.InjectToWorld(ref builder, terrainGenerator, scenesCache, loadingStatus);
             RenderGroundSystem.InjectToWorld(ref builder, landscape, landscapeData.Value);

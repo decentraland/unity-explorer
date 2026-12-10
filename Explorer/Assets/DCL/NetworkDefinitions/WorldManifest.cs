@@ -25,6 +25,7 @@ namespace ECS
         public SpawnCoordinateData spawn_coordinate;
 
         public bool IsEmpty { get; private set; }
+        public string? ActiveScenesRevision { get; private set; }
         public readonly bool HasSceneListing => scenesByParcel != null;
 
         private WorldManifest(NativeHashSet<int2> occupied, int total, SpawnCoordinateData spawn, bool persist, Dictionary<int2, ListedScene>? scenes = null)
@@ -35,6 +36,7 @@ namespace ECS
             (minX, maxX, minY, maxY) = CalculateBounds(occupied);
             this.persist = persist;
             scenesByParcel = scenes;
+            ActiveScenesRevision = null;
             IsEmpty = false;
         }
 
@@ -48,6 +50,13 @@ namespace ECS
 
         public static WorldManifest Create(int2[] valueOccupiedParcels, bool persist = false) =>
             new (ParcelArraysToSet(valueOccupiedParcels), valueOccupiedParcels.Length, new SpawnCoordinateData(0, 0), persist);
+
+        public static WorldManifest CreateFromActiveScenes(int2[] parcels, string revision)
+        {
+            WorldManifest manifest = Create(parcels);
+            manifest.ActiveScenesRevision = revision;
+            return manifest;
+        }
 
         /// <summary>
         ///     Takes ownership of the parcel lookup and derives occupancy from its keys.
@@ -156,9 +165,9 @@ namespace ECS
     [Serializable]
     public class WorldManifestDto
     {
-        public string[] roads;
-        public string[] occupied;
-        public string[] empty;
+        public string[]? roads;
+        public string[]? occupied;
+        public string[]? empty;
         public int total;
 
         public SpawnCoordinateData spawn_coordinate;

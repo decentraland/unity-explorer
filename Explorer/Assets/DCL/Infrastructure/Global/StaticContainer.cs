@@ -61,6 +61,7 @@ using System.Buffers;
 using DCL.UI;
 using ECS.Unity.AssetLoad.Cache;
 using Global.Dynamic;
+using Global.Dynamic.Landscapes;
 using Utility;
 using DCL.Multiplayer.SDK.Systems.GlobalWorld;
 
@@ -124,6 +125,7 @@ namespace Global
         public ILoadingStatus LoadingStatus { get; private set; } = null!;
         public ILaunchMode LaunchMode { get; private set; } = null!;
         public WorldManifestProvider WorldManifestProvider { get; private set; } = null!;
+        public TerrainMode TerrainMode { get; private set; }
 
         public IGltfContainerAssetsCache GltfContainerAssetsCache { get; private set; } = null!;
         public AssetPreLoadCache AssetPreLoadCache { get; private set; } = null!;
@@ -169,6 +171,7 @@ namespace Global
             IDiskCache<PartialLoadingState> partialsDiskCache,
             CancellationToken ct,
             IAppArgs appArgs,
+            bool enableLandscape,
             bool enableGPUInstancing = true)
         {
             ProfilingCounters.CleanAllCounters();
@@ -340,7 +343,10 @@ namespace Global
                 promisesAnalyticsPlugin
             };
 
-            container.WorldManifestProvider = new WorldManifestProvider(container.WebRequestsContainer.WebRequestController, decentralandUrlsSource);
+            container.TerrainMode = TerrainContainer.ResolveMode(enableLandscape, decentralandUrlsSource.IsDclDevGateway,
+                appArgs.HasFlagWithValueFalse(AppArgsFlags.LANDSCAPE_TERRAIN_ENABLED));
+            container.WorldManifestProvider = new WorldManifestProvider(container.WebRequestsContainer.WebRequestController, decentralandUrlsSource,
+                discoverGenesisLayout: container.TerrainMode == TerrainMode.DiscoveredLayoutsOnly);
 
             return (container, true);
         }
