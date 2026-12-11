@@ -263,7 +263,6 @@ namespace Global.Tests.EditMode
             Assert.AreEqual(passesWorldModeGate, result.Success, "This checks the mode gate with an uninitialized World generator.");
             Assert.AreEqual(passesWorldModeGate, landscape.TerrainEnabled);
             Assert.AreEqual(expectedFloor, landscape.FloorPolicy);
-            Assert.AreEqual(expectedFloor != SatelliteFloorPolicy.Off, landscape.SatelliteFloorEnabled);
         }
     }
 }

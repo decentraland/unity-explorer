@@ -74,8 +74,9 @@ namespace DCL.PluginSystem.Global
         {
             landscapeData = await assetsProvisioner.ProvideMainAssetAsync(settings.landscapeData, ct);
 
-            if (landscape.SatelliteFloorEnabled)
-                floor = new SatelliteFloor(realmData, landscapeData.Value, textureContainer, landscape.FloorPolicy);
+            SatelliteFloorPolicy policy = landscape.FloorPolicy;
+            if (policy != SatelliteFloorPolicy.Off)
+                floor = new SatelliteFloor(realmData, landscapeData.Value, textureContainer, policy);
 
             if (!landscape.TerrainEnabled) return;
 

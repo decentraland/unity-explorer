@@ -79,9 +79,19 @@ namespace DCL.Landscape
 
             if (root == null && (visible || (!visualOnly && next != State.WaitingForTextures)))
             {
-                root = new GameObject("Satellite View");
-                root.SetActive(false);
-                CreateTiles(root.transform, visualOnly);
+                var newRoot = new GameObject("Satellite View");
+                newRoot.SetActive(false);
+
+                try { CreateTiles(newRoot.transform, visualOnly); }
+                catch (Exception e)
+                {
+                    UnityObjectUtils.SafeDestroy(newRoot);
+                    Array.Clear(satelliteRenderers, 0, satelliteRenderers.Length);
+                    ReportHub.LogException(e, ReportCategory.LANDSCAPE);
+                    return;
+                }
+
+                root = newRoot;
             }
 
             if (visualOnly)

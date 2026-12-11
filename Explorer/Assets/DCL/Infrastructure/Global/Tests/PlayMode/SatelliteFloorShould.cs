@@ -8,6 +8,7 @@ using ECS;
 using NSubstitute;
 using NUnit.Framework;
 using System.Collections;
+using System.Text.RegularExpressions;
 using Unity.Mathematics;
 using UnityEditor;
 using UnityEngine;
@@ -158,16 +159,62 @@ namespace Global.Tests.PlayMode
             finally { Object.DestroyImmediate(platform); }
         }
 
-        [UnityTest]
-        public IEnumerator PreserveProductionCollidersAndReleaseTheRootOnDisposal()
+        [Test]
+        public void ContainTileFailureAndRetryOnTheNextRealmChange()
+        {
+            floor = new SatelliteFloor(realm, data, textures, SatelliteFloorPolicy.WithColliders);
+
+            // Complete the count with an out-of-grid key so tile creation fails partway through.
+            LogAssert.Expect(LogType.Exception, new Regex("KeyNotFoundException"));
+            textures.AddChunk(new Vector2Int(8, 8), Texture2D.blackTexture);
+            Assert.IsTrue(textures.IsComplete());
+            Assert.IsNull(GameObject.Find("Satellite View"));
+
+            CompleteAtlas();
+            kind.Value = RealmKind.Uninitialized;
+            kind.Value = RealmKind.GenesisCity;
+            GameObject root = GameObject.Find("Satellite View");
+            Assert.AreEqual(64, root.transform.childCount);
+            Assert.IsFalse(root.GetComponentInChildren<Renderer>().forceRenderingOff);
+        }
+
+        [Test]
+        public void KeepProductionCollidersAcrossTravelAndTheDebugToggle()
         {
             realm.WorldManifest.Returns(WorldManifest.Empty);
             CompleteAtlas();
             floor = new SatelliteFloor(realm, data, textures, SatelliteFloorPolicy.WithColliders);
             GameObject root = GameObject.Find("Satellite View");
-            Assert.IsTrue(root.GetComponentInChildren<MeshCollider>().enabled);
+            Renderer renderer = root.GetComponentInChildren<Renderer>();
+            MeshCollider collider = root.GetComponentInChildren<MeshCollider>();
+
+            kind.Value = RealmKind.Uninitialized;
             kind.Value = RealmKind.World;
-            Assert.IsTrue(root.GetComponentInChildren<Renderer>().forceRenderingOff);
+            Assert.IsTrue(renderer.forceRenderingOff);
+            Assert.IsTrue(root.activeSelf);
+            Assert.IsTrue(collider.enabled);
+
+            kind.Value = RealmKind.Uninitialized;
+            kind.Value = RealmKind.GenesisCity;
+            Assert.IsFalse(renderer.forceRenderingOff);
+
+            floor.SwitchVisibilitySetting(false);
+            Assert.IsTrue(renderer.forceRenderingOff);
+            Assert.IsTrue(root.activeSelf);
+            Assert.IsTrue(collider.enabled);
+
+            floor.SwitchVisibilitySetting(true);
+            Assert.IsFalse(renderer.forceRenderingOff);
+            Assert.IsTrue(collider.enabled);
+        }
+
+        [UnityTest]
+        public IEnumerator ReleaseTheRootOnDisposal()
+        {
+            realm.WorldManifest.Returns(WorldManifest.Empty);
+            CompleteAtlas();
+            floor = new SatelliteFloor(realm, data, textures, SatelliteFloorPolicy.WithColliders);
+            GameObject root = GameObject.Find("Satellite View");
 
             floor.Dispose();
             Assert.IsFalse(root.activeSelf);
