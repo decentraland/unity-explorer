@@ -10,6 +10,9 @@ namespace ECS
         public static bool IsGenesis(this IRealmData realmData) =>
             realmData.RealmType.Value is RealmKind.GenesisCity;
 
+        public static bool HasDiscoveredGenesisLayout(this IRealmData realmData) =>
+            realmData.IsGenesis() && realmData.WorldManifest.ActiveScenesRevision != null;
+
         public static bool IsLocalScene(this IRealmData realmData) =>
             realmData.RealmType.Value is RealmKind.LocalScene;
 
