@@ -79,8 +79,8 @@ namespace DCL.CharacterMotion.LocomotionRecorder
     ///     State of the locomotion suite shared by the recorder's systems, its input seams, the debug panel and the MCP
     ///     tools. The suite is driven by <c>LocomotionSuiteSystem</c>; this object holds where the suite is, answers what
     ///     input it wants and keeps what the latest suite wrote. Inert until a suite starts: the virtual keyboard is added
-    ///     by the first keyboard suite, and the animations toggle starts as the launch flags set it (on when the recorder
-    ///     exists only for the MCP tools).
+    ///     by the first keyboard suite, the virtual mouse by the first suite with a look track, and the animations toggle
+    ///     starts as the launch flags set it (on when the recorder exists only for the MCP tools).
     /// </summary>
     public sealed class LocomotionSuiteSession : IDisposable
     {
@@ -102,11 +102,15 @@ namespace DCL.CharacterMotion.LocomotionRecorder
 
         private List<LocomotionScenario> scenarios = new ();
         private LocomotionKeyboardInput? keyboardInput;
+        private LocomotionMouseInput? mouseInput;
 
         private int savedTargetFrameRate;
         private int savedVSyncCount;
         private float savedCaptureDeltaTime;
         private bool frameRateLocked;
+
+        /// <summary>The run time up to which the look track's motion has been given to the mouse.</summary>
+        private float lookDrivenTo;
 
         /// <summary>The latest suite's settings; before any suite, the launch flags' (or the defaults).</summary>
         public LocomotionRecorderOptions Options { get; private set; }
@@ -180,6 +184,8 @@ namespace DCL.CharacterMotion.LocomotionRecorder
         {
             keyboardInput?.Dispose();
             keyboardInput = null;
+            mouseInput?.Dispose();
+            mouseInput = null;
             RestoreFrameRate();
         }
 
@@ -210,6 +216,10 @@ namespace DCL.CharacterMotion.LocomotionRecorder
 
             if (options.InputSeam == LocomotionInputSeam.Keyboard)
                 keyboardInput ??= new LocomotionKeyboardInput(this);
+
+            // the look track is played through a virtual mouse whatever the key seam
+            if (loaded.Exists(scenario => scenario.HasLookTrack))
+                mouseInput ??= new LocomotionMouseInput(this);
 
             Options = options;
             scenarios = loaded;
@@ -280,23 +290,56 @@ namespace DCL.CharacterMotion.LocomotionRecorder
         }
 
         /// <summary>
-        ///     The camera yaw the suite holds this frame, or false when it holds none: the scenario's yaw at its t = 0
-        ///     while the run is set up, then the yaw at the run time (constant without a camera track).
+        ///     The camera yaw and pitch the suite holds this frame, or false when it holds none: the scenario's camera at
+        ///     its t = 0 while the run is set up, then at the run time (constant without a camera track). A run with a
+        ///     look track holds only its setup: during the run the mouse turns the camera. The pitch is null when the
+        ///     scenario's track has none; the camera's height is then left as it is.
         /// </summary>
-        public bool TryGetHeldCameraYaw(out float yaw)
+        public bool TryGetHeldCamera(out float yaw, out float? pitch)
         {
             switch (Phase)
             {
-                case LocomotionSuitePhase.Running:
-                    yaw = Scenario.CameraYawAt(RunTime());
+                case LocomotionSuitePhase.Running when !Scenario.HasLookTrack:
+                    float t = RunTime();
+                    yaw = Scenario.CameraYawAt(t);
+                    pitch = Scenario.CameraPitchAt(t);
                     return true;
                 case LocomotionSuitePhase.Spawning:
                 case LocomotionSuitePhase.Settling:
                 case LocomotionSuitePhase.Armed:
                     yaw = Scenario.CameraYawAt(0f);
+                    pitch = Scenario.CameraPitchAt(0f);
                     return true;
                 default:
                     yaw = 0f;
+                    pitch = null;
+                    return false;
+            }
+        }
+
+        /// <summary>
+        ///     The mouse motion the suite drives this frame, or false when it drives none (no suite, or a scenario
+        ///     without a look track): while the run plays, the look track's motion over (previous frame's run time, this
+        ///     frame's run time], none on the t = 0 frame; a still mouse while it is set up. Called by the mouse seam in the frame's input phase; like
+        ///     <see cref="TryGetDrivenInput" />, the first call after arming makes the current frame the scenario's t = 0.
+        /// </summary>
+        public bool TryGetDrivenLook(out Vector2 delta)
+        {
+            TryStartRun();
+            delta = Vector2.zero;
+
+            switch (Phase)
+            {
+                case LocomotionSuitePhase.Running when Scenario.HasLookTrack:
+                    float t = RunTime();
+                    delta = Scenario.LookDeltaBetween(lookDrivenTo, t);
+                    lookDrivenTo = t;
+                    return true;
+                case LocomotionSuitePhase.Spawning:
+                case LocomotionSuitePhase.Settling:
+                case LocomotionSuitePhase.Armed:
+                    return Scenario.HasLookTrack;
+                default:
                     return false;
             }
         }
@@ -340,6 +383,7 @@ namespace DCL.CharacterMotion.LocomotionRecorder
 
             RunStartTime = UnityEngine.Time.timeAsDouble;
             RunStartedUtc = DateTime.UtcNow.ToString("o");
+            lookDrivenTo = 0f;
             Frames.Clear();
             Phase = LocomotionSuitePhase.Running;
         }

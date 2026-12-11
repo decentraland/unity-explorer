@@ -34,8 +34,8 @@ namespace DCL.CharacterMotion.LocomotionRecorder
         public float YawAvatar;
         public float YawCamera;
 
-        /// <summary>The yaw the scenario holds the camera at this frame (<c>extra.cam.yaw</c> when the scenario has a camera track).</summary>
-        public float CamYaw;
+        /// <summary>The camera after this frame's brain update (<c>extra.cam</c>) and the mouse motion its axes received (<c>in.look</c>).</summary>
+        public LocomotionCameraFrame Cam;
 
         public int PhysicsTick;
 
@@ -84,8 +84,12 @@ namespace DCL.CharacterMotion.LocomotionRecorder
         public readonly bool DoubleJump;
         public readonly bool Gliding;
 
+        /// <summary>The mouse sensitivity the camera ran with (<c>extra.cam_sensitivity</c>).</summary>
+        public readonly LocomotionCameraSensitivity CameraSensitivity;
+
         public LocomotionRunInfo(int repeat, bool animationsEnabled, string position, string startedUtc, LocomotionInputSeam inputSeam, bool fixedDeltaTime,
-            float physicsDeltaTime, string cameraMode, Vector2Int sceneBaseParcel, Vector3 spawn, float spawnYaw, bool doubleJump, bool gliding)
+            float physicsDeltaTime, string cameraMode, Vector2Int sceneBaseParcel, Vector3 spawn, float spawnYaw, bool doubleJump, bool gliding,
+            LocomotionCameraSensitivity cameraSensitivity = default)
         {
             Repeat = repeat;
             AnimationsEnabled = animationsEnabled;
@@ -100,7 +104,75 @@ namespace DCL.CharacterMotion.LocomotionRecorder
             SpawnYaw = spawnYaw;
             DoubleJump = doubleJump;
             Gliding = gliding;
+            CameraSensitivity = cameraSensitivity;
         }
+    }
+
+    /// <summary>One Cinemachine input axis after the brain update: <c>AxisState.Value</c> and its current speed.</summary>
+    public struct LocomotionAxisSample
+    {
+        public float Value;
+
+        /// <summary>
+        ///     <c>AxisState</c>'s private <c>m_CurrentSpeed</c> (read by reflection; null when it cannot be read). The
+        ///     player camera's axes run in input-value-gain mode, where it is the value's change per frame.
+        /// </summary>
+        public float? Speed;
+
+        /// <summary><c>m_InputAxisValue</c>: the mouse delta the axis received this frame.</summary>
+        public float Input;
+    }
+
+    /// <summary>The player camera in one frame, read after the brain update (<c>extra.cam</c>).</summary>
+    public struct LocomotionCameraFrame
+    {
+        /// <summary>The rendered camera's yaw (trace convention) and pitch, degrees above the horizon (looking up positive).</summary>
+        public float Yaw;
+        public float Pitch;
+
+        /// <summary>Vertical field of view, degrees: the lens the brain applied this frame.</summary>
+        public float Fov;
+
+        /// <summary>The rendered camera's position, scene coordinates.</summary>
+        public Vector3 Pos;
+
+        /// <summary>
+        ///     Orbit levels: the rig spline's distance from the follow target at the Y axis position (no collision, no
+        ///     shoulder offset) and the rendered camera's distance from it; first person: 0 and the rendered camera's
+        ///     distance from the follow target. Null for a camera that does not follow the player.
+        /// </summary>
+        public float? DistDesired;
+        public float? DistActual;
+
+        /// <summary><c>"first"</c>, <c>"third"</c> or <c>"drone"</c>: the player's level, also under a scene camera; null for the free and in-world cameras.</summary>
+        public string? Level;
+
+        /// <summary>The brain's active blend weight (0 = the outgoing camera, 1 = the incoming one); null when not blending.</summary>
+        public float? Blending;
+
+        /// <summary>The scene's virtual camera in control (the Cinemachine camera's name); null when the player's camera is.</summary>
+        public string? Override;
+
+        /// <summary>The axes that take the mouse at this level: the POV's horizontal and vertical axes, or the orbit's X and Y.</summary>
+        public bool HasAxes;
+        public LocomotionAxisSample AxisX;
+        public LocomotionAxisSample AxisY;
+    }
+
+    /// <summary>
+    ///     The mouse sensitivity the camera ran with: the debug panel's Camera sensitivity slider (0..100, stored in the
+    ///     player prefs), the settings' horizontal and vertical mouse sensitivity sliders (null when never stored) and
+    ///     the max speed <c>ApplyCinemachineSettingsSystem</c> derived from them for each level's axes.
+    /// </summary>
+    public struct LocomotionCameraSensitivity
+    {
+        public bool Present;
+        public float Slider;
+        public float? Horizontal;
+        public float? Vertical;
+        public Vector2 FirstMaxSpeed;
+        public Vector2 ThirdMaxSpeed;
+        public Vector2 DroneMaxSpeed;
     }
 
     /// <summary>Writes a run as trace format v1 JSON Lines: header, one line per frame, footer.</summary>
@@ -138,7 +210,7 @@ namespace DCL.CharacterMotion.LocomotionRecorder
                 if (i > 0 && frame.Dt > droppedThreshold)
                     dropped++;
 
-                AppendFrame(sb, i, in frame, scenario.HasCameraTrack, run.AnimationsEnabled);
+                AppendFrame(sb, i, in frame, run.AnimationsEnabled);
             }
 
             sb.Append("{\"type\":\"footer\",\"frames\":").Append(frames.Count)
@@ -175,9 +247,14 @@ namespace DCL.CharacterMotion.LocomotionRecorder
               .Append(",\"double_jump\":").Append(run.DoubleJump ? "true" : "false")
               .Append(",\"gliding\":").Append(run.Gliding ? "true" : "false");
 
-            // as the Bevy recorder: only a run whose camera turns states how
-            if (scenario.HasCameraTrack)
+            // as the Bevy recorder: only a run whose camera turns states how; a look track turns it with the mouse
+            if (scenario.HasLookTrack)
+                sb.Append(",\"camera_control\":\"look\"");
+            else if (scenario.HasCameraTrack)
                 sb.Append(",\"camera_control\":\"track\"");
+
+            AppendSensitivity(sb, in run.CameraSensitivity);
+            sb.Append(",\"cam_smoothing\":null");
 
             // tells a recorded animation from the offline replay of the controller, which writes the same frame keys
             // anim_weights: the clip weights are the Animator's own, already scaled by the transition share
@@ -187,9 +264,8 @@ namespace DCL.CharacterMotion.LocomotionRecorder
             sb.Append("}}\n");
         }
 
-        /// <param name="cameraTrack">The run follows a camera track: the frame adds <c>extra.cam.yaw</c>, the yaw the track holds.</param>
         /// <param name="animations">The run has animations on: the frame adds the Animator's state (<see cref="AppendAnimation" />).</param>
-        private static void AppendFrame(StringBuilder sb, int index, in LocomotionFrameSample frame, bool cameraTrack, bool animations)
+        private static void AppendFrame(StringBuilder sb, int index, in LocomotionFrameSample frame, bool animations)
         {
             sb.Append("{\"type\":\"frame\",\"i\":").Append(index)
               .Append(",\"t\":").AppendFloat(frame.T)
@@ -199,7 +275,14 @@ namespace DCL.CharacterMotion.LocomotionRecorder
               .Append(",\"walk\":").Append(frame.Kind == MovementKind.Walk ? "true" : "false")
               .Append(",\"sprint\":").Append(frame.Kind == MovementKind.Run ? "true" : "false")
               .Append(",\"jump\":").Append(frame.Jump ? "true" : "false")
-              .Append("},\"pos\":").AppendVector(frame.Pos)
+              .Append(",\"look\":");
+
+            if (frame.Cam.HasAxes)
+                sb.Append('[').AppendFloat(frame.Cam.AxisX.Input).Append(',').AppendFloat(frame.Cam.AxisY.Input).Append(']');
+            else
+                sb.Append("null");
+
+            sb.Append("},\"pos\":").AppendVector(frame.Pos)
               .Append(",\"vel\":").AppendVector(frame.Vel)
               .Append(",\"grounded\":").Append(frame.Grounded ? "true" : "false")
               .Append(",\"yaw_avatar\":").AppendFloat(frame.YawAvatar)
@@ -212,13 +295,61 @@ namespace DCL.CharacterMotion.LocomotionRecorder
               .Append(",\"jump_count\":").Append(frame.JumpCount)
               .Append(",\"glide\":\"").Append(GlideName(frame.Glide)).Append('"');
 
-            if (cameraTrack)
-                sb.Append(",\"cam\":{\"yaw\":").AppendFloat(frame.CamYaw).Append('}');
+            AppendCamera(sb, in frame.Cam);
 
             if (animations)
                 AppendAnimation(sb, in frame.Anim);
 
             sb.Append("}}\n");
+        }
+
+        /// <summary>
+        ///     <c>cam</c> {yaw, pitch, fov, pos, dist {desired, actual}, level, blending, override, axis {x, y}}: angles in
+        ///     degrees, <c>axis</c> {value, speed} per axis (null when the level has no mouse axes).
+        /// </summary>
+        private static void AppendCamera(StringBuilder sb, in LocomotionCameraFrame cam)
+        {
+            sb.Append(",\"cam\":{\"yaw\":").AppendFloat(cam.Yaw)
+              .Append(",\"pitch\":").AppendFloat(cam.Pitch)
+              .Append(",\"fov\":").AppendFloat(cam.Fov)
+              .Append(",\"pos\":").AppendVector(cam.Pos)
+              .Append(",\"dist\":{\"desired\":").AppendNullable(cam.DistDesired)
+              .Append(",\"actual\":").AppendNullable(cam.DistActual)
+              .Append("},\"level\":").Append(cam.Level != null ? JsonConvert.ToString(cam.Level) : "null")
+              .Append(",\"blending\":").AppendNullable(cam.Blending)
+              .Append(",\"override\":").Append(cam.Override != null ? JsonConvert.ToString(cam.Override) : "null")
+              .Append(",\"axis\":");
+
+            if (cam.HasAxes)
+            {
+                sb.Append("{\"x\":{\"value\":").AppendFloat(cam.AxisX.Value).Append(",\"speed\":").AppendNullable(cam.AxisX.Speed)
+                  .Append("},\"y\":{\"value\":").AppendFloat(cam.AxisY.Value).Append(",\"speed\":").AppendNullable(cam.AxisY.Speed)
+                  .Append("}}");
+            }
+            else
+                sb.Append("null");
+
+            sb.Append('}');
+        }
+
+        /// <summary><c>cam_sensitivity</c> {slider, horizontal, vertical, max_speed {first, third, drone: [x, y]}}; null when it was not read.</summary>
+        private static void AppendSensitivity(StringBuilder sb, in LocomotionCameraSensitivity sensitivity)
+        {
+            sb.Append(",\"cam_sensitivity\":");
+
+            if (!sensitivity.Present)
+            {
+                sb.Append("null");
+                return;
+            }
+
+            sb.Append("{\"slider\":").AppendFloat(sensitivity.Slider)
+              .Append(",\"horizontal\":").AppendNullable(sensitivity.Horizontal)
+              .Append(",\"vertical\":").AppendNullable(sensitivity.Vertical)
+              .Append(",\"max_speed\":{\"first\":").AppendVector2(sensitivity.FirstMaxSpeed)
+              .Append(",\"third\":").AppendVector2(sensitivity.ThirdMaxSpeed)
+              .Append(",\"drone\":").AppendVector2(sensitivity.DroneMaxSpeed)
+              .Append("}}");
         }
 
         /// <summary>
@@ -295,6 +426,12 @@ namespace DCL.CharacterMotion.LocomotionRecorder
 
         private static StringBuilder AppendVector(this StringBuilder sb, Vector3 v) =>
             sb.Append('[').AppendFloat(v.x).Append(',').AppendFloat(v.y).Append(',').AppendFloat(v.z).Append(']');
+
+        private static StringBuilder AppendVector2(this StringBuilder sb, Vector2 v) =>
+            sb.Append('[').AppendFloat(v.x).Append(',').AppendFloat(v.y).Append(']');
+
+        private static StringBuilder AppendNullable(this StringBuilder sb, float? value) =>
+            value is { } v ? sb.AppendFloat(v) : sb.Append("null");
 
         private static StringBuilder AppendFloat(this StringBuilder sb, float value) =>
             float.IsNaN(value) || float.IsInfinity(value)
