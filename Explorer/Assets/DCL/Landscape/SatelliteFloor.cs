@@ -15,6 +15,15 @@ namespace DCL.Landscape
     /// </summary>
     public sealed class SatelliteFloor : IDisposable
     {
+        private enum State
+        {
+            WaitingForTextures,
+            OutsideGenesis,
+            MissingLayout,
+            HiddenBySetting,
+            Visible,
+        }
+
         private const int PARCEL_SIZE = ParcelMathHelper.PARCEL_SIZE;
 
         private const int CHUNK_SIZE = 40;
@@ -158,15 +167,6 @@ namespace DCL.Landscape
 
                 satelliteRenderers[x + (y * SATELLITE_MAP_RESOLUTION)] = satelliteRenderer;
             }
-        }
-
-        private enum State
-        {
-            WaitingForTextures,
-            OutsideGenesis,
-            MissingLayout,
-            HiddenBySetting,
-            Visible,
         }
     }
 }

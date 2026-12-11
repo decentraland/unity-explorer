@@ -192,8 +192,11 @@ namespace Global.Tests.PlayMode
         public void KeepProductionCollidersAcrossTravelAndTheDebugToggle()
         {
             realm.WorldManifest.Returns(WorldManifest.Empty);
-            CompleteAtlas();
             floor = new SatelliteFloor(realm, data, textures, SatelliteFloorPolicy.WithColliders);
+            AssertFloorCount(0);
+
+            CompleteAtlas();
+            AssertFloorCount(1);
             GameObject root = GameObject.Find("Satellite View");
             Renderer renderer = root.GetComponentInChildren<Renderer>();
             MeshCollider collider = root.GetComponentInChildren<MeshCollider>();

@@ -113,14 +113,14 @@ namespace DCL.PluginSystem.Global
         {
             if (!landscape.TerrainEnabled) return;
 
-            if (floor != null)
+            if (floor is { } satelliteFloor)
             {
                 DebugWidgetBuilder? widget = debugContainerBuilder.TryAddWidget("Landscape");
 
                 if (landscape.FloorPolicy == SatelliteFloorPolicy.WithColliders)
                     LandscapeDebugSystem.InjectToWorld(ref builder, widget, realmPartitionSettings.EnsureNotNull(), landscape, landscapeData.Value);
 
-                widget?.AddToggleField("Satellite", evt => floor.SwitchVisibilitySetting(evt.newValue), landscapeData.Value.ShowSatelliteFloor);
+                widget?.AddToggleField("Satellite", evt => satelliteFloor.SwitchVisibilitySetting(evt.newValue), landscapeData.Value.ShowSatelliteFloor);
             }
 
             LandscapeMiscCullingSystem.InjectToWorld(ref builder, landscapeData.Value, terrainGenerator);
