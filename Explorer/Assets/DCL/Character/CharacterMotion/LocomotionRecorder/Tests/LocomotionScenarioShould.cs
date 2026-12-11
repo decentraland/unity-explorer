@@ -442,7 +442,7 @@ namespace DCL.CharacterMotion.LocomotionRecorder.Tests
                 string[] lines = File.ReadAllLines(summary.Path);
 
                 Assert.That(lines[0], Does.Contain("\"double_jump\":true,\"gliding\":false"));
-                Assert.That(lines[1], Does.Contain("\"in\":{\"fwd\":0.0,\"right\":0.0,\"walk\":false,\"sprint\":false,\"jump\":true}"));
+                Assert.That(lines[1], Does.Contain("\"in\":{\"fwd\":0.0,\"right\":0.0,\"walk\":false,\"sprint\":false,\"jump\":true,\"look\":null}"));
                 Assert.That(lines[1], Does.Contain("\"jump_triggered\":true,\"jump_count\":1,\"glide\":\"closed\""));
                 Assert.That(lines[2], Does.Contain("\"jump_triggered\":false"));
                 Assert.That(summary.InputMismatchFrames, Is.EqualTo(1));
