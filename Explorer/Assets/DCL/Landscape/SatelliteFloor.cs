@@ -9,6 +9,9 @@ using Object = UnityEngine.Object;
 
 namespace DCL.Landscape
 {
+    /// <summary>
+    ///     Displays the bundled Genesis atlas and applies the tile collision policy.
+    /// </summary>
     public sealed class SatelliteFloor : IDisposable
     {
         private const int PARCEL_SIZE = ParcelMathHelper.PARCEL_SIZE;
@@ -27,7 +30,8 @@ namespace DCL.Landscape
         private readonly Renderer[] satelliteRenderers = new Renderer[SATELLITE_MAP_RESOLUTION * SATELLITE_MAP_RESOLUTION];
 
         private GameObject? root;
-        private State? state;
+        private State state;
+        private bool disposed;
         private bool debugSettingEnabled;
 
         public SatelliteFloor(IRealmData realmData, LandscapeData config, MapRendererTextureContainer textures, SatelliteFloorPolicy policy)
@@ -38,14 +42,17 @@ namespace DCL.Landscape
             landscapeData = config;
             debugSettingEnabled = config.ShowSatelliteFloor;
             realmData.RealmType.OnUpdate += OnRealmChanged;
+            textures.Completed += Refresh;
+            Refresh();
         }
 
         public void Dispose()
         {
-            if (state == State.Disposed) return;
+            if (disposed) return;
 
-            state = State.Disposed;
+            disposed = true;
             realmData.RealmType.OnUpdate -= OnRealmChanged;
+            textures.Completed -= Refresh;
 
             if (root == null) return;
 
@@ -60,10 +67,9 @@ namespace DCL.Landscape
             Refresh();
         }
 
-        // A Genesis reconfiguration can replace the layout without changing the realm kind.
-        public void Refresh()
+        private void Refresh()
         {
-            if (state == State.Disposed || policy == SatelliteFloorPolicy.Off) return;
+            if (disposed) return;
 
             State next = GetState();
             if (next == state) return;
@@ -71,7 +77,7 @@ namespace DCL.Landscape
             bool visible = next == State.Visible;
             bool visualOnly = policy == SatelliteFloorPolicy.VisualOnly;
 
-            if (root == null && (visible || (!visualOnly && textures.IsComplete())))
+            if (root == null && (visible || (!visualOnly && next != State.WaitingForTextures)))
             {
                 root = new GameObject("Satellite View");
                 root.SetActive(false);
@@ -81,8 +87,7 @@ namespace DCL.Landscape
             if (visualOnly)
             {
                 if (root != null) root.SetActive(visible);
-                ReportHub.Log(ReportCategory.LANDSCAPE,
-                    $"Genesis satellite floor on dcl.dev: {next}, {textures.ReadyCount}/{satelliteRenderers.Length} textures, colliders disabled");
+                ReportHub.Log(ReportCategory.LANDSCAPE, $"Genesis satellite floor ({policy}): {next}");
             }
             else if (root != null)
             {
@@ -146,12 +151,12 @@ namespace DCL.Landscape
 
         private enum State
         {
+            Uninitialized,
             WaitingForTextures,
             OutsideGenesis,
             MissingLayout,
             HiddenBySetting,
             Visible,
-            Disposed,
         }
     }
 }

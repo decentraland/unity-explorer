@@ -37,8 +37,18 @@ namespace Global.Tests.PlayMode
 
             for (int x = 0; x < 8; x++)
             for (int y = 0; y < 8; y++)
-                if (x != 7 || y != 7)
-                    textures.AddChunk(new Vector2Int(x, y), x == 0 && y == 7 ? Texture2D.whiteTexture : Texture2D.blackTexture);
+            {
+                if (x == 7 && y == 7) continue;
+
+                Texture2D texture = (x, y) switch
+                {
+                    (0, 7) => Texture2D.whiteTexture,
+                    (1, 7) => Texture2D.grayTexture,
+                    _ => Texture2D.blackTexture,
+                };
+
+                textures.AddChunk(new Vector2Int(x, y), texture);
+            }
         }
 
         [TearDown]
@@ -49,59 +59,76 @@ namespace Global.Tests.PlayMode
         }
 
         [Test]
+        public void NotifyOnceWhenTheLastDistinctChunkArrives()
+        {
+            int completions = 0;
+            textures.Completed += () => completions++;
+            textures.AddChunk(Vector2Int.zero, Texture2D.whiteTexture);
+            Assert.AreEqual(0, completions);
+
+            CompleteAtlas();
+            Assert.AreEqual(1, completions);
+            CompleteAtlas();
+            Assert.AreEqual(1, completions);
+        }
+
+        [Test]
+        public void IgnoreLateTexturesAfterDisposal()
+        {
+            floor = new SatelliteFloor(realm, data, textures, SatelliteFloorPolicy.VisualOnly);
+            floor.Dispose();
+            CompleteAtlas();
+            Assert.IsNull(GameObject.Find("Satellite View"));
+        }
+
+        [Test]
         public void WaitForAllTexturesAndMatchTheProductionGrid()
         {
             floor = new SatelliteFloor(realm, data, textures, SatelliteFloorPolicy.VisualOnly);
-            floor.Refresh();
             Assert.IsNull(GameObject.Find("Satellite View"));
 
             CompleteAtlas();
-            floor.Refresh();
-            floor.Refresh();
 
             Transform root = GameObject.Find("Satellite View").transform;
             Assert.AreEqual(64, root.childCount);
             AssertTile(root, "SatelliteView 0,0", new Vector3(-2112, -0.205f, -2351.7f), Texture2D.whiteTexture);
-            AssertTile(root, "SatelliteView 1,0", new Vector3(-1472, -0.205f, -2351.7f), Texture2D.blackTexture);
+            AssertTile(root, "SatelliteView 1,0", new Vector3(-1472, -0.205f, -2351.7f), Texture2D.grayTexture);
             AssertTile(root, "SatelliteView 7,7", new Vector3(2368, -0.205f, 2128.3f), Texture2D.blackTexture);
         }
 
         [Test]
-        public void RequireAnActiveGenesisLayoutEvenWhenTheRealmKindDoesNotChange()
+        public void RequireAnActiveLayoutOnEachGenesisVisit()
         {
             kind.Value = RealmKind.World;
             floor = new SatelliteFloor(realm, data, textures, SatelliteFloorPolicy.VisualOnly);
             CompleteAtlas();
-            floor.Refresh();
             Assert.IsNull(GameObject.Find("Satellite View"));
 
             kind.Value = RealmKind.GenesisCity;
-            floor.Refresh();
             GameObject root = GameObject.Find("Satellite View");
             Assert.IsNotNull(root);
+            kind.Value = RealmKind.Uninitialized;
             realm.WorldManifest.Returns(WorldManifest.Empty);
-            floor.Refresh();
+            kind.Value = RealmKind.GenesisCity;
             Assert.IsFalse(root.activeSelf);
+
+            kind.Value = RealmKind.Uninitialized;
             realm.WorldManifest.Returns(manifest);
-            floor.Refresh();
+            kind.Value = RealmKind.GenesisCity;
             Assert.IsTrue(root.activeSelf);
 
             foreach (RealmKind other in new[] { RealmKind.World, RealmKind.World, RealmKind.LocalScene, RealmKind.Uninitialized })
             {
                 kind.Value = other;
-                floor.Refresh();
                 Assert.IsFalse(root.activeSelf);
                 kind.Value = RealmKind.GenesisCity;
-                floor.Refresh();
                 Assert.AreSame(root, GameObject.Find("Satellite View"));
                 Assert.AreEqual(64, root.transform.childCount);
             }
 
             floor.SwitchVisibilitySetting(false);
-            floor.Refresh();
             Assert.IsFalse(root.activeSelf);
             floor.SwitchVisibilitySetting(true);
-            floor.Refresh();
             Assert.IsTrue(root.activeSelf);
         }
 
@@ -116,7 +143,6 @@ namespace Global.Tests.PlayMode
                 AssertLanding();
                 CompleteAtlas();
                 floor = new SatelliteFloor(realm, data, textures, SatelliteFloorPolicy.VisualOnly);
-                floor.Refresh();
                 Physics.SyncTransforms();
 
                 MeshCollider[] colliders = GameObject.Find("Satellite View").GetComponentsInChildren<MeshCollider>();
@@ -126,7 +152,6 @@ namespace Global.Tests.PlayMode
 
                 AssertLanding();
                 kind.Value = RealmKind.World;
-                floor.Refresh();
                 Physics.SyncTransforms();
                 AssertLanding();
             }
@@ -138,8 +163,7 @@ namespace Global.Tests.PlayMode
         {
             realm.WorldManifest.Returns(WorldManifest.Empty);
             CompleteAtlas();
-            floor = new SatelliteFloor(realm, data, textures, SatelliteFloorPolicy.Production);
-            floor.Refresh();
+            floor = new SatelliteFloor(realm, data, textures, SatelliteFloorPolicy.WithColliders);
             GameObject root = GameObject.Find("Satellite View");
             Assert.IsTrue(root.GetComponentInChildren<MeshCollider>().enabled);
             kind.Value = RealmKind.World;
@@ -150,7 +174,6 @@ namespace Global.Tests.PlayMode
             yield return null;
             Assert.IsTrue(root == null);
             kind.Value = RealmKind.GenesisCity;
-            floor.Refresh();
             Assert.IsNull(GameObject.Find("Satellite View"));
         }
 
@@ -162,7 +185,9 @@ namespace Global.Tests.PlayMode
             Transform tile = root.Find(name);
             Assert.Less(Vector3.Distance(position, tile.position), 0.001f);
             var block = new MaterialPropertyBlock();
-            tile.GetComponent<Renderer>().GetPropertyBlock(block);
+            Renderer renderer = tile.GetComponent<Renderer>();
+            Assert.IsFalse(renderer.forceRenderingOff);
+            renderer.GetPropertyBlock(block);
             Assert.AreSame(texture, block.GetTexture("_BaseMap"));
         }
 

@@ -7,6 +7,7 @@ using DCL.Landscape.Config;
 using DCL.Landscape.Settings;
 using DCL.Landscape.Systems;
 using DCL.MapRenderer.ComponentsFactory;
+using DCL.Utilities.Extensions;
 using ECS;
 using ECS.Prioritization;
 using GPUInstancerPro;
@@ -109,20 +110,16 @@ namespace DCL.PluginSystem.Global
 
         public void InjectToWorld(ref ArchSystemsWorldBuilder<Arch.Core.World> builder, in GlobalPluginArguments arguments)
         {
-            if (floor != null)
-                LandscapeSatelliteSystem.InjectToWorld(ref builder, floor);
-
             if (!landscape.TerrainEnabled) return;
 
             if (floor != null)
             {
-                // The full debug system also writes global LOD bias every frame.
-                if (landscape.FloorPolicy == SatelliteFloorPolicy.VisualOnly)
-                    debugContainerBuilder.TryAddWidget("Landscape")
-                                         ?.AddToggleField("Satellite", evt => floor.SwitchVisibilitySetting(evt.newValue), landscapeData.Value.ShowSatelliteFloor);
-                else if (realmPartitionSettings != null)
-                    LandscapeDebugSystem.InjectToWorld(ref builder, debugContainerBuilder, floor,
-                        realmPartitionSettings, landscape, landscapeData.Value);
+                DebugWidgetBuilder? widget = debugContainerBuilder.TryAddWidget("Landscape");
+
+                if (landscape.FloorPolicy == SatelliteFloorPolicy.WithColliders)
+                    LandscapeDebugSystem.InjectToWorld(ref builder, widget, realmPartitionSettings.EnsureNotNull(), landscape, landscapeData.Value);
+
+                widget?.AddToggleField("Satellite", evt => floor.SwitchVisibilitySetting(evt.newValue), landscapeData.Value.ShowSatelliteFloor);
             }
 
             LandscapeMiscCullingSystem.InjectToWorld(ref builder, landscapeData.Value, terrainGenerator);

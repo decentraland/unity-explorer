@@ -29,7 +29,7 @@ namespace Global.Dynamic.Landscapes
 
         public SatelliteFloorPolicy FloorPolicy => terrainMode switch
         {
-            TerrainMode.All or TerrainMode.SatelliteOnly => SatelliteFloorPolicy.Production,
+            TerrainMode.All or TerrainMode.SatelliteOnly => SatelliteFloorPolicy.WithColliders,
             TerrainMode.DiscoveredLayoutsOnly => SatelliteFloorPolicy.VisualOnly,
             _ => SatelliteFloorPolicy.Off,
         };

@@ -236,8 +236,8 @@ namespace Global.Tests.EditMode
             Assert.IsFalse(worlds.IsTerrainShown);
         }
 
-        [TestCase(true, false, false, TerrainMode.All, true, SatelliteFloorPolicy.Production)]
-        [TestCase(false, false, false, TerrainMode.SatelliteOnly, false, SatelliteFloorPolicy.Production)]
+        [TestCase(true, false, false, TerrainMode.All, true, SatelliteFloorPolicy.WithColliders)]
+        [TestCase(false, false, false, TerrainMode.SatelliteOnly, false, SatelliteFloorPolicy.WithColliders)]
         [TestCase(true, true, false, TerrainMode.DiscoveredLayoutsOnly, true, SatelliteFloorPolicy.VisualOnly)]
         [TestCase(false, true, false, TerrainMode.Disabled, false, SatelliteFloorPolicy.Off)]
         [TestCase(true, true, true, TerrainMode.Disabled, false, SatelliteFloorPolicy.Off)]
