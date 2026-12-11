@@ -1,14 +1,19 @@
 using Arch.Core;
 using Arch.SystemGroups;
 using Arch.SystemGroups.DefaultSystemGroups;
+using Cinemachine;
 using DCL.AvatarRendering.AvatarShape.UnityInterface;
+using DCL.Character.CharacterCamera.Components;
 using DCL.Character.CharacterMotion.Components;
 using DCL.Character.Components;
 using DCL.CharacterCamera;
+using DCL.CharacterCamera.Components;
 using DCL.CharacterMotion.Components;
 using DCL.CharacterMotion.Systems;
 using DCL.Diagnostics;
 using DCL.FeatureFlags;
+using DCL.Input.Component;
+using DCL.Prefs;
 using DCL.RealmNavigation;
 using DCL.Utility;
 using ECS;
@@ -17,6 +22,7 @@ using ECS.SceneLifeCycle;
 using SceneRunner.Scene;
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using System.Threading;
 using UnityEngine;
 using Utility;
@@ -36,6 +42,10 @@ namespace DCL.CharacterMotion.LocomotionRecorder
     ///         The group runs at the end of PreLateUpdate, after the Animator's update (DirectorUpdateAnimationBegin/End),
     ///         so with animations on a sample holds the Animator state this frame shows; its parameters were last set on
     ///         this frame's fixed ticks (<c>CharacterAnimationSystem</c>, PostPhysics).
+    ///     </para>
+    ///     <para>
+    ///         The camera is read after the brain's manual update (<c>UpdateCinemachineBrainSystem</c>, in the camera
+    ///         group): the rendered pose, the applied lens and the axes as this frame left them.
     ///     </para>
     /// </summary>
     [UpdateInGroup(typeof(PresentationSystemGroup))]
@@ -57,6 +67,9 @@ namespace DCL.CharacterMotion.LocomotionRecorder
 
         private readonly List<AnimatorClipInfo> clipInfos = new (8);
         private readonly List<LocomotionAnimClip> animClips = new (8);
+
+        /// <summary><c>AxisState.m_CurrentSpeed</c> is private in Cinemachine 2; null if a Cinemachine version renames it.</summary>
+        private static readonly FieldInfo? AXIS_CURRENT_SPEED = typeof(AxisState).GetField("m_CurrentSpeed", BindingFlags.Instance | BindingFlags.NonPublic);
 
         internal LocomotionSuiteSystem(World world, LocomotionSuiteSession session, Entity playerEntity, ILoadingStatus loadingStatus, IScenesCache scenesCache,
             IRealmData realmData) : base(world)
@@ -189,16 +202,29 @@ namespace DCL.CharacterMotion.LocomotionRecorder
             if (!World.Get<CharacterRigidTransform>(playerEntity).IsGrounded && settled < scenario.Settle + LocomotionSuiteSession.MAX_EXTRA_SETTLE)
                 return;
 
-            if (session.Options.InputSeam == LocomotionInputSeam.Keyboard && LocomotionKeyboardInput.EditorWithholdsKeyboard())
+            if ((session.Options.InputSeam == LocomotionInputSeam.Keyboard || scenario.HasLookTrack) && LocomotionKeyboardInput.EditorWithholdsKeyboard())
             {
                 if (!session.WaitingForFocus)
                 {
-                    ReportHub.LogWarning(GetReportData(), "Locomotion suite paused: the Game view is not focused, so the Editor withholds keyboard input from the game. Click into the Game view (or run with input component)");
+                    ReportHub.LogWarning(GetReportData(), "Locomotion suite paused: the Game view is not focused, so the Editor withholds keyboard and mouse input from the game. Click into the Game view (or, without a look track, run with input component)");
                     session.WaitingForFocus = true;
                     session.SetStatus($"{scenario.Id} r{session.Repeat}: paused, focus the Game view");
                 }
 
                 return;
+            }
+
+            // A live mouse turns the camera only while the cursor is locked (UpdateCameraInputSystem); ask for the lock
+            // as a scene's pointer lock does, and wait for it a little.
+            if (scenario.HasLookTrack && !CursorLocked())
+            {
+                if (settled < scenario.Settle + LocomotionSuiteSession.MAX_EXTRA_SETTLE)
+                {
+                    World.AddOrSet(camera, new PointerLockIntention(true));
+                    return;
+                }
+
+                ReportHub.LogWarning(GetReportData(), $"Locomotion run {scenario.Id} r{session.Repeat}: the cursor did not lock, so the look track will not turn the camera");
             }
 
             session.WaitingForFocus = false;
@@ -241,7 +267,7 @@ namespace DCL.CharacterMotion.LocomotionRecorder
                 Grounded = rigidTransform.IsGrounded,
                 YawAvatar = Yaw(avatarTransform.forward),
                 YawCamera = Yaw(camera.GetCameraComponent(World).Camera.transform.forward),
-                CamYaw = scenario.CameraYawAt(runTime),
+                Cam = ReadCamera(),
                 PhysicsTick = physicsTick.GetPhysicsTickComponent(World).Tick,
                 JumpTriggered = jumpTriggered,
                 JumpCount = World.Get<JumpState>(playerEntity).JumpCount,
@@ -271,7 +297,13 @@ namespace DCL.CharacterMotion.LocomotionRecorder
                 session.Spawn,
                 session.SpawnYaw ?? scenario.CameraYawAt(0f),
                 FeaturesRegistry.Instance.IsEnabled(FeatureId.DoubleJump),
-                FeaturesRegistry.Instance.IsEnabled(FeatureId.Gliding));
+                FeaturesRegistry.Instance.IsEnabled(FeatureId.Gliding),
+                ReadSensitivity());
+
+            int lookNotReceived = CountLookNotReceived(scenario, session.Frames);
+
+            if (lookNotReceived > 0)
+                ReportHub.LogWarning(GetReportData(), $"Locomotion run {scenario.Id} r{session.Repeat}: on {lookNotReceived} frames the look track moved the mouse and the camera's axes received nothing (cursor unlocked, UI focus or a camera block)");
 
             try
             {
@@ -305,6 +337,154 @@ namespace DCL.CharacterMotion.LocomotionRecorder
 
             if (session.Options.QuitWhenDone)
                 ExitUtils.Exit();
+        }
+
+        private bool CursorLocked() =>
+            World.TryGet(camera, out CursorComponent cursor) && cursor.CursorState is CursorState.Locked or CursorState.Panning;
+
+        /// <summary>The player camera after this frame's brain update; see <see cref="LocomotionCameraFrame" />.</summary>
+        private LocomotionCameraFrame ReadCamera()
+        {
+            ref readonly CameraComponent cameraComponent = ref camera.GetCameraComponent(World);
+            Transform cameraTransform = cameraComponent.Camera.transform;
+            Vector3 forward = cameraTransform.forward;
+            CameraMode mode = cameraComponent.Mode;
+
+            var cam = new LocomotionCameraFrame
+            {
+                Yaw = Yaw(forward),
+                Pitch = Mathf.Asin(Mathf.Clamp(forward.y, -1f, 1f)) * Mathf.Rad2Deg,
+                Fov = cameraComponent.Camera.fieldOfView,
+                Pos = cameraTransform.position - session.SceneOrigin,
+
+                // under a scene camera the player's level is the one it left, which returns when the scene lets go
+                Level = LevelName(mode == CameraMode.SdkCamera ? cameraComponent.PreviousMode : mode),
+            };
+
+            if (!World.TryGet(camera, out ICinemachinePreset? preset) || preset == null)
+                return cam;
+
+            CinemachineBrain brain = preset.Brain;
+            cam.Fov = brain.CurrentCameraState.Lens.FieldOfView;
+            cam.Blending = brain.ActiveBlend?.BlendWeight;
+            cam.Override = mode == CameraMode.SdkCamera ? brain.ActiveVirtualCamera?.Name : null;
+
+            switch (mode)
+            {
+                case CameraMode.FirstPerson:
+                    ReadPov(ref cam, preset.FirstPersonCameraData.POV);
+                    cam.DistDesired = 0f;
+                    cam.DistActual = DistanceToFollow(preset.FirstPersonCameraData.Camera.Follow, cameraTransform);
+                    break;
+                case CameraMode.ThirdPerson:
+                    ReadOrbit(ref cam, preset.ThirdPersonCameraData.Camera, cameraTransform);
+                    break;
+                case CameraMode.DroneView:
+                    ReadOrbit(ref cam, preset.DroneViewCameraData.Camera, cameraTransform);
+                    break;
+
+                // the scene camera turns the player's orbit with the mouse (ApplyCinemachineCameraInputSystem)
+                case CameraMode.SdkCamera:
+                    CinemachineFreeLook thirdPerson = preset.ThirdPersonCameraData.Camera;
+                    ReadAxes(ref cam, in thirdPerson.m_XAxis, in thirdPerson.m_YAxis);
+                    break;
+                case CameraMode.Free:
+                    ReadPov(ref cam, preset.FreeCameraData.POV);
+                    break;
+            }
+
+            return cam;
+        }
+
+        private static void ReadOrbit(ref LocomotionCameraFrame cam, CinemachineFreeLook orbit, Transform cameraTransform)
+        {
+            ReadAxes(ref cam, in orbit.m_XAxis, in orbit.m_YAxis);
+            cam.DistDesired = orbit.GetLocalPositionForCameraFromInput(orbit.m_YAxis.Value).magnitude;
+            cam.DistActual = DistanceToFollow(orbit.Follow, cameraTransform);
+        }
+
+        private static void ReadPov(ref LocomotionCameraFrame cam, CinemachinePOV? pov)
+        {
+            if (pov != null)
+                ReadAxes(ref cam, in pov.m_HorizontalAxis, in pov.m_VerticalAxis);
+        }
+
+        private static void ReadAxes(ref LocomotionCameraFrame cam, in AxisState x, in AxisState y)
+        {
+            cam.HasAxes = true;
+            cam.AxisX = Axis(in x);
+            cam.AxisY = Axis(in y);
+        }
+
+        private static LocomotionAxisSample Axis(in AxisState axis) =>
+            new ()
+            {
+                Value = axis.Value,
+                Speed = AXIS_CURRENT_SPEED?.GetValue(axis) as float?,
+                Input = axis.m_InputAxisValue,
+            };
+
+        private static float? DistanceToFollow(Transform? follow, Transform cameraTransform) =>
+            follow != null ? Vector3.Distance(follow.position, cameraTransform.position) : null;
+
+        private static string? LevelName(CameraMode mode) =>
+            mode switch
+            {
+                CameraMode.FirstPerson => "first",
+                CameraMode.ThirdPerson => "third",
+                CameraMode.DroneView => "drone",
+                _ => null,
+            };
+
+        /// <summary>The sensitivity sliders and the axis max speeds <c>ApplyCinemachineSettingsSystem</c> set from them this frame.</summary>
+        private LocomotionCameraSensitivity ReadSensitivity()
+        {
+            if (!World.TryGet(camera, out ICinemachinePreset? preset) || preset == null)
+                return default(LocomotionCameraSensitivity);
+
+            CinemachinePOV? firstPerson = preset.FirstPersonCameraData.POV;
+            CinemachineFreeLook thirdPerson = preset.ThirdPersonCameraData.Camera;
+            CinemachineFreeLook drone = preset.DroneViewCameraData.Camera;
+
+            return new LocomotionCameraSensitivity
+            {
+                Present = true,
+
+                // the debug panel slider, with ApplyCinemachineSettingsSystem's default
+                Slider = DCLPlayerPrefs.GetFloat(DCLPrefKeys.CAMERA_SENSITIVITY, 10),
+                Horizontal = StoredFloat(DCLPrefKeys.SETTINGS_HORIZONTAL_MOUSE_SENSITIVITY),
+                Vertical = StoredFloat(DCLPrefKeys.SETTINGS_VERTICAL_MOUSE_SENSITIVITY),
+                FirstMaxSpeed = firstPerson != null ? new Vector2(firstPerson.m_HorizontalAxis.m_MaxSpeed, firstPerson.m_VerticalAxis.m_MaxSpeed) : Vector2.zero,
+                ThirdMaxSpeed = new Vector2(thirdPerson.m_XAxis.m_MaxSpeed, thirdPerson.m_YAxis.m_MaxSpeed),
+                DroneMaxSpeed = new Vector2(drone.m_XAxis.m_MaxSpeed, drone.m_YAxis.m_MaxSpeed),
+            };
+        }
+
+        private static float? StoredFloat(string key) =>
+            DCLPlayerPrefs.HasKey(key) ? DCLPlayerPrefs.GetFloat(key) : null;
+
+        /// <summary>
+        ///     Frames on which the look track moved the mouse (its motion since the previous frame is not zero) and the
+        ///     camera's axes received no motion.
+        /// </summary>
+        internal static int CountLookNotReceived(LocomotionScenario scenario, IReadOnlyList<LocomotionFrameSample> frames)
+        {
+            if (!scenario.HasLookTrack)
+                return 0;
+
+            var count = 0;
+
+            for (var i = 0; i < frames.Count; i++)
+            {
+                LocomotionFrameSample frame = frames[i];
+                float previousT = i > 0 ? frames[i - 1].T : frame.T;
+
+                if (scenario.LookDeltaBetween(previousT, frame.T) != Vector2.zero
+                    && (!frame.Cam.HasAxes || (frame.Cam.AxisX.Input == 0f && frame.Cam.AxisY.Input == 0f)))
+                    count++;
+            }
+
+            return count;
         }
 
         /// <summary>Trace-format yaw: degrees, 0 = facing +z (north), positive clockwise seen from above (towards +x), in (-180, 180].</summary>

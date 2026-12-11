@@ -46,7 +46,8 @@ namespace DCL.CharacterMotion.LocomotionRecorder.Tests
             Assert.That(session.State, Is.EqualTo(LocomotionSuiteState.Idle));
             Assert.That(session.AnimationsEnabled, Is.True, "a recorder created for the MCP tools leaves the avatar animated");
             Assert.That(session.TryGetDrivenInput(out _), Is.False);
-            Assert.That(session.TryGetHeldCameraYaw(out _), Is.False);
+            Assert.That(session.TryGetHeldCamera(out _, out _), Is.False);
+            Assert.That(session.TryGetDrivenLook(out _), Is.False);
         }
 
         [Test]

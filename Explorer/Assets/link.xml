@@ -25,6 +25,10 @@
         <type fullname="DCL.SyntheticInput.UiSimulation.DclAutomationMouse" preserve="all" />
         <type fullname="DCL.SyntheticInput.UiSimulation.DclAutomationKeyboard" preserve="all" />
     </assembly>
+    <!--  The locomotion recorder reads AxisState's private m_CurrentSpeed by reflection.  -->
+    <assembly fullname="Cinemachine">
+        <type fullname="Cinemachine.AxisState" preserve="fields" />
+    </assembly>
     <assembly fullname="DCL.Network">
         <type fullname="DCL.FeatureFlags.AltTesterFeatureFlagsProbe" preserve="all" />
     </assembly>

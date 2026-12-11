@@ -53,6 +53,25 @@ namespace DCL.CharacterMotion.LocomotionRecorder.Tests
             ]
         }";
 
+        /// <summary>A mouse-look scenario: the setup holds yaw 90 and pitch -10, then the mouse turns right and, later, left and up.</summary>
+        private const string LOOK = @"{
+            ""format"": 2,
+            ""id"": ""look-turns"",
+            ""fps"": 60,
+            ""settle"": 0.5,
+            ""duration"": 3.0,
+            ""events"": [
+                { ""t"": 0.0, ""fwd"": 0 }
+            ],
+            ""camera"": [
+                { ""t"": 0.0, ""yaw"": 90, ""pitch"": -10 }
+            ],
+            ""look"": [
+                { ""t0"": 0.5, ""t1"": 1.5, ""dx_per_s"": 600, ""dy_per_s"": 0 },
+                { ""t0"": 2.0, ""t1"": 2.5, ""dx_per_s"": -300, ""dy_per_s"": 120 }
+            ]
+        }";
+
         [Test]
         public void ParseAScenario()
         {
@@ -168,14 +187,111 @@ namespace DCL.CharacterMotion.LocomotionRecorder.Tests
             Assert.Throws<FormatException>(() => LocomotionScenario.Parse(FREE_PLAY.Replace(valid, invalid), "test"));
         }
 
+        [TestCase(-1f, -20f)]
+        [TestCase(0f, -20f)]
+        [TestCase(0.5f, -15f)]
+        [TestCase(1.5f, -10f)]
+        [TestCase(10f, -10f)]
+        public void FollowTheCameraTrackPitch(float t, float expectedPitch)
+        {
+            LocomotionScenario scenario = LocomotionScenario.Parse(FREE_PLAY, "test")[0];
+
+            Assert.That(scenario.CameraPitchAt(t), Is.EqualTo(expectedPitch).Within(1e-3f));
+        }
+
         [Test]
-        public void WriteTheTrackYawInEachFrameOfATrackedRun()
+        public void HoldNoPitchWithoutATrackPitch()
+        {
+            LocomotionScenario held = LocomotionScenario.Parse(JOG_W, "test")[0];
+            LocomotionScenario yawOnly = LocomotionScenario.Parse(FREE_PLAY.Replace(", \"pitch\": -20", "").Replace(", \"pitch\": -10", ""), "test")[0];
+
+            Assert.That(held.CameraPitchAt(1f), Is.Null);
+            Assert.That(yawOnly.HasCameraTrack, Is.True);
+            Assert.That(yawOnly.CameraPitchAt(1f), Is.Null);
+        }
+
+        [TestCase(0f, 0f, 0f, 0f)] // the t = 0 frame gets no motion
+        [TestCase(0.2f, 0.4f, 0f, 0f)] // before the first segment
+        [TestCase(1f, 1.05f, 30f, 0f)] // a frame inside a segment: rate times the frame's interval
+        [TestCase(0.4f, 0.6f, 60f, 0f)] // a frame across the segment's start gets only the part after t0
+        [TestCase(1.49f, 1.51f, 6f, 0f)] // and across its end only the part before t1
+        [TestCase(1.4f, 2.1f, 30f, 12f)] // across a gap: the end of one segment plus the start of the next, up positive
+        [TestCase(1.5f, 2f, 0f, 0f)] // the gap between segments
+        [TestCase(0f, 3f, 450f, 60f)] // the whole track
+        public void MoveTheMouseByTheLookTracksMotionOverTheFrame(float from, float to, float dx, float dy)
+        {
+            LocomotionScenario scenario = LocomotionScenario.Parse(LOOK, "test")[0];
+            Vector2 delta = scenario.LookDeltaBetween(from, to);
+
+            Assert.That(scenario.HasLookTrack, Is.True);
+            Assert.That(delta.x, Is.EqualTo(dx).Within(1e-3f));
+            Assert.That(delta.y, Is.EqualTo(dy).Within(1e-3f));
+        }
+
+        [Test]
+        public void SumTheLookTracksMotionOverFramesToTheTrackTotal()
+        {
+            LocomotionScenario scenario = LocomotionScenario.Parse(LOOK, "test")[0];
+            Vector2 total = Vector2.zero;
+            var t = 0f;
+
+            // uneven frame intervals whose boundaries do not land on the segments' edges
+            for (var frame = 0; t < 3f; frame++)
+            {
+                float next = Mathf.Min(t + 0.013f + (0.0037f * (frame % 4)), 3f);
+                total += scenario.LookDeltaBetween(t, next);
+                t = next;
+            }
+
+            Assert.That(total.x, Is.EqualTo(450f).Within(1e-2f));
+            Assert.That(total.y, Is.EqualTo(60f).Within(1e-2f));
+        }
+
+        [Test]
+        public void ReadAScenarioWithoutALookTrackAsAStillMouse()
+        {
+            LocomotionScenario scenario = LocomotionScenario.Parse(FREE_PLAY, "test")[0];
+
+            Assert.That(scenario.HasLookTrack, Is.False);
+            Assert.That(scenario.LookDeltaBetween(0f, 3f), Is.EqualTo(Vector2.zero));
+        }
+
+        [TestCase("\"format\": 2", "\"format\": 1")]
+        [TestCase("\"t1\": 1.5", "\"t1\": 0.5")]
+        [TestCase("\"t0\": 2.0", "\"t0\": 1.0")]
+        [TestCase("\"t0\": 0.5", "\"t0\": -0.5")]
+        [TestCase(", \"dy_per_s\": 0 }", " }")]
+        [TestCase("\"dx_per_s\": 600", "\"dx_per_s\": \"fast\"")]
+        [TestCase("\"look\": [", "\"look\": 1, \"unused\": [")]
+        public void RejectAnInvalidLookTrack(string valid, string invalid)
+        {
+            Assert.That(LOOK, Does.Contain(valid));
+            Assert.Throws<FormatException>(() => LocomotionScenario.Parse(LOOK.Replace(valid, invalid), "test"));
+        }
+
+        [Test]
+        public void WriteTheCameraInEachFrame()
         {
             LocomotionScenario tracked = LocomotionScenario.Parse(FREE_PLAY, "test")[0];
             LocomotionScenario held = LocomotionScenario.Parse(JOG_W, "test")[0];
+            LocomotionScenario look = LocomotionScenario.Parse(LOOK, "test")[0];
             string directory = Path.Combine(Path.GetTempPath(), "locomotion-trace-test-" + Guid.NewGuid().ToString("N"));
 
-            var frames = new List<LocomotionFrameSample> { new () { T = 0.25f, Kind = MovementKind.Jog, Fwd = 1f, CamYaw = tracked.CameraYawAt(0.25f), Expected = tracked.SampleAt(0.25f) } };
+            var thirdPerson = new LocomotionCameraFrame
+            {
+                Yaw = 175f, Pitch = -10f, Fov = 60f, Pos = new Vector3(1f, 2f, 3f), DistDesired = 3.5f, DistActual = 3.25f, Level = "third",
+                HasAxes = true,
+                AxisX = new LocomotionAxisSample { Value = 175f, Speed = 0.5f, Input = 1.5f },
+                AxisY = new LocomotionAxisSample { Value = 0.5f, Input = -2f },
+            };
+
+            var sceneCamera = new LocomotionCameraFrame { Yaw = 0f, Fov = 50f, Level = "first", Blending = 0.25f, Override = "Scene \"cam\"" };
+
+            var frames = new List<LocomotionFrameSample>
+            {
+                new () { T = 0.25f, Kind = MovementKind.Jog, Fwd = 1f, Cam = thirdPerson, Expected = tracked.SampleAt(0.25f) },
+                new () { T = 0.5f, Kind = MovementKind.Jog, Fwd = 1f, Cam = sceneCamera, Expected = tracked.SampleAt(0.5f) },
+            };
 
             var run = new LocomotionRunInfo(1, false, "test", "2026-01-01T00:00:00Z", LocomotionInputSeam.Component, false, 0.02f, "ThirdPerson",
                 Vector2Int.zero, Vector3.zero, 0f, doubleJump: true, gliding: false);
@@ -184,17 +300,86 @@ namespace DCL.CharacterMotion.LocomotionRecorder.Tests
             {
                 string[] trackedLines = File.ReadAllLines(LocomotionTraceWriter.Write(directory, tracked, in run, frames).Path);
                 string[] heldLines = File.ReadAllLines(LocomotionTraceWriter.Write(directory, held, in run, frames).Path);
+                string[] lookLines = File.ReadAllLines(LocomotionTraceWriter.Write(directory, look, in run, frames).Path);
 
                 Assert.That(trackedLines[0], Does.Contain("\"camera_control\":\"track\""));
-                Assert.That(trackedLines[1], Does.Contain("\"cam\":{\"yaw\":175.0}"));
                 Assert.That(heldLines[0], Does.Not.Contain("camera_control"));
-                Assert.That(heldLines[1], Does.Not.Contain("\"cam\""));
+                Assert.That(lookLines[0], Does.Contain("\"camera_control\":\"look\""));
+                Assert.That(heldLines[0], Does.Contain("\"cam_sensitivity\":null,\"cam_smoothing\":null"));
+
+                Assert.That(heldLines[1], Does.Contain("\"jump\":false,\"look\":[1.5,-2.0]}"));
+                Assert.That(heldLines[1], Does.Contain("\"cam\":{\"yaw\":175.0,\"pitch\":-10.0,\"fov\":60.0,\"pos\":[1.0,2.0,3.0],\"dist\":{\"desired\":3.5,\"actual\":3.25},"
+                                                       + "\"level\":\"third\",\"blending\":null,\"override\":null,"
+                                                       + "\"axis\":{\"x\":{\"value\":175.0,\"speed\":0.5},\"y\":{\"value\":0.5,\"speed\":null}}}"));
+
+                Assert.That(heldLines[2], Does.Contain("\"jump\":false,\"look\":null}"));
+                Assert.That(heldLines[2], Does.Contain("\"dist\":{\"desired\":null,\"actual\":null},\"level\":\"first\",\"blending\":0.25,\"override\":\"Scene \\\"cam\\\"\",\"axis\":null}"));
             }
             finally
             {
                 if (Directory.Exists(directory))
                     Directory.Delete(directory, true);
             }
+        }
+
+        [Test]
+        public void WriteTheCameraSensitivityInTheHeader()
+        {
+            LocomotionScenario jog = LocomotionScenario.Parse(JOG_W, "test")[0];
+            string directory = Path.Combine(Path.GetTempPath(), "locomotion-trace-test-" + Guid.NewGuid().ToString("N"));
+
+            var sensitivity = new LocomotionCameraSensitivity
+            {
+                Present = true, Slider = 10f, Horizontal = 1f, Vertical = null,
+                FirstMaxSpeed = new Vector2(0.25f, 0.25f), ThirdMaxSpeed = new Vector2(0.25f, 0.0625f), DroneMaxSpeed = new Vector2(0.5f, 0.0625f),
+            };
+
+            var run = new LocomotionRunInfo(1, false, "test", "2026-01-01T00:00:00Z", LocomotionInputSeam.Component, false, 0.02f, "ThirdPerson",
+                Vector2Int.zero, Vector3.zero, 0f, doubleJump: true, gliding: false, cameraSensitivity: sensitivity);
+
+            try
+            {
+                string header = File.ReadAllLines(LocomotionTraceWriter.Write(directory, jog, in run, new List<LocomotionFrameSample>()).Path)[0];
+
+                Assert.That(header, Does.Contain("\"cam_sensitivity\":{\"slider\":10.0,\"horizontal\":1.0,\"vertical\":null,"
+                                                 + "\"max_speed\":{\"first\":[0.25,0.25],\"third\":[0.25,0.0625],\"drone\":[0.5,0.0625]}},\"cam_smoothing\":null"));
+            }
+            finally
+            {
+                if (Directory.Exists(directory))
+                    Directory.Delete(directory, true);
+            }
+        }
+
+        [Test]
+        public void CountLookFramesTheCameraDidNotReceive()
+        {
+            LocomotionScenario look = LocomotionScenario.Parse(LOOK, "test")[0];
+            LocomotionScenario held = LocomotionScenario.Parse(JOG_W, "test")[0];
+            var turning = new LocomotionCameraFrame { HasAxes = true, AxisX = new LocomotionAxisSample { Input = 10f } };
+            var blocked = new LocomotionCameraFrame { HasAxes = true };
+
+            var frames = new List<LocomotionFrameSample>
+            {
+                new () { T = 0f, Cam = blocked }, // the t = 0 frame: no motion
+                new () { T = 0.25f, Cam = blocked }, // still mouse: not counted
+                new () { T = 0.75f, Cam = turning },
+                new () { T = 1f, Cam = blocked },
+                new () { T = 1.6f, Cam = blocked }, // past the segment's end, with motion since the previous frame
+                new () { T = 1.9f, Cam = blocked }, // the gap: not counted
+                new () { T = 2.25f, Cam = default(LocomotionCameraFrame) }, // no mouse axes at this level
+            };
+
+            Assert.That(LocomotionSuiteSystem.CountLookNotReceived(look, frames), Is.EqualTo(3));
+            Assert.That(LocomotionSuiteSystem.CountLookNotReceived(held, frames), Is.EqualTo(0));
+        }
+
+        [Test]
+        public void AimTheOrbitFromItsRigOffset()
+        {
+            // a camera 2 m above and 4 m behind the target looks down at it; one level with a target 2 m higher looks level
+            Assert.That(LocomotionCameraYawSystem.OrbitPitch(new Vector3(0f, 2f, -4f), 0f), Is.EqualTo(-26.565f).Within(1e-3f));
+            Assert.That(LocomotionCameraYawSystem.OrbitPitch(new Vector3(0f, 2f, -4f), 2f), Is.EqualTo(0f).Within(1e-4f));
         }
 
         [TestCase(0f, 0f, 1f, 0f)]
@@ -257,7 +442,7 @@ namespace DCL.CharacterMotion.LocomotionRecorder.Tests
                 string[] lines = File.ReadAllLines(summary.Path);
 
                 Assert.That(lines[0], Does.Contain("\"double_jump\":true,\"gliding\":false"));
-                Assert.That(lines[1], Does.Contain("\"in\":{\"fwd\":0.0,\"right\":0.0,\"walk\":false,\"sprint\":false,\"jump\":true}"));
+                Assert.That(lines[1], Does.Contain("\"in\":{\"fwd\":0.0,\"right\":0.0,\"walk\":false,\"sprint\":false,\"jump\":true,\"look\":null}"));
                 Assert.That(lines[1], Does.Contain("\"jump_triggered\":true,\"jump_count\":1,\"glide\":\"closed\""));
                 Assert.That(lines[2], Does.Contain("\"jump_triggered\":false"));
                 Assert.That(summary.InputMismatchFrames, Is.EqualTo(1));
