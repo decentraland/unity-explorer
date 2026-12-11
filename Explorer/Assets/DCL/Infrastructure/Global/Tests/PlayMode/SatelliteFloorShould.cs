@@ -1,5 +1,7 @@
 #if UNITY_EDITOR
 using CrdtEcsBridge.Physics;
+using DCL.Diagnostics;
+using DCL.Diagnostics.Tests;
 using DCL.Landscape;
 using DCL.Landscape.Settings;
 using DCL.MapRenderer.ComponentsFactory;
@@ -8,10 +10,11 @@ using ECS;
 using NSubstitute;
 using NUnit.Framework;
 using System.Collections;
-using System.Text.RegularExpressions;
+using System.Collections.Generic;
 using Unity.Mathematics;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 
 namespace Global.Tests.PlayMode
@@ -52,11 +55,12 @@ namespace Global.Tests.PlayMode
             }
         }
 
-        [TearDown]
-        public void TearDown()
+        [UnityTearDown]
+        public IEnumerator TearDown()
         {
             floor?.Dispose();
             manifest.Dispose();
+            yield return null;
         }
 
         [Test]
@@ -79,14 +83,14 @@ namespace Global.Tests.PlayMode
             floor = new SatelliteFloor(realm, data, textures, SatelliteFloorPolicy.VisualOnly);
             floor.Dispose();
             CompleteAtlas();
-            Assert.IsNull(GameObject.Find("Satellite View"));
+            AssertFloorCount(0);
         }
 
         [Test]
         public void WaitForAllTexturesAndMatchTheProductionGrid()
         {
             floor = new SatelliteFloor(realm, data, textures, SatelliteFloorPolicy.VisualOnly);
-            Assert.IsNull(GameObject.Find("Satellite View"));
+            AssertFloorCount(0);
 
             CompleteAtlas();
 
@@ -103,7 +107,7 @@ namespace Global.Tests.PlayMode
             kind.Value = RealmKind.World;
             floor = new SatelliteFloor(realm, data, textures, SatelliteFloorPolicy.VisualOnly);
             CompleteAtlas();
-            Assert.IsNull(GameObject.Find("Satellite View"));
+            AssertFloorCount(0);
 
             kind.Value = RealmKind.GenesisCity;
             GameObject root = GameObject.Find("Satellite View");
@@ -123,6 +127,7 @@ namespace Global.Tests.PlayMode
                 kind.Value = other;
                 Assert.IsFalse(root.activeSelf);
                 kind.Value = RealmKind.GenesisCity;
+                AssertFloorCount(1);
                 Assert.AreSame(root, GameObject.Find("Satellite View"));
                 Assert.AreEqual(64, root.transform.childCount);
             }
@@ -159,16 +164,21 @@ namespace Global.Tests.PlayMode
             finally { Object.DestroyImmediate(platform); }
         }
 
-        [Test]
-        public void ContainTileFailureAndRetryOnTheNextRealmChange()
+        [UnityTest]
+        public IEnumerator ContainTileFailureAndRetryOnTheNextRealmChange()
         {
             floor = new SatelliteFloor(realm, data, textures, SatelliteFloorPolicy.WithColliders);
 
             // Complete the count with an out-of-grid key so tile creation fails partway through.
-            LogAssert.Expect(LogType.Exception, new Regex("KeyNotFoundException"));
-            textures.AddChunk(new Vector2Int(8, 8), Texture2D.blackTexture);
+            using (var reports = new MockedReportScope())
+            {
+                textures.AddChunk(new Vector2Int(8, 8), Texture2D.blackTexture);
+                reports.Mock.Received(1).LogException(Arg.Is<System.Exception>(e => e is KeyNotFoundException), ReportCategory.LANDSCAPE, null);
+            }
+
             Assert.IsTrue(textures.IsComplete());
-            Assert.IsNull(GameObject.Find("Satellite View"));
+            yield return null;
+            AssertFloorCount(0);
 
             CompleteAtlas();
             kind.Value = RealmKind.Uninitialized;
@@ -220,12 +230,24 @@ namespace Global.Tests.PlayMode
             Assert.IsFalse(root.activeSelf);
             yield return null;
             Assert.IsTrue(root == null);
+            kind.Value = RealmKind.World;
             kind.Value = RealmKind.GenesisCity;
-            Assert.IsNull(GameObject.Find("Satellite View"));
+            AssertFloorCount(0);
         }
 
         private void CompleteAtlas() =>
             textures.AddChunk(new Vector2Int(7, 7), Texture2D.blackTexture);
+
+        private static void AssertFloorCount(int expected)
+        {
+            int count = 0;
+
+            foreach (GameObject root in SceneManager.GetActiveScene().GetRootGameObjects())
+                if (root.name == "Satellite View")
+                    count++;
+
+            Assert.AreEqual(expected, count);
+        }
 
         private static void AssertTile(Transform root, string name, Vector3 position, Texture2D texture)
         {
