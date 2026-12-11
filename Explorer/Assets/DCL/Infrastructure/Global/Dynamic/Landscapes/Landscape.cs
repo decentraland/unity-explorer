@@ -59,7 +59,7 @@ namespace Global.Dynamic.Landscapes
             IRealmData realm = realmController.RealmData;
             WorldManifest manifest = realm.WorldManifest;
             if (terrainMode == TerrainMode.DiscoveredLayoutsOnly
-                && !(realm.IsGenesis() && manifest.ActiveScenesRevision != null)
+                && !realm.HasDiscoveredGenesisLayout()
                 && !(realm.IsWorld() && manifest.HasSceneListing))
             {
                 HideGenesisTerrain();

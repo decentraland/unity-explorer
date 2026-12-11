@@ -104,7 +104,7 @@ namespace DCL.Landscape
         {
             if (!textures.IsComplete()) return State.WaitingForTextures;
             if (!realmData.IsGenesis()) return State.OutsideGenesis;
-            if (policy == SatelliteFloorPolicy.VisualOnly && realmData.WorldManifest.ActiveScenesRevision == null)
+            if (policy == SatelliteFloorPolicy.VisualOnly && !realmData.HasDiscoveredGenesisLayout())
                 return State.MissingLayout;
 
             return debugSettingEnabled ? State.Visible : State.HiddenBySetting;
