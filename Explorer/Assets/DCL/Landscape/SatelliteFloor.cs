@@ -11,6 +11,7 @@ namespace DCL.Landscape
 {
     /// <summary>
     ///     Displays the bundled Genesis atlas and applies the tile collision policy.
+    ///     All calls, including realm and atlas completion callbacks, must run on the Unity main thread.
     /// </summary>
     public sealed class SatelliteFloor : IDisposable
     {
@@ -30,7 +31,7 @@ namespace DCL.Landscape
         private readonly Renderer[] satelliteRenderers = new Renderer[SATELLITE_MAP_RESOLUTION * SATELLITE_MAP_RESOLUTION];
 
         private GameObject? root;
-        private State state;
+        private State? state;
         private bool disposed;
         private bool debugSettingEnabled;
 
@@ -97,7 +98,7 @@ namespace DCL.Landscape
             if (visualOnly)
             {
                 if (root != null) root.SetActive(visible);
-                ReportHub.Log(ReportCategory.LANDSCAPE, $"Genesis satellite floor ({policy}): {next}");
+                ReportHub.Log(ReportCategory.LANDSCAPE, $"Genesis satellite floor (VisualOnly): {next}");
             }
             else if (root != null)
             {
@@ -161,7 +162,6 @@ namespace DCL.Landscape
 
         private enum State
         {
-            Uninitialized,
             WaitingForTextures,
             OutsideGenesis,
             MissingLayout,
