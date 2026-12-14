@@ -2,6 +2,8 @@ using Arch.SystemGroups;
 using DCL.ECSComponents;
 using DCL.PluginSystem.World.Dependencies;
 using DCL.SDKComponents.Skybox.Systems;
+using DCL.WebRequests;
+using ECS;
 using ECS.LifeCycle;
 using ECS.LifeCycle.Systems;
 using System.Collections.Generic;
@@ -14,10 +16,12 @@ namespace DCL.PluginSystem.World
     public class SceneSkyboxPlugin : IDCLWorldPluginWithoutSettings
     {
         private readonly Arch.Core.World globalWorld;
+        private readonly IRealmData realmData;
 
-        public SceneSkyboxPlugin(Arch.Core.World globalWorld)
+        public SceneSkyboxPlugin(Arch.Core.World globalWorld, IRealmData realmData)
         {
             this.globalWorld = globalWorld;
+            this.realmData = realmData;
         }
 
         public void InjectToWorld(ref ArchSystemsWorldBuilder<Arch.Core.World> builder,
@@ -40,10 +44,17 @@ namespace DCL.PluginSystem.World
                 persistentEntities.SceneRoot,
                 sharedDependencies.SceneData,
                 sharedDependencies.ScenePartition,
-                sharedDependencies.SceneStateProvider);
+                sharedDependencies.SceneStateProvider,
+                SkyTextureType(realmData.RealmType.Value));
 
             finalizeWorldSystems.Add(handler);
             sceneIsCurrentListeners.Add(handler);
         }
+
+        /// <summary>
+        ///     The larger sky size is requested in worlds only. Elsewhere the sky image is converted like any other texture.
+        /// </summary>
+        internal static TextureType SkyTextureType(RealmKind realmKind) =>
+            realmKind == RealmKind.World ? TextureType.Skybox : TextureType.Albedo;
     }
 }
