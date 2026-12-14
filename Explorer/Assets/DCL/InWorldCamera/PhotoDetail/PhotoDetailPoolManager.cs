@@ -4,6 +4,7 @@ using DCL.Backpack;
 using DCL.Browser;
 using DCL.Multiplayer.Connections.DecentralandUrls;
 using DCL.Profiles;
+using DCL.UI;
 using DCL.UI.Profiles.Helpers;
 using MVC;
 using System;
@@ -28,6 +29,7 @@ namespace DCL.InWorldCamera.PhotoDetail
             IProfileRepository profileRepository,
             IMVCManager mvcManager,
             UnityAppWebBrowser webBrowser,
+            IShopOpener shopOpener,
             IWearableStorage wearableStorage,
             IWearablesProvider wearablesProvider,
             IDecentralandUrlsSource decentralandUrlsSource,
@@ -52,7 +54,7 @@ namespace DCL.InWorldCamera.PhotoDetail
                 visiblePersonMaxSize);
 
             equippedWearablePool = new ObjectPool<EquippedWearableController>(
-                createFunc: () => CreateEquippedWearable(equippedWearablePrefab, webBrowser, decentralandUrlsSource, thumbnailProvider, rarityBackgrounds, rarityColors, categoryIcons, wearableMarketClicked),
+                createFunc: () => CreateEquippedWearable(equippedWearablePrefab, webBrowser, shopOpener, decentralandUrlsSource, thumbnailProvider, rarityBackgrounds, rarityColors, categoryIcons, wearableMarketClicked),
                 actionOnGet: equippedWearable => equippedWearable.view.gameObject.SetActive(false),
                 actionOnRelease: equippedWearable => EquippedWearableRelease(equippedWearable, unusedEquippedWearablePoolObjectParent),
                 actionOnDestroy: equippedWearable => GameObject.Destroy(equippedWearable.view.gameObject),
@@ -83,6 +85,7 @@ namespace DCL.InWorldCamera.PhotoDetail
         private EquippedWearableController CreateEquippedWearable(
             EquippedWearableView equippedWearablePrefab,
             UnityAppWebBrowser webBrowser,
+            IShopOpener shopOpener,
             IDecentralandUrlsSource decentralandUrlsSource,
             IThumbnailProvider thumbnailProvider,
             NftTypeIconSO rarityBackgrounds,
@@ -91,7 +94,7 @@ namespace DCL.InWorldCamera.PhotoDetail
             Action marketClicked)
         {
             EquippedWearableView view = GameObject.Instantiate(equippedWearablePrefab);
-            EquippedWearableController controller = new EquippedWearableController(view, webBrowser, decentralandUrlsSource, thumbnailProvider, rarityBackgrounds, rarityColors, categoryIcons);
+            EquippedWearableController controller = new EquippedWearableController(view, webBrowser, shopOpener, decentralandUrlsSource, thumbnailProvider, rarityBackgrounds, rarityColors, categoryIcons);
             controller.MarketClicked += marketClicked;
             return controller;
         }

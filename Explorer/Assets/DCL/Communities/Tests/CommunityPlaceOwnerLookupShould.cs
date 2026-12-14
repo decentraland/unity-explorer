@@ -176,7 +176,7 @@ namespace DCL.Communities.Tests
                 .Returns(UniTask.FromResult(ProfileReadResult.FromOk(Profile.NewRandomProfile(OWNER))));
             places.GetDestinationsByOwnerAsync(OWNER, Arg.Any<CancellationToken>()).Returns(Response());
             creation = new CommunityCreationEditionController(
-                () => wizard = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(WIZARD)).GetComponent<CommunityCreationEditionView>(), null!, Substitute.For<IInputBlock>(), null!, places, self, null!, profiles, null!);
+                () => wizard = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(WIZARD)).GetComponent<CommunityCreationEditionView>(), null!, null!, Substitute.For<IInputBlock>(), null!, places, self, null!, profiles, null!);
             wizardLifetime = creation.LaunchViewLifeCycleAsync(default, new CommunityCreationEditionParameter(eligible, string.Empty, null), CancellationToken.None);
         }
 

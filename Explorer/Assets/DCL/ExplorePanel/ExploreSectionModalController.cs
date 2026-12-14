@@ -1,5 +1,6 @@
 using Cysharp.Threading.Tasks;
 using DCL.Places;
+using DCL.Shop;
 using DCL.UI;
 using MVC;
 using System.Collections.Generic;
@@ -11,7 +12,7 @@ namespace DCL.ExplorePanel
     /// <summary>
     ///     Shows one explore section on its own over the panel that opened it, borrowing the single view the explore panel hosts.
     /// </summary>
-    public class ExploreSectionModalController : ControllerBase<ExploreSectionModalView, ExploreSectionModalParameter>
+    public class ExploreSectionModalController : ControllerBase<ExploreSectionModalView, ExploreSectionModalParameter>, IReshowController<ExploreSectionModalParameter>
     {
         /// <summary>Draws the full-width shop layout smaller so the modal leaves a margin on a 1920x1080 canvas.</summary>
         private const float SHOP_SCALE = 0.9f;
@@ -21,43 +22,92 @@ namespace DCL.ExplorePanel
 
         private readonly IReadOnlyDictionary<ExploreSections, IHostableSection> sections;
         private readonly IPlacesSectionOpener placesSections;
+        private readonly IShopEntryPoint shop;
+
+        private ExploreSections shownSection;
 
         public override CanvasOrdering.SortingLayer Layer => CanvasOrdering.SortingLayer.Popup;
 
-        private IHostableSection section => sections[inputData.Section];
-
-        public ExploreSectionModalController(ViewFactoryMethod viewFactory, IReadOnlyDictionary<ExploreSections, IHostableSection> sections, IPlacesSectionOpener placesSections) : base(viewFactory)
+        public ExploreSectionModalController(ViewFactoryMethod viewFactory, IReadOnlyDictionary<ExploreSections, IHostableSection> sections, IPlacesSectionOpener placesSections, IShopEntryPoint shop) : base(viewFactory)
         {
             this.sections = sections;
             this.placesSections = placesSections;
+            this.shop = shop;
         }
 
-        protected override void OnBeforeViewShow()
+        public void OnReshowWhileVisible(ExploreSectionModalParameter parameter)
         {
-            if (inputData.Section == ExploreSections.Shop)
+            if (parameter.Section == shownSection)
+            {
+                RequestShopContent(parameter);
+                OpenPlacesSection(parameter);
+                return;
+            }
+
+            ReturnShownSectionHome();
+            Host(parameter.Section);
+            Activate(parameter);
+        }
+
+        protected override void OnBeforeViewShow() =>
+            Host(inputData.Section);
+
+        protected override void OnViewShow() =>
+            Activate(inputData);
+
+        protected override void OnViewClose() =>
+            ReturnShownSectionHome();
+
+        protected override UniTask WaitForCloseIntentAsync(CancellationToken ct) =>
+            viewInstance!.CloseButton.OnClickAsync(ct);
+
+        private void Host(ExploreSections section)
+        {
+            shownSection = section;
+
+            if (section == ExploreSections.Shop)
                 viewInstance!.SetFrame(SHOP_LAYOUT_SIZE, SHOP_SCALE);
             else
                 viewInstance!.ResetFrame();
 
-            section.AttachTo(viewInstance.SectionHost);
+            sections[section].AttachTo(viewInstance.SectionHost);
         }
 
-        protected override void OnViewShow()
+        private void Activate(in ExploreSectionModalParameter parameter)
         {
-            IHostableSection shown = section;
+            RequestShopContent(parameter);
+
+            IHostableSection shown = sections[parameter.Section];
             shown.Activate();
 
             // The view may still sit on the OUT frame of its last hide.
             shown.ResetAnimator();
 
             // Activation resets the places to Browse.
-            if (inputData.PlacesSection != null)
-                placesSections.OpenSection(inputData.PlacesSection.Value);
+            OpenPlacesSection(parameter);
         }
 
-        protected override void OnViewClose()
+        private void RequestShopContent(in ExploreSectionModalParameter parameter)
         {
-            IHostableSection shown = section;
+            if (parameter.Section != ExploreSections.Shop)
+                return;
+
+            if (parameter.ShopSection != null)
+                shop.RequestSection(parameter.ShopSection.Value);
+
+            if (parameter.ShopItemId != null)
+                shop.RequestItem(parameter.ShopItemId);
+        }
+
+        private void OpenPlacesSection(in ExploreSectionModalParameter parameter)
+        {
+            if (parameter.PlacesSection != null)
+                placesSections.OpenSection(parameter.PlacesSection.Value);
+        }
+
+        private void ReturnShownSectionHome()
+        {
+            IHostableSection shown = sections[shownSection];
 
             // Another host may already have claimed the view back.
             if (shown.CurrentHost != viewInstance!.SectionHost) return;
@@ -65,20 +115,21 @@ namespace DCL.ExplorePanel
             shown.Deactivate();
             shown.AttachToHome();
         }
-
-        protected override UniTask WaitForCloseIntentAsync(CancellationToken ct) =>
-            viewInstance!.CloseButton.OnClickAsync(ct);
     }
 
     public readonly struct ExploreSectionModalParameter
     {
         public readonly ExploreSections Section;
         public readonly PlacesSection? PlacesSection;
+        public readonly ShopSection? ShopSection;
+        public readonly string? ShopItemId;
 
-        public ExploreSectionModalParameter(ExploreSections section, PlacesSection? placesSection = null)
+        public ExploreSectionModalParameter(ExploreSections section, PlacesSection? placesSection = null, ShopSection? shopSection = null, string? shopItemId = null)
         {
             Section = section;
             PlacesSection = placesSection;
+            ShopSection = shopSection;
+            ShopItemId = shopItemId;
         }
     }
 }

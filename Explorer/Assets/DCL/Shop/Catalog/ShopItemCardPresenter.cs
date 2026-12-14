@@ -21,7 +21,7 @@ namespace DCL.Shop
 {
     public class ShopItemCardPresenter
     {
-        private const string ITEM_UNAVAILABLE_MESSAGE = "This item is no longer available.";
+        public const string ITEM_UNAVAILABLE_MESSAGE = "This item is no longer available.";
 
         private readonly ShopCart cart;
         private readonly CreditPurchaseBuyHandler buyHandler;
@@ -142,7 +142,7 @@ namespace DCL.Shop
 
             if (listing == null)
             {
-                webBrowser.OpenUrlMainThreadOnly(itemUrl);
+                NotificationsBusController.Instance.AddNotification(new ServerErrorNotification(ITEM_UNAVAILABLE_MESSAGE));
                 return;
             }
 

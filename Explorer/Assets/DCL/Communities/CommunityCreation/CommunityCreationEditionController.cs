@@ -13,6 +13,7 @@ using DCL.NotificationsBus.NotificationTypes;
 using DCL.PlacesAPIService;
 using DCL.Profiles;
 using DCL.Profiles.Self;
+using DCL.UI;
 using DCL.UI.UpgradeGuestAccountPopup;
 using DCL.Utilities.Extensions;
 using DCL.Utility.Types;
@@ -45,6 +46,7 @@ namespace DCL.Communities.CommunityCreation
         private const string CODE_AND_ETHICS_LINK_ID = "CODE_AND_ETHICS_LINK_ID";
 
         private readonly UnityAppWebBrowser webBrowser;
+        private readonly IShopOpener shopOpener;
         private readonly IInputBlock inputBlock;
         private readonly CommunitiesDataProvider.CommunitiesDataProvider dataProvider;
         private readonly IPlacesAPIService placesAPIService;
@@ -93,6 +95,7 @@ namespace DCL.Communities.CommunityCreation
         public CommunityCreationEditionController(
             ViewFactoryMethod viewFactory,
             UnityAppWebBrowser webBrowser,
+            IShopOpener shopOpener,
             IInputBlock inputBlock,
             CommunitiesDataProvider.CommunitiesDataProvider dataProvider,
             IPlacesAPIService placesAPIService,
@@ -102,6 +105,7 @@ namespace DCL.Communities.CommunityCreation
             IWeb3IdentityCache identityCache) : base(viewFactory)
         {
             this.webBrowser = webBrowser;
+            this.shopOpener = shopOpener;
             this.inputBlock = inputBlock;
             this.dataProvider = dataProvider;
             this.placesAPIService = placesAPIService;
@@ -214,6 +218,9 @@ namespace DCL.Communities.CommunityCreation
                 mvcManager.ShowAndForget(UpgradeGuestAccountPopupController.IssueCommand(new UpgradeGuestAccountPopupController.Params(GuestUpgradeTrigger.NameClaim)));
                 return;
             }
+
+            if (shopOpener.TryOpenNames())
+                return;
 
             webBrowser.OpenUrlMainThreadOnly(DecentralandUrl.MarketplaceClaimName);
         }

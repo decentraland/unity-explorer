@@ -43,6 +43,7 @@ namespace DCL.MarketplaceCredits
         private readonly SelfProfile selfProfile;
         private readonly IWebRequestController webRequestController;
         private readonly UnityAppWebBrowser webBrowser;
+        private readonly IShopOpener shopOpener;
         private readonly IInputBlock inputBlock;
         private readonly IMVCManager mvcManager;
         private readonly IRealmData realmData;
@@ -67,6 +68,7 @@ namespace DCL.MarketplaceCredits
         public MarketplaceCreditsMenuController(
             ViewFactoryMethod viewFactory,
             UnityAppWebBrowser webBrowser,
+            IShopOpener shopOpener,
             IInputBlock inputBlock,
             MarketplaceCreditsAPIClient marketplaceCreditsAPIClient,
             SelfProfile selfProfile,
@@ -79,6 +81,7 @@ namespace DCL.MarketplaceCredits
             ImageControllerProvider imageControllerProvider) : base(viewFactory)
         {
             this.webBrowser = webBrowser;
+            this.shopOpener = shopOpener;
             this.inputBlock = inputBlock;
             this.marketplaceCreditsAPIClient = marketplaceCreditsAPIClient;
             this.selfProfile = selfProfile;
@@ -259,8 +262,13 @@ namespace DCL.MarketplaceCredits
         private void OpenInfoLink() =>
             webBrowser.OpenUrlMainThreadOnly(WEEKLY_REWARDS_INFO_LINK);
 
-        private void OpenGoShoppingLink() =>
+        private void OpenGoShoppingLink()
+        {
+            if (shopOpener.TryOpenShop())
+                return;
+
             webBrowser.OpenUrlMainThreadOnly(DecentralandUrl.GoShoppingWithMarketplaceCredits);
+        }
 
         private async UniTaskVoid ShowErrorNotificationAsync(string message, CancellationToken ct)
         {

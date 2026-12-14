@@ -53,6 +53,7 @@ namespace DCL.PluginSystem.Global
         private readonly IRealmNavigator realmNavigator;
         private readonly ISystemClipboard clipboard;
         private readonly UnityAppWebBrowser webBrowser;
+        private readonly IShopOpener shopOpener;
         private readonly HttpEventsApiService eventsApiService;
         private readonly ChatEventBus chatEventBus;
         private readonly RPCCommunitiesService rpcCommunitiesService;
@@ -84,6 +85,7 @@ namespace DCL.PluginSystem.Global
             IRealmNavigator realmNavigator,
             ISystemClipboard clipboard,
             UnityAppWebBrowser webBrowser,
+            IShopOpener shopOpener,
             HttpEventsApiService eventsApiService,
             ChatEventBus chatEventBus,
             GalleryEventBus galleryEventBus,
@@ -112,6 +114,7 @@ namespace DCL.PluginSystem.Global
             this.realmNavigator = realmNavigator;
             this.clipboard = clipboard;
             this.webBrowser = webBrowser;
+            this.shopOpener = shopOpener;
             this.eventsApiService = eventsApiService;
             this.chatEventBus = chatEventBus;
             this.profileRepository = profileRepository;
@@ -147,7 +150,7 @@ namespace DCL.PluginSystem.Global
         public async UniTask InitializeAsync(CommunitiesPluginSettings settings, CancellationToken ct)
         {
             CommunityCardView communityCardViewAsset = (await assetsProvisioner.ProvideMainAssetValueAsync(settings.CommunityCardPrefab, ct: ct)).GetComponent<CommunityCardView>();
-            ControllerBase<CommunityCardView, CommunityCardParameter>.ViewFactoryMethod viewFactoryMethod = CommunityCardController.Preallocate(communityCardViewAsset, null, out CommunityCardView communityCardView);
+            ControllerBase<CommunityCardView, CommunityCardParameter>.ViewFactoryMethod viewFactoryMethod = CommunityCardController.Preallocate(communityCardViewAsset, null, out CommunityCardView _);
 
             communityCardController = new CommunityCardController(
                 viewFactoryMethod,
@@ -180,10 +183,11 @@ namespace DCL.PluginSystem.Global
                 mvcManager.ShowAndForget(CommunityCardController.IssueCommand(new CommunityCardParameter(communityId)), ct: ct));
 
             CommunityCreationEditionView communityCreationEditionViewAsset = (await assetsProvisioner.ProvideMainAssetValueAsync(settings.CommunityCreationEditionPrefab, ct: ct)).GetComponent<CommunityCreationEditionView>();
-            ControllerBase<CommunityCreationEditionView, CommunityCreationEditionParameter>.ViewFactoryMethod communityCreationEditionViewFactoryMethod = CommunityCreationEditionController.Preallocate(communityCreationEditionViewAsset, null, out CommunityCreationEditionView communityCreationEditionView);
+            ControllerBase<CommunityCreationEditionView, CommunityCreationEditionParameter>.ViewFactoryMethod communityCreationEditionViewFactoryMethod = CommunityCreationEditionController.Preallocate(communityCreationEditionViewAsset, null, out CommunityCreationEditionView _);
             communityCreationEditionController = new CommunityCreationEditionController(
                 communityCreationEditionViewFactoryMethod,
                 webBrowser,
+                shopOpener,
                 inputBlock,
                 communitiesDataProvider,
                 placesAPIService,

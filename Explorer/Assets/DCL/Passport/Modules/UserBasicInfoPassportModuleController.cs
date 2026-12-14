@@ -25,6 +25,7 @@ namespace DCL.Passport.Modules
         private readonly UserBasicInfoPassportModuleView view;
         private readonly SelfProfile selfProfile;
         private readonly UnityAppWebBrowser webBrowser;
+        private readonly IShopOpener shopOpener;
         private readonly IMVCManager mvcManager;
         private readonly INftNamesProvider nftNamesProvider;
         private readonly IDecentralandUrlsSource decentralandUrlsSource;
@@ -42,6 +43,7 @@ namespace DCL.Passport.Modules
             UserBasicInfoPassportModuleView view,
             SelfProfile selfProfile,
             UnityAppWebBrowser webBrowser,
+            IShopOpener shopOpener,
             IMVCManager mvcManager,
             INftNamesProvider nftNamesProvider,
             IDecentralandUrlsSource decentralandUrlsSource,
@@ -52,6 +54,7 @@ namespace DCL.Passport.Modules
             this.view = view;
             this.selfProfile = selfProfile;
             this.webBrowser = webBrowser;
+            this.shopOpener = shopOpener;
             this.mvcManager = mvcManager;
             this.nftNamesProvider = nftNamesProvider;
             this.decentralandUrlsSource = decentralandUrlsSource;
@@ -155,7 +158,9 @@ namespace DCL.Passport.Modules
                 return;
             }
 
-            webBrowser.OpenUrlMainThreadOnly(decentralandUrlsSource.Url(DecentralandUrl.MarketplaceClaimName));
+            if (!shopOpener.TryOpenNames())
+                webBrowser.OpenUrlMainThreadOnly(decentralandUrlsSource.Url(DecentralandUrl.MarketplaceClaimName));
+
             NameClaimRequested?.Invoke();
         }
     }

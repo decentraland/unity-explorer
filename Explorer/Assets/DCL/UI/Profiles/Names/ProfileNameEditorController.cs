@@ -19,6 +19,7 @@ namespace DCL.UI.ProfileNames
     public class ProfileNameEditorController : ControllerBase<ProfileNameEditorView>
     {
         private readonly UnityAppWebBrowser webBrowser;
+        private readonly IShopOpener shopOpener;
         private readonly SelfProfile selfProfile;
         private readonly INftNamesProvider nftNamesProvider;
         private readonly IDecentralandUrlsSource decentralandUrlsSource;
@@ -37,6 +38,7 @@ namespace DCL.UI.ProfileNames
 
         public ProfileNameEditorController(ViewFactoryMethod viewFactory,
             UnityAppWebBrowser webBrowser,
+            IShopOpener shopOpener,
             SelfProfile selfProfile,
             INftNamesProvider nftNamesProvider,
             IDecentralandUrlsSource decentralandUrlsSource,
@@ -45,6 +47,7 @@ namespace DCL.UI.ProfileNames
             IWeb3IdentityCache identityCache) : base(viewFactory)
         {
             this.webBrowser = webBrowser;
+            this.shopOpener = shopOpener;
             this.selfProfile = selfProfile;
             this.nftNamesProvider = nftNamesProvider;
             this.decentralandUrlsSource = decentralandUrlsSource;
@@ -214,7 +217,9 @@ namespace DCL.UI.ProfileNames
                 return;
             }
 
-            webBrowser.OpenUrlMainThreadOnly(decentralandUrlsSource.Url(DecentralandUrl.MarketplaceClaimName));
+            if (!shopOpener.TryOpenNames())
+                webBrowser.OpenUrlMainThreadOnly(decentralandUrlsSource.Url(DecentralandUrl.MarketplaceClaimName));
+
             NameClaimRequested?.Invoke();
         }
 

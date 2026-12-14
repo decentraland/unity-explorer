@@ -3,6 +3,7 @@ using DCL.Browser;
 using DCL.Diagnostics;
 using DCL.MarketplaceCredits.Purchase;
 using DCL.MarketplaceCredits.Purchase.UI;
+using DCL.UI;
 using MVC;
 using System;
 using System.Collections.Generic;
@@ -22,17 +23,19 @@ namespace DCL.Passport.Modules
         private readonly IMVCManager mvcManager;
         private readonly MarketplaceShopAPIClient shopApiClient;
         private readonly UnityAppWebBrowser webBrowser;
+        private readonly IShopOpener shopOpener;
         private readonly Action stopEmotePreview;
         private readonly bool isEnabled;
         private readonly Dictionary<string, ShopListingDto?> listingCache = new ();
 
         public event Action<string, string, string>? FellBackToWeb;
 
-        public CreditPurchaseBuyHandler(IMVCManager mvcManager, MarketplaceShopAPIClient shopApiClient, UnityAppWebBrowser webBrowser, Action stopEmotePreview, bool isEnabled)
+        public CreditPurchaseBuyHandler(IMVCManager mvcManager, MarketplaceShopAPIClient shopApiClient, UnityAppWebBrowser webBrowser, IShopOpener shopOpener, Action stopEmotePreview, bool isEnabled)
         {
             this.mvcManager = mvcManager;
             this.shopApiClient = shopApiClient;
             this.webBrowser = webBrowser;
+            this.shopOpener = shopOpener;
             this.stopEmotePreview = stopEmotePreview;
             this.isEnabled = isEnabled;
         }
@@ -93,8 +96,7 @@ namespace DCL.Passport.Modules
         {
             if (!isEnabled)
             {
-                FellBackToWeb?.Invoke(FALLBACK_FEATURE_DISABLED, itemUrn, source);
-                webBrowser.OpenUrlMainThreadOnly(marketplaceUrl);
+                FallBack(FALLBACK_FEATURE_DISABLED, itemUrn, marketplaceUrl, source);
                 return;
             }
 
@@ -112,8 +114,7 @@ namespace DCL.Passport.Modules
             catch (Exception e)
             {
                 ReportHub.LogWarning(ReportCategory.CREDITS_PURCHASE, $"Listing resolution failed for {itemUrn}: {e.Message}");
-                FellBackToWeb?.Invoke(FALLBACK_RESOLUTION_FAILED, itemUrn, source);
-                webBrowser.OpenUrlMainThreadOnly(marketplaceUrl);
+                FallBack(FALLBACK_RESOLUTION_FAILED, itemUrn, marketplaceUrl, source);
                 return;
             }
             finally
@@ -126,8 +127,7 @@ namespace DCL.Passport.Modules
 
             if (listing == null)
             {
-                FellBackToWeb?.Invoke(FALLBACK_NO_CREDITS_LISTING, itemUrn, source);
-                webBrowser.OpenUrlMainThreadOnly(marketplaceUrl);
+                FallBack(FALLBACK_NO_CREDITS_LISTING, itemUrn, marketplaceUrl, source);
                 return;
             }
 
@@ -172,6 +172,15 @@ namespace DCL.Passport.Modules
             {
                 ReportHub.LogException(e, new ReportData(ReportCategory.CREDITS_PURCHASE));
             }
+        }
+
+        private void FallBack(string reason, string itemUrn, string marketplaceUrl, string source)
+        {
+            if (shopOpener.TryOpenItem(itemUrn))
+                return;
+
+            FellBackToWeb?.Invoke(reason, itemUrn, source);
+            webBrowser.OpenUrlMainThreadOnly(marketplaceUrl);
         }
 
         private async UniTask<ShopListingDto?> ResolveListingAsync(string itemUrn, CancellationToken ct)

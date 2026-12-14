@@ -44,6 +44,7 @@ namespace DCL.Backpack
         private readonly IThumbnailProvider thumbnailProvider;
         private readonly IWearablesProvider wearablesProvider;
         private readonly UnityAppWebBrowser webBrowser;
+        private readonly IShopOpener shopOpener;
         private readonly IWearableStorage wearableStorage;
         private readonly BackpackWearableEquip wearableEquip;
         private readonly IPendingTransferService ownedNftFilter;
@@ -76,6 +77,7 @@ namespace DCL.Backpack
             IThumbnailProvider thumbnailProvider,
             IWearablesProvider wearablesProvider,
             UnityAppWebBrowser webBrowser,
+            IShopOpener shopOpener,
             ColorToggleView colorToggle,
             ColorPresetsSO hairColors,
             ColorPresetsSO eyesColors,
@@ -97,6 +99,7 @@ namespace DCL.Backpack
             this.wearablesProvider = wearablesProvider;
             this.gridItemsPool = gridItemsPool;
             this.webBrowser = webBrowser;
+            this.shopOpener = shopOpener;
             wearableEquip = new BackpackWearableEquip(wearablesProvider, equippedWearables, smartWearableCache, mvcManager, commandBus, SetLoadingSlot);
             this.wearableStorage = wearableStorage;
             this.ownedNftFilter = ownedNftFilter;
@@ -503,7 +506,12 @@ namespace DCL.Backpack
             }
         }
 
-        private void OpenMarketplaceLink(string url) =>
+        private void OpenMarketplaceLink(string url)
+        {
+            if (shopOpener.TryOpenShop())
+                return;
+
             webBrowser.OpenUrlMainThreadOnly(url);
+        }
     }
 }

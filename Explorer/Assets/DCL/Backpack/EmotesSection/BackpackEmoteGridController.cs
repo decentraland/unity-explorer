@@ -47,6 +47,7 @@ namespace DCL.Backpack.EmotesSection
         private readonly IEmoteProvider emoteProvider;
         private readonly IThumbnailProvider thumbnailProvider;
         private readonly UnityAppWebBrowser webBrowser;
+        private readonly IShopOpener shopOpener;
         private readonly IEmoteStorage emoteStorage;
         private readonly IPendingTransferService ownedNftFilter;
 
@@ -72,6 +73,7 @@ namespace DCL.Backpack.EmotesSection
             IEmoteProvider emoteProvider,
             IThumbnailProvider thumbnailProvider,
             UnityAppWebBrowser webBrowser,
+            IShopOpener shopOpener,
             IEmoteStorage emoteStorage,
             IPendingTransferService ownedNftFilter)
         {
@@ -89,6 +91,7 @@ namespace DCL.Backpack.EmotesSection
             this.emoteProvider = emoteProvider;
             this.thumbnailProvider = thumbnailProvider;
             this.webBrowser = webBrowser;
+            this.shopOpener = shopOpener;
             this.emoteStorage = emoteStorage;
             this.ownedNftFilter = ownedNftFilter;
             pageSelectorController = new PageSelectorController(view.PageSelectorView, pageButtonView);
@@ -534,7 +537,12 @@ namespace DCL.Backpack.EmotesSection
             backpackItemView.EquippedSlotLabel.text = slot.ToString();
         }
 
-        private void OpenMarketplaceLink(string url) =>
+        private void OpenMarketplaceLink(string url)
+        {
+            if (shopOpener.TryOpenShop())
+                return;
+
             webBrowser.OpenUrlMainThreadOnly(url);
+        }
     }
 }

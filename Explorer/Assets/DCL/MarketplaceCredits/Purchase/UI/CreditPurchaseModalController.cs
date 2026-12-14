@@ -8,6 +8,7 @@ using DCL.CharacterPreview;
 using DCL.Diagnostics;
 using DCL.Profiles;
 using DCL.Profiles.Self;
+using DCL.UI;
 using DCL.UI.Profiles.Helpers;
 using DCL.Web3.Identities;
 using MVC;
@@ -61,6 +62,7 @@ namespace DCL.MarketplaceCredits.Purchase.UI
         private readonly ICreditsPurchaseService purchaseService;
         private readonly IWeb3IdentityCache identityCache;
         private readonly UnityAppWebBrowser webBrowser;
+        private readonly IShopOpener shopOpener;
         private readonly ICharacterPreviewFactory characterPreviewFactory;
         private readonly CharacterPreviewEventBus characterPreviewEventBus;
         private readonly SelfProfile selfProfile;
@@ -107,6 +109,7 @@ namespace DCL.MarketplaceCredits.Purchase.UI
             ICreditsPurchaseService purchaseService,
             IWeb3IdentityCache identityCache,
             UnityAppWebBrowser webBrowser,
+            IShopOpener shopOpener,
             ICharacterPreviewFactory characterPreviewFactory,
             CharacterPreviewEventBus characterPreviewEventBus,
             SelfProfile selfProfile,
@@ -125,6 +128,7 @@ namespace DCL.MarketplaceCredits.Purchase.UI
             this.purchaseService = purchaseService;
             this.identityCache = identityCache;
             this.webBrowser = webBrowser;
+            this.shopOpener = shopOpener;
             this.characterPreviewFactory = characterPreviewFactory;
             this.characterPreviewEventBus = characterPreviewEventBus;
             this.selfProfile = selfProfile;
@@ -437,11 +441,21 @@ namespace DCL.MarketplaceCredits.Purchase.UI
 
         private void OnOpenMarketplaceClicked()
         {
-            if (!string.IsNullOrEmpty(inputData.FallbackMarketplaceUrl))
+            if (string.IsNullOrEmpty(inputData.FallbackMarketplaceUrl))
+                return;
+
+            NavigationClicked?.Invoke(inputData.Listing, NAV_DESTINATION_MARKETPLACE, MapAnalyticsStageName(currentState));
+
+            navigatedAway = true;
+
+            if (shopOpener.TryOpenItem(inputData.ItemUrn))
             {
-                NavigationClicked?.Invoke(inputData.Listing, NAV_DESTINATION_MARKETPLACE, MapAnalyticsStageName(currentState));
-                webBrowser.OpenUrlMainThreadOnly(inputData.FallbackMarketplaceUrl);
+                RequestClose();
+                return;
             }
+
+            navigatedAway = false;
+            webBrowser.OpenUrlMainThreadOnly(inputData.FallbackMarketplaceUrl);
         }
 
         private void ShowCharacterPreview()

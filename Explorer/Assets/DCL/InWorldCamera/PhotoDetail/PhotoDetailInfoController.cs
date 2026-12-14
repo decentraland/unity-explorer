@@ -11,6 +11,7 @@ using DCL.InWorldCamera.ReelActions;
 using DCL.Multiplayer.Connections.DecentralandUrls;
 using DCL.Passport;
 using DCL.Profiles;
+using DCL.UI;
 using DCL.UI.Profiles.Helpers;
 using DCL.UI.Utilities;
 using ECS.SceneLifeCycle.Realm;
@@ -60,6 +61,7 @@ namespace DCL.InWorldCamera.PhotoDetail
             IProfileRepository profileRepository,
             IMVCManager mvcManager,
             UnityAppWebBrowser webBrowser,
+            IShopOpener shopOpener,
             IRealmNavigator realmNavigator,
             IWearableStorage wearableStorage,
             IWearablesProvider wearablesProvider,
@@ -85,6 +87,7 @@ namespace DCL.InWorldCamera.PhotoDetail
                 profileRepository,
                 mvcManager,
                 webBrowser,
+                shopOpener,
                 wearableStorage,
                 wearablesProvider,
                 decentralandUrlsSource,

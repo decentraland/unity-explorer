@@ -88,6 +88,7 @@ namespace DCL.Passport
         private readonly World world;
         private readonly IThumbnailProvider thumbnailProvider;
         private readonly UnityAppWebBrowser webBrowser;
+        private readonly IShopOpener shopOpener;
         private readonly IDecentralandUrlsSource decentralandUrlsSource;
         private readonly BadgesAPIClient badgesApiClient;
         private readonly PassportProfileInfoController passportProfileInfoController;
@@ -183,6 +184,7 @@ namespace DCL.Passport
             Entity playerEntity,
             IThumbnailProvider thumbnailProvider,
             UnityAppWebBrowser webBrowser,
+            IShopOpener shopOpener,
             IDecentralandUrlsSource decentralandUrlsSource,
             BadgesAPIClient badgesApiClient,
             IInputBlock inputBlock,
@@ -223,6 +225,7 @@ namespace DCL.Passport
             this.world = world;
             this.thumbnailProvider = thumbnailProvider;
             this.webBrowser = webBrowser;
+            this.shopOpener = shopOpener;
             this.decentralandUrlsSource = decentralandUrlsSource;
             this.badgesApiClient = badgesApiClient;
             this.inputBlock = inputBlock;
@@ -294,6 +297,7 @@ namespace DCL.Passport
                 viewInstance.UserBasicInfoModuleView,
                 selfProfile,
                 webBrowser,
+                shopOpener,
                 mvcManager,
                 nftNamesProvider,
                 decentralandUrlsSource,
@@ -315,7 +319,7 @@ namespace DCL.Passport
                                            && FeaturesRegistry.Instance.IsEnabled(FeatureId.UserCredits)
                                            && CreditsFeatureAccess.Instance.IsUserAllowed();
 
-            var creditPurchaseBuyHandler = new CreditPurchaseBuyHandler(mvcManager, marketplaceShopApiClient, webBrowser, characterPreviewController.StopEmotePreview, isCreditPurchaseEnabled);
+            var creditPurchaseBuyHandler = new CreditPurchaseBuyHandler(mvcManager, marketplaceShopApiClient, webBrowser, shopOpener, characterPreviewController.StopEmotePreview, isCreditPurchaseEnabled);
             creditPurchaseBuyHandler.FellBackToWeb += OnCreditsBuyFellBackToWeb;
 
             overviewPassportModules.Add(new EquippedItemsPassportModuleController(
@@ -323,6 +327,7 @@ namespace DCL.Passport
                 world,
                 webRequestController,
                 webBrowser,
+                shopOpener,
                 rarityBackgrounds,
                 rarityColors,
                 categoryIcons,
@@ -356,6 +361,7 @@ namespace DCL.Passport
                 rarityColors,
                 categoryIcons,
                 webBrowser,
+                shopOpener,
                 imageControllerProvider,
                 passportErrorsController,
                 creditPurchaseBuyHandler);

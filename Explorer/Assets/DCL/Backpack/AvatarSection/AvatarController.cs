@@ -16,6 +16,7 @@ namespace DCL.Backpack
         private readonly AvatarView view;
         private readonly RectTransform rectTransform;
         private readonly UnityAppWebBrowser webBrowser;
+        private readonly IShopOpener shopOpener;
         private readonly BackpackSlotsController slotsController;
         private readonly CategoriesPresenter categoriesPresenter;
         private readonly OutfitsPresenter outfitsPresenter;
@@ -29,6 +30,7 @@ namespace DCL.Backpack
 
         public AvatarController(AvatarView view,
             UnityAppWebBrowser webBrowser,
+            IShopOpener shopOpener,
             AvatarSlotView[] slotViews,
             NftTypeIconSO rarityBackgrounds,
             BackpackCommandBus backpackCommandBus,
@@ -42,6 +44,7 @@ namespace DCL.Backpack
         {
             this.view = view;
             this.webBrowser = webBrowser;
+            this.shopOpener = shopOpener;
             this.backpackCommandBus = backpackCommandBus;
             this.backpackInfoPanelController = backpackInfoPanelController;
             this.backpackGridController = backpackGridController;
@@ -74,6 +77,9 @@ namespace DCL.Backpack
 
         private void OnOpenMarketplace()
         {
+            if (shopOpener.TryOpenShop())
+                return;
+
             urlBuilder.Clear();
             urlBuilder.AppendDomain(URLDomain.FromString(decentralandUrlsSource.Url(DecentralandUrl.ShopLink)));
             urlBuilder.AppendParameter(marketplaceSourceParam);

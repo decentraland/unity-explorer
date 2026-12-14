@@ -12,6 +12,7 @@ using DCL.PlacesAPIService;
 using DCL.PrivateWorlds;
 using DCL.Profiles;
 using DCL.Profiles.Self;
+using DCL.UI;
 using DCL.UI.Profiles.Helpers;
 using DCL.UI.UpgradeGuestAccountPopup;
 using DCL.Utilities.Extensions;
@@ -47,6 +48,7 @@ namespace DCL.Places
         private readonly PlacesStateService placesStateService;
         private readonly SelfProfile selfProfile;
         private readonly UnityAppWebBrowser webBrowser;
+        private readonly IShopOpener shopOpener;
         private readonly PlacesCardSocialActionsController placesCardSocialActionsController;
         private readonly IFriendsService? friendsService;
         private readonly IMVCManager mvcManager;
@@ -71,6 +73,7 @@ namespace DCL.Places
             PlacesStateService placesStateService,
             SelfProfile selfProfile,
             UnityAppWebBrowser webBrowser,
+            IShopOpener shopOpener,
             IFriendsService? friendsService,
             ProfileRepositoryWrapper profileRepositoryWrapper,
             IMVCManager mvcManager,
@@ -87,6 +90,7 @@ namespace DCL.Places
             this.placesStateService = placesStateService;
             this.selfProfile = selfProfile;
             this.webBrowser = webBrowser;
+            this.shopOpener = shopOpener;
             this.friendsService = friendsService;
             this.mvcManager = mvcManager;
             this.placesCardSocialActionsController = placesCardSocialActionsController;
@@ -148,6 +152,9 @@ namespace DCL.Places
                 mvcManager.ShowAndForget(UpgradeGuestAccountPopupController.IssueCommand(new UpgradeGuestAccountPopupController.Params(GuestUpgradeTrigger.NameClaim)));
                 return;
             }
+
+            if (shopOpener.TryOpenNames())
+                return;
 
             webBrowser.OpenUrlMainThreadOnly(DecentralandUrl.MarketplaceClaimName);
         }

@@ -155,6 +155,68 @@ namespace MVC.Tests
         }
 
         [Test]
+        [TestCase(ControllerState.ViewFocused)]
+        [TestCase(ControllerState.ViewBlurred)]
+        public async Task ReshowPopupControllerAndCloseThePopupsAboveIt(ControllerState state)
+        {
+            IController<ITestView, TestInputData> controller = Substitute.For<IController<ITestView, TestInputData>, IReshowController<TestInputData>>();
+            controller.Layer.Returns(CanvasOrdering.SortingLayer.Popup);
+            controller.State.Returns(state);
+
+            IController below = Substitute.For<IController>();
+            IController above = Substitute.For<IController>();
+            var popups = new List<(IController, int)> { (below, 2), (controller, 4), (above, 6) };
+            windowsStackManager.GetNonPersistentControllersInfo().Returns(new NonPersistentControllersInfo(popups, null, null));
+
+            mvcManager.RegisterController(controller);
+            var input = new TestInputData();
+
+            await mvcManager.ShowAsync(new ShowCommand<ITestView, TestInputData>(input));
+
+            AsReshow(controller).Received(1).OnReshowWhileVisible(input);
+            windowsStackManager.Received(1).PopPopup(above);
+            windowsStackManager.DidNotReceive().PopPopup(below);
+            windowsStackManager.DidNotReceive().PopPopup(controller);
+            windowsStackManager.DidNotReceive().PushPopup(Arg.Any<IController>());
+        }
+
+        [Test]
+        public async Task NotReshowPopupControllerThatIsNotInTheStack()
+        {
+            IController<ITestView, TestInputData> controller = Substitute.For<IController<ITestView, TestInputData>, IReshowController<TestInputData>>();
+            controller.Layer.Returns(CanvasOrdering.SortingLayer.Popup);
+            controller.State.Returns(ControllerState.ViewFocused);
+
+            IController other = Substitute.For<IController>();
+            windowsStackManager.GetNonPersistentControllersInfo().Returns(new NonPersistentControllersInfo(new List<(IController, int)> { (other, 2) }, null, null));
+
+            mvcManager.RegisterController(controller);
+
+            await mvcManager.ShowAsync(new ShowCommand<ITestView, TestInputData>(new TestInputData()));
+
+            AsReshow(controller).DidNotReceive().OnReshowWhileVisible(Arg.Any<TestInputData>());
+            windowsStackManager.DidNotReceive().PopPopup(Arg.Any<IController>());
+        }
+
+        [Test]
+        public async Task SilentlyReturnWhenVisiblePopupControllerIsNotReshowable()
+        {
+            IController<ITestView, TestInputData> controller = Substitute.For<IController<ITestView, TestInputData>>();
+            controller.Layer.Returns(CanvasOrdering.SortingLayer.Popup);
+            controller.State.Returns(ControllerState.ViewFocused);
+
+            IController above = Substitute.For<IController>();
+            windowsStackManager.GetNonPersistentControllersInfo().Returns(new NonPersistentControllersInfo(new List<(IController, int)> { (controller, 2), (above, 4) }, null, null));
+
+            mvcManager.RegisterController(controller);
+
+            await mvcManager.ShowAsync(new ShowCommand<ITestView, TestInputData>(new TestInputData()));
+
+            windowsStackManager.DidNotReceive().PopPopup(Arg.Any<IController>());
+            windowsStackManager.DidNotReceive().PushPopup(Arg.Any<IController>());
+        }
+
+        [Test]
         public async Task NotRaiseShowEventsOnReshow()
         {
             // Arrange

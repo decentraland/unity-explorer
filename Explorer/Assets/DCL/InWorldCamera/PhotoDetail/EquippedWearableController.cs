@@ -4,6 +4,7 @@ using DCL.AvatarRendering.Wearables.Components;
 using DCL.Backpack;
 using DCL.Browser;
 using DCL.Multiplayer.Connections.DecentralandUrls;
+using DCL.UI;
 using System;
 using System.Threading;
 
@@ -18,6 +19,7 @@ namespace DCL.InWorldCamera.PhotoDetail
         internal event Action MarketClicked;
         internal readonly EquippedWearableView view;
         private readonly UnityAppWebBrowser webBrowser;
+        private readonly IShopOpener shopOpener;
         private readonly IDecentralandUrlsSource decentralandUrlsSource;
         private readonly IThumbnailProvider thumbnailProvider;
         private readonly NftTypeIconSO rarityBackgrounds;
@@ -28,6 +30,7 @@ namespace DCL.InWorldCamera.PhotoDetail
 
 		public EquippedWearableController(EquippedWearableView view,
             UnityAppWebBrowser webBrowser,
+            IShopOpener shopOpener,
             IDecentralandUrlsSource decentralandUrlsSource,
             IThumbnailProvider thumbnailProvider,
             NftTypeIconSO rarityBackgrounds,
@@ -36,6 +39,7 @@ namespace DCL.InWorldCamera.PhotoDetail
 	    {
             this.view = view;
             this.webBrowser = webBrowser;
+            this.shopOpener = shopOpener;
             this.decentralandUrlsSource = decentralandUrlsSource;
             this.thumbnailProvider = thumbnailProvider;
             this.rarityBackgrounds = rarityBackgrounds;
@@ -62,8 +66,10 @@ namespace DCL.InWorldCamera.PhotoDetail
             async UniTaskVoid AnimateAndAwaitAsync()
             {
                 await UniTask.Delay((int)(view.buyButtonAnimationDuration * 1000));
-                webBrowser.OpenUrlMainThreadOnly(currentWearable.GetMarketplaceLink(decentralandUrlsSource));
                 MarketClicked?.Invoke();
+
+                if (!shopOpener.TryOpenItem(currentWearable.GetUrn().ToString()))
+                    webBrowser.OpenUrlMainThreadOnly(currentWearable.GetMarketplaceLink(decentralandUrlsSource));
             }
 
             AnimateAndAwaitAsync().Forget();

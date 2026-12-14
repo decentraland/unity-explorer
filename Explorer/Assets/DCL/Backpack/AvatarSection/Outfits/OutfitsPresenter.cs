@@ -19,6 +19,7 @@ using DCL.Backpack.Slots;
 using DCL.Browser;
 using DCL.CharacterPreview;
 using DCL.Diagnostics;
+using DCL.Multiplayer.Connections.DecentralandUrls;
 using DCL.UI;
 using UnityEngine;
 using Utility;
@@ -33,6 +34,7 @@ namespace DCL.Backpack
         private readonly IBackpackEventBus backpackEventBus;
         private readonly IEquippedWearables equippedWearables;
         private readonly UnityAppWebBrowser webBrowser;
+        private readonly IShopOpener shopOpener;
         private readonly OutfitApplier outfitApplier;
         private readonly OutfitBannerPresenter outfitBannerPresenter;
         private readonly OutfitsCollection outfitsCollection;
@@ -58,6 +60,7 @@ namespace DCL.Backpack
             OutfitApplier outfitApplier,
             OutfitsCollection outfitsCollection,
             UnityAppWebBrowser webBrowser,
+            IShopOpener shopOpener,
             IEquippedWearables equippedWearables,
             LoadOutfitsCommand loadOutfitsCommand,
             SaveOutfitCommand saveOutfitCommand,
@@ -76,6 +79,7 @@ namespace DCL.Backpack
             this.outfitsCollection = outfitsCollection;
             this.equippedWearables = equippedWearables;
             this.webBrowser = webBrowser;
+            this.shopOpener = shopOpener;
             this.loadOutfitsCommand = loadOutfitsCommand;
             this.saveOutfitCommand = saveOutfitCommand;
             this.deleteOutfitCommand = deleteOutfitCommand;
@@ -524,7 +528,9 @@ namespace DCL.Backpack
 
         private void OnGetANameClicked()
         {
-            webBrowser.OpenUrlMainThreadOnly("https://decentraland.org/marketplace/names/claim");
+            if (!shopOpener.TryOpenNames())
+                webBrowser.OpenUrlMainThreadOnly(DecentralandUrl.MarketplaceClaimName);
+
             eventBus.Publish(new OutfitsEvents.ClaimExtraOutfitsEvent());
         }
 
