@@ -69,7 +69,6 @@ namespace DCL.SDKComponents.PhysicsImpulse.Systems
         {
             if (crdtEntity.Id != SpecialEntitiesID.PLAYER_ENTITY) return;
 
-            // A component carries a legacy force (vector), a physics force (physics_vector), or both
             if (pbPhysicsForce.Vector != null)
                 rigidTransform.ExternalForceContributions[World!] = pbPhysicsForce.Vector.ToUnityVector();
 
@@ -86,7 +85,6 @@ namespace DCL.SDKComponents.PhysicsImpulse.Systems
 
             if (!pbPhysicsImpulse.IsDirty) return;
 
-            // A component carries a legacy impulse (vector), a physics impulse (physics_vector), or both
             if (pbPhysicsImpulse.Vector != null)
                 rigidTransform.ExternalImpulse += pbPhysicsImpulse.Vector.ToUnityVector();
 

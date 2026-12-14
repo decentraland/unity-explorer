@@ -61,10 +61,10 @@ namespace DCL.Character.CharacterMotion.Tests
 
             ApplyPhysicsPush.Execute(settings, ref rigidTransform, DT);
 
-            Assert.AreEqual(-17f, rigidTransform.GravityVelocity.y, TOLERANCE, "A physics impulse does not cancel the fall");
-
-            // only the ballistic speed, 20 - 17, fades
-            Assert.AreEqual(20f - (3f * DRAG * DT), rigidTransform.PhysicsVelocity.y, TOLERANCE);
+            // The fall takes 17 of the 20 and only the ballistic speed left, 3, fades. What cancelled the fall is in
+            // GravityVelocity, which stays the real fall speed
+            Assert.AreEqual(0f, rigidTransform.GravityVelocity.y, TOLERANCE);
+            Assert.AreEqual(3f * (1f - (DRAG * DT)), rigidTransform.PhysicsVelocity.y, TOLERANCE, "A physics impulse does not cancel the fall");
         }
 
         [Test]
@@ -103,7 +103,41 @@ namespace DCL.Character.CharacterMotion.Tests
 
             ApplyPhysicsPush.Execute(settings, ref rigidTransform, DT);
 
-            Assert.AreEqual(5f, rigidTransform.PhysicsVelocity.y, TOLERANCE);
+            // the ballistic speed, -5, is the same: the push took 5 off the fall
+            Assert.AreEqual(-5f, rigidTransform.GravityVelocity.y, TOLERANCE);
+            Assert.AreEqual(0f, rigidTransform.PhysicsVelocity.y, TOLERANCE);
+        }
+
+        [Test]
+        public void KeepGravityVelocityAsTheRealFallSpeedUnderAHoldingForce()
+        {
+            const float GRAVITY = 10f;
+            var rigidTransform = new CharacterRigidTransform { IsGrounded = false };
+            rigidTransform.PhysicsForceContributions[sceneWorld] = Vector3.up * 15f;
+
+            // 5 s in the air: gravity adds its fall each tick, as ApplyGravity does, before the push
+            for (var tick = 0; tick < 250; tick++)
+            {
+                rigidTransform.GravityVelocity.y -= GRAVITY * DT;
+                ApplyPhysicsPush.Execute(settings, ref rigidTransform, DT);
+            }
+
+            Assert.AreEqual(0f, rigidTransform.GravityVelocity.y, TOLERANCE, "The character rises, so it has no fall speed");
+
+            // the climb settles where the fade takes what the force adds over gravity: (F - g) / drag
+            Assert.AreEqual((15f - GRAVITY) / DRAG, rigidTransform.PhysicsVelocity.y, 0.15f);
+        }
+
+        [Test]
+        public void KeepASlowSpeedWhileAForceActs()
+        {
+            // a force this weak adds less per tick than the speed that counts as stopped
+            var rigidTransform = new CharacterRigidTransform { IsGrounded = false };
+            rigidTransform.PhysicsForceContributions[sceneWorld] = Vector3.right * 0.3f;
+
+            ApplyPhysicsPush.Execute(settings, ref rigidTransform, DT);
+
+            Assert.Greater(rigidTransform.PhysicsVelocity.x, 0f);
         }
 
         [Test]

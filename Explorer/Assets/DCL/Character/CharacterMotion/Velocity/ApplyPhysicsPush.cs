@@ -17,6 +17,7 @@ namespace DCL.Character.CharacterMotion
     ///     <para>
     ///         Vertical: gravity and the pushes make one ballistic speed, GravityVelocity.y + PhysicsVelocity.y. While it
     ///         rises it fades at ExternalEnvDrag; a fall does not fade. A jump's own rise is not part of it.
+    ///         A push that cancels a fall is moved into GravityVelocity, so that stays the real fall speed.
     ///         On the ground a push that does not lift the character is taken by the ground.
     ///     </para>
     ///     <para>
@@ -28,8 +29,6 @@ namespace DCL.Character.CharacterMotion
     /// </summary>
     public static class ApplyPhysicsPush
     {
-        private const float MIN_VELOCITY_THRESHOLD = 0.01f;
-
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static void Execute(ICharacterControllerSettings settings, ref CharacterRigidTransform characterPhysics, float dt)
         {
@@ -55,7 +54,7 @@ namespace DCL.Character.CharacterMotion
             float maxVelocity = settings.MaxExternalVelocity;
 
             ApplyVertical(settings, ref characterPhysics, maxVelocity, dt);
-            ApplyHorizontal(settings, ref characterPhysics, maxVelocity, dt);
+            ApplyHorizontal(settings, ref characterPhysics, maxVelocity, isForced: acceleration != Vector3.zero, dt);
         }
 
         private static void ApplyVertical(ICharacterControllerSettings settings, ref CharacterRigidTransform characterPhysics, float maxVelocity, float dt)
@@ -77,22 +76,28 @@ namespace DCL.Character.CharacterMotion
 
             // The pushes' part is capped over gravity's, so a push still balances a long fall
             characterPhysics.PhysicsVelocity.y = Mathf.Clamp(characterPhysics.PhysicsVelocity.y, -maxVelocity, maxVelocity - gravityVelocity);
+
+            // The part of the push that cancels the fall goes back into GravityVelocity, which the glide, the legacy
+            // impulse, the slope slide and the stun read alone: it stays the real fall speed. The ballistic speed is the same
+            if (characterPhysics.GravityVelocity.y < 0f && characterPhysics.PhysicsVelocity.y > 0f)
+            {
+                float cancelled = Mathf.Min(-characterPhysics.GravityVelocity.y, characterPhysics.PhysicsVelocity.y);
+                characterPhysics.GravityVelocity.y += cancelled;
+                characterPhysics.PhysicsVelocity.y -= cancelled;
+            }
         }
 
-        private static void ApplyHorizontal(ICharacterControllerSettings settings, ref CharacterRigidTransform characterPhysics, float maxVelocity, float dt)
+        private static void ApplyHorizontal(ICharacterControllerSettings settings, ref CharacterRigidTransform characterPhysics, float maxVelocity, bool isForced, float dt)
         {
-            // Additive damping: environment is always present, ground contact adds on top
-            float damping = characterPhysics.IsGrounded
-                ? settings.ExternalEnvDrag + settings.ExternalGroundFriction
-                : settings.ExternalEnvDrag;
+            float damping = ApplyExternalVelocityDragAndClamp.Damping(settings, characterPhysics.IsGrounded);
 
             var horizontal = new Vector2(characterPhysics.PhysicsVelocity.x, characterPhysics.PhysicsVelocity.z);
             horizontal *= Mathf.Max(0f, 1f - (damping * dt));
 
             if (horizontal.sqrMagnitude > maxVelocity * maxVelocity)
                 horizontal = horizontal.normalized * maxVelocity;
-            else if (horizontal.sqrMagnitude < MIN_VELOCITY_THRESHOLD * MIN_VELOCITY_THRESHOLD)
-                horizontal = Vector2.zero;
+            else if (!isForced && horizontal.sqrMagnitude < ApplyExternalVelocityDragAndClamp.MIN_SQR_VELOCITY_THRESHOLD)
+                horizontal = Vector2.zero; // a force keeps a speed this slow: it would never build up otherwise
 
             characterPhysics.PhysicsVelocity.x = horizontal.x;
             characterPhysics.PhysicsVelocity.z = horizontal.y;

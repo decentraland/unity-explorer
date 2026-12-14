@@ -216,6 +216,24 @@ namespace DCL.SDKComponents.PhysicsImpulse.Tests
         }
 
         [Test]
+        public void RemovePhysicsForceWhenForceComponentIsRemoved()
+        {
+            // Arrange
+            Entity forceEntity = world.Create(
+                new CRDTEntity(SpecialEntitiesID.PLAYER_ENTITY),
+                new PBPhysicsCombinedForce { PhysicsVector = ToProtoVector(FORCE_B) });
+
+            system.Update(0);
+
+            // Act
+            world.Remove<PBPhysicsCombinedForce>(forceEntity);
+            system.Update(0);
+
+            // Assert
+            Assert.IsFalse(globalWorld.Get<CharacterRigidTransform>(playerEntity).PhysicsForceContributions.ContainsKey(world));
+        }
+
+        [Test]
         public void ApplyPhysicsImpulseOnceApartFromLegacyImpulse()
         {
             // Arrange - `{ legacy: false }` leaves `vector` unset
