@@ -78,6 +78,7 @@ namespace DCL.ECS7
         public const int SKYBOX = 1223;
         public const int SUN = 1224;
         public const int ENVIRONMENT_FOG = 1225;
+        public const int POST_PROCESSING = 1226;
         public const int AVATAR_MOVEMENT_INFO = 1500;
         public const int AVATAR_MOVEMENT = 1501;
         public const int CAMERA_LAYER = 1503;

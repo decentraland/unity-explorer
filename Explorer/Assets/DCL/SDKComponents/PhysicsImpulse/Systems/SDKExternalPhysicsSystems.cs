@@ -38,6 +38,7 @@ namespace DCL.SDKComponents.PhysicsImpulse.Systems
 
             // Clear ONLY this world's slot; re-asserted below if the force component still exists
             rigidTransform.ExternalForceContributions.Remove(World!);
+            rigidTransform.PhysicsForceContributions.Remove(World!);
 
             ApplyPhysicsForceQuery(World!, rigidTransform);
             ApplyPhysicsImpulseQuery(World!, rigidTransform);
@@ -48,20 +49,32 @@ namespace DCL.SDKComponents.PhysicsImpulse.Systems
             if (value)
                 DiscardStaleImpulsesQuery(World!); // fix for impulse accumulation when scene is not current (see full query description)
             else
-                globalWorld.Get<CharacterRigidTransform>(globalPlayerEntity).ExternalForceContributions.Remove(World!);
+                RemoveForceContributions();
         }
 
         public void FinalizeComponents(in Query query) =>
-            globalWorld.Get<CharacterRigidTransform>(globalPlayerEntity).ExternalForceContributions.Remove(World!);
+            RemoveForceContributions();
+
+        private void RemoveForceContributions()
+        {
+            var rigidTransform = globalWorld.Get<CharacterRigidTransform>(globalPlayerEntity);
+            rigidTransform.ExternalForceContributions.Remove(World!);
+            rigidTransform.PhysicsForceContributions.Remove(World!);
+        }
 
         [Query]
         [All(typeof(PBPhysicsCombinedForce))]
         [None(typeof(DeleteEntityIntention))]
         private void ApplyPhysicsForce([Data] CharacterRigidTransform rigidTransform, in PBPhysicsCombinedForce pbPhysicsForce, in CRDTEntity crdtEntity)
         {
-            if (crdtEntity.Id != SpecialEntitiesID.PLAYER_ENTITY || pbPhysicsForce.Vector == null) return;
+            if (crdtEntity.Id != SpecialEntitiesID.PLAYER_ENTITY) return;
 
-            rigidTransform.ExternalForceContributions[World!] = pbPhysicsForce.Vector.ToUnityVector();
+            // A component carries a legacy force (vector), a physics force (physics_vector), or both
+            if (pbPhysicsForce.Vector != null)
+                rigidTransform.ExternalForceContributions[World!] = pbPhysicsForce.Vector.ToUnityVector();
+
+            if (pbPhysicsForce.PhysicsVector != null)
+                rigidTransform.PhysicsForceContributions[World!] = pbPhysicsForce.PhysicsVector.ToUnityVector();
         }
 
         [Query]
@@ -71,11 +84,16 @@ namespace DCL.SDKComponents.PhysicsImpulse.Systems
         {
             if (crdtEntity.Id != SpecialEntitiesID.PLAYER_ENTITY) return;
 
-            if (pbPhysicsImpulse is { IsDirty: true, Vector: not null })
-            {
+            if (!pbPhysicsImpulse.IsDirty) return;
+
+            // A component carries a legacy impulse (vector), a physics impulse (physics_vector), or both
+            if (pbPhysicsImpulse.Vector != null)
                 rigidTransform.ExternalImpulse += pbPhysicsImpulse.Vector.ToUnityVector();
-                pbPhysicsImpulse.IsDirty = false;
-            }
+
+            if (pbPhysicsImpulse.PhysicsVector != null)
+                rigidTransform.PhysicsImpulse += pbPhysicsImpulse.PhysicsVector.ToUnityVector();
+
+            pbPhysicsImpulse.IsDirty = false;
         }
 
         // The SDK scene keeps running while the player is outside the parcel.
