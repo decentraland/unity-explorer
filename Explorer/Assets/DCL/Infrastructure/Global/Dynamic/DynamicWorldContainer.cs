@@ -1046,6 +1046,7 @@ namespace Global.Dynamic
                         realmContainer.ReloadSceneController,
                         bootstrapContainer.DiagnosticsContainer,
                         exposedGlobalDataContainer.ExposedCameraData,
+                        dynamicSettings.NametagsData,
                         syntheticInputAgent,
                         uiAutomation,
                         coroutineRunner,
