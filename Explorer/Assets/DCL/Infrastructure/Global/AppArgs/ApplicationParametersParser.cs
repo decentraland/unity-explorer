@@ -178,6 +178,10 @@ namespace Global.AppArgs
         {
             var output = new Dictionary<string, string>();
 
+            // Patch for WinOS sometimes putting a '/' at the end of the deep link, which lands in the value of its last parameter
+            if (deepLinkString.EndsWith('/'))
+                deepLinkString = deepLinkString.Remove(deepLinkString.Length - 1);
+
             // Drop the optional host segment (e.g. "open" in decentraland://open?signin=... or decentraland://open/?signin=...) so only the query remains;
             deepLinkString = Regex.Replace(deepLinkString, @"^(decentraland:/+)[A-Za-z][A-Za-z0-9_-]*/*\?", "$1?");
 
