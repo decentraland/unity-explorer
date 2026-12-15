@@ -31,7 +31,7 @@ namespace Global.Dynamic
             {
                 (_, _, true) => TerrainMode.Disabled,
                 (true, false, false) => TerrainMode.All,
-                (true, true, false) => TerrainMode.WorldsOnly,
+                (true, true, false) => TerrainMode.DiscoveredLayoutsOnly,
                 (false, false, false) => TerrainMode.SatelliteOnly,
                 (false, true, false) => TerrainMode.Disabled,
             };

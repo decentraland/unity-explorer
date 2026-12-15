@@ -262,9 +262,7 @@ namespace Global.Dynamic
                 globalWorld,
                 playerEntity);
 
-            TerrainMode terrainMode = TerrainContainer.ResolveMode(dynamicWorldParams.EnableLandscape, bootstrapContainer.DecentralandUrlsSource.IsDclDevGateway,
-                appArgs.HasFlagWithValueFalse(AppArgsFlags.LANDSCAPE_TERRAIN_ENABLED));
-
+            TerrainMode terrainMode = staticContainer.TerrainMode;
             var terrainContainer = new TerrainContainer(staticContainer, realmContainer, terrainMode);
 
             // One fetch of the dev server’s entity id, shared by both transports: the gatekeeper scene room

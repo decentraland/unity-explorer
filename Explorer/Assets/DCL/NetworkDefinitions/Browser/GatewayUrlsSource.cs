@@ -25,6 +25,7 @@ namespace DCL.Browser
             [DecentralandUrl.ApiFriends] = DclDevGateway.SOCIAL_RPC_URL,
             [DecentralandUrl.PeerAbout] = DclDevGateway.ORIGIN + "/about",
             [DecentralandUrl.PeerContent] = DclDevGateway.ORIGIN + "/content/contents",
+            [DecentralandUrl.ActiveScenes] = DclDevGateway.ORIGIN + "/content/entities/active/scenes",
             [DecentralandUrl.Servers] = DclDevGateway.ORIGIN + "/lambdas/contracts/servers",
             [DecentralandUrl.Blocklist] = DclDevGateway.ORIGIN + "/config/denylist.json",
             [DecentralandUrl.MarketplaceServer] = DclDevGateway.ORIGIN + "/marketplace-api",
