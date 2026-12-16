@@ -68,6 +68,31 @@ namespace Tests
             Assert.AreSame(_otherHips.transform, _renderer.bones[0]);
         }
 
+        [TestCase(true, true, 1f)]
+        [TestCase(true, false, 0f)]
+        [TestCase(false, true, 0f)]
+        public void MultiplyVertexColorsOnlyForAFlaggedWearableWhoseMeshHasThem(bool useVertexColor, bool meshHasColors,
+            float expected)
+        {
+            // Arrange: the setup gives the copy its own materials, which the Editor reports as a leak.
+            LogAssert.Expect(LogType.Error, new Regex("Instantiating material"));
+            var source = new Material(Shader.Find("DCL/DCL_Toon"));
+            _renderer.sharedMaterial = source;
+
+            if (meshHasColors)
+                _mesh.colors = new[] { Color.black, Color.black, Color.black };
+
+            // Act
+            AvatarUtils.SetupWearable(_copy, Colors(), new List<Renderer>(), includeInactive: true,
+                useVertexColor: useVertexColor);
+
+            // Assert
+            Assert.AreEqual(expected, _renderer.sharedMaterial.GetFloat(WearablesConstants.Shaders.USE_VERTEX_COLOR_ID));
+
+            Object.DestroyImmediate(_renderer.sharedMaterial);
+            Object.DestroyImmediate(source);
+        }
+
         private static AvatarColors Colors() => new(Color.white, Color.black, Color.grey);
     }
 }

@@ -85,5 +85,8 @@ namespace DCL.AvatarRendering.AvatarShape.Tests
 
         public bool IsOutlineCompatible() =>
             Model.Asset!.metadata.data.outlineCompatible;
+
+        public bool UsesVertexColor() =>
+            Model.Asset!.metadata.data.useVertexColor;
     }
 }

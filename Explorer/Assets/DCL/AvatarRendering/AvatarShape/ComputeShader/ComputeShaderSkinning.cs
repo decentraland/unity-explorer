@@ -123,7 +123,8 @@ namespace DCL.AvatarRendering.AvatarShape.ComputeShader
             {
                 MeshData meshData = gameObjects[i];
                 int currentVertexCount = meshData.Mesh.sharedMesh.vertexCount;
-                list.Add(SetupMaterial(meshData.Renderer, meshData.OriginalMaterial, auxVertCounter, avatarMaterial, avatarShapeComponent, facilFeatureTexture));
+                bool useVertexColor = meshData.UseVertexColor && meshData.Mesh.sharedMesh.HasVertexAttribute(UnityEngine.Rendering.VertexAttribute.Color);
+                list.Add(SetupMaterial(meshData.Renderer, meshData.OriginalMaterial, auxVertCounter, avatarMaterial, avatarShapeComponent, facilFeatureTexture, useVertexColor));
                 auxVertCounter += currentVertexCount;
 
                 if (avatarShapeComponent.ShowOnlyWearables)
@@ -176,7 +177,7 @@ namespace DCL.AvatarRendering.AvatarShape.ComputeShader
                             cachedWearable.Renderers.Add(tuple.Item1);
 
                             targetList.Add(new MeshData(tuple.Item2, tuple.Item1, tuple.Item1.transform, instance.transform,
-                                originalMaterial, cachedWearable.OriginalAsset, springBoneOffset));
+                                originalMaterial, cachedWearable.OriginalAsset, springBoneOffset, cachedWearable.UseVertexColor));
                         }
                         else
                         {
@@ -184,7 +185,7 @@ namespace DCL.AvatarRendering.AvatarShape.ComputeShader
 
                             // From Pooled Object
                             targetList.Add(new MeshData(meshRenderer.GetComponent<MeshFilter>(), meshRenderer, meshRenderer.transform, instance.transform,
-                                originalMaterial, cachedWearable.OriginalAsset, springBoneOffset));
+                                originalMaterial, cachedWearable.OriginalAsset, springBoneOffset, cachedWearable.UseVertexColor));
                         }
                     }
                 }
@@ -209,8 +210,8 @@ namespace DCL.AvatarRendering.AvatarShape.ComputeShader
         }
 
         private protected override AvatarCustomSkinningComponent.MaterialSetup SetupMaterial(Renderer meshRenderer, Material originalMaterial, int lastWearableVertCount, IAvatarMaterialPoolHandler poolHandler,
-            AvatarShapeComponent avatarShapeComponent, in FacialFeaturesTextures facialFeaturesTextures) =>
-            AvatarMaterialConfiguration.SetupMaterial(meshRenderer, originalMaterial, lastWearableVertCount, poolHandler, avatarShapeComponent, facialFeaturesTextures);
+            AvatarShapeComponent avatarShapeComponent, in FacialFeaturesTextures facialFeaturesTextures, bool useVertexColor) =>
+            AvatarMaterialConfiguration.SetupMaterial(meshRenderer, originalMaterial, lastWearableVertCount, poolHandler, avatarShapeComponent, facialFeaturesTextures, useVertexColor);
 
         /// <summary>
         /// Checks the bounds of a list of meshes and computes the bounding box that contains them all.

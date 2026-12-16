@@ -18,6 +18,7 @@ struct VertexInput
     float3 normal : NORMAL;
     float4 tangent : TANGENT;
     float2 texcoord0 : TEXCOORD0;
+    float4 color : COLOR;
 
     UNITY_VERTEX_INPUT_INSTANCE_ID
 };
@@ -32,6 +33,7 @@ struct VertexOutput
     float4 positionCS : TEXCOORD4;
     float3 positionWS : TEXCOORD5;
     half fogFactor : TEXCOORD6;
+    half3 vertexColor : COLOR;
     UNITY_VERTEX_INPUT_INSTANCE_ID
     UNITY_VERTEX_OUTPUT_STEREO
 };
@@ -45,6 +47,7 @@ VertexOutput vert (VertexInput v)
     UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
 
     o.uv0 = v.texcoord0;
+    o.vertexColor = lerp(half3(1.0, 1.0, 1.0), v.color.rgb, _UseVertexColor);
     float4 objPos = mul ( UNITY_MATRIX_M, float4(0,0,0,1) );
     float2 Set_UV0 = o.uv0;
     float4 _Outline_Sampler_var = float4(1,1,1,1);//tex2Dlod(_Outline_Sampler,float4(TRANSFORM_TEX(Set_UV0, _Outline_Sampler),0.0,0));
@@ -140,7 +143,7 @@ float4 frag(VertexOutput i) : SV_Target
     float2 uv_maintex = TRANSFORM_TEX(Set_UV0, _MainTex);
     float4 _MainTex_var = SAMPLE_MAINTEX(uv_maintex,nMainTexArrID);
     //float4 _MainTex_var = SAMPLE_TEXTURE2D(_MainTex,sampler_MainTex, TRANSFORM_TEX(Set_UV0, _MainTex));
-    float3 Set_BaseColor = _BaseColor.rgb*_MainTex_var.rgb;
+    float3 Set_BaseColor = _BaseColor.rgb*_MainTex_var.rgb*i.vertexColor;
     float3 _Is_BlendBaseColor_var = lerp( _Outline_Color.rgb*lightColor, (_Outline_Color.rgb*Set_BaseColor*Set_BaseColor*lightColor), _Is_BlendBaseColor );
     //
     //float3 _OutlineTex_var = float3(1.0, 1.0, 1.0);//tex2D(_OutlineTex,TRANSFORM_TEX(Set_UV0, _OutlineTex)).rgb;

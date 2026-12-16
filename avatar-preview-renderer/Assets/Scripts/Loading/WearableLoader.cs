@@ -98,7 +98,7 @@ namespace Loading
 
             _outlineRenderers.Clear();
             AvatarUtils.SetupWearable(_wearableGO, colors, _outlineRenderers,
-                outlineCompatible: entityDefinition.OutlineCompatible);
+                outlineCompatible: entityDefinition.OutlineCompatible, useVertexColor: entityDefinition.UseVertexColor);
 
             // Nothing animates this view, so posing the skeleton once is the whole job. It has to happen
             // before the frame CenterAndFit measures bounds from, or the item ends up off-centre.

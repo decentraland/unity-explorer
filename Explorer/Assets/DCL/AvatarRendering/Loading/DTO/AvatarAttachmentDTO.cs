@@ -1,4 +1,5 @@
 ﻿using DCL.Ipfs;
+using Newtonsoft.Json;
 using System;
 
 namespace DCL.AvatarRendering.Loading.DTO
@@ -58,6 +59,9 @@ namespace DCL.AvatarRendering.Loading.DTO
             public string[] hides;
             public string[] removesDefaultHiding;
             public bool outlineCompatible = true;
+
+            [JsonConverter(typeof(StrictBooleanJsonConverter))]
+            public bool useVertexColor;
         }
 
         [Serializable]

@@ -80,6 +80,9 @@ namespace DCL.AvatarRendering.Wearables.Components
         public bool IsOutlineCompatible() =>
             Model.Asset!.metadata.data.outlineCompatible;
 
+        public bool UsesVertexColor() =>
+            Model.Asset!.metadata.data.useVertexColor;
+
         public bool TryResolveDTO(StreamableLoadingResult<WearableDTO> result)
         {
             if (Model.IsInitialized)

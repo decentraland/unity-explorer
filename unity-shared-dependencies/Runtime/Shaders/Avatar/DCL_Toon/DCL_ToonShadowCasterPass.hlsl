@@ -30,12 +30,14 @@ struct Attributes
     float4 positionOS   : POSITION;
     float3 normalOS     : NORMAL;
     float2 texcoord     : TEXCOORD0;
+    float4 color        : COLOR;
     UNITY_VERTEX_INPUT_INSTANCE_ID
 };
 
 struct Varyings
 {
     float2 uv           : TEXCOORD0;
+    half vertexAlpha    : TEXCOORD1;
     float4 positionCS   : SV_POSITION;
 };
 
@@ -73,6 +75,7 @@ Varyings ShadowPassVertex(Attributes input)
     UNITY_SETUP_INSTANCE_ID(input);
 
     output.uv = TRANSFORM_TEX(input.texcoord, _BaseMap);
+    output.vertexAlpha = lerp(1.0, input.color.a, _UseVertexColor);
     output.positionCS = GetShadowPositionHClip(input);
     return output;
 }
@@ -85,7 +88,7 @@ half4 ShadowPassFragment(Varyings input) : SV_TARGET
     float4 _MainTex_var = SAMPLE_MAINTEX(uv_maintex,nMainTexArrID);
     if (_IS_CLIPPING_MODE || _IS_CLIPPING_TRANSMODE)
     {
-        float fAlphaClip = _MainTex_var.a * _BaseColor.a;
+        float fAlphaClip = _MainTex_var.a * _BaseColor.a * input.vertexAlpha;
         AlphaClip(fAlphaClip, _Clipping_Level);
     }
 

@@ -221,7 +221,7 @@ namespace Loading
                 outlineRenderers.Clear();
 
                 AvatarUtils.SetupWearable(go, colors, outlineRenderers, avatarRootBone, avatarBones,
-                    outlineCompatible: ed.OutlineCompatible);
+                    outlineCompatible: ed.OutlineCompatible, useVertexColor: ed.UseVertexColor);
 
                 if (hiddenCategories.Contains(ed.Category))
                 {

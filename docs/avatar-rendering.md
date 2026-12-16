@@ -75,3 +75,18 @@ So here we have the first drawcall of a batch and then the subsequent drawcalls 
 If we can reduce these bindings between drawcalls we can fundamentally reduce the drawcall cost. The biggest hitter for binding is shaders, so reducing shader variants and batching meshes with matching shaders give us the greatest potential. Textures are next as they have to be formatted and type-validated. Per material and object data are often stored in constant buffers, however, it's possible to map and unmap data from constant buffers that have already been bound to a shader because the size and structure are validated to the shader, the internal data can be switched out with ease and not require any validation. Vertex and Index buffer binding is just simple validation against their structure and data layout, so these are probably the cheapest to change between drawcalls.
 
 Our approach was to develop a new shader, reduce the variants (still in development), and also move textures into texture arrays. By using a texture array we can have one texture bind for all avatars rendered and then index into the texture array in the shader. By vastly reducing the costs of binding between drawcalls we can effectively have more of them without taking a performance hit and at the same time provide flexibility in swapping wearables, skin color, body types etc without having to do mesh merging after each change.
+
+## Vertex Colors
+
+A wearable draws from its material and texture alone unless its entity metadata sets `data.useVertexColor` to `true`. Published wearables carry whatever `COLOR_0` their export left in them, so the flag is off when it is absent, `null`, `false` or not a boolean (`StrictBooleanJsonConverter`).
+
+| `data.useVertexColor` | The wearable's meshes |
+| --- | --- |
+| absent, `null`, `false` or not a boolean | draw without their vertex colors |
+| `true` | multiply their vertex colors (RGB and alpha) into the base color |
+
+The flag travels with the wearable: `IWearable.UsesVertexColor()` → `CachedAttachment.UseVertexColor` → `MeshData.UseVertexColor`. `ComputeShaderSkinning` turns it into the `_UseVertexColor` material property of `DCL/DCL_Toon`, and only for a mesh that has a color channel, since a glTF primitive without `COLOR_0` is white. The property is a float in `UnityPerMaterial`, not a keyword, so it adds no shader variant and does not break SRP batching.
+
+In the shader the vertex color multiplies the base color in the forward pass and the outline pass, and its alpha takes part in alpha clipping (forward and shadow caster passes) and in the opacity of transparent materials. Facial features, emote props and scene glTFs are not affected. A body shape follows the flag of its own entity.
+
+`avatar-preview-renderer` reads the same flag (`EntityDefinition.UseVertexColor`) and sets the same property in `AvatarUtils.SetupWearable`.
