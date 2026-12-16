@@ -348,6 +348,12 @@ namespace OutfitStudio.Editor
         // urn -> catalog item, used to resolve slot/name/thumbnail for outfit rows
         private readonly Dictionary<string, CatalogItem> _knownItems = new();
 
+        // Shop Credit price per item (ShopPriceService.Key), for the Outfit pane's price readout. A null
+        // value means "looked up, not for sale in the shop"; a missing key means "not looked up yet".
+        // Session-only: prices change, and a domain reload or reopened window refetches them.
+        private readonly Dictionary<string, int?> _shopCredits = new();
+        private readonly HashSet<string> _shopCreditsPending = new();
+
         private EntityDefinition[] _faceEntities = Array.Empty<EntityDefinition>();
         private string _faceCategory = FACE_SLOTS[0];
         private int _faceSearchSequence;
@@ -2188,6 +2194,7 @@ namespace OutfitStudio.Editor
                 RememberItemPose();
                 RefreshShareCode();
                 SetStatus($"Pose set: {item.name}");
+                RefreshSlots(); // the Outfit pane lists the emote and counts it in the price total
 
                 // Play mode: animate ONLY the currently-loaded avatar (which may be a Random
                 // Profile from the Debug tab), same as the pose buttons / Embedded popup — don't
@@ -2325,6 +2332,7 @@ namespace OutfitStudio.Editor
                 _poseLabel.text = $"Pose: {PoseDisplayName(outfit.emote)}";
                 RememberItemPose(); // becomes the default for this item's category
                 RefreshShareCode();
+                RefreshSlots(); // drops a marketplace emote from the Outfit pane and its price total
 
                 // Play mode: animate ONLY the currently-loaded avatar (which may be a Random
                 // Profile from the Debug tab), same as the pose buttons — don't force a reload of
@@ -3596,6 +3604,7 @@ namespace OutfitStudio.Editor
                     SyncEmotePopup();
                     RememberItemPose(); // becomes the default for this item's category
                     RefreshShareCode();
+                    RefreshSlots(); // drops a marketplace emote from the Outfit pane and its price total
                     // Play mode: pose ONLY the currently-loaded avatar (which may be a Random Profile
                     // from the Debug tab) without reloading the custom outfit. Edit mode: assemble the
                     // outfit + pose onto the preview skeleton as before.
@@ -3718,13 +3727,16 @@ namespace OutfitStudio.Editor
                 _slotsContainer.Add(row);
             }
 
-            if (outfit.urns.Count == 0 && outfit.base64Items.Count == 0)
+            var noWearables = outfit.urns.Count == 0 && outfit.base64Items.Count == 0;
+            if (noWearables)
             {
                 _slotsContainer.Add(new Label("No wearables equipped — pick items from the browser")
                 {
                     style = { unityFontStyleAndWeight = FontStyle.Italic, marginTop = 4, marginBottom = 4 }
                 });
-                return;
+
+                // A marketplace emote alone still has a price worth showing.
+                if (MarketplaceEmoteUrn == null) return;
             }
 
             foreach (var urn in outfit.urns.ToList())
@@ -3758,6 +3770,7 @@ namespace OutfitStudio.Editor
                     style = { flexGrow = 1, overflow = Overflow.Hidden, textOverflow = TextOverflow.Ellipsis, marginLeft = 4 }
                 });
 
+                AddPriceLabel(row, urn);
                 AddHidingBadge(row, slot);
                 AddSoloButton(row, urn, null, slot, name);
 
@@ -3772,7 +3785,220 @@ namespace OutfitStudio.Editor
                 _slotsContainer.Add(row);
             }
 
-            BuildHiddenBodyRows(rowCategories);
+            BuildEmotePriceRow();
+            BuildOutfitTotal();
+            if (!noWearables) BuildHiddenBodyRows(rowCategories);
+            RequestShopPrices();
+        }
+
+        // ---------------------------------------------------------------- Outfit price (shop Credits → USD)
+
+        // Total-price bands, in USD: up to $10 green, over $10 orange, over $20 violet, over $50 red.
+        private static readonly Color PRICE_GREEN = new (0.35f, 0.78f, 0.40f);
+        private static readonly Color PRICE_ORANGE = new (1f, 0.60f, 0.15f);
+        private static readonly Color PRICE_VIOLET = new (0.68f, 0.45f, 1f);
+        private static readonly Color PRICE_RED = new (0.95f, 0.30f, 0.30f);
+
+        private static Color PriceBandColor(float usd) =>
+            usd > 50f ? PRICE_RED
+            : usd > 20f ? PRICE_VIOLET
+            : usd > 10f ? PRICE_ORANGE
+            : PRICE_GREEN;
+
+        /// <summary>
+        /// The <see cref="ShopPriceService.Key"/> of an equipped URN, or null when the item can't have
+        /// a shop price: off-chain base items (free) and legacy collections-v1 items the shop doesn't
+        /// sell. Prefers the catalog entry's own contract/itemId and falls back to parsing a
+        /// collections-v2 URN (urn:decentraland:{network}:collections-v2:{contract}:{itemId}), which
+        /// covers items built from the catalyst payload before marketplace hydration lands.
+        /// </summary>
+        private string ShopKeyFor(string urn)
+        {
+            if (string.IsNullOrEmpty(urn) || urn.Contains(":off-chain:")) return null;
+
+            var known = _knownItems.GetValueOrDefault(urn);
+            if (!string.IsNullOrEmpty(known?.contractAddress) && !string.IsNullOrEmpty(known.itemId))
+                return ShopPriceService.Key(known.contractAddress, known.itemId);
+
+            var parts = urn.Split(':');
+            return parts.Length >= 6 && parts[3] == "collections-v2"
+                ? ShopPriceService.Key(parts[4], parts[5])
+                : null;
+        }
+
+        /// <summary>The equipped emote when it's a marketplace item (a URN), or null for the embedded
+        /// poses and emotes (idle, clap, poses/...), which ship with the renderer and cost nothing.
+        /// </summary>
+        private string MarketplaceEmoteUrn =>
+            outfit.emote is { } emote && emote.StartsWith("urn:", StringComparison.OrdinalIgnoreCase)
+                ? emote
+                : null;
+
+        /// <summary>Every equipped item that counts toward the outfit's price: the wearables plus a
+        /// marketplace emote.</summary>
+        private IEnumerable<string> PricedUrns() =>
+            MarketplaceEmoteUrn is { } emote ? outfit.urns.Append(emote) : outfit.urns;
+
+        /// <summary>
+        /// A read-only row for a marketplace emote, so the total visibly includes it. The emote itself
+        /// is chosen and cleared from the Pose section, so this row has no solo or remove buttons.
+        /// </summary>
+        private void BuildEmotePriceRow()
+        {
+            var urn = MarketplaceEmoteUrn;
+            if (urn == null) return;
+
+            var row = new VisualElement
+            {
+                style = { flexDirection = FlexDirection.Row, alignItems = Align.Center, marginTop = 2 }
+            };
+
+            var known = _knownItems.GetValueOrDefault(urn);
+
+            var thumb = new Image { scaleMode = ScaleMode.ScaleToFit, style = { width = 24, height = 24 } };
+            row.Add(thumb);
+            if (known != null)
+            {
+                LoadThumbnail(known.thumbnail, tex =>
+                {
+                    if (tex != null) thumb.image = tex;
+                });
+            }
+
+            var name = known?.name ?? urn[(urn.LastIndexOf(':') + 1)..];
+            row.Add(new Label($"[emote] {name}")
+            {
+                tooltip = $"{urn}\nChange or clear it from the Pose section.",
+                style = { flexGrow = 1, overflow = Overflow.Hidden, textOverflow = TextOverflow.Ellipsis, marginLeft = 4 }
+            });
+
+            AddPriceLabel(row, urn);
+            _slotsContainer.Add(row);
+        }
+
+        private enum PriceState { Free, Priced, Loading, Unavailable }
+
+        private PriceState PriceOf(string urn, out int credits)
+        {
+            credits = 0;
+            if (urn.Contains(":off-chain:")) return PriceState.Free;
+
+            var key = ShopKeyFor(urn);
+            if (key == null) return PriceState.Unavailable;
+            if (!_shopCredits.TryGetValue(key, out var price)) return PriceState.Loading;
+            if (price == null) return PriceState.Unavailable;
+
+            credits = price.Value;
+            return PriceState.Priced;
+        }
+
+        private static string FormatUsd(int credits) => $"${credits * ShopPriceService.USD_PER_CREDIT:0.00}";
+
+        /// <summary>Right-aligned price on an Outfit row: USD at the shop's entry Credit-pack rate,
+        /// with the Credit price in the tooltip.</summary>
+        private void AddPriceLabel(VisualElement row, string urn)
+        {
+            var state = PriceOf(urn, out var credits);
+            var label = new Label(state switch
+            {
+                PriceState.Free => "free",
+                PriceState.Priced => FormatUsd(credits),
+                PriceState.Loading => "…",
+                _ => "—",
+            })
+            {
+                tooltip = state switch
+                {
+                    PriceState.Free => "Base item - free for every avatar",
+                    PriceState.Priced => $"{credits} Credits in the shop "
+                                         + $"(${ShopPriceService.USD_PER_CREDIT:0.000}/Credit, 40-Credit pack)",
+                    PriceState.Loading => "Looking up the shop price…",
+                    _ => "Not for sale in the shop (sold out, resale only, or a legacy item)",
+                },
+                style = { marginLeft = 4, marginRight = 4, unityTextAlign = TextAnchor.MiddleRight, minWidth = 44 }
+            };
+            row.Add(label);
+        }
+
+        /// <summary>
+        /// The outfit's total shop price, coloured by band (see <see cref="PriceBandColor"/>). Items
+        /// without a shop price (drafts, sold-out/resale-only, legacy) are counted and named, not
+        /// silently summed as zero.
+        /// </summary>
+        private void BuildOutfitTotal()
+        {
+            var totalCredits = 0;
+            var unavailable = outfit.base64Items.Count; // drafts aren't sold anywhere yet
+            var loading = 0;
+
+            foreach (var urn in PricedUrns())
+            {
+                switch (PriceOf(urn, out var credits))
+                {
+                    case PriceState.Priced: totalCredits += credits; break;
+                    case PriceState.Loading: loading++; break;
+                    case PriceState.Unavailable: unavailable++; break;
+                }
+            }
+
+            var usd = totalCredits * ShopPriceService.USD_PER_CREDIT;
+            var color = PriceBandColor(usd);
+
+            var text = $"Outfit total: {FormatUsd(totalCredits)}  ({totalCredits} Credits)";
+            if (unavailable > 0) text += $"  ·  {unavailable} without shop price";
+            if (loading > 0) text += "  ·  loading…";
+
+            _slotsContainer.Add(new Label(text)
+            {
+                tooltip = "What the equipped items cost in the shop, converted at the 40-Credit pack rate "
+                          + $"(${ShopPriceService.USD_PER_CREDIT:0.000}/Credit).\n"
+                          + "Green up to $10 · orange over $10 · violet over $20 · red over $50.",
+                style =
+                {
+                    marginTop = 6, marginBottom = 4, paddingLeft = 6, paddingTop = 3, paddingBottom = 3,
+                    unityFontStyleAndWeight = FontStyle.Bold,
+                    color = color,
+                    backgroundColor = new Color(color.r, color.g, color.b, 0.12f),
+                    borderLeftWidth = 4, borderLeftColor = color,
+                }
+            });
+        }
+
+        /// <summary>
+        /// Fetches Credit prices for equipped items not looked up yet, in one request, then redraws the
+        /// Outfit pane. Items the shop doesn't sell are cached as null so they aren't asked for again;
+        /// a failed request caches nothing, so the next redraw retries it.
+        /// </summary>
+        private void RequestShopPrices()
+        {
+            var keys = PricedUrns().Select(ShopKeyFor)
+                .Where(k => k != null && !_shopCredits.ContainsKey(k) && !_shopCreditsPending.Contains(k))
+                .Distinct()
+                .ToArray();
+
+            if (keys.Length == 0) return;
+
+            _shopCreditsPending.UnionWith(keys);
+
+            ShopPriceService.FetchCredits(keys.Select(k => k[..k.LastIndexOf('-')]),
+                prices =>
+                {
+                    foreach (var (key, credits) in prices)
+                        _shopCredits[key] = credits;
+                    foreach (var key in keys)
+                    {
+                        _shopCreditsPending.Remove(key);
+                        if (!prices.ContainsKey(key)) _shopCredits[key] = null;
+                    }
+
+                    // The window can close between request and response.
+                    if (_slotsContainer?.panel != null) RefreshSlots();
+                },
+                error =>
+                {
+                    _shopCreditsPending.ExceptWith(keys);
+                    Debug.LogWarning($"[OutfitStudio] Failed to fetch shop prices: {error}");
+                });
         }
 
         // ---------------------------------------------------------------- Isolation, on the rows

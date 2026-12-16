@@ -91,6 +91,9 @@ namespace OutfitStudio
         /// as a decimal string. 2^256-1 when it isn't buyable at all.</summary>
         public string minPrice;
 
+        /// <summary>The collection's contract address (0x...). Empty for catalyst-built items.</summary>
+        public string contractAddress;
+
         /// <summary>Item index within its collection, as a decimal string ("0", "1", ...).</summary>
         public string itemId;
 
