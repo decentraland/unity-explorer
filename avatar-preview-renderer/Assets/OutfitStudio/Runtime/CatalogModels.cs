@@ -91,7 +91,18 @@ namespace OutfitStudio
         /// as a decimal string. 2^256-1 when it isn't buyable at all.</summary>
         public string minPrice;
 
+        /// <summary>Item index within its collection, as a decimal string ("0", "1", ...).</summary>
+        public string itemId;
+
         public long createdAt; // unix seconds; 0 when absent
+
+        /// <summary>Unix seconds when the item was first put on sale; 0 when never listed. This is
+        /// the date the web shop's "Newest" ranks by (verified against /v3/catalog/unified, which the
+        /// shop browses: it matches the shop's listing time to the minute), whereas
+        /// <see cref="createdAt"/> is when the item was created and can be days earlier - ranking by
+        /// it pushed items that went on sale today several pages down.</summary>
+        public long firstListedAt;
+
         public long updatedAt; // unix seconds; bumped when the item is (re)listed
         public long soldAt; // unix seconds; 0 if never sold
         public ItemData data;
@@ -105,6 +116,15 @@ namespace OutfitStudio
         /// is deliberately wider than the <see cref="isOnSale"/> field on its own.
         /// </summary>
         public bool IsBuyable => isOnSale || listings > 0;
+
+        /// <summary>Sort key for "Newest": when the item went on sale, falling back to when it was
+        /// created for items that were never listed (and for catalyst-built items, which carry
+        /// neither).</summary>
+        public long NewestAt => firstListedAt > 0 ? firstListedAt : createdAt;
+
+        /// <summary><see cref="itemId"/> as a number, for ordering items of one collection;
+        /// int.MaxValue when absent or unparseable so such items trail.</summary>
+        public int ItemIndex => int.TryParse(itemId, out var index) ? index : int.MaxValue;
 
         [Serializable]
         public class ItemData

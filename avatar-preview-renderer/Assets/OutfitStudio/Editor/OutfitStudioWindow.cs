@@ -41,10 +41,13 @@ namespace OutfitStudio.Editor
         // newest, recently_listed, recently_sold, cheapest, most_expensive - returns items in the
         // exact same server order, prices/dates included). So there's no way to get a correct sort
         // via pagination; instead we fetch every item matching the current filters (up to this cap)
-        // in one go and sort the whole set client-side. A true, uncapped global sort isn't practical
-        // for a broad, unfiltered browse (e.g. ~11k wearables) without fetching the entire catalog,
-        // so results are labelled "first N of total" whenever the cap is hit.
-        private const int FETCH_CAP = 3000;
+        // in one go and sort the whole set client-side. The cap has to cover the whole filtered set:
+        // the server order puts recently published items near the END, so any truncation silently
+        // drops the newest items (at 3000, 26 of the shop's 48 newest on-sale wearables were cut,
+        // because primary sales alone were 4494 wearables). Sized above the entire unfiltered
+        // catalog (~11.2k wearables, Dec 2026) with headroom; if it's ever hit, results are labelled
+        // "first N of total".
+        private const int FETCH_CAP = 15000;
 
         // The base-wearable collection is a fixed set (~280 items) that arrives in two lambdas
         // requests, so this only has to be generous enough never to truncate it.
@@ -1998,8 +2001,24 @@ namespace OutfitStudio.Editor
                 "most_expensive" => OrderByPrice(items, descending: !invert),
                 "recently_listed" => OrderByTimestamp(items, i => i.updatedAt, descending: !invert),
                 "recently_sold" => OrderByTimestamp(items, i => i.soldAt, descending: !invert),
-                _ => OrderByTimestamp(items, i => i.createdAt, descending: !invert), // "newest"
+                _ => OrderByNewest(items, invert), // "newest"
             };
+
+        /// <summary>
+        /// Ranks like the web shop's "Newest": by when each item went on sale
+        /// (<see cref="CatalogItem.NewestAt"/>), not when it was created. A collection's items share
+        /// one listing time, so ties are broken by item index ascending, which is the order the
+        /// shop shows them in (verified: 4185 of 4434 on-sale wearables land in the shop's exact
+        /// position, the rest only differing within a collection). Inverting reverses both keys.
+        /// </summary>
+        private static IEnumerable<CatalogItem> OrderByNewest(CatalogItem[] items, bool invert)
+        {
+            var withValue = items.Where(i => i.NewestAt > 0);
+            var ordered = invert
+                ? withValue.OrderBy(i => i.NewestAt).ThenByDescending(i => i.ItemIndex)
+                : withValue.OrderByDescending(i => i.NewestAt).ThenBy(i => i.ItemIndex);
+            return ordered.Concat(items.Where(i => i.NewestAt <= 0));
+        }
 
         /// <summary>
         /// Sorts on <c>minPrice</c> (the cheapest way to actually acquire the item - its mint price or
