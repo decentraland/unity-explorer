@@ -89,4 +89,6 @@ The flag travels with the wearable: `IWearable.UsesVertexColor()` → `CachedAtt
 
 In the shader the vertex color multiplies the base color in the forward pass and the outline pass, and its alpha takes part in alpha clipping (forward and shadow caster passes) and in the opacity of transparent materials. Facial features, emote props and scene glTFs are not affected. A body shape follows the flag of its own entity.
 
+No published wearable carries the flag yet. To see what it does, open the debug panel (`--debug`) and switch on **Wearable Vertex Colors → Force on all wearables** (`WearableVertexColorsDebugSystem`, injected only when the debug panel exists): every wearable then draws as if it set the flag, the avatars already on screen included, and switching it off restores each wearable's own flag.
+
 `avatar-preview-renderer` reads the same flag (`EntityDefinition.UseVertexColor`) and sets the same property in `AvatarUtils.SetupWearable`.

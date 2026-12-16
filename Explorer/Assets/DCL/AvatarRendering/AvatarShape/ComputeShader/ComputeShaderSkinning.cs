@@ -17,6 +17,8 @@ namespace DCL.AvatarRendering.AvatarShape.ComputeShader
 {
     public class ComputeShaderSkinning : CustomSkinning
     {
+        public bool ForceVertexColors { get; set; }
+
         public override AvatarCustomSkinningComponent Initialize(IList<CachedAttachment> gameObjects,
             UnityEngine.ComputeShader skinningShader, IAvatarMaterialPoolHandler avatarMaterialPool, AvatarShapeComponent avatarShapeComponent,
             in FacialFeaturesTextures facialFeatureTexture, int boneCount)
@@ -123,8 +125,8 @@ namespace DCL.AvatarRendering.AvatarShape.ComputeShader
             {
                 MeshData meshData = gameObjects[i];
                 int currentVertexCount = meshData.Mesh.sharedMesh.vertexCount;
-                bool useVertexColor = meshData.UseVertexColor && meshData.Mesh.sharedMesh.HasVertexAttribute(UnityEngine.Rendering.VertexAttribute.Color);
-                list.Add(SetupMaterial(meshData.Renderer, meshData.OriginalMaterial, auxVertCounter, avatarMaterial, avatarShapeComponent, facilFeatureTexture, useVertexColor));
+                list.Add(SetupMaterial(meshData.Renderer, meshData.OriginalMaterial, auxVertCounter, avatarMaterial, avatarShapeComponent, facilFeatureTexture,
+                    DrawsVertexColors(meshData.UseVertexColor, meshData.Mesh.sharedMesh)));
                 auxVertCounter += currentVertexCount;
 
                 if (avatarShapeComponent.ShowOnlyWearables)
@@ -142,6 +144,10 @@ namespace DCL.AvatarRendering.AvatarShape.ComputeShader
             return list;
         }
 
+
+        // A glTF primitive without COLOR_0 is white, so a mesh without the channel never takes the shader path.
+        public bool DrawsVertexColors(bool wearableUsesVertexColor, Mesh mesh) =>
+            (ForceVertexColors || wearableUsesVertexColor) && mesh.HasVertexAttribute(UnityEngine.Rendering.VertexAttribute.Color);
 
         private void CreateMeshData(List<MeshData> targetList, IList<CachedAttachment> wearables)
         {

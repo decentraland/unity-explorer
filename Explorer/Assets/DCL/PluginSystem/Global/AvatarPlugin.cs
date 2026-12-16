@@ -7,6 +7,7 @@ using DCL.AvatarRendering.AvatarShape.UnityInterface;
 using DCL.AvatarRendering.DemoScripts.Systems;
 using DCL.AvatarRendering.Wearables.Helpers;
 using DCL.DebugUtilities;
+using DCL.DebugUtilities.UIBindings;
 using DCL.FeatureFlags;
 using DCL.Nametags;
 using DCL.Optimization.PerformanceBudgeting;
@@ -201,6 +202,16 @@ namespace DCL.PluginSystem.Global
 
             //Debug scripts
             InstantiateRandomAvatarsSystem.InjectToWorld(ref builder, debugContainerBuilder, realmData, transformPoolRegistry, avatarRandomizerAsset);
+
+            DebugWidgetBuilder? vertexColorsWidget = debugContainerBuilder.TryAddWidget(IDebugContainerBuilder.Categories.WEARABLE_VERTEX_COLORS);
+
+            if (vertexColorsWidget != null)
+            {
+                var forceVertexColors = new ElementBinding<bool>(false);
+                vertexColorsWidget.AddControl(new DebugConstLabelDef("Force on all wearables"), new DebugToggleDef(forceVertexColors));
+                WearableVertexColorsDebugSystem.InjectToWorld(ref builder, forceVertexColors, skinningStrategy);
+            }
+
 #if UNITY_EDITOR
             PlayableDirectorUpdatingSystem.InjectToWorld(ref builder);
 #endif
