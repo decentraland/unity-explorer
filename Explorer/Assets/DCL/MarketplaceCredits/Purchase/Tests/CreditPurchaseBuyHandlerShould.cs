@@ -25,6 +25,7 @@ namespace DCL.MarketplaceCredits.Purchase.Tests
         private IShopOpener shopOpener = null!;
 
         private readonly System.Collections.Generic.List<(string reason, string urn, string source)> fallbacks = new ();
+        private readonly System.Collections.Generic.List<(string reason, string urn, string source)> shopFallbacks = new ();
 
         [SetUp]
         public void SetUp()
@@ -34,12 +35,14 @@ namespace DCL.MarketplaceCredits.Purchase.Tests
             webBrowser = new MockWebBrowser();
             shopOpener = Substitute.For<IShopOpener>();
             fallbacks.Clear();
+            shopFallbacks.Clear();
         }
 
         private CreditPurchaseBuyHandler CreateHandler(bool isEnabled)
         {
             var handler = new CreditPurchaseBuyHandler(mvcManager, shopApiClient, webBrowser, shopOpener, () => { }, isEnabled);
             handler.FellBackToWeb += (reason, urn, source) => fallbacks.Add((reason, urn, source));
+            handler.FellBackToShop += (reason, urn, source) => shopFallbacks.Add((reason, urn, source));
             return handler;
         }
 
@@ -69,6 +72,7 @@ namespace DCL.MarketplaceCredits.Purchase.Tests
             shopOpener.Received(1).TryOpenItem(ITEM_URN);
             Assert.IsNull(webBrowser.UrlOpened);
             CollectionAssert.IsEmpty(fallbacks);
+            CollectionAssert.AreEqual(new[] { (CreditPurchaseBuyHandler.FALLBACK_FEATURE_DISABLED, ITEM_URN, SOURCE) }, shopFallbacks);
         }
 
         [Test]

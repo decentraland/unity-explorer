@@ -166,6 +166,8 @@ namespace MVC.Tests
             IController below = Substitute.For<IController>();
             IController above = Substitute.For<IController>();
             var popups = new List<(IController, int)> { (below, 2), (controller, 4), (above, 6) };
+            var closerOrdering = new CanvasOrdering(CanvasOrdering.SortingLayer.Popup, 3);
+            windowsStackManager.PopPopup(above).Returns(new PopupPopInfo(closerOrdering, controller));
             windowsStackManager.GetNonPersistentControllersInfo().Returns(new NonPersistentControllersInfo(popups, null, null));
 
             mvcManager.RegisterController(controller);
@@ -173,8 +175,14 @@ namespace MVC.Tests
 
             await mvcManager.ShowAsync(new ShowCommand<ITestView, TestInputData>(input));
 
-            AsReshow(controller).Received(1).OnReshowWhileVisible(input);
-            windowsStackManager.Received(1).PopPopup(above);
+            Received.InOrder(() =>
+            {
+                windowsStackManager.PopPopup(above);
+                popupCloserView.SetDrawOrder(closerOrdering);
+                controller.Focus();
+                AsReshow(controller).OnReshowWhileVisible(input);
+            });
+
             windowsStackManager.DidNotReceive().PopPopup(below);
             windowsStackManager.DidNotReceive().PopPopup(controller);
             windowsStackManager.DidNotReceive().PushPopup(Arg.Any<IController>());

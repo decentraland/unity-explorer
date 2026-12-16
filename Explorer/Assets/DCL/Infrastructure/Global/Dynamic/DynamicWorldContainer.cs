@@ -19,7 +19,6 @@ using DCL.Communities.CommunitiesCard.Members;
 using DCL.DebugUtilities;
 using DCL.Donations;
 using DCL.EventsApi;
-using DCL.ExplorePanel;
 using DCL.FeatureFlags;
 using DCL.Friends;
 using DCL.Friends.UserBlocking;
@@ -382,8 +381,7 @@ namespace Global.Dynamic
             bool includeBannedUsersFromScene = FeaturesRegistry.Instance.IsEnabled(FeatureId.BannedUsersFromScene);
             bool includeBugReport = FeaturesRegistry.Instance.IsEnabled(FeatureId.BugReport);
 
-            IMVCManager mvcManager = uiShellContainer.MvcManager;
-            var shopOpener = new ShopOpener(mvcManager, FeaturesRegistry.Instance.IsEnabled(FeatureId.InGameShop), () => mvcManager.IsShowing<LobbyDocumentView, LobbyParameter>());
+            var shopOpener = new ShopOpener(uiShellContainer.MvcManager, FeaturesRegistry.Instance.IsEnabled(FeatureId.InGameShop));
 
             var moderationDataProvider = new ModerationDataProvider(staticContainer.WebRequestsContainer.WebRequestController, bootstrapContainer.DecentralandUrlsSource);
 
@@ -967,7 +965,7 @@ namespace Global.Dynamic
             globalPlugins.Add(new AnalyticsDiskFullPopupPlugin(bootstrapContainer.Analytics.EventBus, uiShellContainer.MvcManager));
 
             if (FeaturesRegistry.Instance.IsEnabled(FeatureId.Lobby))
-                globalPlugins.Add(new LobbyPlugin(assetsProvisioner, uiShellContainer.MvcManager, staticContainer.InputBlock, uiShellContainer.Cursor, staticContainer.LoadingStatus, debugBuilder,
+                globalPlugins.Add(new LobbyPlugin(assetsProvisioner, uiShellContainer.MvcManager, shopOpener, staticContainer.InputBlock, uiShellContainer.Cursor, staticContainer.LoadingStatus, debugBuilder,
                     profileContainer.SelfProfile, profileContainer.ProfileChangesBus, characterPreviewFactory, characterPreviewEventBus, globalWorld,
                     placesAndEventsContainer.PlacesAPIService, staticContainer.RealmData, placesAndEventsContainer.HomePlaceEventBus, placesAndEventsContainer.EventsApiService, realmNavigator, bootstrapContainer.DecentralandUrlsSource, chatContainer.ChatMessagesBus, uiShellContainer.Clipboard, dynamicWorldParams.StartParcel, staticContainer.WebRequestsContainer.WebRequestController,
                     identityCache, profilesRepository, profileContainer.ProfileRepositoryWrapper, uiShellContainer.PassportBridge, webBrowser,

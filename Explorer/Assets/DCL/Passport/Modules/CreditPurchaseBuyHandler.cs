@@ -30,6 +30,8 @@ namespace DCL.Passport.Modules
 
         public event Action<string, string, string>? FellBackToWeb;
 
+        public event Action<string, string, string>? FellBackToShop;
+
         public CreditPurchaseBuyHandler(IMVCManager mvcManager, MarketplaceShopAPIClient shopApiClient, UnityAppWebBrowser webBrowser, IShopOpener shopOpener, Action stopEmotePreview, bool isEnabled)
         {
             this.mvcManager = mvcManager;
@@ -177,7 +179,10 @@ namespace DCL.Passport.Modules
         private void FallBack(string reason, string itemUrn, string marketplaceUrl, string source)
         {
             if (shopOpener.TryOpenItem(itemUrn))
+            {
+                FellBackToShop?.Invoke(reason, itemUrn, source);
                 return;
+            }
 
             FellBackToWeb?.Invoke(reason, itemUrn, source);
             webBrowser.OpenUrlMainThreadOnly(marketplaceUrl);

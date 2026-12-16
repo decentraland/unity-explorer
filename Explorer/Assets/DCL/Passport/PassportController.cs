@@ -167,6 +167,7 @@ namespace DCL.Passport
         public event Action<string, Vector2Int>? JumpToFriendClicked;
         public event Action? NameClaimRequested;
         public event Action<string, string, string>? CreditsBuyFellBackToWeb;
+        public event Action<string, string, string>? CreditsBuyFellBackToShop;
 
         public PassportController(
             ViewFactoryMethod viewFactory,
@@ -321,6 +322,7 @@ namespace DCL.Passport
 
             var creditPurchaseBuyHandler = new CreditPurchaseBuyHandler(mvcManager, marketplaceShopApiClient, webBrowser, shopOpener, characterPreviewController.StopEmotePreview, isCreditPurchaseEnabled);
             creditPurchaseBuyHandler.FellBackToWeb += OnCreditsBuyFellBackToWeb;
+            creditPurchaseBuyHandler.FellBackToShop += OnCreditsBuyFellBackToShop;
 
             overviewPassportModules.Add(new EquippedItemsPassportModuleController(
                 viewInstance.EquippedItemsModuleView,
@@ -511,6 +513,9 @@ namespace DCL.Passport
 
         private void OnCreditsBuyFellBackToWeb(string reason, string itemUrn, string source) =>
             CreditsBuyFellBackToWeb?.Invoke(reason, itemUrn, source);
+
+        private void OnCreditsBuyFellBackToShop(string reason, string itemUrn, string source) =>
+            CreditsBuyFellBackToShop?.Invoke(reason, itemUrn, source);
 
         private void ShowContextMenu()
         {

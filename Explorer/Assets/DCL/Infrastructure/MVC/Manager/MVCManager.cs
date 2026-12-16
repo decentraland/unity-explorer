@@ -234,8 +234,16 @@ namespace MVC
             if (index < 0)
                 return false;
 
+            PopupPopInfo popInfo = default;
+
             for (int i = popups.Count - 1; i > index; i--)
-                windowsStackManager.PopPopup(popups[i].Item1);
+                popInfo = windowsStackManager.PopPopup(popups[i].Item1);
+
+            if (popInfo.NewTopMostController == controller)
+            {
+                popupCloser.SetDrawOrder(popInfo.PopupCloserOrdering);
+                controller.Focus();
+            }
 
             return true;
         }

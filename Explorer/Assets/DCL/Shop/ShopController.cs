@@ -59,7 +59,6 @@ namespace DCL.Shop
         private readonly NameClaimService nameClaimService;
         private readonly ManaTokenReader manaTokenReader;
         private readonly IWeb3IdentityCache identityCache;
-        private readonly MarketplaceShopAPIClient api;
         private readonly ShopCatalogService catalog;
         private readonly ShopCreatorCache creators;
         private readonly ShopItemCardPresenter presenter;
@@ -141,7 +140,6 @@ namespace DCL.Shop
             this.manaTokenReader = manaTokenReader;
             this.identityCache = identityCache;
             this.openBuyCreditsAsync = openBuyCreditsAsync;
-            this.api = api;
             Cart = cart;
 
             catalog = new ShopCatalogService(api);
@@ -432,7 +430,7 @@ namespace DCL.Shop
 
         private void ShowRequestedItem(string catalogItemId)
         {
-            if (isItemPanelOpen && ItemPanel.Model != null && ShopFavorites.KeyOf(ItemPanel.Model) == catalogItemId)
+            if (isItemPanelOpen && ItemPanel.Model != null && string.Equals(ShopFavorites.KeyOf(ItemPanel.Model), catalogItemId, StringComparison.OrdinalIgnoreCase))
                 return;
 
             ShowSection(ShopSection.All);
@@ -442,18 +440,24 @@ namespace DCL.Shop
 
         private async UniTaskVoid OpenRequestedItemAsync(string catalogItemId, CancellationToken ct)
         {
-            Result<CatalogItemDto[]> result = await api.GetCatalogItemsByIdsAsync(new[] { catalogItemId }, ct).SuppressToResultAsync(ReportCategory.UI);
+            Result<ShopItemCardModel?> result = await catalog.GetItemAsync(catalogItemId, ct).SuppressToResultAsync(ReportCategory.UI);
 
             if (ct.IsCancellationRequested || CurrentSection != ShopSection.All)
                 return;
 
-            if (!result.Success || result.Value.Length == 0)
+            if (!result.Success)
+            {
+                NotificationsBusController.Instance.AddNotification(new ServerErrorNotification(ShopItemCardPresenter.ITEM_LOAD_FAILED_MESSAGE));
+                return;
+            }
+
+            if (result.Value == null)
             {
                 NotificationsBusController.Instance.AddNotification(new ServerErrorNotification(ShopItemCardPresenter.ITEM_UNAVAILABLE_MESSAGE));
                 return;
             }
 
-            OpenItem(ShopItemCardModel.FromCatalogItem(result.Value[0]), ShopCartSource.Grid);
+            OpenItem(result.Value, ShopCartSource.Grid);
         }
 
         private IShopGridSection? SectionFor(ShopSection section) =>

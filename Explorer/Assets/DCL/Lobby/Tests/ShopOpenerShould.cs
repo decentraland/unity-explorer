@@ -1,3 +1,4 @@
+using DCL.ExplorePanel;
 using DCL.Shop;
 using DCL.UI;
 using MVC;
@@ -5,7 +6,7 @@ using NSubstitute;
 using NUnit.Framework;
 using System.Threading;
 
-namespace DCL.ExplorePanel.Tests
+namespace DCL.Lobby.Tests
 {
     public class ShopOpenerShould
     {
@@ -14,13 +15,11 @@ namespace DCL.ExplorePanel.Tests
         private const string BASE_WEARABLE_URN = "urn:decentraland:off-chain:base-avatars:brown_pants";
 
         private IMVCManager mvcManager = null!;
-        private bool isLobbyOnScreen;
 
         [SetUp]
         public void SetUp()
         {
             mvcManager = Substitute.For<IMVCManager>();
-            isLobbyOnScreen = false;
         }
 
         [Test]
@@ -72,22 +71,22 @@ namespace DCL.ExplorePanel.Tests
         }
 
         [Test]
-        public void OpenTheShopWithoutAnItemWhenTheUrnIsNotACollectionItem()
+        public void ShowNothingWhenTheUrnIsNotACollectionItem()
         {
             ShopOpener opener = CreateOpener(isInGameShopEnabled: true);
 
-            Assert.IsTrue(opener.TryOpenItem(BASE_WEARABLE_URN));
+            Assert.IsFalse(opener.TryOpenItem(BASE_WEARABLE_URN));
 
-            _ = mvcManager.Received(1).ShowAsync(
-                Arg.Is<ShowCommand<ExplorePanelView, ExplorePanelParameter>>(command => command.InputData.Section == ExploreSections.Shop && command.InputData.ShopItemId == null),
-                Arg.Any<CancellationToken>());
+            Assert.IsEmpty(mvcManager.ReceivedCalls());
         }
 
         [Test]
         public void OpenTheSectionModalWhileTheLobbyIsOnScreen()
         {
             ShopOpener opener = CreateOpener(isInGameShopEnabled: true);
-            isLobbyOnScreen = true;
+            mvcManager.IsShowing<LobbyDocumentView, LobbyParameter>().Returns(true);
+            var openedOverLobby = 0;
+            opener.OpenedOverLobby += () => openedOverLobby++;
 
             Assert.IsTrue(opener.TryOpenItem(ITEM_URN));
 
@@ -96,9 +95,22 @@ namespace DCL.ExplorePanel.Tests
                 Arg.Any<CancellationToken>());
 
             _ = mvcManager.DidNotReceive().ShowAsync(Arg.Any<ShowCommand<ExplorePanelView, ExplorePanelParameter>>(), Arg.Any<CancellationToken>());
+            Assert.AreEqual(1, openedOverLobby);
+        }
+
+        [Test]
+        public void NotReportALobbyOpeningInWorld()
+        {
+            ShopOpener opener = CreateOpener(isInGameShopEnabled: true);
+            var openedOverLobby = 0;
+            opener.OpenedOverLobby += () => openedOverLobby++;
+
+            Assert.IsTrue(opener.TryOpenShop());
+
+            Assert.AreEqual(0, openedOverLobby);
         }
 
         private ShopOpener CreateOpener(bool isInGameShopEnabled) =>
-            new (mvcManager, isInGameShopEnabled, () => isLobbyOnScreen);
+            new (mvcManager, isInGameShopEnabled);
     }
 }

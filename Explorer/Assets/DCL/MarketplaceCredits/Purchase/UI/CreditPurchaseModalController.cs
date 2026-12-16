@@ -36,6 +36,7 @@ namespace DCL.MarketplaceCredits.Purchase.UI
         public const string NAV_DESTINATION_GET_CREDITS = "get_credits";
         public const string NAV_DESTINATION_BACKPACK = "backpack";
         public const string NAV_DESTINATION_MARKETPLACE = "marketplace";
+        public const string NAV_DESTINATION_SHOP = "shop";
 
         private const string INSUFFICIENT_FUNDS_TEXT = "Your Credits and MANA are not enough for this item. Buy Credits or add MANA to continue.";
         private const string INSUFFICIENT_CREDITS_TEXT = "Your Credits are not enough for this item. Buy Credits to continue.";
@@ -439,24 +440,39 @@ namespace DCL.MarketplaceCredits.Purchase.UI
             OpenBackpackAfterCloseAsync(disposalCts.Token).Forget();
         }
 
-        private void OnOpenMarketplaceClicked()
+        private void OnOpenMarketplaceClicked() =>
+            OpenMarketplace(inputData);
+
+        internal void OpenMarketplace(in CreditPurchaseModalControllerParams parameters)
         {
-            if (string.IsNullOrEmpty(inputData.FallbackMarketplaceUrl))
+            if (string.IsNullOrEmpty(parameters.FallbackMarketplaceUrl))
                 return;
 
-            NavigationClicked?.Invoke(inputData.Listing, NAV_DESTINATION_MARKETPLACE, MapAnalyticsStageName(currentState));
+            string stage = MapAnalyticsStageName(currentState);
 
-            navigatedAway = true;
-
-            if (shopOpener.TryOpenItem(inputData.ItemUrn))
+            if (!IsShopSource(parameters.Source))
             {
-                RequestClose();
-                return;
+                navigatedAway = true;
+
+                if (shopOpener.TryOpenItem(parameters.ItemUrn))
+                {
+                    NavigationClicked?.Invoke(parameters.Listing, NAV_DESTINATION_SHOP, stage);
+                    RequestClose();
+                    return;
+                }
+
+                navigatedAway = false;
             }
 
-            navigatedAway = false;
-            webBrowser.OpenUrlMainThreadOnly(inputData.FallbackMarketplaceUrl);
+            NavigationClicked?.Invoke(parameters.Listing, NAV_DESTINATION_MARKETPLACE, stage);
+            webBrowser.OpenUrlMainThreadOnly(parameters.FallbackMarketplaceUrl);
         }
+
+        private static bool IsShopSource(string source) =>
+            source is CreditPurchaseModalControllerParams.SOURCE_SHOP_GRID
+                or CreditPurchaseModalControllerParams.SOURCE_SHOP_TRENDING
+                or CreditPurchaseModalControllerParams.SOURCE_SHOP_NEW_CREATIONS
+                or CreditPurchaseModalControllerParams.SOURCE_SHOP_OUTFIT;
 
         private void ShowCharacterPreview()
         {

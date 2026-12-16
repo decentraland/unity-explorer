@@ -178,5 +178,48 @@ namespace DCL.Shop.Tests
             Assert.AreEqual(2, dataset.Outfits.Count);
             Assert.AreEqual(0, dataset.Outfits[0].ResolvedItems.Count);
         }
+
+        [Test]
+        public async Task ReturnTheItemWhenTheCatalogHasIt()
+        {
+            string key = ShopCatalogService.ItemKey(COLLECTION, "1");
+
+            api.GetCatalogItemsByIdsAsync(Arg.Is<IReadOnlyList<string>>(ids => ids.Count == 1 && ids[0] == key), Arg.Any<CancellationToken>())
+               .Returns(UniTask.FromResult(new[] { CatalogItem(COLLECTION, "1") }));
+
+            ShopItemCardModel? item = await new ShopCatalogService(api).GetItemAsync(key, CancellationToken.None);
+
+            Assert.AreEqual(COLLECTION, item?.ContractAddress);
+            Assert.AreEqual("1", item?.ItemId);
+        }
+
+        [Test]
+        public async Task ReturnNullWhenTheCatalogDoesNotHaveIt()
+        {
+            api.GetCatalogItemsByIdsAsync(Arg.Any<IReadOnlyList<string>>(), Arg.Any<CancellationToken>())
+               .Returns(UniTask.FromResult(Array.Empty<CatalogItemDto>()));
+
+            ShopItemCardModel? item = await new ShopCatalogService(api).GetItemAsync(ShopCatalogService.ItemKey(COLLECTION, "404"), CancellationToken.None);
+
+            Assert.IsNull(item);
+        }
+
+        [Test]
+        public async Task PropagateTheFailureWhenTheCatalogRequestFails()
+        {
+            api.GetCatalogItemsByIdsAsync(Arg.Any<IReadOnlyList<string>>(), Arg.Any<CancellationToken>())
+               .Returns(UniTask.FromException<CatalogItemDto[]>(new InvalidOperationException("down")));
+
+            var failed = false;
+
+            try { await new ShopCatalogService(api).GetItemAsync(ShopCatalogService.ItemKey(COLLECTION, "1"), CancellationToken.None); }
+            catch (InvalidOperationException) { failed = true; }
+
+            Assert.IsTrue(failed);
+        }
+
+        [Test]
+        public void KeyAnItemByItsLowercasedContract() =>
+            Assert.AreEqual("0x2222222222222222222222222222222222222abc-3", ShopCatalogService.ItemKey("0x2222222222222222222222222222222222222ABC", "3"));
     }
 }
