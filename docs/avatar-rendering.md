@@ -87,7 +87,7 @@ A wearable draws from its material and texture alone unless its entity metadata 
 
 The flag travels with the wearable: `IWearable.UsesVertexColor()` → `CachedAttachment.UseVertexColor` → `MeshData.UseVertexColor`. `ComputeShaderSkinning` turns it into the `_UseVertexColor` material property of `DCL/DCL_Toon`, and only for a mesh that has a color channel, since a glTF primitive without `COLOR_0` is white. The property is a float in `UnityPerMaterial`, not a keyword, so it adds no shader variant and does not break SRP batching.
 
-In the shader the vertex color multiplies the base color in the forward pass and the outline pass, and its alpha takes part in alpha clipping (forward and shadow caster passes) and in the opacity of transparent materials. Facial features, emote props and scene glTFs are not affected. A body shape follows the flag of its own entity.
+In the shader the vertex color multiplies the base color in the forward pass and the outline pass, and its alpha takes part in alpha clipping (forward, shadow caster and outline passes) and in the opacity of transparent materials. The outline pass clips at a fixed 0.5 in every clipping mode, so an opaque flagged wearable has no outline where its vertex alpha is below 0.5, as with texture alpha. Facial features, emote props and scene glTFs are not affected. A body shape follows the flag of its own entity.
 
 No published wearable carries the flag yet. To see what it does, open the debug panel (`--debug`) and switch on **Wearable Vertex Colors → Force on all wearables** (`WearableVertexColorsDebugSystem`, injected only when the debug panel exists): every wearable then draws as if it set the flag, the avatars already on screen included, and switching it off restores each wearable's own flag.
 
