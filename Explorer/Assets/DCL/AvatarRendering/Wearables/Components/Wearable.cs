@@ -47,7 +47,7 @@ namespace DCL.AvatarRendering.Wearables.Components
 
         public AvatarAttachmentDTO DTO => Model.Asset!;
         public TrimmedWearableDTO TrimmedDTO => TrimmedModel.Asset!;
-        TrimmedAvatarAttachmentDTO? ITrimmedAvatarAttachment.TrimmedDTO => TrimmedDTO;
+        TrimmedAvatarAttachmentDTO ITrimmedAvatarAttachment.TrimmedDTO => TrimmedDTO;
 
         public WearableType Type { get; private set; }
 
@@ -119,7 +119,7 @@ namespace DCL.AvatarRendering.Wearables.Components
 
                     for (var j = 0; j < representation.contents.Length; j++)
                     {
-                        string? contentKey = representation.contents[j];
+                        string contentKey = representation.contents[j];
 
                         if (mainFileKey != contentKey && contentMatch(contentKey))
                         {
@@ -141,7 +141,7 @@ namespace DCL.AvatarRendering.Wearables.Components
             AvatarAttachmentDTO dto = DTO;
 
             AvatarAttachmentDTO.Representation? representation = GetRepresentation(bodyShapeType);
-            AvatarAttachmentDTO.DataBase? data = dto.Metadata.AbstractData;
+            AvatarAttachmentDTO.DataBase data = dto.Metadata.AbstractData;
 
             if (representation.HasValue)
             {

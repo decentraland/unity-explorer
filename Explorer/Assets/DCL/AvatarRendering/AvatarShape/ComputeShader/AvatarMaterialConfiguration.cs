@@ -19,7 +19,6 @@ namespace DCL.AvatarRendering.AvatarShape.ComputeShader
         private static readonly int CULL_MODE = Shader.PropertyToID("_CullMode");
 
         private static readonly int Z_WRITE_MODE = Shader.PropertyToID("_ZWriteMode");
-        private static readonly int CULL = Shader.PropertyToID("_Cull");
         private static readonly int Z_WRITE = Shader.PropertyToID("_ZWrite");
         private static readonly int ALPHA_CLIP = Shader.PropertyToID("_AlphaClip");
         private static readonly int TWEAK_TRANSPARENCY = Shader.PropertyToID("_Tweak_transparency");

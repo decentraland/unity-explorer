@@ -2,6 +2,7 @@
 using Newtonsoft.Json;
 using System;
 
+// ReSharper disable InconsistentNaming
 namespace DCL.AvatarRendering.Loading.DTO
 {
     [Serializable]
@@ -74,7 +75,7 @@ namespace DCL.AvatarRendering.Loading.DTO
 
     public static class AvatarAttachmentDTOExtensions
     {
-        public static string GetHash(this AvatarAttachmentDTO DTO) =>
-            DTO.id;
+        public static string GetHash(this AvatarAttachmentDTO dto) =>
+            dto.id;
     }
 }

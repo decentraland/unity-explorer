@@ -15,7 +15,7 @@ namespace DCL.AvatarRendering.AvatarShape.Tests
         private readonly string? mainHash;
         private HashSet<string> expectedUpperWearableHide;
 
-        public bool IsLoading { get; }
+        public bool IsLoading => false;
 
         public void UpdateLoadingStatus(bool isLoading)
         {
@@ -37,7 +37,7 @@ namespace DCL.AvatarRendering.AvatarShape.Tests
             Amount = amount;
         }
 
-        public WearableType Type { get; }
+        public WearableType Type => WearableType.Regular;
 
         public WearableAssets[] WearableAssetResults { get; }
 

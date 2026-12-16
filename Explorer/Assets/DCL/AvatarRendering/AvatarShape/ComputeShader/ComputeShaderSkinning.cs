@@ -257,7 +257,7 @@ namespace DCL.AvatarRendering.AvatarShape.ComputeShader
             }
 
             Vector3 size = maxCorner - minCorner;
-            return new Bounds(minCorner + size * 0.5f, size);
+            return new Bounds(minCorner + (size * 0.5f), size);
         }
     }
 }
