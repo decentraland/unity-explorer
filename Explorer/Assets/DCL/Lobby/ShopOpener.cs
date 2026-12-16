@@ -31,6 +31,12 @@ namespace DCL.Lobby
             CreditPurchaseBuyHandler.TryParseCollectionItem(itemUrn, out string contractAddress, out string itemId)
             && TryOpen(null, ShopCatalogService.ItemKey(contractAddress, itemId));
 
+        public void OpenShop(string fallbackUrl)
+        {
+            if (!TryOpenShop())
+                webBrowser.OpenUrlMainThreadOnly(fallbackUrl);
+        }
+
         public void OpenNames()
         {
             if (!TryOpen(ShopSection.Names, null))

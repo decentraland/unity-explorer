@@ -232,7 +232,6 @@ namespace DCL.PluginSystem.Global
                 gridPool,
                 thumbnailProvider,
                 wearablesProvider,
-                webBrowser,
                 shopOpener,
                 colorToggle,
                 hairColors,
@@ -245,7 +244,7 @@ namespace DCL.PluginSystem.Global
             );
 
             var emoteGridController = new BackpackEmoteGridController(emoteView, backpackCommandBus, backpackEventBus, rarityBackgroundsMapping, rarityColorMappings, categoryIconsMapping, equippedEmotes,
-                sortController, pageButtonView, emoteGridPool, emoteProvider, this.thumbnailProvider, webBrowser, shopOpener, emoteStorage, ownedNftFilter);
+                sortController, pageButtonView, emoteGridPool, emoteProvider, this.thumbnailProvider, shopOpener, emoteStorage, ownedNftFilter);
 
             var emotesController = new EmotesController(emoteView,
                 new BackpackEmoteSlotsController(emoteView.Slots, backpackEventBus, backpackCommandBus, rarityBackgroundsMapping, thumbnailProvider), emoteGridController);

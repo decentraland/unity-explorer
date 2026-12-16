@@ -76,6 +76,40 @@ namespace DCL.MarketplaceCredits.Purchase.Tests
         }
 
         [Test]
+        public async Task OpenTheItemInTheShopWhenItHasNoCreditListing()
+        {
+            shopOpener.TryOpenItem(ITEM_URN).Returns(true);
+
+            shopApiClient.GetShopListingForItemAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+                         .Returns(UniTask.FromResult<ShopListingDto?>(null));
+
+            CreditPurchaseBuyHandler handler = CreateHandler(isEnabled: true);
+
+            await handler.HandleBuyClickAsync(ITEM_URN, MARKETPLACE_URL, null, SOURCE, _ => { }, CancellationToken.None);
+
+            Assert.IsNull(webBrowser.UrlOpened);
+            CollectionAssert.IsEmpty(fallbacks);
+            CollectionAssert.AreEqual(new[] { (CreditPurchaseBuyHandler.FALLBACK_NO_CREDITS_LISTING, ITEM_URN, SOURCE) }, shopFallbacks);
+        }
+
+        [Test]
+        public async Task OpenTheItemInTheShopWhenItsListingResolutionFails()
+        {
+            shopOpener.TryOpenItem(ITEM_URN).Returns(true);
+
+            shopApiClient.GetShopListingForItemAsync(Arg.Any<string>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+                         .Returns(UniTask.FromException<ShopListingDto?>(new Exception("boom")));
+
+            CreditPurchaseBuyHandler handler = CreateHandler(isEnabled: true);
+
+            await handler.HandleBuyClickAsync(ITEM_URN, MARKETPLACE_URL, null, SOURCE, _ => { }, CancellationToken.None);
+
+            Assert.IsNull(webBrowser.UrlOpened);
+            CollectionAssert.IsEmpty(fallbacks);
+            CollectionAssert.AreEqual(new[] { (CreditPurchaseBuyHandler.FALLBACK_RESOLUTION_FAILED, ITEM_URN, SOURCE) }, shopFallbacks);
+        }
+
+        [Test]
         public async Task OpenPurchaseModalWhenListingIsCreditBuyable()
         {
             // Arrange

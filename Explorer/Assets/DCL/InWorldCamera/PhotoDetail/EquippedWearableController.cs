@@ -6,6 +6,7 @@ using DCL.Multiplayer.Connections.DecentralandUrls;
 using DCL.UI;
 using System;
 using System.Threading;
+using Utility;
 
 namespace DCL.InWorldCamera.PhotoDetail
 {
@@ -25,6 +26,7 @@ namespace DCL.InWorldCamera.PhotoDetail
         private readonly NftTypeIconSO categoryIcons;
 
         private IWearable currentWearable;
+        private CancellationTokenSource buyCts = new ();
 
 		public EquippedWearableController(EquippedWearableView view,
             IShopOpener shopOpener,
@@ -57,23 +59,31 @@ namespace DCL.InWorldCamera.PhotoDetail
             view.wearableIcon.sprite = await thumbnailProvider.GetAsync(wearable, ct);
         }
 
+        internal void Release() =>
+            buyCts.SafeCancelAndDispose();
+
         private void BuyWearableButtonClicked()
         {
-            async UniTaskVoid AnimateAndAwaitAsync()
-            {
-                await UniTask.Delay((int)(view.buyButtonAnimationDuration * 1000));
-                MarketClicked?.Invoke();
+            buyCts = buyCts.SafeRestart();
+            MarketClicked?.Invoke();
+            AnimateAndOpenAsync(currentWearable.GetUrn().ToString(), currentWearable.GetMarketplaceLink(decentralandUrlsSource), buyCts.Token).Forget();
+        }
 
-                shopOpener.OpenItem(currentWearable.GetUrn().ToString(), currentWearable.GetMarketplaceLink(decentralandUrlsSource));
-            }
+        private async UniTaskVoid AnimateAndOpenAsync(string itemUrn, string marketplaceLink, CancellationToken ct)
+        {
+            bool isCanceled = await UniTask.Delay((int)(view.buyButtonAnimationDuration * 1000), cancellationToken: ct).SuppressCancellationThrow();
 
-            AnimateAndAwaitAsync().Forget();
+            if (isCanceled)
+                return;
+
+            shopOpener.OpenItem(itemUrn, marketplaceLink);
         }
 
         public void Dispose()
         {
             view.wearableBuyButton.onClick.RemoveAllListeners();
             MarketClicked = null;
+            buyCts.SafeCancelAndDispose();
         }
     }
 }

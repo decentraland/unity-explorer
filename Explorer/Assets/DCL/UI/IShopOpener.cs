@@ -2,9 +2,9 @@ namespace DCL.UI
 {
     public interface IShopOpener
     {
-        bool TryOpenShop();
-
         bool TryOpenItem(string itemUrn);
+
+        void OpenShop(string fallbackUrl);
 
         void OpenNames();
 

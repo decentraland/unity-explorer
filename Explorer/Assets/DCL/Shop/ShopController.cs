@@ -335,19 +335,14 @@ namespace DCL.Shop
         public void AttachToHome() =>
             AttachTo(homeHost);
 
-        /// <summary>
-        ///     Shows <paramref name="section" /> now if the shop is active, otherwise on its next activation. Unreleased sections are ignored.
-        /// </summary>
-        public void RequestSection(ShopSection section)
+        public void Request(ShopSection? section, string? catalogItemId)
         {
-            if (isSectionActivated)
-                ShowSection(section);
-            else
-                pendingSection.Request(section);
-        }
+            if (section != null)
+                RequestSection(section.Value);
 
-        public void RequestItem(string catalogItemId) =>
-            itemRequest.Request(catalogItemId);
+            if (catalogItemId != null)
+                itemRequest.Request(catalogItemId);
+        }
 
         public void ShowSection(ShopSection section)
         {
@@ -420,6 +415,17 @@ namespace DCL.Shop
         {
             modalCts = modalCts.SafeRestart();
             OpenBuyCreditsAsync(modalCts.Token).Forget();
+        }
+
+        /// <summary>
+        ///     Shows <paramref name="section" /> now if the shop is active, otherwise on its next activation. Unreleased sections are ignored.
+        /// </summary>
+        private void RequestSection(ShopSection section)
+        {
+            if (isSectionActivated)
+                ShowSection(section);
+            else
+                pendingSection.Request(section);
         }
 
         private IShopGridSection? SectionFor(ShopSection section) =>

@@ -205,7 +205,6 @@ namespace DCL.Backpack
 
             avatarController = new AvatarController(
                 avatarView,
-                webBrowser,
                 shopOpener,
                 avatarSlotViews,
                 rarityInfoPanelBackgrounds,

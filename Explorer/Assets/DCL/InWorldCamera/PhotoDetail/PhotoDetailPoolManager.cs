@@ -76,6 +76,7 @@ namespace DCL.InWorldCamera.PhotoDetail
 
         private void EquippedWearableRelease(EquippedWearableController equippedWearable, GameObject unusedEquippedWearablePoolObjectParent)
         {
+            equippedWearable.Release();
             equippedWearable.view.transform.SetParent(unusedEquippedWearablePoolObjectParent.transform, false);
             equippedWearable.view.gameObject.SetActive(false);
         }

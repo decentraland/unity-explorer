@@ -89,14 +89,8 @@ namespace DCL.ExplorePanel
 
         private void RequestShopContent(in ExploreSectionModalParameter parameter)
         {
-            if (parameter.Section != ExploreSections.Shop)
-                return;
-
-            if (parameter.ShopSection != null)
-                shop.RequestSection(parameter.ShopSection.Value);
-
-            if (parameter.ShopItemId != null)
-                shop.RequestItem(parameter.ShopItemId);
+            if (parameter.Section == ExploreSections.Shop)
+                shop.Request(parameter.ShopSection, parameter.ShopItemId);
         }
 
         private void OpenPlacesSection(in ExploreSectionModalParameter parameter)

@@ -87,6 +87,27 @@ namespace DCL.Lobby.Tests
         }
 
         [Test]
+        public void OpenTheFallbackPageInsteadOfTheShopHomeWhenTheInGameShopIsDisabled()
+        {
+            CreateOpener(isInGameShopEnabled: false).OpenShop(FALLBACK_URL);
+
+            webBrowser.Received(1).OpenUrlMainThreadOnly(FALLBACK_URL);
+            Assert.IsEmpty(mvcManager.ReceivedCalls());
+        }
+
+        [Test]
+        public void NotOpenTheFallbackPageWhenTheShopHomeOpens()
+        {
+            CreateOpener(isInGameShopEnabled: true).OpenShop(FALLBACK_URL);
+
+            _ = mvcManager.Received(1).ShowAsync(
+                Arg.Is<ShowCommand<ExplorePanelView, ExplorePanelParameter>>(command => command.InputData.Section == ExploreSections.Shop && command.InputData.ShopSection == null && command.InputData.ShopItemId == null),
+                Arg.Any<CancellationToken>());
+
+            Assert.IsEmpty(webBrowser.ReceivedCalls());
+        }
+
+        [Test]
         public void OpenTheClaimNamePageWhenTheInGameShopIsDisabled()
         {
             CreateOpener(isInGameShopEnabled: false).OpenNames();

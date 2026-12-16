@@ -201,8 +201,7 @@ namespace DCL.ExplorePanel.Tests
 
             Received.InOrder(() =>
             {
-                shopEntryPoint.RequestSection(ShopSection.Names);
-                shopEntryPoint.RequestItem(SHOP_ITEM_ID);
+                shopEntryPoint.Request(ShopSection.Names, SHOP_ITEM_ID);
                 shop.Activate();
             });
 
@@ -223,7 +222,7 @@ namespace DCL.ExplorePanel.Tests
                 events.Deactivate();
                 events.AttachToHome();
                 shop.AttachTo(view.SectionHost);
-                shopEntryPoint.RequestItem(SHOP_ITEM_ID);
+                shopEntryPoint.Request(null, SHOP_ITEM_ID);
                 shop.Activate();
             });
 
@@ -258,7 +257,7 @@ namespace DCL.ExplorePanel.Tests
 
             controller.OnReshowWhileVisible(new ExploreSectionModalParameter(ExploreSections.Shop, shopItemId: SHOP_ITEM_ID));
 
-            shopEntryPoint.Received(1).RequestItem(SHOP_ITEM_ID);
+            shopEntryPoint.Received(1).Request(null, SHOP_ITEM_ID);
             shop.Received(1).Activate();
             shop.DidNotReceive().Deactivate();
 

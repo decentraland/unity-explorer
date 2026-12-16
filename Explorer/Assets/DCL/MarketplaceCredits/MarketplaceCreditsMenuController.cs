@@ -262,13 +262,8 @@ namespace DCL.MarketplaceCredits
         private void OpenInfoLink() =>
             webBrowser.OpenUrlMainThreadOnly(WEEKLY_REWARDS_INFO_LINK);
 
-        private void OpenGoShoppingLink()
-        {
-            if (shopOpener.TryOpenShop())
-                return;
-
-            webBrowser.OpenUrlMainThreadOnly(DecentralandUrl.GoShoppingWithMarketplaceCredits);
-        }
+        private void OpenGoShoppingLink() =>
+            shopOpener.OpenShop(webBrowser.GetUrl(DecentralandUrl.GoShoppingWithMarketplaceCredits));
 
         private async UniTaskVoid ShowErrorNotificationAsync(string message, CancellationToken ct)
         {

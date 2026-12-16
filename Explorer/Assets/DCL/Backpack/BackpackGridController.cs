@@ -10,7 +10,6 @@ using DCL.Backpack.BackpackBus;
 using DCL.Backpack.Gifting.Models;
 using DCL.Backpack.Gifting.Services.PendingTransfers;
 using DCL.Backpack.Breadcrumb;
-using DCL.Browser;
 using DCL.CharacterPreview;
 using DCL.Diagnostics;
 using DCL.UI;
@@ -43,7 +42,6 @@ namespace DCL.Backpack
         private readonly IObjectPool<BackpackItemView> gridItemsPool;
         private readonly IThumbnailProvider thumbnailProvider;
         private readonly IWearablesProvider wearablesProvider;
-        private readonly UnityAppWebBrowser webBrowser;
         private readonly IShopOpener shopOpener;
         private readonly IWearableStorage wearableStorage;
         private readonly BackpackWearableEquip wearableEquip;
@@ -76,7 +74,6 @@ namespace DCL.Backpack
             IObjectPool<BackpackItemView> gridItemsPool,
             IThumbnailProvider thumbnailProvider,
             IWearablesProvider wearablesProvider,
-            UnityAppWebBrowser webBrowser,
             IShopOpener shopOpener,
             ColorToggleView colorToggle,
             ColorPresetsSO hairColors,
@@ -98,7 +95,6 @@ namespace DCL.Backpack
             this.thumbnailProvider = thumbnailProvider;
             this.wearablesProvider = wearablesProvider;
             this.gridItemsPool = gridItemsPool;
-            this.webBrowser = webBrowser;
             this.shopOpener = shopOpener;
             wearableEquip = new BackpackWearableEquip(wearablesProvider, equippedWearables, smartWearableCache, mvcManager, commandBus, SetLoadingSlot);
             this.wearableStorage = wearableStorage;
@@ -506,12 +502,7 @@ namespace DCL.Backpack
             }
         }
 
-        private void OpenMarketplaceLink(string url)
-        {
-            if (shopOpener.TryOpenShop())
-                return;
-
-            webBrowser.OpenUrlMainThreadOnly(url);
-        }
+        private void OpenMarketplaceLink(string url) =>
+            shopOpener.OpenShop(url);
     }
 }

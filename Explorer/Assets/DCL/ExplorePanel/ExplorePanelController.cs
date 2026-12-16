@@ -296,14 +296,8 @@ namespace DCL.ExplorePanel
 
         private void RequestShopContent(ExploreSections sectionToShow, in ExplorePanelParameter parameter)
         {
-            if (sectionToShow != ExploreSections.Shop)
-                return;
-
-            if (parameter.ShopSection != null)
-                ShopController.RequestSection(parameter.ShopSection.Value);
-
-            if (parameter.ShopItemId != null)
-                ShopController.RequestItem(parameter.ShopItemId);
+            if (sectionToShow == ExploreSections.Shop)
+                ShopController.Request(parameter.ShopSection, parameter.ShopItemId);
         }
 
         private void ToggleSection(bool isOn, TabSelectorView tabSelectorView, ExploreSections shownSection, bool animate)
