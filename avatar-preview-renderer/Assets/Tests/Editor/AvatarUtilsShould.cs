@@ -93,6 +93,32 @@ namespace Tests
             Object.DestroyImmediate(source);
         }
 
+        [Test]
+        public void KeepVertexColorsOnACopyOfAFlaggedWearable()
+        {
+            // Arrange: the setup gives the copy its own materials, which the Editor reports as a leak.
+            LogAssert.Expect(LogType.Error, new Regex("Instantiating material"));
+            var source = new Material(Shader.Find("DCL/DCL_Toon"));
+            source.SetFloat(WearablesConstants.Shaders.USE_VERTEX_COLOR_ID, 1f);
+            _renderer.sharedMaterial = source;
+            _mesh.colors = new[] { Color.black, Color.black, Color.black };
+
+            var otherCopy = Object.Instantiate(_copy);
+            var otherRenderer = otherCopy.GetComponentInChildren<SkinnedMeshRenderer>(true);
+
+            // Act
+            AvatarUtils.SetupWearable(otherCopy, Colors(), new List<Renderer>(), includeInactive: true,
+                useVertexColor: true);
+
+            // Assert
+            Assert.AreNotSame(source, otherRenderer.sharedMaterial);
+            Assert.AreEqual(1f, otherRenderer.sharedMaterial.GetFloat(WearablesConstants.Shaders.USE_VERTEX_COLOR_ID));
+
+            Object.DestroyImmediate(otherRenderer.sharedMaterial);
+            Object.DestroyImmediate(otherCopy);
+            Object.DestroyImmediate(source);
+        }
+
         private static AvatarColors Colors() => new(Color.white, Color.black, Color.grey);
     }
 }
