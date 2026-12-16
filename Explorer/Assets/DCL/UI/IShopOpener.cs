@@ -4,8 +4,10 @@ namespace DCL.UI
     {
         bool TryOpenShop();
 
-        bool TryOpenNames();
-
         bool TryOpenItem(string itemUrn);
+
+        void OpenNames();
+
+        void OpenItem(string itemUrn, string fallbackUrl);
     }
 }

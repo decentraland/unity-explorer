@@ -297,11 +297,9 @@ namespace DCL.Passport
             var userBasicInfoPassportModuleController = new UserBasicInfoPassportModuleController(
                 viewInstance.UserBasicInfoModuleView,
                 selfProfile,
-                webBrowser,
                 shopOpener,
                 mvcManager,
                 nftNamesProvider,
-                decentralandUrlsSource,
                 colorPickerController,
                 web3IdentityCache);
 
@@ -328,7 +326,6 @@ namespace DCL.Passport
                 viewInstance.EquippedItemsModuleView,
                 world,
                 webRequestController,
-                webBrowser,
                 shopOpener,
                 rarityBackgrounds,
                 rarityColors,
@@ -362,7 +359,6 @@ namespace DCL.Passport
                 rarityBackgrounds,
                 rarityColors,
                 categoryIcons,
-                webBrowser,
                 shopOpener,
                 imageControllerProvider,
                 passportErrorsController,

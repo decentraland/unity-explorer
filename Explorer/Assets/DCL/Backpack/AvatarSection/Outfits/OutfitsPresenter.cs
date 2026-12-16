@@ -19,7 +19,6 @@ using DCL.Backpack.Slots;
 using DCL.Browser;
 using DCL.CharacterPreview;
 using DCL.Diagnostics;
-using DCL.Multiplayer.Connections.DecentralandUrls;
 using DCL.UI;
 using UnityEngine;
 using Utility;
@@ -528,9 +527,7 @@ namespace DCL.Backpack
 
         private void OnGetANameClicked()
         {
-            if (!shopOpener.TryOpenNames())
-                webBrowser.OpenUrlMainThreadOnly(DecentralandUrl.MarketplaceClaimName);
-
+            shopOpener.OpenNames();
             eventBus.Publish(new OutfitsEvents.ClaimExtraOutfitsEvent());
         }
 

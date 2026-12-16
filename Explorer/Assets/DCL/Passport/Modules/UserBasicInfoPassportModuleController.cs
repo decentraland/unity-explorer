@@ -1,8 +1,6 @@
 using Cysharp.Threading.Tasks;
-using DCL.Browser;
 using DCL.Diagnostics;
 using DCL.FeatureFlags;
-using DCL.Multiplayer.Connections.DecentralandUrls;
 using DCL.Profiles;
 using DCL.Profiles.Self;
 using DCL.UI;
@@ -24,11 +22,9 @@ namespace DCL.Passport.Modules
         private readonly UserWalletAddressElementPresenter walletAddressElementPresenter;
         private readonly UserBasicInfoPassportModuleView view;
         private readonly SelfProfile selfProfile;
-        private readonly UnityAppWebBrowser webBrowser;
         private readonly IShopOpener shopOpener;
         private readonly IMVCManager mvcManager;
         private readonly INftNamesProvider nftNamesProvider;
-        private readonly IDecentralandUrlsSource decentralandUrlsSource;
         private readonly bool isNameEditorFeatureEnabled;
         private readonly NameColorPickerController colorPickerController;
         private readonly IWeb3IdentityCache identityCache;
@@ -42,22 +38,18 @@ namespace DCL.Passport.Modules
         public UserBasicInfoPassportModuleController(
             UserBasicInfoPassportModuleView view,
             SelfProfile selfProfile,
-            UnityAppWebBrowser webBrowser,
             IShopOpener shopOpener,
             IMVCManager mvcManager,
             INftNamesProvider nftNamesProvider,
-            IDecentralandUrlsSource decentralandUrlsSource,
             NameColorPickerController colorPickerController,
             IWeb3IdentityCache identityCache
             )
         {
             this.view = view;
             this.selfProfile = selfProfile;
-            this.webBrowser = webBrowser;
             this.shopOpener = shopOpener;
             this.mvcManager = mvcManager;
             this.nftNamesProvider = nftNamesProvider;
-            this.decentralandUrlsSource = decentralandUrlsSource;
             this.colorPickerController = colorPickerController;
             this.identityCache = identityCache;
             isNameEditorFeatureEnabled = FeaturesRegistry.Instance.IsEnabled(FeatureId.ProfileNameEditor);
@@ -158,9 +150,7 @@ namespace DCL.Passport.Modules
                 return;
             }
 
-            if (!shopOpener.TryOpenNames())
-                webBrowser.OpenUrlMainThreadOnly(decentralandUrlsSource.Url(DecentralandUrl.MarketplaceClaimName));
-
+            shopOpener.OpenNames();
             NameClaimRequested?.Invoke();
         }
     }

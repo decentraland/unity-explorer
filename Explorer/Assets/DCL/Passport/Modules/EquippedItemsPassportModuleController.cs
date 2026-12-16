@@ -6,7 +6,6 @@ using DCL.AvatarRendering.Wearables;
 using DCL.AvatarRendering.Wearables.Components;
 using DCL.AvatarRendering.Wearables.Helpers;
 using DCL.Backpack;
-using DCL.Browser;
 using DCL.Diagnostics;
 using DCL.MarketplaceCredits.Purchase.UI;
 using DCL.Multiplayer.Connections.DecentralandUrls;
@@ -40,7 +39,6 @@ namespace DCL.Passport.Modules
         private readonly EquippedItemsPassportModuleView view;
         private readonly World world;
         private readonly IWebRequestController webRequestController;
-        private readonly UnityAppWebBrowser webBrowser;
         private readonly IShopOpener shopOpener;
         private readonly NftTypeIconSO rarityBackgrounds;
         private readonly NFTColorsSO rarityColors;
@@ -66,7 +64,6 @@ namespace DCL.Passport.Modules
             EquippedItemsPassportModuleView view,
             World world,
             IWebRequestController webRequestController,
-            UnityAppWebBrowser webBrowser,
             IShopOpener shopOpener,
             NftTypeIconSO rarityBackgrounds,
             NFTColorsSO rarityColors,
@@ -81,7 +78,6 @@ namespace DCL.Passport.Modules
             this.view = view;
             this.world = world;
             this.webRequestController = webRequestController;
-            this.webBrowser = webBrowser;
             this.shopOpener = shopOpener;
             this.rarityBackgrounds = rarityBackgrounds;
             this.rarityColors = rarityColors;
@@ -236,8 +232,8 @@ namespace DCL.Passport.Modules
                 if (hasMarketplaceActions)
                 {
                     equippedWearableItem.ViewButton.gameObject.SetActive(true);
-                    equippedWearableItem.ViewButton.onClick.AddListener(() => ViewItem(wearableUrn, marketPlaceLink));
-                    equippedWearableItem.ViewButtonSmaller.onClick.AddListener(() => ViewItem(wearableUrn, marketPlaceLink));
+                    equippedWearableItem.ViewButton.onClick.AddListener(() => shopOpener.OpenItem(wearableUrn, marketPlaceLink));
+                    equippedWearableItem.ViewButtonSmaller.onClick.AddListener(() => shopOpener.OpenItem(wearableUrn, marketPlaceLink));
                     primaryListingCandidates.Add((equippedWearableItem, wearableUrn));
                 }
 
@@ -277,8 +273,8 @@ namespace DCL.Passport.Modules
                 if (hasEmoteMarketplaceActions)
                 {
                     equippedWearableItem.ViewButton.gameObject.SetActive(true);
-                    equippedWearableItem.ViewButton.onClick.AddListener(() => ViewItem(emoteUrn, marketPlaceLink));
-                    equippedWearableItem.ViewButtonSmaller.onClick.AddListener(() => ViewItem(emoteUrn, marketPlaceLink));
+                    equippedWearableItem.ViewButton.onClick.AddListener(() => shopOpener.OpenItem(emoteUrn, marketPlaceLink));
+                    equippedWearableItem.ViewButtonSmaller.onClick.AddListener(() => shopOpener.OpenItem(emoteUrn, marketPlaceLink));
                     primaryListingCandidates.Add((equippedWearableItem, emoteUrn));
                 }
 
@@ -446,14 +442,6 @@ namespace DCL.Passport.Modules
                                          resolving => itemView.BuyButton.interactable = !resolving,
                                          ct)
                                     .Forget();
-        }
-
-        private void ViewItem(string urn, string marketplaceLink)
-        {
-            if (shopOpener.TryOpenItem(urn))
-                return;
-
-            webBrowser.OpenUrlMainThreadOnly(marketplaceLink);
         }
 
         private string GetMarketplaceLink(string id) =>

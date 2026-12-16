@@ -1,7 +1,6 @@
 using CommunicationData.URLHelpers;
 using Cysharp.Threading.Tasks;
 using DCL.Backpack;
-using DCL.Browser;
 using DCL.Diagnostics;
 using DCL.MarketplaceCredits.Purchase.UI;
 using DCL.Multiplayer.Connections.DecentralandUrls;
@@ -35,7 +34,6 @@ namespace DCL.Passport.Modules.Creations
         private readonly NftTypeIconSO rarityBackgrounds;
         private readonly NFTColorsSO rarityColors;
         private readonly NftTypeIconSO categoryIcons;
-        private readonly UnityAppWebBrowser webBrowser;
         private readonly IShopOpener shopOpener;
         private readonly ImageControllerProvider imageControllerProvider;
         private readonly PassportErrorsController passportErrorsController;
@@ -59,7 +57,6 @@ namespace DCL.Passport.Modules.Creations
             NftTypeIconSO rarityBackgrounds,
             NFTColorsSO rarityColors,
             NftTypeIconSO categoryIcons,
-            UnityAppWebBrowser webBrowser,
             IShopOpener shopOpener,
             ImageControllerProvider imageControllerProvider,
             PassportErrorsController passportErrorsController,
@@ -71,7 +68,6 @@ namespace DCL.Passport.Modules.Creations
             this.rarityBackgrounds = rarityBackgrounds;
             this.rarityColors = rarityColors;
             this.categoryIcons = categoryIcons;
-            this.webBrowser = webBrowser;
             this.shopOpener = shopOpener;
             this.imageControllerProvider = imageControllerProvider;
             this.passportErrorsController = passportErrorsController;
@@ -272,7 +268,7 @@ namespace DCL.Passport.Modules.Creations
             RemoveNavigationListener(itemView);
             string itemUrn = item.urn ?? string.Empty;
             UnityAction buyListener = () => OnBuyClicked(itemView, itemUrn, marketplaceLink);
-            UnityAction viewListener = () => ViewItem(itemUrn, marketplaceLink);
+            UnityAction viewListener = () => shopOpener.OpenItem(itemUrn, marketplaceLink);
             itemView.BuyButton.onClick.AddListener(buyListener);
             itemView.ViewButton.onClick.AddListener(viewListener);
             itemView.ViewButtonSmaller.onClick.AddListener(viewListener);
@@ -304,14 +300,6 @@ namespace DCL.Passport.Modules.Creations
                                          resolving => itemView.BuyButton.interactable = !resolving,
                                          loadCreationsCts.Token)
                                     .Forget();
-        }
-
-        private void ViewItem(string urn, string marketplaceLink)
-        {
-            if (shopOpener.TryOpenItem(urn))
-                return;
-
-            webBrowser.OpenUrlMainThreadOnly(marketplaceLink);
         }
 
         private string GetMarketplaceLink(MarketplaceCatalogItem item)

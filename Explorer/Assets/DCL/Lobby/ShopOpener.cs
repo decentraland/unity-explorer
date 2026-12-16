@@ -1,4 +1,6 @@
+using DCL.Browser;
 using DCL.ExplorePanel;
+using DCL.Multiplayer.Connections.DecentralandUrls;
 using DCL.Passport.Modules;
 using DCL.Shop;
 using DCL.UI;
@@ -10,25 +12,36 @@ namespace DCL.Lobby
     public class ShopOpener : IShopOpener
     {
         private readonly IMVCManager mvcManager;
+        private readonly UnityAppWebBrowser webBrowser;
         private readonly bool isInGameShopEnabled;
 
         public event Action? OpenedOverLobby;
 
-        public ShopOpener(IMVCManager mvcManager, bool isInGameShopEnabled)
+        public ShopOpener(IMVCManager mvcManager, UnityAppWebBrowser webBrowser, bool isInGameShopEnabled)
         {
             this.mvcManager = mvcManager;
+            this.webBrowser = webBrowser;
             this.isInGameShopEnabled = isInGameShopEnabled;
         }
 
         public bool TryOpenShop() =>
             TryOpen(null, null);
 
-        public bool TryOpenNames() =>
-            TryOpen(ShopSection.Names, null);
-
         public bool TryOpenItem(string itemUrn) =>
             CreditPurchaseBuyHandler.TryParseCollectionItem(itemUrn, out string contractAddress, out string itemId)
             && TryOpen(null, ShopCatalogService.ItemKey(contractAddress, itemId));
+
+        public void OpenNames()
+        {
+            if (!TryOpen(ShopSection.Names, null))
+                webBrowser.OpenUrlMainThreadOnly(DecentralandUrl.MarketplaceClaimName);
+        }
+
+        public void OpenItem(string itemUrn, string fallbackUrl)
+        {
+            if (!TryOpenItem(itemUrn))
+                webBrowser.OpenUrlMainThreadOnly(fallbackUrl);
+        }
 
         private bool TryOpen(ShopSection? section, string? catalogItemId)
         {

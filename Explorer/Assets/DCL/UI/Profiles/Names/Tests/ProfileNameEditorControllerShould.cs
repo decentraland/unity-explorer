@@ -47,7 +47,6 @@ namespace DCL.UI.ProfileNames.Tests
                 Substitute.For<IShopOpener>(),
                 Substitute.For<SelfProfile>(),
                 Substitute.For<INftNamesProvider>(),
-                Substitute.For<IDecentralandUrlsSource>(),
                 new ProfileChangesBus(),
                 Substitute.For<IMVCManager>(),
                 Substitute.For<IWeb3IdentityCache>());

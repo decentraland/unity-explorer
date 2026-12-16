@@ -3,7 +3,6 @@ using Cysharp.Threading.Tasks;
 using DCL.AvatarRendering.Wearables;
 using DCL.AvatarRendering.Wearables.Helpers;
 using DCL.Backpack;
-using DCL.Browser;
 using DCL.CommunicationData.URLHelpers;
 using DCL.InWorldCamera.CameraReelStorageService;
 using DCL.InWorldCamera.CameraReelStorageService.Schemas;
@@ -60,7 +59,6 @@ namespace DCL.InWorldCamera.PhotoDetail
             ICameraReelStorageService cameraReelStorageService,
             IProfileRepository profileRepository,
             IMVCManager mvcManager,
-            UnityAppWebBrowser webBrowser,
             IShopOpener shopOpener,
             IRealmNavigator realmNavigator,
             IWearableStorage wearableStorage,
@@ -86,7 +84,6 @@ namespace DCL.InWorldCamera.PhotoDetail
                 view.unusedEquippedWearableViewContainer,
                 profileRepository,
                 mvcManager,
-                webBrowser,
                 shopOpener,
                 wearableStorage,
                 wearablesProvider,

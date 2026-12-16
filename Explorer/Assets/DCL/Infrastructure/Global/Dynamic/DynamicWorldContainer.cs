@@ -381,7 +381,7 @@ namespace Global.Dynamic
             bool includeBannedUsersFromScene = FeaturesRegistry.Instance.IsEnabled(FeatureId.BannedUsersFromScene);
             bool includeBugReport = FeaturesRegistry.Instance.IsEnabled(FeatureId.BugReport);
 
-            var shopOpener = new ShopOpener(uiShellContainer.MvcManager, FeaturesRegistry.Instance.IsEnabled(FeatureId.InGameShop));
+            var shopOpener = new ShopOpener(uiShellContainer.MvcManager, webBrowser, FeaturesRegistry.Instance.IsEnabled(FeatureId.InGameShop));
 
             var moderationDataProvider = new ModerationDataProvider(staticContainer.WebRequestsContainer.WebRequestController, bootstrapContainer.DecentralandUrlsSource);
 

@@ -162,7 +162,6 @@ namespace DCL.PluginSystem.Global
                     cameraReelStorageService,
                     profileRepository,
                     mvcManager,
-                    webBrowser,
                     shopOpener,
                     realmNavigator,
                     wearableStorage,

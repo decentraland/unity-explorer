@@ -36,7 +36,7 @@ using BigInteger = System.Numerics.BigInteger;
 
 namespace DCL.Shop
 {
-    public class ShopController : IHostableSection, IShopEntryPoint, IDisposable
+    public class ShopController : IHostableSection, IShopEntryPoint, IShopItemHost, IDisposable
     {
         private const int COUNTDOWN_TICK_MS = 1000;
         private const int BOTTOM_RIGHT_CORNER = 3;
@@ -68,12 +68,12 @@ namespace DCL.Shop
         private CancellationTokenSource? countdownCts;
         private CancellationTokenSource? modalCts;
         private CancellationTokenSource? manaBalanceCts;
-        private CancellationTokenSource? requestedItemCts;
         private string? manaBalanceOwner;
         private bool isSectionActivated;
         private bool isSectionShown;
         private bool isItemPanelOpen;
         private readonly ShopPendingSection pendingSection = new (UNRELEASED_SECTIONS);
+        private readonly ShopItemRequest itemRequest;
 
         public ShopOverviewController OverviewController { get; }
 
@@ -94,6 +94,8 @@ namespace DCL.Shop
         public ShopCart Cart { get; }
 
         public ShopSection CurrentSection { get; private set; }
+
+        public ShopItemCardModel? OpenedItem => isItemPanelOpen ? ItemPanel.Model : null;
 
         public RectTransform? CurrentHost => view.transform.parent as RectTransform;
 
@@ -143,6 +145,7 @@ namespace DCL.Shop
             Cart = cart;
 
             catalog = new ShopCatalogService(api);
+            itemRequest = new ShopItemRequest(this, catalog);
             creators = new ShopCreatorCache(profileRepositoryWrapper);
             Favorites = new ShopFavorites(api, identityCache);
             presenter = new ShopItemCardPresenter(cart, buyHandler, api, webBrowser, urlsSource, identityCache, styling, thumbnailLoader, creators);
@@ -256,7 +259,7 @@ namespace DCL.Shop
             countdownCts.SafeCancelAndDispose();
             modalCts.SafeCancelAndDispose();
             manaBalanceCts.SafeCancelAndDispose();
-            requestedItemCts.SafeCancelAndDispose();
+            itemRequest.Dispose();
         }
 
         public void Activate()
@@ -280,12 +283,8 @@ namespace DCL.Shop
             isSectionShown = false;
             Favorites.Reload();
             Preview.Show();
-            string? requestedItemId = pendingSection.TakeItem();
             ShowSection(pendingSection.Take());
-
-            if (requestedItemId != null)
-                ShowRequestedItem(requestedItemId);
-
+            itemRequest.Activate();
             cursor.Unlock();
 
             countdownCts = countdownCts.SafeRestart();
@@ -308,7 +307,7 @@ namespace DCL.Shop
             DeactivateNames();
             countdownCts.SafeCancelAndDispose();
             manaBalanceCts.SafeCancelAndDispose();
-            requestedItemCts.SafeCancelAndDispose();
+            itemRequest.Deactivate();
             view.SetViewActive(false);
         }
 
@@ -347,13 +346,8 @@ namespace DCL.Shop
                 pendingSection.Request(section);
         }
 
-        public void RequestItem(string catalogItemId)
-        {
-            if (isSectionActivated)
-                ShowRequestedItem(catalogItemId);
-            else
-                pendingSection.RequestItem(catalogItemId);
-        }
+        public void RequestItem(string catalogItemId) =>
+            itemRequest.Request(catalogItemId);
 
         public void ShowSection(ShopSection section)
         {
@@ -426,38 +420,6 @@ namespace DCL.Shop
         {
             modalCts = modalCts.SafeRestart();
             OpenBuyCreditsAsync(modalCts.Token).Forget();
-        }
-
-        private void ShowRequestedItem(string catalogItemId)
-        {
-            if (isItemPanelOpen && ItemPanel.Model != null && string.Equals(ShopFavorites.KeyOf(ItemPanel.Model), catalogItemId, StringComparison.OrdinalIgnoreCase))
-                return;
-
-            ShowSection(ShopSection.All);
-            requestedItemCts = requestedItemCts.SafeRestart();
-            OpenRequestedItemAsync(catalogItemId, requestedItemCts.Token).Forget();
-        }
-
-        private async UniTaskVoid OpenRequestedItemAsync(string catalogItemId, CancellationToken ct)
-        {
-            Result<ShopItemCardModel?> result = await catalog.GetItemAsync(catalogItemId, ct).SuppressToResultAsync(ReportCategory.UI);
-
-            if (ct.IsCancellationRequested || CurrentSection != ShopSection.All)
-                return;
-
-            if (!result.Success)
-            {
-                NotificationsBusController.Instance.AddNotification(new ServerErrorNotification(ShopItemCardPresenter.ITEM_LOAD_FAILED_MESSAGE));
-                return;
-            }
-
-            if (result.Value == null)
-            {
-                NotificationsBusController.Instance.AddNotification(new ServerErrorNotification(ShopItemCardPresenter.ITEM_UNAVAILABLE_MESSAGE));
-                return;
-            }
-
-            OpenItem(result.Value, ShopCartSource.Grid);
         }
 
         private IShopGridSection? SectionFor(ShopSection section) =>

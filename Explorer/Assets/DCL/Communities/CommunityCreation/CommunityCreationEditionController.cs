@@ -219,10 +219,7 @@ namespace DCL.Communities.CommunityCreation
                 return;
             }
 
-            if (shopOpener.TryOpenNames())
-                return;
-
-            webBrowser.OpenUrlMainThreadOnly(DecentralandUrl.MarketplaceClaimName);
+            shopOpener.OpenNames();
         }
 
         private void DisableShortcutsInput() =>

@@ -450,7 +450,7 @@ namespace DCL.MarketplaceCredits.Purchase.UI
 
             string stage = MapAnalyticsStageName(currentState);
 
-            if (!IsShopSource(parameters.Source))
+            if (!parameters.IsFromShop)
             {
                 navigatedAway = true;
 
@@ -467,12 +467,6 @@ namespace DCL.MarketplaceCredits.Purchase.UI
             NavigationClicked?.Invoke(parameters.Listing, NAV_DESTINATION_MARKETPLACE, stage);
             webBrowser.OpenUrlMainThreadOnly(parameters.FallbackMarketplaceUrl);
         }
-
-        private static bool IsShopSource(string source) =>
-            source is CreditPurchaseModalControllerParams.SOURCE_SHOP_GRID
-                or CreditPurchaseModalControllerParams.SOURCE_SHOP_TRENDING
-                or CreditPurchaseModalControllerParams.SOURCE_SHOP_NEW_CREATIONS
-                or CreditPurchaseModalControllerParams.SOURCE_SHOP_OUTFIT;
 
         private void ShowCharacterPreview()
         {

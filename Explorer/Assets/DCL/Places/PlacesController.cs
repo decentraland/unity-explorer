@@ -1,4 +1,3 @@
-using DCL.Browser;
 using DCL.Communities;
 using DCL.EventsApi;
 using DCL.Friends;
@@ -45,7 +44,6 @@ namespace DCL.Places
             PlaceCategoriesSO placesCategories,
             IInputBlock inputBlock,
             SelfProfile selfProfile,
-            UnityAppWebBrowser webBrowser,
             IShopOpener shopOpener,
             IFriendsService? friendsService,
             ProfileRepositoryWrapper profileRepositoryWrapper,
@@ -65,7 +63,7 @@ namespace DCL.Places
             PlaceCardActionsController = placesCardSocialActionsController;
 
             placesStateService = new PlacesStateService();
-            PlacesResultsController = new PlacesResultsController(view.PlacesResultsView, this, placesAPIService, placesStateService, selfProfile, webBrowser, shopOpener,
+            PlacesResultsController = new PlacesResultsController(view.PlacesResultsView, this, placesAPIService, placesStateService, selfProfile, shopOpener,
                 friendsService, profileRepositoryWrapper, mvcManager, thumbnailLoader, placesCardSocialActionsController, homePlaceEventBus, eventsApiService, worldPermissionsService,
                 identityCache);
 

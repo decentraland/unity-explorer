@@ -1,7 +1,6 @@
 using Cysharp.Threading.Tasks;
 using DCL.Browser;
 using DCL.Diagnostics;
-using DCL.Multiplayer.Connections.DecentralandUrls;
 using DCL.Profiles;
 using DCL.Profiles.Self;
 using DCL.UI.UpgradeGuestAccountPopup;
@@ -22,7 +21,6 @@ namespace DCL.UI.ProfileNames
         private readonly IShopOpener shopOpener;
         private readonly SelfProfile selfProfile;
         private readonly INftNamesProvider nftNamesProvider;
-        private readonly IDecentralandUrlsSource decentralandUrlsSource;
         private readonly ProfileChangesBus profileChangesBus;
         private readonly IMVCManager mvcManager;
         private readonly IWeb3IdentityCache identityCache;
@@ -41,7 +39,6 @@ namespace DCL.UI.ProfileNames
             IShopOpener shopOpener,
             SelfProfile selfProfile,
             INftNamesProvider nftNamesProvider,
-            IDecentralandUrlsSource decentralandUrlsSource,
             ProfileChangesBus profileChangesBus,
             IMVCManager mvcManager,
             IWeb3IdentityCache identityCache) : base(viewFactory)
@@ -50,7 +47,6 @@ namespace DCL.UI.ProfileNames
             this.shopOpener = shopOpener;
             this.selfProfile = selfProfile;
             this.nftNamesProvider = nftNamesProvider;
-            this.decentralandUrlsSource = decentralandUrlsSource;
             this.profileChangesBus = profileChangesBus;
             this.mvcManager = mvcManager;
             this.identityCache = identityCache;
@@ -217,9 +213,7 @@ namespace DCL.UI.ProfileNames
                 return;
             }
 
-            if (!shopOpener.TryOpenNames())
-                webBrowser.OpenUrlMainThreadOnly(decentralandUrlsSource.Url(DecentralandUrl.MarketplaceClaimName));
-
+            shopOpener.OpenNames();
             NameClaimRequested?.Invoke();
         }
 
