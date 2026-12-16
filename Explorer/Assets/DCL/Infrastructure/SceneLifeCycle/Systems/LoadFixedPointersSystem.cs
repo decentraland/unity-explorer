@@ -45,7 +45,7 @@ namespace ECS.SceneLifeCycle.Systems
             if (!realmComponent.ScenesAreFixed)
                 return;
 
-            if (realmData.WorldManifest.IsEmpty)
+            if (realmData.WorldManifest.IsEmpty || realmData.WorldManifest.HasSceneListing)
                 InitiateCatalystPromise(entity, realmComponent);
             else
                 InitiateRegistryPromise(entity);

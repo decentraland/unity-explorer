@@ -38,7 +38,7 @@ namespace DCL.WebRequests
         internal static GetTextureWebRequest Initialize(string url, GetTextureArguments textureArguments, IDecentralandUrlsSource urlsSource, bool ktxEnabled)
         {
             bool useKtx = textureArguments.UseKtx && ktxEnabled && KtxNativeSupport.IsSupported && !LoopbackUrls.IsLoopbackWebUrl(url);
-            string requestUrl = useKtx ? string.Format(urlsSource.Url(DecentralandUrl.MediaConverter), Uri.EscapeDataString(url)) : url;
+            string requestUrl = useKtx ? ConverterUrl(url, textureArguments.TextureType, urlsSource) : url;
             UnityWebRequest webRequest = textureArguments.DecodeOffMainThread && !useKtx
                 ? NonReadableTextureRequest(requestUrl, textureArguments.TextureType)
                 : UnityWebRequest.Get(requestUrl);
@@ -47,6 +47,24 @@ namespace DCL.WebRequests
                 webRequest.redirectLimit = 0;
 
             return new GetTextureWebRequest(webRequest, requestUrl, textureArguments.TextureType);
+        }
+
+        /// <summary>
+        ///     The media converter cannot tell what an image is used for, so the request names the conversion that fits the texture type.
+        /// </summary>
+        private static string ConverterUrl(string url, TextureType textureType, IDecentralandUrlsSource urlsSource)
+        {
+            string converterUrl = string.Format(urlsSource.Url(DecentralandUrl.MediaConverter), Uri.EscapeDataString(url));
+
+            return textureType switch
+                   {
+                       // Block compression leaves visible steps on low-contrast normal maps, so they come back as a resized PNG
+                       TextureType.NormalMap => converterUrl + "&imageFormat=png",
+
+                       // Sky images are kept up to 4096x2048 instead of the converter's standard 1024x1024
+                       TextureType.Skybox => converterUrl + "&imageFormat=uastc_skybox",
+                       _ => converterUrl,
+                   };
         }
 
         private static UnityWebRequest NonReadableTextureRequest(string url, TextureType textureType)
@@ -113,7 +131,7 @@ namespace DCL.WebRequests
 
                 // BaseColour or any colour image should be non-linear; Metallic-roughness, normals or any data based textures should be linear.
                 // readable: true keeps the decoded texture CPU-readable.
-                Texture2D texture = await KtxTextureDecoder.DecodeAsync(data, webRequest.textureType != TextureType.Albedo, wrapMode, filterMode, readable: true, webRequest.url);
+                Texture2D texture = await KtxTextureDecoder.DecodeAsync(data, webRequest.textureType == TextureType.NormalMap, wrapMode, filterMode, readable: true, webRequest.url);
 
                 ProfilingCounters.TexturesAmount.Value++;
                 return texture;

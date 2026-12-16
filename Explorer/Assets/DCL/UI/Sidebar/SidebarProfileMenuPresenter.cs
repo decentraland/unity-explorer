@@ -1,19 +1,16 @@
-using CommunicationData.URLHelpers;
+﻿using CommunicationData.URLHelpers;
 using Cysharp.Threading.Tasks;
 using DCL.Clipboard;
 using DCL.Diagnostics;
-using DCL.ExplorePanel;
 using DCL.Multiplayer.Connections.DecentralandUrls;
 using DCL.Passport;
 using DCL.Profiles;
 using DCL.UI.ProfileElements;
 using DCL.UI.SystemMenu;
-using DCL.Utilities;
 using DCL.Utilities.Extensions;
 using DCL.Utility;
 using DCL.Web3;
 using DCL.Web3.Identities;
-using MVC;
 using System;
 using System.Threading;
 using Utility;
@@ -42,10 +39,8 @@ namespace DCL.UI.Sidebar
         private readonly ISystemClipboard clipboard;
         private readonly IDecentralandUrlsSource decentralandUrlsSource;
         private readonly IPassportBridge passportBridge;
-        private readonly IMVCManager mvcManager;
         private readonly UserLogout userLogout;
         private readonly URLBuilder urlBuilder = new ();
-        private readonly ReactiveProperty<ProfileThumbnailViewModel> thumbnail = new (ProfileThumbnailViewModel.Default());
         private readonly UserNameElementPresenter userNamePresenter;
 
         private CancellationTokenSource? loadProfileCts;
@@ -61,7 +56,6 @@ namespace DCL.UI.Sidebar
             ISystemClipboard clipboard,
             IDecentralandUrlsSource decentralandUrlsSource,
             IPassportBridge passportBridge,
-            IMVCManager mvcManager,
             UserLogout userLogout)
         {
             this.view = view;
@@ -71,11 +65,9 @@ namespace DCL.UI.Sidebar
             this.clipboard = clipboard;
             this.decentralandUrlsSource = decentralandUrlsSource;
             this.passportBridge = passportBridge;
-            this.mvcManager = mvcManager;
             this.userLogout = userLogout;
 
             userNamePresenter = new UserNameElementPresenter(view.ProfileUserName);
-            view.ProfilePicture.Bind(thumbnail);
 
             view.ProfileCopyWalletButton.onClick.AddListener(CopyWalletAddress);
             view.ProfileInviteFriendsButton.onClick.AddListener(CopyInviteLink);
@@ -105,9 +97,6 @@ namespace DCL.UI.Sidebar
 
         public void OpenProfile() => ShowOwnPassport(null);
 
-        public void OpenBackpack() =>
-            mvcManager.ShowAndForget(ExplorePanelController.IssueCommand(new ExplorePanelParameter(ExploreSections.Backpack)));
-
         public void Exit() => ExitUtils.Exit();
 
         public void SignOut()
@@ -134,9 +123,6 @@ namespace DCL.UI.Sidebar
 
                 userNamePresenter.Setup(profile);
                 view.ProfileWalletAddressLabel.text = Web3Address.Shorten(wallet);
-
-                thumbnail.SetLoading(profile.UserNameColor);
-                await GetProfileThumbnailCommand.Instance.ExecuteAsync(thumbnail, null, profile, ct);
             }
             catch (OperationCanceledException) { }
             catch (Exception e) { ReportHub.LogException(e, ReportCategory.PROFILE); }

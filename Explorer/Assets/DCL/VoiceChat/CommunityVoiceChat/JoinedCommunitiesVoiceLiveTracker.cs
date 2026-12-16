@@ -1,4 +1,4 @@
-using DCL.Communities;
+﻿using DCL.Communities;
 using DCL.Utilities;
 using System;
 using System.Collections.Generic;
@@ -13,8 +13,10 @@ namespace DCL.VoiceChat
         private readonly Dictionary<string, ReactivePropertyExtensions.DisposableSubscription<bool>> perCommunitySubscriptions = new ();
         private readonly HashSet<string> liveJoinedCommunityIds = new ();
         private readonly ReactiveProperty<bool> hasAnyJoinedCommunityLive = new (false);
+        private readonly ReactiveProperty<int> liveJoinedCommunitiesCount = new (0);
 
         public IReadonlyReactiveProperty<bool> HasAnyJoinedCommunityLive => hasAnyJoinedCommunityLive;
+        public IReadonlyReactiveProperty<int> LiveJoinedCommunitiesCount => liveJoinedCommunitiesCount;
 
         public JoinedCommunitiesVoiceLiveTracker(
             ICommunityCallOrchestrator orchestrator,
@@ -79,6 +81,7 @@ namespace DCL.VoiceChat
 
         private void Recompute()
         {
+            liveJoinedCommunitiesCount.Value = liveJoinedCommunityIds.Count;
             hasAnyJoinedCommunityLive.Value = liveJoinedCommunityIds.Count > 0;
         }
 
@@ -94,6 +97,7 @@ namespace DCL.VoiceChat
             liveJoinedCommunityIds.Clear();
 
             hasAnyJoinedCommunityLive.ClearSubscriptionsList();
+            liveJoinedCommunitiesCount.ClearSubscriptionsList();
         }
     }
 }

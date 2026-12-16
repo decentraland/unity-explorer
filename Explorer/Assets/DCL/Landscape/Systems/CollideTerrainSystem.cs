@@ -42,12 +42,13 @@ namespace DCL.Landscape.Systems
 #endif
         };
 
-        private CollideTerrainSystem(World world, global::Global.Dynamic.Landscapes.Landscape landscape, LandscapeData landscapeData)
+        internal CollideTerrainSystem(World world, global::Global.Dynamic.Landscapes.Landscape landscape, LandscapeData landscapeData)
             : base(world)
         {
             this.landscapeData = landscapeData;
             this.landscape = landscape;
-            landscape.TerrainLoaded += OnTerrainLoaded;
+            landscape.TerrainLoaded += ClearColliders;
+            landscape.TerrainHidden += ClearColliders;
             collisionRadius = landscapeData.terrainData.parcelSize * (1f / 3f);
             dirtyParcels = new List<ParcelData>();
             freeParcels = new List<ParcelData>();
@@ -85,6 +86,12 @@ namespace DCL.Landscape.Systems
                         return tree.transform;
                     });
             }
+        }
+
+        protected override void OnDispose()
+        {
+            landscape.TerrainLoaded -= ClearColliders;
+            landscape.TerrainHidden -= ClearColliders;
         }
 
         protected override void Update(float t)
@@ -336,7 +343,7 @@ namespace DCL.Landscape.Systems
             }
         }
 
-        private void OnTerrainLoaded(ITerrain terrain)
+        private void ClearColliders(ITerrain _)
         {
             freeParcels.AddRange(usedParcels);
             usedParcels.Clear();

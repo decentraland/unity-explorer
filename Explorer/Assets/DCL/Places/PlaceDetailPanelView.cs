@@ -398,15 +398,16 @@ namespace DCL.Places
             ClearCategories();
 
             var categoriesFound = 0;
-            foreach (string categoryId in categories)
+            foreach (var categoryData in placesCategoriesConfiguration.categories)
             {
-                foreach (var categoryData in placesCategoriesConfiguration.categories)
+                foreach (string categoryId in categories)
                 {
                     if (categoryId != categoryData.id)
                         continue;
 
                     CreateAndSetupCategoryButton(categoryData);
                     categoriesFound++;
+                    break;
                 }
             }
 

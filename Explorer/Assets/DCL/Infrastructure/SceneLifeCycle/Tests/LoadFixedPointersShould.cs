@@ -71,13 +71,42 @@ namespace DCL.SceneLifeCycle.Tests
         }
 
         [Test]
+        public void LoadListedWorldEntitiesByIdEvenWhenTerrainHasOccupiedParcels()
+        {
+            // Arrange
+            var first = new ListedScene("bafyfirst", new int2(1, 2));
+            using var manifest = WorldManifest.CreateListed(new Dictionary<int2, ListedScene>
+            {
+                [first.BaseParcel] = first,
+                [new int2(1, 3)] = first,
+                [new int2(2, 2)] = new ListedScene("bafysecond", new int2(2, 2)),
+            }, first.BaseParcel);
+            var urns = new[] { "urn:decentraland:entity:bafyfirst", "urn:decentraland:entity:bafysecond" };
+            realmData.Ipfs.Returns(new TestIpfsRealm(urns));
+            realmData.ScenesAreFixed.Returns(true);
+            realmData.WorldManifest.Returns(manifest);
+            Entity entity = world.Create(new RealmComponent(realmData));
+
+            // Act
+            system.Update(0);
+
+            // Assert
+            Assert.IsTrue(world.TryGet(entity, out FixedScenePointers pointers));
+            Assert.IsFalse(pointers.ListPromise.HasValue);
+            Assert.AreEqual(2, pointers.Promises.Length);
+            Assert.AreEqual("bafyfirst", pointers.Promises[0].LoadingIntention.IpfsPath.EntityId);
+            Assert.AreEqual("bafysecond", pointers.Promises[1].LoadingIntention.IpfsPath.EntityId);
+        }
+
+        [Test]
         public void CreateWorldPromises()
         {
             // Arrange
             var occupiedParcels = new[] { new int2(0, 0), new int2(1, 0), new int2(0, 1) };
 
             Entity e = world.Create(new RealmComponent(new RealmData(new TestIpfsRealm(URNs))));
-            realmData.WorldManifest.Returns(WorldManifest.Create(occupiedParcels));
+            using var manifest = WorldManifest.Create(occupiedParcels);
+            realmData.WorldManifest.Returns(manifest);
             realmData.RealmName.Returns("test-world");
 
             // Act
@@ -129,7 +158,7 @@ namespace DCL.SceneLifeCycle.Tests
             // Create realm + fixed pointers
             var processedScenePointers = ProcessedScenePointers.Create();
             using var _ = processedScenePointers.Value;
-            Entity realm = world.Create(new RealmComponent(new RealmData(ipfsRealm)), new FixedScenePointers(results), processedScenePointers);
+            world.Create(new RealmComponent(new RealmData(ipfsRealm)), new FixedScenePointers(results), processedScenePointers);
 
             system.Update(0);
 

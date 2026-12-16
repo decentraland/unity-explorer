@@ -7,6 +7,7 @@ using DCL.Landscape.Config;
 using DCL.Landscape.Settings;
 using DCL.Landscape.Systems;
 using DCL.MapRenderer.ComponentsFactory;
+using DCL.Utilities.Extensions;
 using ECS;
 using ECS.Prioritization;
 using GPUInstancerPro;
@@ -29,9 +30,8 @@ namespace DCL.PluginSystem.Global
         private readonly IAssetsProvisioner assetsProvisioner;
         private readonly IDebugContainerBuilder debugContainerBuilder;
         private readonly MapRendererTextureContainer textureContainer;
-        private readonly bool enableLandscape;
 
-        private RealmPartitionSettingsAsset realmPartitionSettings;
+        private RealmPartitionSettingsAsset? realmPartitionSettings;
         private ProvidedAsset<LandscapeData> landscapeData;
         private ProvidedAsset<GPUIShaderBindings> gpuiShaderBindings;
         private NativeParallelHashSet<int2> emptyParcels;
@@ -46,14 +46,12 @@ namespace DCL.PluginSystem.Global
             IAssetsProvisioner assetsProvisioner,
             IDebugContainerBuilder debugContainerBuilder,
             MapRendererTextureContainer textureContainer,
-            bool enableLandscape,
             Landscape landscape)
         {
             this.realmData = realmData;
             this.assetsProvisioner = assetsProvisioner;
             this.debugContainerBuilder = debugContainerBuilder;
             this.textureContainer = textureContainer;
-            this.enableLandscape = enableLandscape;
             this.terrainGenerator = terrainGenerator;
             this.worldTerrainGenerator = worldTerrainGenerator;
             this.landscape = landscape;
@@ -63,7 +61,9 @@ namespace DCL.PluginSystem.Global
 
         public void Dispose()
         {
-            if (enableLandscape)
+            floor?.Dispose();
+
+            if (landscape.TerrainEnabled)
             {
                 terrainGenerator.Dispose();
                 worldTerrainGenerator.Dispose();
@@ -74,9 +74,11 @@ namespace DCL.PluginSystem.Global
         {
             landscapeData = await assetsProvisioner.ProvideMainAssetAsync(settings.landscapeData, ct);
 
-            floor = new SatelliteFloor(realmData, landscapeData.Value);
+            SatelliteFloorPolicy policy = landscape.FloorPolicy;
+            if (policy != SatelliteFloorPolicy.Off)
+                floor = new SatelliteFloor(realmData, landscapeData.Value, textureContainer, policy);
 
-            if (!enableLandscape) return;
+            if (!landscape.TerrainEnabled) return;
 
             realmPartitionSettings = settings.realmPartitionSettings;
 
@@ -109,14 +111,18 @@ namespace DCL.PluginSystem.Global
 
         public void InjectToWorld(ref ArchSystemsWorldBuilder<Arch.Core.World> builder, in GlobalPluginArguments arguments)
         {
-            LandscapeSatelliteSystem.InjectToWorld(ref builder, textureContainer, floor);
+            if (!landscape.TerrainEnabled) return;
 
-            if (!enableLandscape) return;
+            if (floor is { } satelliteFloor)
+            {
+                DebugWidgetBuilder? widget = debugContainerBuilder.TryAddWidget("Landscape");
 
-            LandscapeDebugSystem.InjectToWorld(ref builder, debugContainerBuilder, floor,
-                realmPartitionSettings, landscape, landscapeData.Value);
+                if (landscape.FloorPolicy == SatelliteFloorPolicy.WithColliders)
+                    LandscapeDebugSystem.InjectToWorld(ref builder, widget, realmPartitionSettings.EnsureNotNull(), landscape, landscapeData.Value);
 
-            //LandscapeTerrainCullingSystem.InjectToWorld(ref builder, landscapeData.Value, terrainGenerator);
+                widget?.AddToggleField("Satellite", evt => satelliteFloor.SwitchVisibilitySetting(evt.newValue), landscapeData.Value.ShowSatelliteFloor);
+            }
+
             LandscapeMiscCullingSystem.InjectToWorld(ref builder, landscapeData.Value, terrainGenerator);
 
             //LandscapeCollidersCullingSystem.InjectToWorld(ref builder, terrainGenerator, scenesCache, loadingStatus);

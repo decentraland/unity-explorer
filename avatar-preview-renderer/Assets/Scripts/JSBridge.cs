@@ -245,6 +245,13 @@ public class JSBridge : MonoBehaviour
     }
 
     [UsedImplicitly]
+    public void SetFreeOrbit(string value)
+    {
+        PreviewConfiguration.Instance.SetFreeOrbit(value);
+        previewController.ApplyCameraSettings();
+    }
+
+    [UsedImplicitly]
     public void SetLockRadius(string value)
     {
         PreviewConfiguration.Instance.SetLockRadius(value);
@@ -605,4 +612,4 @@ public class JSBridge : MonoBehaviour
         public static extern void PreloadURLs(string urlsCSV);
 #endif
     }
-}
+}

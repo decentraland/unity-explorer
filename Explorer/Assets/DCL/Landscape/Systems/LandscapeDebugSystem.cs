@@ -19,7 +19,6 @@ namespace DCL.Landscape.Systems
     [UpdateInGroup(typeof(PresentationSystemGroup))]
     public partial class LandscapeDebugSystem : BaseUnityLoopSystem
     {
-        private readonly SatelliteFloor floor;
         private readonly RealmPartitionSettingsAsset realmPartitionSettings;
         private readonly Landscape landscape;
         private readonly LandscapeData landscapeData;
@@ -28,11 +27,10 @@ namespace DCL.Landscape.Systems
 
         private int lastCullDistanceApplied;
 
-        private LandscapeDebugSystem(World world, IDebugContainerBuilder debugBuilder,
-            SatelliteFloor floor, RealmPartitionSettingsAsset realmPartitionSettings,
+        internal LandscapeDebugSystem(World world, DebugWidgetBuilder? widget,
+            RealmPartitionSettingsAsset realmPartitionSettings,
             Landscape landscape, LandscapeData landscapeData) : base(world)
         {
-            this.floor = floor;
             this.realmPartitionSettings = realmPartitionSettings;
             this.landscape = landscape;
             this.landscapeData = landscapeData;
@@ -41,15 +39,13 @@ namespace DCL.Landscape.Systems
             cullDistance = new ElementBinding<int>((int)landscapeData.DetailDistance);
             lastCullDistanceApplied = (int)landscapeData.DetailDistance;
 
-            debugBuilder.TryAddWidget("Landscape")
-                       ?.AddIntFieldWithConfirmation(realmPartitionSettings.MaxLoadingDistanceInParcels,
-                             "Set Load Radius", OnLoadRadiusConfirm)
+            widget?.AddIntFieldWithConfirmation(realmPartitionSettings.MaxLoadingDistanceInParcels,
+                        "Set Load Radius", OnLoadRadiusConfirm)
                         .AddIntSliderField("LOD bias %", lodBias, 50, 250)
                         .AddIntSliderField("Draw Distance", cullDistance, 12, 7250)
                         .AddToggleField("Ground", OnGroundToggle, landscapeData.RenderGround)
                         .AddToggleField("Trees", OnTreesToggle, landscapeData.RenderTrees)
-                        .AddToggleField("Grass", OnGrassToggle, landscapeData.RenderGrass)
-                        .AddToggleField("Satellite", OnSatelliteToggle, landscapeData.ShowSatelliteFloor);
+                        .AddToggleField("Grass", OnGrassToggle, landscapeData.RenderGrass);
         }
 
         private void OnGroundToggle(ChangeEvent<bool> evt) =>
@@ -71,9 +67,6 @@ namespace DCL.Landscape.Systems
 
         private void OnGrassToggle(ChangeEvent<bool> evt) =>
             landscapeData.RenderGrass = evt.newValue;
-
-        private void OnSatelliteToggle(ChangeEvent<bool> evt) =>
-            floor.SwitchVisibilitySetting(evt.newValue);
 
         private void OnLoadRadiusConfirm(int value) =>
             realmPartitionSettings.MaxLoadingDistanceInParcels = value;

@@ -48,6 +48,20 @@ namespace Tests
         }
 
         [Test]
+        public void OrbitFreelyOnlyWhenThePageAsks()
+        {
+            // Act
+            PreviewConfiguration.RecreateFrom("https://preview.example.com/?mode=builder");
+            var byDefault = PreviewConfiguration.Instance.FreeOrbit;
+            PreviewConfiguration.RecreateFrom("https://preview.example.com/?mode=builder&freeOrbit=true");
+            var askedFor = PreviewConfiguration.Instance.FreeOrbit;
+
+            // Assert
+            Assert.IsFalse(byDefault);
+            Assert.IsTrue(askedFor);
+        }
+
+        [Test]
         public void ReadTheRemainingBabylonOptions()
         {
             // Arrange

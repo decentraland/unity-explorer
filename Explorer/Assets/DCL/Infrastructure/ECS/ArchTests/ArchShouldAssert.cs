@@ -1,8 +1,7 @@
-﻿using Arch.Core;
+﻿#if DEBUG_ARCH
+using Arch.Core;
 using DCL.Diagnostics;
 using NUnit.Framework;
-
-#if DEBUG_ARCH
 
 namespace ECS.ArchTests
 {

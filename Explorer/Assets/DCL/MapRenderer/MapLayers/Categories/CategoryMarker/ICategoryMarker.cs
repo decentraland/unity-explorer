@@ -1,15 +1,12 @@
-﻿using Cysharp.Threading.Tasks;
-using DCL.EventsApi;
-using DCL.MapRenderer.Culling;
+﻿using DCL.EventsApi;
 using DCL.MapRenderer.MapLayers.Cluster;
 using DCL.PlacesAPIService;
 using System;
-using System.Threading;
 using UnityEngine;
 
 namespace DCL.MapRenderer.MapLayers.Categories
 {
-    internal interface ICategoryMarker : IMapRendererMarker, IMapPositionProvider, IDisposable, IClusterableMarker
+    internal interface ICategoryMarker : IDisposable, IClusterableMarker
     {
         bool IsVisible { get; }
 

@@ -16,7 +16,7 @@ namespace Global.AppArgs
         private const string PULSE_HOST = "dcl-one-poc-rt.decentraland.zone";
 
         /// <summary>The parcel a dcl.dev launch starts on when no --position is given.</summary>
-        private const string START_POSITION = "100,100";
+        private const string START_POSITION = "0,0";
 
         public static bool IsOrigin(string? gateway) =>
             Uri.TryCreate(gateway, UriKind.Absolute, out Uri? uri)
@@ -35,7 +35,6 @@ namespace Global.AppArgs
             args.TryAdd(AppArgsFlags.PULSE_MULTIPLAYER, "true");
             args.TryAdd(AppArgsFlags.PULSE_SERVER, PULSE_HOST);
             args.TryAdd(AppArgsFlags.REALM_SCENE_POINTERS, string.Empty);
-            args.TryAdd(AppArgsFlags.LANDSCAPE_TERRAIN_ENABLED, "false");
             args.TryAdd(AppArgsFlags.AUTH_BRIDGE_ONLY, string.Empty);
             args.TryAdd(AppArgsFlags.SKIP_VERSION_CHECK, string.Empty);
         }

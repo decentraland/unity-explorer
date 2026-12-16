@@ -39,11 +39,24 @@ namespace Global.AppArgs.Tests
             Assert.AreEqual("https://dcl.dev/comms-gatekeeper", values[AppArgsFlags.GATEKEEPER_URL]);
             Assert.AreEqual("dcl-one-poc-rt.decentraland.zone", values[AppArgsFlags.PULSE_SERVER]);
             Assert.AreEqual("true", values[AppArgsFlags.PULSE_MULTIPLAYER]);
-            Assert.AreEqual("100,100", values[AppArgsFlags.POSITION]);
-            Assert.AreEqual("false", values[AppArgsFlags.LANDSCAPE_TERRAIN_ENABLED]);
+            Assert.AreEqual("0,0", values[AppArgsFlags.POSITION]);
+            Assert.IsFalse(values.ContainsKey(AppArgsFlags.LANDSCAPE_TERRAIN_ENABLED), "Terrain depends on the destination realm");
             Assert.IsTrue(args.HasFlag(AppArgsFlags.AUTH_BRIDGE_ONLY));
             Assert.IsTrue(args.HasFlag(AppArgsFlags.REALM_SCENE_POINTERS));
             Assert.IsFalse(args.HasFlag(AppArgsFlags.SKIP_AUTH_SCREEN));
+        }
+
+        [Test]
+        public void AllowDisablingWorldsTerrainOnDclDev()
+        {
+            // Arrange
+            var args = new ApplicationParametersParser(false, "--gateway", "https://dcl.dev", "--landscape-terrain-enabled", "false");
+
+            // Act
+            bool optedOut = args.HasFlagWithValueFalse(AppArgsFlags.LANDSCAPE_TERRAIN_ENABLED);
+
+            // Assert
+            Assert.IsTrue(optedOut);
         }
 
         [Test]

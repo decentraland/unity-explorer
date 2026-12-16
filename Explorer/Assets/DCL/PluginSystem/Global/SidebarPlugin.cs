@@ -26,6 +26,7 @@ using DCL.UI.Sidebar.SubMenus;
 using DCL.UI.Skybox;
 using DCL.UI.SystemMenu;
 using DCL.Utilities.Extensions;
+using DCL.VoiceChat;
 using DCL.VoiceChat.UI;
 using DCL.Web3.Identities;
 using DCL.WebRequests;
@@ -63,6 +64,7 @@ namespace DCL.PluginSystem.Global
         private readonly SmartWearableCache smartWearableCache;
         private readonly SupportRequestService supportRequestService;
         private readonly HttpEventsApiService eventsApiService;
+        private readonly JoinedCommunitiesVoiceLiveTracker joinedCommunitiesVoiceLiveTracker;
         private readonly MarketplaceCreditsAPIClient marketplaceCreditsAPIClient;
         private readonly InWorldCameraToggle cameraToggle;
         private readonly AudioMixer generalAudioMixer;
@@ -102,6 +104,7 @@ namespace DCL.PluginSystem.Global
             SmartWearableCache smartWearableCache,
             SupportRequestService supportRequestService,
             HttpEventsApiService eventsApiService,
+            JoinedCommunitiesVoiceLiveTracker joinedCommunitiesVoiceLiveTracker,
             MarketplaceCreditsAPIClient marketplaceCreditsAPIClient,
             InWorldCameraToggle cameraToggle,
             AudioMixer generalAudioMixer,
@@ -126,6 +129,7 @@ namespace DCL.PluginSystem.Global
             this.chatEventBus = chatEventBus;
             this.supportRequestService = supportRequestService;
             this.eventsApiService = eventsApiService;
+            this.joinedCommunitiesVoiceLiveTracker = joinedCommunitiesVoiceLiveTracker;
             this.marketplaceCreditsAPIClient = marketplaceCreditsAPIClient;
             this.cameraToggle = cameraToggle;
             this.generalAudioMixer = generalAudioMixer;
@@ -187,7 +191,7 @@ namespace DCL.PluginSystem.Global
 
             sidebarProfileMenuPresenter = new SidebarProfileMenuPresenter(
                 mainUiView.SidebarView, web3IdentityCache, profileRepository, profileChangesBus,
-                systemClipboard, decentralandUrls, passportBridge, mvcManager, userLogout);
+                systemClipboard, decentralandUrls, passportBridge, userLogout);
 
             sidebarController = new SidebarController(() =>
                 {
@@ -205,6 +209,7 @@ namespace DCL.PluginSystem.Global
                 smartWearablesTooltipController,
                 smartWearableCache.HasRunningSmartWearables,
                 eventsApiService,
+                joinedCommunitiesVoiceLiveTracker,
                 sidebarProfileMenuPresenter,
                 cameraToggle,
                 generalAudioMixer,
