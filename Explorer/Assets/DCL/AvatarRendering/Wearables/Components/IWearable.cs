@@ -36,6 +36,8 @@ namespace DCL.AvatarRendering.Wearables.Components
 
         bool IsOutlineCompatible();
 
+        bool UsesVertexColor();
+
         public static IWearable NewEmpty() =>
             new Wearable();
 

@@ -58,6 +58,7 @@ Shader "DCL/DCL_Toon"
         _MainTex ("BaseMap", 2D) = "white" {}
         _BaseMap ("BaseMap", 2D) = "white" {}
         _BaseColor ("BaseColor", Color) = (1,1,1,1)
+        [HideInInspector] _UseVertexColor ("Use Vertex Color", Float) = 0
         //v.2.0.5 : Clipping/TransClipping for SSAO Problems in PostProcessing Stack.
         //If you want to go back the former SSAO results, comment out the below line.
         _Color ("Color", Color) = (1,1,1,1)

@@ -21,6 +21,8 @@ namespace Data
 
         public bool OutlineCompatible => (Flags & EntityFlags.NoOutline) == 0;
 
+        public bool UseVertexColor => (Flags & EntityFlags.VertexColor) != 0;
+
         [CanBeNull] private readonly SpringBonesDto _springBones;
 
         /// <summary>
@@ -211,6 +213,8 @@ namespace Data
             var flags = entity.IsEmote && entity.metadata.emoteDataADR74.loop ? EntityFlags.Looping : EntityFlags.None;
             if (!entity.IsEmote && !entity.metadata.data.outlineCompatible)
                 flags |= EntityFlags.NoOutline;
+            if (!entity.IsEmote && entity.metadata.data.useVertexColor)
+                flags |= EntityFlags.VertexColor;
 
             var representations = new Dictionary<BodyShape, Representation>
             {
@@ -257,13 +261,19 @@ namespace Data
                 try
                 {
                     var jo = Newtonsoft.Json.Linq.JObject.Parse(json);
-                    var springBonesToken = jo["data"]?["springBones"];
+                    var data = jo["data"];
+
+                    // JsonUtility gives no say over a value that is not a boolean.
+                    entity.metadata.data.useVertexColor =
+                        data?["useVertexColor"] is { Type: Newtonsoft.Json.Linq.JTokenType.Boolean } flag && flag.ToObject<bool>();
+
+                    var springBonesToken = data?["springBones"];
                     if (springBonesToken != null)
                         entity.metadata.data.springBones = springBonesToken.ToObject<SpringBonesDto>();
                 }
                 catch (Exception e)
                 {
-                    Debug.LogError($"[Base64] failed to parse springBones: {e.Message}");
+                    Debug.LogError($"[Base64] failed to parse springBones or useVertexColor: {e.Message}");
                 }
             }
 
@@ -295,6 +305,7 @@ namespace Data
         Looping = 1 << 0,
         // The wearable declares outlineCompatible: false.
         NoOutline = 1 << 1,
+        VertexColor = 1 << 2,
     }
 
     public enum EntityType
