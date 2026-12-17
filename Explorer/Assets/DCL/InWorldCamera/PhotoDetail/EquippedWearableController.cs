@@ -2,10 +2,11 @@ using Cysharp.Threading.Tasks;
 using DCL.AvatarRendering.Wearables;
 using DCL.AvatarRendering.Wearables.Components;
 using DCL.Backpack;
-using DCL.Browser;
 using DCL.Multiplayer.Connections.DecentralandUrls;
+using DCL.UI;
 using System;
 using System.Threading;
+using Utility;
 
 namespace DCL.InWorldCamera.PhotoDetail
 {
@@ -17,7 +18,7 @@ namespace DCL.InWorldCamera.PhotoDetail
     {
         internal event Action MarketClicked;
         internal readonly EquippedWearableView view;
-        private readonly UnityAppWebBrowser webBrowser;
+        private readonly IShopOpener shopOpener;
         private readonly IDecentralandUrlsSource decentralandUrlsSource;
         private readonly IThumbnailProvider thumbnailProvider;
         private readonly NftTypeIconSO rarityBackgrounds;
@@ -25,9 +26,10 @@ namespace DCL.InWorldCamera.PhotoDetail
         private readonly NftTypeIconSO categoryIcons;
 
         private IWearable currentWearable;
+        private CancellationTokenSource buyCts = new ();
 
 		public EquippedWearableController(EquippedWearableView view,
-            UnityAppWebBrowser webBrowser,
+            IShopOpener shopOpener,
             IDecentralandUrlsSource decentralandUrlsSource,
             IThumbnailProvider thumbnailProvider,
             NftTypeIconSO rarityBackgrounds,
@@ -35,7 +37,7 @@ namespace DCL.InWorldCamera.PhotoDetail
             NftTypeIconSO categoryIcons)
 	    {
             this.view = view;
-            this.webBrowser = webBrowser;
+            this.shopOpener = shopOpener;
             this.decentralandUrlsSource = decentralandUrlsSource;
             this.thumbnailProvider = thumbnailProvider;
             this.rarityBackgrounds = rarityBackgrounds;
@@ -57,22 +59,31 @@ namespace DCL.InWorldCamera.PhotoDetail
             view.wearableIcon.sprite = await thumbnailProvider.GetAsync(wearable, ct);
         }
 
+        internal void Release() =>
+            buyCts.SafeCancelAndDispose();
+
         private void BuyWearableButtonClicked()
         {
-            async UniTaskVoid AnimateAndAwaitAsync()
-            {
-                await UniTask.Delay((int)(view.buyButtonAnimationDuration * 1000));
-                webBrowser.OpenUrlMainThreadOnly(currentWearable.GetMarketplaceLink(decentralandUrlsSource));
-                MarketClicked?.Invoke();
-            }
+            buyCts = buyCts.SafeRestart();
+            MarketClicked?.Invoke();
+            AnimateAndOpenAsync(currentWearable.GetUrn().ToString(), currentWearable.GetMarketplaceLink(decentralandUrlsSource), buyCts.Token).Forget();
+        }
 
-            AnimateAndAwaitAsync().Forget();
+        private async UniTaskVoid AnimateAndOpenAsync(string itemUrn, string marketplaceLink, CancellationToken ct)
+        {
+            bool isCanceled = await UniTask.Delay((int)(view.buyButtonAnimationDuration * 1000), cancellationToken: ct).SuppressCancellationThrow();
+
+            if (isCanceled)
+                return;
+
+            shopOpener.OpenItem(itemUrn, marketplaceLink);
         }
 
         public void Dispose()
         {
             view.wearableBuyButton.onClick.RemoveAllListeners();
             MarketClicked = null;
+            buyCts.SafeCancelAndDispose();
         }
     }
 }

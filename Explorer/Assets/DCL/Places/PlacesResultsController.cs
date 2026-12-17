@@ -1,17 +1,16 @@
 using Cysharp.Threading.Tasks;
-using DCL.Browser;
 using DCL.Communities;
 using DCL.Diagnostics;
 using DCL.EventsApi;
 using DCL.Friends;
 using DCL.MapRenderer.MapLayers.HomeMarker;
-using DCL.Multiplayer.Connections.DecentralandUrls;
 using DCL.NotificationsBus;
 using DCL.NotificationsBus.NotificationTypes;
 using DCL.PlacesAPIService;
 using DCL.PrivateWorlds;
 using DCL.Profiles;
 using DCL.Profiles.Self;
+using DCL.UI;
 using DCL.UI.Profiles.Helpers;
 using DCL.UI.UpgradeGuestAccountPopup;
 using DCL.Utilities.Extensions;
@@ -46,7 +45,7 @@ namespace DCL.Places
         private readonly IPlacesAPIService placesAPIService;
         private readonly PlacesStateService placesStateService;
         private readonly SelfProfile selfProfile;
-        private readonly UnityAppWebBrowser webBrowser;
+        private readonly IShopOpener shopOpener;
         private readonly PlacesCardSocialActionsController placesCardSocialActionsController;
         private readonly IFriendsService? friendsService;
         private readonly IMVCManager mvcManager;
@@ -70,7 +69,7 @@ namespace DCL.Places
             IPlacesAPIService placesAPIService,
             PlacesStateService placesStateService,
             SelfProfile selfProfile,
-            UnityAppWebBrowser webBrowser,
+            IShopOpener shopOpener,
             IFriendsService? friendsService,
             ProfileRepositoryWrapper profileRepositoryWrapper,
             IMVCManager mvcManager,
@@ -86,7 +85,7 @@ namespace DCL.Places
             this.placesAPIService = placesAPIService;
             this.placesStateService = placesStateService;
             this.selfProfile = selfProfile;
-            this.webBrowser = webBrowser;
+            this.shopOpener = shopOpener;
             this.friendsService = friendsService;
             this.mvcManager = mvcManager;
             this.placesCardSocialActionsController = placesCardSocialActionsController;
@@ -149,7 +148,7 @@ namespace DCL.Places
                 return;
             }
 
-            webBrowser.OpenUrlMainThreadOnly(DecentralandUrl.MarketplaceClaimName);
+            shopOpener.OpenNames();
         }
 
         private void TryLoadMorePlaces()

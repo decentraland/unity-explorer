@@ -1,5 +1,7 @@
 using System.Linq;
 using System.Reflection;
+using System.Threading;
+using Cysharp.Threading.Tasks;
 using DCL.Browser;
 using DCL.Multiplayer.Connections.DecentralandUrls;
 using DCL.Profiles;
@@ -27,6 +29,8 @@ namespace DCL.UI.ProfileNames.Tests
         private GameObject viewGameObject = null!;
         private ProfileNameEditorView view = null!;
         private ProfileNameEditorController controller = null!;
+        private IShopOpener shopOpener = null!;
+        private SelfProfile selfProfile = null!;
         private Profile? profile;
 
         [SetUp]
@@ -41,12 +45,15 @@ namespace DCL.UI.ProfileNames.Tests
             view = viewGameObject.GetComponent<ProfileNameEditorView>();
             Assert.IsNotNull(view, "ProfileNameEditorView component not found on the instantiated prefab");
 
+            shopOpener = Substitute.For<IShopOpener>();
+            selfProfile = Substitute.For<SelfProfile>();
+
             controller = new ProfileNameEditorController(
                 () => view,
                 new UnityAppWebBrowser(Substitute.For<IDecentralandUrlsSource>()),
-                Substitute.For<SelfProfile>(),
+                shopOpener,
+                selfProfile,
                 Substitute.For<INftNamesProvider>(),
-                Substitute.For<IDecentralandUrlsSource>(),
                 new ProfileChangesBus(),
                 Substitute.For<IMVCManager>(),
                 Substitute.For<IWeb3IdentityCache>());
@@ -85,6 +92,22 @@ namespace DCL.UI.ProfileNames.Tests
             Assert.AreEqual(-1, config.claimedNameDropdown.value,
                 "the claimed-name dropdown must not pre-select an owned name that merely matches the " +
                 "current (unclaimed) display name, or Save can never be enabled (#9550)");
+        }
+
+        [Test]
+        public void OpenTheNamesOfTheShopWhenClaimingAName()
+        {
+            using var cts = new CancellationTokenSource();
+            selfProfile.ProfileAsync(Arg.Any<CancellationToken>(), Arg.Any<bool>()).Returns(UniTask.Never<ProfileReadResult>(cts.Token));
+            var claimRequests = 0;
+            controller.NameClaimRequested += () => claimRequests++;
+            controller.LaunchViewLifeCycleAsync(new CanvasOrdering(CanvasOrdering.SortingLayer.Popup, 0), default, cts.Token).SuppressCancellationThrow().Forget();
+
+            view.NonClaimedNameContainer.claimNameButton.onClick.Invoke();
+
+            shopOpener.Received(1).OpenNames();
+            Assert.AreEqual(1, claimRequests);
+            cts.Cancel();
         }
 
         private void InvokeSetUpClaimed(ProfileNameEditorView.ClaimedNameConfig config, Profile claimedProfile, INftNamesProvider.PaginatedNamesResponse names)

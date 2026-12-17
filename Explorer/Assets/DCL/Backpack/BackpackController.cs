@@ -91,6 +91,7 @@ namespace DCL.Backpack
             SelfProfile selfProfile,
             IWeb3IdentityCache web3IdentityCache,
             UnityAppWebBrowser webBrowser,
+            IShopOpener shopOpener,
             AvatarView avatarView,
             NftTypeIconSO rarityInfoPanelBackgrounds,
             BackpackCommandBus backpackCommandBus,
@@ -190,6 +191,7 @@ namespace DCL.Backpack
                 outfitApplier,
                 outfitsCollection,
                 webBrowser,
+                shopOpener,
                 equippedWearables,
                 loadOutfitsCommand,
                 saveOutfitCommand,
@@ -203,7 +205,7 @@ namespace DCL.Backpack
 
             avatarController = new AvatarController(
                 avatarView,
-                webBrowser,
+                shopOpener,
                 avatarSlotViews,
                 rarityInfoPanelBackgrounds,
                 backpackCommandBus,

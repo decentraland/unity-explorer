@@ -1,5 +1,6 @@
 using Cysharp.Threading.Tasks;
 using DCL.Places;
+using DCL.Shop;
 using DCL.UI;
 using MVC;
 using NSubstitute;
@@ -15,6 +16,8 @@ namespace DCL.ExplorePanel.Tests
 {
     public class ExploreSectionModalControllerShould
     {
+        private const string SHOP_ITEM_ID = "0x2222222222222222222222222222222222222222-3";
+
         private static readonly CanvasOrdering ORDERING = new (CanvasOrdering.SortingLayer.Popup, 0);
         private static readonly Vector2 AUTHORED_PANEL_SIZE = new (1542f, 1000f);
 
@@ -24,6 +27,7 @@ namespace DCL.ExplorePanel.Tests
         private IHostableSection events = null!;
         private IHostableSection shop = null!;
         private IPlacesSectionOpener placesSections = null!;
+        private IShopEntryPoint shopEntryPoint = null!;
         private ExploreSectionModalController controller = null!;
 
         [SetUp]
@@ -41,13 +45,14 @@ namespace DCL.ExplorePanel.Tests
             events = Substitute.For<IHostableSection>();
             shop = Substitute.For<IHostableSection>();
             placesSections = Substitute.For<IPlacesSectionOpener>();
+            shopEntryPoint = Substitute.For<IShopEntryPoint>();
 
             controller = new ExploreSectionModalController(() => view, new Dictionary<ExploreSections, IHostableSection>
             {
                 { ExploreSections.Places, places },
                 { ExploreSections.Events, events },
                 { ExploreSections.Shop, shop },
-            }, placesSections);
+            }, placesSections, shopEntryPoint);
         }
 
         [TearDown]
@@ -184,6 +189,77 @@ namespace DCL.ExplorePanel.Tests
 
             Assert.That(view.Panel.sizeDelta, Is.EqualTo(AUTHORED_PANEL_SIZE));
             Assert.That(view.Panel.localScale, Is.EqualTo(Vector3.one));
+
+            view.CloseButton.onClick.Invoke();
+            await lifecycle;
+        }
+
+        [Test]
+        public async Task RequestTheShopSectionAndItemBeforeTheShopIsActivated()
+        {
+            UniTask lifecycle = controller.LaunchViewLifeCycleAsync(ORDERING, new ExploreSectionModalParameter(ExploreSections.Shop, shopSection: ShopSection.Names, shopItemId: SHOP_ITEM_ID), CancellationToken.None);
+
+            Received.InOrder(() =>
+            {
+                shopEntryPoint.Request(ShopSection.Names, SHOP_ITEM_ID);
+                shop.Activate();
+            });
+
+            view.CloseButton.onClick.Invoke();
+            await lifecycle;
+        }
+
+        [Test]
+        public async Task SwitchToTheSectionRequestedWhileAnotherIsShown()
+        {
+            UniTask lifecycle = controller.LaunchViewLifeCycleAsync(ORDERING, new ExploreSectionModalParameter(ExploreSections.Events), CancellationToken.None);
+            events.CurrentHost.Returns(view.SectionHost);
+
+            controller.OnReshowWhileVisible(new ExploreSectionModalParameter(ExploreSections.Shop, shopItemId: SHOP_ITEM_ID));
+
+            Received.InOrder(() =>
+            {
+                events.Deactivate();
+                events.AttachToHome();
+                shop.AttachTo(view.SectionHost);
+                shopEntryPoint.Request(null, SHOP_ITEM_ID);
+                shop.Activate();
+            });
+
+            Assert.That(view.Panel.sizeDelta, Is.EqualTo(new Vector2(1920f, 1010f)));
+
+            view.CloseButton.onClick.Invoke();
+            await lifecycle;
+        }
+
+        [Test]
+        public async Task ReturnTheSectionShownLastHomeOnCloseAfterASwitch()
+        {
+            UniTask lifecycle = controller.LaunchViewLifeCycleAsync(ORDERING, new ExploreSectionModalParameter(ExploreSections.Events), CancellationToken.None);
+            controller.OnReshowWhileVisible(new ExploreSectionModalParameter(ExploreSections.Shop));
+            shop.CurrentHost.Returns(view.SectionHost);
+            view.CloseButton.onClick.Invoke();
+            await lifecycle;
+
+            await controller.HideViewAsync(CancellationToken.None);
+
+            Received.InOrder(() =>
+            {
+                shop.Deactivate();
+                shop.AttachToHome();
+            });
+        }
+
+        [Test]
+        public async Task ForwardARequestForTheShownSectionWithoutActivatingItAgain()
+        {
+            UniTask lifecycle = controller.LaunchViewLifeCycleAsync(ORDERING, new ExploreSectionModalParameter(ExploreSections.Shop), CancellationToken.None);
+
+            controller.OnReshowWhileVisible(new ExploreSectionModalParameter(ExploreSections.Shop, shopItemId: SHOP_ITEM_ID));
+
+            shopEntryPoint.Received(1).Request(null, SHOP_ITEM_ID);
+            shop.Received(1).Activate();
+            shop.DidNotReceive().Deactivate();
 
             view.CloseButton.onClick.Invoke();
             await lifecycle;

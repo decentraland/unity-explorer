@@ -1,5 +1,8 @@
 using Cysharp.Threading.Tasks;
+using DCL.Browser;
 using DCL.MarketplaceCredits.Purchase.UI;
+using DCL.Multiplayer.Connections.DecentralandUrls;
+using DCL.UI;
 using DCL.Web3.Identities;
 using NSubstitute;
 using NUnit.Framework;
@@ -11,19 +14,29 @@ namespace DCL.MarketplaceCredits.Purchase.Tests
     // exercised without ever instantiating a view.
     public class CreditPurchaseModalControllerShould
     {
+        private const string ITEM_URN = "urn:decentraland:matic:collections-v2:0x2222222222222222222222222222222222222222:3";
+        private const string MARKETPLACE_URL = "https://market.decentraland.org/contracts/0x2222222222222222222222222222222222222222/items/3";
+
         private ICreditsPurchaseService purchaseService = null!;
+        private UnityAppWebBrowser webBrowser = null!;
+        private IShopOpener shopOpener = null!;
+        private string? navigationDestination;
         private CreditPurchaseModalController controller = null!;
 
         [SetUp]
         public void SetUp()
         {
             purchaseService = Substitute.For<ICreditsPurchaseService>();
+            webBrowser = Substitute.For<UnityAppWebBrowser>(Substitute.For<IDecentralandUrlsSource>(), null);
+            shopOpener = Substitute.For<IShopOpener>();
+            navigationDestination = null;
 
             controller = new CreditPurchaseModalController(
                 () => null!,
                 purchaseService,
                 Substitute.For<IWeb3IdentityCache>(),
-                null!,
+                webBrowser,
+                shopOpener,
                 null!,
                 null!,
                 null!,
@@ -37,6 +50,8 @@ namespace DCL.MarketplaceCredits.Purchase.Tests
                 _ => UniTask.CompletedTask,
                 _ => UniTask.CompletedTask,
                 true);
+
+            controller.NavigationClicked += (_, destination, _) => navigationDestination = destination;
         }
 
         [TearDown]
@@ -72,6 +87,46 @@ namespace DCL.MarketplaceCredits.Purchase.Tests
         [TestCase(false, true, true, CreditPurchaseModalOutcome.Dismissed)] // paid for and still settling, reported to analytics as a failure
         public void ResolveHowAClosedModalEnded(bool purchaseSucceeded, bool purchaseFailed, bool settlementPending, CreditPurchaseModalOutcome expected) =>
             Assert.AreEqual(expected, CreditPurchaseModalController.ResolveOutcome(purchaseSucceeded, purchaseFailed, settlementPending));
+
+        [TestCase(CreditPurchaseModalControllerParams.SOURCE_SHOP_GRID)]
+        [TestCase(CreditPurchaseModalControllerParams.SOURCE_SHOP_TRENDING)]
+        [TestCase(CreditPurchaseModalControllerParams.SOURCE_SHOP_NEW_CREATIONS)]
+        [TestCase(CreditPurchaseModalControllerParams.SOURCE_SHOP_OUTFIT)]
+        public void OpenTheWebsiteWhenThePopupWasOpenedFromTheShop(string source)
+        {
+            shopOpener.TryOpenItem(ITEM_URN).Returns(true);
+
+            controller.OpenMarketplace(ParamsFrom(source));
+
+            shopOpener.DidNotReceive().TryOpenItem(Arg.Any<string>());
+            webBrowser.Received(1).OpenUrlMainThreadOnly(MARKETPLACE_URL);
+            Assert.AreEqual(CreditPurchaseModalController.NAV_DESTINATION_MARKETPLACE, navigationDestination);
+        }
+
+        [Test]
+        public void OpenTheItemInTheShopWhenThePopupWasOpenedElsewhere()
+        {
+            shopOpener.TryOpenItem(ITEM_URN).Returns(true);
+
+            controller.OpenMarketplace(ParamsFrom(CreditPurchaseModalControllerParams.SOURCE_PASSPORT_EQUIPPED));
+
+            webBrowser.DidNotReceive().OpenUrlMainThreadOnly(Arg.Any<string>());
+            Assert.AreEqual(CreditPurchaseModalController.NAV_DESTINATION_SHOP, navigationDestination);
+        }
+
+        [Test]
+        public void OpenTheWebsiteWhenTheShopCannotShowTheItem()
+        {
+            shopOpener.TryOpenItem(ITEM_URN).Returns(false);
+
+            controller.OpenMarketplace(ParamsFrom(CreditPurchaseModalControllerParams.SOURCE_PASSPORT_EQUIPPED));
+
+            webBrowser.Received(1).OpenUrlMainThreadOnly(MARKETPLACE_URL);
+            Assert.AreEqual(CreditPurchaseModalController.NAV_DESTINATION_MARKETPLACE, navigationDestination);
+        }
+
+        private static CreditPurchaseModalControllerParams ParamsFrom(string source) =>
+            new (new ShopListingDto(), null, MARKETPLACE_URL, source, ITEM_URN);
 
         [Test]
         public void MapEveryPurchaseErrorToADistinctAnalyticsDetail()

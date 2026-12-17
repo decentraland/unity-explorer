@@ -271,6 +271,7 @@ namespace DCL.PerformanceAndDiagnostics.Analytics
             public const string CREDITS_PURCHASE_NAV_CLICKED = "credits_purchase_nav_clicked";
             public const string CREDITS_PURCHASE_RETRY_CLICKED = "credits_purchase_retry_clicked";
             public const string CREDITS_BUY_FALLBACK_WEB = "credits_buy_fallback_web";
+            public const string CREDITS_BUY_FALLBACK_SHOP = "credits_buy_fallback_shop";
         }
 
         public static class Shop

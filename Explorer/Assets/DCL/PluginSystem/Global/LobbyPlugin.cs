@@ -57,6 +57,7 @@ namespace DCL.PluginSystem.Global
         private readonly ICharacterPreviewFactory characterPreviewFactory;
         private readonly CharacterPreviewEventBus characterPreviewEventBus;
         private readonly Arch.Core.World world;
+        private readonly ShopOpener shopOpener;
         private readonly IPlacesAPIService placesAPIService;
         private readonly IRealmData realmData;
         private readonly IHomePlaceSource homePlace;
@@ -96,6 +97,7 @@ namespace DCL.PluginSystem.Global
         public LobbyPlugin(
             IAssetsProvisioner assetsProvisioner,
             IMVCManager mvcManager,
+            ShopOpener shopOpener,
             IInputBlock inputBlock,
             ICursor cursor,
             IReadOnlyLoadingStatus loadingStatus,
@@ -133,6 +135,7 @@ namespace DCL.PluginSystem.Global
         {
             this.assetsProvisioner = assetsProvisioner;
             this.mvcManager = mvcManager;
+            this.shopOpener = shopOpener;
             this.inputBlock = inputBlock;
             this.cursor = cursor;
             this.loadingStatus = loadingStatus;
@@ -242,7 +245,7 @@ namespace DCL.PluginSystem.Global
             var eventCardActions = new EventCardActionsController(eventsApiService, webBrowser, realmNavigator, clipboard, decentralandUrlsSource);
 
             var lobbyController = new LobbyDocumentController(viewFactory,
-                inputBlock, cursor, loadingStatus, mvcManager,
+                inputBlock, cursor, loadingStatus, mvcManager, shopOpener,
                 selfProfile, profileChangesBus, characterPreviewFactory, characterPreviewEventBus, settings.AvatarSettings, lobbyStage, world,
                 placesAPIService, realmData, homePlace, eventsApiService, eventCardActions, realmNavigator, decentralandUrlsSource, webRequestController, chatMessagesBus, startParcel, new SpriteCache(webRequestController), profileButtonPresenter, profileMenuPresenter,
                 notificationsPanel, friendsPresenter, connectedFriendsPresenter, communitiesDataProvider, cameraReelContainer, identityCache);

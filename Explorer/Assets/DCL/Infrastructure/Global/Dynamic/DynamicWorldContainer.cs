@@ -24,6 +24,7 @@ using DCL.Friends;
 using DCL.Friends.UserBlocking;
 using DCL.InWorldCamera;
 using DCL.InWorldCamera.CameraReelStorageService;
+using DCL.Lobby;
 using DCL.LOD.Systems;
 using DCL.MarketplaceCredits;
 using DCL.MarketplaceCredits.Purchase;
@@ -379,6 +380,8 @@ namespace Global.Dynamic
             bool includeMarketplaceCredits = FeaturesRegistry.Instance.IsEnabled(FeatureId.MarketplaceCredits);
             bool includeBannedUsersFromScene = FeaturesRegistry.Instance.IsEnabled(FeatureId.BannedUsersFromScene);
             bool includeBugReport = FeaturesRegistry.Instance.IsEnabled(FeatureId.BugReport);
+
+            var shopOpener = new ShopOpener(uiShellContainer.MvcManager, webBrowser, FeaturesRegistry.Instance.IsEnabled(FeatureId.InGameShop));
 
             var moderationDataProvider = new ModerationDataProvider(staticContainer.WebRequestsContainer.WebRequestController, bootstrapContainer.DecentralandUrlsSource);
 
@@ -751,6 +754,7 @@ namespace Global.Dynamic
                     profileContainer.EquippedWearables,
                     profileContainer.EquippedEmotes,
                     webBrowser,
+                    shopOpener,
                     emotesCache,
                     staticContainer.RealmData,
                     characterPreviewEventBus,
@@ -862,6 +866,7 @@ namespace Global.Dynamic
                     characterPreviewEventBus,
                     profileContainer.SelfProfile,
                     webBrowser,
+                    shopOpener,
                     bootstrapContainer.DecentralandUrlsSource,
                     badgesApiClient,
                     staticContainer.InputBlock,
@@ -895,6 +900,7 @@ namespace Global.Dynamic
                     marketplaceCreditsApiClient,
                     identityCache,
                     webBrowser,
+                    shopOpener,
                     staticContainer.ImageControllerProvider,
                     characterPreviewFactory,
                     characterPreviewEventBus,
@@ -959,7 +965,7 @@ namespace Global.Dynamic
             globalPlugins.Add(new AnalyticsDiskFullPopupPlugin(bootstrapContainer.Analytics.EventBus, uiShellContainer.MvcManager));
 
             if (FeaturesRegistry.Instance.IsEnabled(FeatureId.Lobby))
-                globalPlugins.Add(new LobbyPlugin(assetsProvisioner, uiShellContainer.MvcManager, staticContainer.InputBlock, uiShellContainer.Cursor, staticContainer.LoadingStatus, debugBuilder,
+                globalPlugins.Add(new LobbyPlugin(assetsProvisioner, uiShellContainer.MvcManager, shopOpener, staticContainer.InputBlock, uiShellContainer.Cursor, staticContainer.LoadingStatus, debugBuilder,
                     profileContainer.SelfProfile, profileContainer.ProfileChangesBus, characterPreviewFactory, characterPreviewEventBus, globalWorld,
                     placesAndEventsContainer.PlacesAPIService, staticContainer.RealmData, placesAndEventsContainer.HomePlaceEventBus, placesAndEventsContainer.EventsApiService, realmNavigator, bootstrapContainer.DecentralandUrlsSource, chatContainer.ChatMessagesBus, uiShellContainer.Clipboard, dynamicWorldParams.StartParcel, staticContainer.WebRequestsContainer.WebRequestController,
                     identityCache, profilesRepository, profileContainer.ProfileRepositoryWrapper, uiShellContainer.PassportBridge, webBrowser,
@@ -1099,6 +1105,7 @@ namespace Global.Dynamic
                     uiShellContainer.Clipboard,
                     bootstrapContainer.DecentralandUrlsSource,
                     webBrowser,
+                    shopOpener,
                     profilesRepository,
                     realmNavigator,
                     assetsProvisioner,
@@ -1135,6 +1142,7 @@ namespace Global.Dynamic
                     uiShellContainer.MainUIView,
                     assetsProvisioner,
                     webBrowser,
+                    shopOpener,
                     staticContainer.InputBlock,
                     profileContainer.SelfProfile,
                     staticContainer.WebRequestsContainer.WebRequestController,
@@ -1163,6 +1171,7 @@ namespace Global.Dynamic
                     realmNavigator,
                     uiShellContainer.Clipboard,
                     webBrowser,
+                    shopOpener,
                     placesAndEventsContainer.EventsApiService,
                     chatContainer.ChatEventBus,
                     cameraReelContainer.GalleryEventBus,
