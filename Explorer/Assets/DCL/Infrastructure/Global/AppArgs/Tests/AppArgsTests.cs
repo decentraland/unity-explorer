@@ -311,6 +311,24 @@ namespace Global.AppArgs.Tests
             Assert.AreEqual("8124", output.GetValueOrDefault(AppArgsFlags.MCP_PORT), "mcp-port must survive for a loopback (local dev) realm");
         }
 
+        [TestCase("decentraland://realm=http://127.0.0.1:8000&local-scene=true&mcp=true&mcp-port=8124/")]
+        [TestCase("decentraland://?realm=http://127.0.0.1:8000&local-scene=true&mcp=true&mcp-port=8124/")]
+        public void DeepLinkIgnoresTrailingSlashAfterTheLastParam(string deepLink)
+        {
+            Dictionary<string, string> output = ApplicationParametersParser.ProcessDeepLinkParameters(deepLink);
+
+            Assert.AreEqual("8124", output.GetValueOrDefault(AppArgsFlags.MCP_PORT), "a trailing '/' must not end up in the value of the last param");
+            Assert.AreEqual("http://127.0.0.1:8000", output.GetValueOrDefault(AppArgsFlags.REALM));
+        }
+
+        [Test]
+        public void DeepLinkNormalizesTrailingSlashOnRealmNotLast()
+        {
+            Dictionary<string, string> output = ApplicationParametersParser.ProcessDeepLinkParameters("decentraland://?realm=http://127.0.0.1:8000/&position=10,20");
+
+            Assert.AreEqual("http://127.0.0.1:8000", output.GetValueOrDefault(AppArgsFlags.REALM));
+        }
+
         [Test]
         public void DeepLinkDropsMcpForRemoteRealm()
         {
