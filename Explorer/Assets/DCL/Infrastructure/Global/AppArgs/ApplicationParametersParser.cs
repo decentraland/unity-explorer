@@ -207,7 +207,7 @@ namespace Global.AppArgs
 
             if (output.TryGetValue(AppArgsFlags.REALM, out string? realmParamValue))
             {
-                // Patch for WinOS sometimes affecting the 'realm' parameter in deep links putting a '/' at the end
+                // Normalize a realm URL given with a trailing '/', even when realm is not the last param
                 if (realmParamValue.EndsWith('/'))
                     realmParamValue = realmParamValue.Remove(realmParamValue.Length - 1);
 

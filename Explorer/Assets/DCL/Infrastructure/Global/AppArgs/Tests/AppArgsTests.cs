@@ -322,9 +322,9 @@ namespace Global.AppArgs.Tests
         }
 
         [Test]
-        public void DeepLinkIgnoresTrailingSlashAfterTheRealm()
+        public void DeepLinkNormalizesTrailingSlashOnRealmNotLast()
         {
-            Dictionary<string, string> output = ApplicationParametersParser.ProcessDeepLinkParameters("decentraland://realm=http://127.0.0.1:8000/");
+            Dictionary<string, string> output = ApplicationParametersParser.ProcessDeepLinkParameters("decentraland://?realm=http://127.0.0.1:8000/&position=10,20");
 
             Assert.AreEqual("http://127.0.0.1:8000", output.GetValueOrDefault(AppArgsFlags.REALM));
         }
