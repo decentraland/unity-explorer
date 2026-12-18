@@ -19,7 +19,8 @@ namespace DCL.McpServer.Tools
 
         public override string Description =>
             "Show or hide the avatar nametags, like a user pressing the nametag key (N). Sets the state absolutely rather than toggling it. "
-            + "Hide them for clean screenshots. Returns the new and the previous state.";
+            + "Hide them for clean screenshots. Hiding also removes scene AvatarNametag plates and stops new chat bubbles over avatars, "
+            + "so keep nametags visible while testing either. Returns the new and the previous state.";
 
         protected override McpJsonSchema DescribeInput(McpJsonSchema schema) =>
             schema.Boolean("visible", "true shows the nametags, false hides them.", isRequired: true);

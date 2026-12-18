@@ -34,7 +34,7 @@ namespace DCL.McpServer.Tests
 
             Assert.That(data.showNameTags, Is.False);
             Assert.That(result.Payload["isError"]?.Value<bool>() ?? false, Is.False);
-            Assert.That(PayloadText(result), Does.Contain("\"previousVisible\": true"));
+            Assert.That(JObject.Parse(PayloadText(result))["previousVisible"]?.Value<bool>(), Is.True);
         }
 
         [Test]
