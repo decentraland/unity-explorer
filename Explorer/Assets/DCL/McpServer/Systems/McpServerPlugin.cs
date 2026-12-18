@@ -9,6 +9,7 @@ using DCL.Diagnostics;
 using DCL.McpServer.Core;
 using DCL.McpServer.Tools;
 using DCL.McpServer.Utils;
+using DCL.Nametags;
 using DCL.PluginSystem.Global;
 using DCL.RealmNavigation;
 using DCL.SyntheticInput;
@@ -47,6 +48,7 @@ namespace DCL.McpServer.Systems
         private readonly ChatMessageReactionService messageReactionService;
         private readonly int reactionEmojiCount;
         private readonly ExposedCameraData exposedCameraData;
+        private readonly NametagsData nametagsData;
 
         private readonly Arch.Core.World globalWorld;
         private readonly IGlobalWorldActions globalWorldActions;
@@ -81,6 +83,7 @@ namespace DCL.McpServer.Systems
             ECSReloadScene reloadSceneController,
             DiagnosticsContainer diagnosticsContainer,
             ExposedCameraData exposedCameraData,
+            NametagsData nametagsData,
             SyntheticInputAgent syntheticInput,
             UiAutomationServices uiAutomation,
             ICoroutineRunner coroutineRunner,
@@ -104,6 +107,7 @@ namespace DCL.McpServer.Systems
             this.worldInfoHub = worldInfoHub;
             this.reloadSceneController = reloadSceneController;
             this.exposedCameraData = exposedCameraData;
+            this.nametagsData = nametagsData;
             this.syntheticInput = syntheticInput;
             this.uiAutomation = uiAutomation;
             this.coroutineRunner = coroutineRunner;
@@ -145,6 +149,7 @@ namespace DCL.McpServer.Systems
                           .Add(new CameraLookTool(syntheticInput, exposedCameraData))
                           .Add(new SetCameraModeTool(globalWorld, exposedCameraData))
                           .Add(new SetCameraPoseTool(globalWorld, arguments.PlayerEntity, exposedCameraData))
+                          .Add(new SetNametagsTool(nametagsData))
                           .Add(new WalkTool(syntheticInput, globalWorld, arguments.PlayerEntity))
                           .Add(new SendChatTool(chatMessagesBus, loadingStatus))
                           .Add(new GetChatHistoryTool(chatHistory))
