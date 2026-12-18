@@ -45,21 +45,25 @@ namespace Decentraland.Kernel.Apis {
             "DmNvbmZpZ3VyYXRpb25zGAMgAygLMkwuZGVjZW50cmFsYW5kLmtlcm5lbC5h",
             "cGlzLkdldEV4cGxvcmVySW5mb3JtYXRpb25SZXNwb25zZS5Db25maWd1cmF0",
             "aW9uc0VudHJ5GjUKE0NvbmZpZ3VyYXRpb25zRW50cnkSCwoDa2V5GAEgASgJ",
-            "Eg0KBXZhbHVlGAIgASgJOgI4ATLgBAoOUnVudGltZVNlcnZpY2USYwoIR2V0",
-            "UmVhbG0SKS5kZWNlbnRyYWxhbmQua2VybmVsLmFwaXMuR2V0UmVhbG1SZXF1",
-            "ZXN0GiouZGVjZW50cmFsYW5kLmtlcm5lbC5hcGlzLkdldFJlYWxtUmVzcG9u",
-            "c2UiABJvCgxHZXRXb3JsZFRpbWUSLS5kZWNlbnRyYWxhbmQua2VybmVsLmFw",
-            "aXMuR2V0V29ybGRUaW1lUmVxdWVzdBouLmRlY2VudHJhbGFuZC5rZXJuZWwu",
-            "YXBpcy5HZXRXb3JsZFRpbWVSZXNwb25zZSIAEmMKCFJlYWRGaWxlEikuZGVj",
-            "ZW50cmFsYW5kLmtlcm5lbC5hcGlzLlJlYWRGaWxlUmVxdWVzdBoqLmRlY2Vu",
-            "dHJhbGFuZC5rZXJuZWwuYXBpcy5SZWFkRmlsZVJlc3BvbnNlIgASggEKE0dl",
-            "dFNjZW5lSW5mb3JtYXRpb24SMy5kZWNlbnRyYWxhbmQua2VybmVsLmFwaXMu",
-            "Q3VycmVudFNjZW5lRW50aXR5UmVxdWVzdBo0LmRlY2VudHJhbGFuZC5rZXJu",
-            "ZWwuYXBpcy5DdXJyZW50U2NlbmVFbnRpdHlSZXNwb25zZSIAEo0BChZHZXRF",
-            "eHBsb3JlckluZm9ybWF0aW9uEjcuZGVjZW50cmFsYW5kLmtlcm5lbC5hcGlz",
-            "LkdldEV4cGxvcmVySW5mb3JtYXRpb25SZXF1ZXN0GjguZGVjZW50cmFsYW5k",
-            "Lmtlcm5lbC5hcGlzLkdldEV4cGxvcmVySW5mb3JtYXRpb25SZXNwb25zZSIA",
-            "YgZwcm90bzM="));
+            "Eg0KBXZhbHVlGAIgASgJOgI4ASIVChNHZXRDYW1lcmFGb3ZSZXF1ZXN0IiMK",
+            "FEdldENhbWVyYUZvdlJlc3BvbnNlEgsKA2ZvdhgBIAEoAjLRBQoOUnVudGlt",
+            "ZVNlcnZpY2USYwoIR2V0UmVhbG0SKS5kZWNlbnRyYWxhbmQua2VybmVsLmFw",
+            "aXMuR2V0UmVhbG1SZXF1ZXN0GiouZGVjZW50cmFsYW5kLmtlcm5lbC5hcGlz",
+            "LkdldFJlYWxtUmVzcG9uc2UiABJvCgxHZXRXb3JsZFRpbWUSLS5kZWNlbnRy",
+            "YWxhbmQua2VybmVsLmFwaXMuR2V0V29ybGRUaW1lUmVxdWVzdBouLmRlY2Vu",
+            "dHJhbGFuZC5rZXJuZWwuYXBpcy5HZXRXb3JsZFRpbWVSZXNwb25zZSIAEmMK",
+            "CFJlYWRGaWxlEikuZGVjZW50cmFsYW5kLmtlcm5lbC5hcGlzLlJlYWRGaWxl",
+            "UmVxdWVzdBoqLmRlY2VudHJhbGFuZC5rZXJuZWwuYXBpcy5SZWFkRmlsZVJl",
+            "c3BvbnNlIgASggEKE0dldFNjZW5lSW5mb3JtYXRpb24SMy5kZWNlbnRyYWxh",
+            "bmQua2VybmVsLmFwaXMuQ3VycmVudFNjZW5lRW50aXR5UmVxdWVzdBo0LmRl",
+            "Y2VudHJhbGFuZC5rZXJuZWwuYXBpcy5DdXJyZW50U2NlbmVFbnRpdHlSZXNw",
+            "b25zZSIAEo0BChZHZXRFeHBsb3JlckluZm9ybWF0aW9uEjcuZGVjZW50cmFs",
+            "YW5kLmtlcm5lbC5hcGlzLkdldEV4cGxvcmVySW5mb3JtYXRpb25SZXF1ZXN0",
+            "GjguZGVjZW50cmFsYW5kLmtlcm5lbC5hcGlzLkdldEV4cGxvcmVySW5mb3Jt",
+            "YXRpb25SZXNwb25zZSIAEm8KDEdldENhbWVyYUZvdhItLmRlY2VudHJhbGFu",
+            "ZC5rZXJuZWwuYXBpcy5HZXRDYW1lcmFGb3ZSZXF1ZXN0Gi4uZGVjZW50cmFs",
+            "YW5kLmtlcm5lbC5hcGlzLkdldENhbWVyYUZvdlJlc3BvbnNlIgBiBnByb3Rv",
+            "Mw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Decentraland.Common.ContentMappingReflection.Descriptor, global::DCL.ECSComponents.RealmInfoReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
@@ -72,7 +76,9 @@ namespace Decentraland.Kernel.Apis {
             new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Apis.CurrentSceneEntityRequest), global::Decentraland.Kernel.Apis.CurrentSceneEntityRequest.Parser, null, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Apis.CurrentSceneEntityResponse), global::Decentraland.Kernel.Apis.CurrentSceneEntityResponse.Parser, new[]{ "Urn", "Content", "MetadataJson", "BaseUrl" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Apis.GetExplorerInformationRequest), global::Decentraland.Kernel.Apis.GetExplorerInformationRequest.Parser, null, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Apis.GetExplorerInformationResponse), global::Decentraland.Kernel.Apis.GetExplorerInformationResponse.Parser, new[]{ "Agent", "Platform", "Configurations" }, null, null, null, new pbr::GeneratedClrTypeInfo[] { null, })
+            new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Apis.GetExplorerInformationResponse), global::Decentraland.Kernel.Apis.GetExplorerInformationResponse.Parser, new[]{ "Agent", "Platform", "Configurations" }, null, null, null, new pbr::GeneratedClrTypeInfo[] { null, }),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Apis.GetCameraFovRequest), global::Decentraland.Kernel.Apis.GetCameraFovRequest.Parser, null, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Apis.GetCameraFovResponse), global::Decentraland.Kernel.Apis.GetCameraFovResponse.Parser, new[]{ "Fov" }, null, null, null, null)
           }));
     }
     #endregion
@@ -2311,6 +2317,368 @@ namespace Decentraland.Kernel.Apis {
           }
           case 26: {
             configurations_.AddEntriesFrom(ref input, _map_configurations_codec);
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class GetCameraFovRequest : pb::IMessage<GetCameraFovRequest>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<GetCameraFovRequest> _parser = new pb::MessageParser<GetCameraFovRequest>(() => new GetCameraFovRequest());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<GetCameraFovRequest> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Decentraland.Kernel.Apis.RuntimeReflection.Descriptor.MessageTypes[10]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public GetCameraFovRequest() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public GetCameraFovRequest(GetCameraFovRequest other) : this() {
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public GetCameraFovRequest Clone() {
+      return new GetCameraFovRequest(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as GetCameraFovRequest);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(GetCameraFovRequest other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(GetCameraFovRequest other) {
+      if (other == null) {
+        return;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+        }
+      }
+    }
+    #endif
+
+  }
+
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class GetCameraFovResponse : pb::IMessage<GetCameraFovResponse>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<GetCameraFovResponse> _parser = new pb::MessageParser<GetCameraFovResponse>(() => new GetCameraFovResponse());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<GetCameraFovResponse> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Decentraland.Kernel.Apis.RuntimeReflection.Descriptor.MessageTypes[11]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public GetCameraFovResponse() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public GetCameraFovResponse(GetCameraFovResponse other) : this() {
+      fov_ = other.fov_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public GetCameraFovResponse Clone() {
+      return new GetCameraFovResponse(this);
+    }
+
+    /// <summary>Field number for the "fov" field.</summary>
+    public const int FovFieldNumber = 1;
+    private float fov_;
+    /// <summary>
+    /// vertical field of view of the active camera, in radians
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public float Fov {
+      get { return fov_; }
+      set {
+        fov_ = value;
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as GetCameraFovResponse);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(GetCameraFovResponse other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(Fov, other.Fov)) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (Fov != 0F) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(Fov);
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (Fov != 0F) {
+        output.WriteRawTag(13);
+        output.WriteFloat(Fov);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (Fov != 0F) {
+        output.WriteRawTag(13);
+        output.WriteFloat(Fov);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (Fov != 0F) {
+        size += 1 + 4;
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(GetCameraFovResponse other) {
+      if (other == null) {
+        return;
+      }
+      if (other.Fov != 0F) {
+        Fov = other.Fov;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 13: {
+            Fov = input.ReadFloat();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 13: {
+            Fov = input.ReadFloat();
             break;
           }
         }

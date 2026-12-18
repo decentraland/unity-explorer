@@ -53,11 +53,13 @@ namespace DCL.ECSComponents {
   /// the scene and declared in its manifest. The name was chosen because the URL use-case will
   /// eventually be supported.
   ///
-  /// `playing=true` when it's previously `playing=true`
-  ///  a) if clip is playing and `current_time` is NOT SET, the clip remains in the current `current_time`
-  ///  b) if clip is stopped or `current_time` is set, the clip is played from the `current_time` (if set) or from the beginning
+  /// An update with `playing=true` for a clip that is playing:
+  ///  a) a change of `volume`, `loop`, `pitch` or `global` keeps the clip's position and applies the new values
+  ///  b) a `current_time` different from the previous update's plays the clip from it
+  ///  c) the same component sent again unchanged plays the clip from `current_time` again, or keeps its
+  ///     position if `current_time` is not set
   ///
-  /// If other property (volume, loop, pitch) is changed while playing, the clip is keep playing with the new properties
+  /// A stopped or finished clip starts from `current_time`, or from the beginning if it is not set.
   /// Changing `audio_clip_url` while playing stops the current clip and plays the new one (as a new instance)
   /// </summary>
   [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]

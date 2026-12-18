@@ -1765,7 +1765,8 @@ namespace Decentraland.Kernel.Comms.Rfc4 {
     public const int VelocityXFieldNumber = 5;
     private float velocityX_;
     /// <summary>
-    /// velocity
+    /// velocity. The bevy explorer sends the player's own velocity plus that of the moving ground it
+    /// stands on.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -2092,12 +2093,12 @@ namespace Decentraland.Kernel.Comms.Rfc4 {
     private global::Decentraland.Kernel.Comms.Rfc4.PositionPrecision positionPrecision_;
     /// <summary>
     /// Per-axis position quantization half-step ("box radius"), a bevy-explorer local extension.
-    /// Filled ONLY by the Pulse receiver, where position arrives quantized: it tells the
-    /// foreign-avatar interpolator the ± box the true position lies within, so it dead-reckons inside
-    /// that box rather than snapping to the quantized centre. Never set on the send path (so never
-    /// serialised); absent from precise sources (LiveKit, full-state snapshots), where absence means
-    /// "exact". Wrapped in a nested message at a high private tag for the same collision-avoidance
-    /// reason as scene_driven_animation.
+    /// Filled ONLY by the Pulse receiver, on every state, where position arrives quantized: it tells
+    /// the foreign-avatar interpolator the ± box the true position lies within, so it dead-reckons
+    /// inside that box rather than snapping to the quantized centre. Never set on the send path (so
+    /// never serialised); absent from precise sources (LiveKit), where absence means "exact".
+    /// Wrapped in a nested message at a high private tag for the same collision-avoidance reason as
+    /// scene_driven_animation.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]

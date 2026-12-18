@@ -51,36 +51,38 @@ namespace Decentraland.Pulse {
             "bG0YBSABKAkiSAoKUGFyY2VsUmVjdBINCgVtaW5feBgBIAEoERINCgVtaW5f",
             "ehgCIAEoERINCgVtYXhfeBgDIAEoERINCgVtYXhfehgEIAEoESJXChBTY2Vu",
             "ZUxpc3RlbmVyQW9pEg0KBXJlYWxtGAEgASgJEjQKDHBhcmNlbF9yZWN0cxgC",
-            "IAMoCzIeLmRlY2VudHJhbGFuZC5wdWxzZS5QYXJjZWxSZWN0IoEBCh1TY2Vu",
+            "IAMoCzIeLmRlY2VudHJhbGFuZC5wdWxzZS5QYXJjZWxSZWN0Ir4BCh1TY2Vu",
             "ZUxpc3RlbmVySGFuZHNoYWtlUmVxdWVzdBISCgphdXRoX2NoYWluGAEgASgM",
             "EjEKA2FvaRgCIAMoCzIkLmRlY2VudHJhbGFuZC5wdWxzZS5TY2VuZUxpc3Rl",
-            "bmVyQW9pEhkKEXByb3RvY29sX2ZlYXR1cmVzGAQgASgNIkgKE1NjZW5lTGlz",
-            "dGVuZXJVcGRhdGUSMQoDYW9pGAEgAygLMiQuZGVjZW50cmFsYW5kLnB1bHNl",
-            "LlNjZW5lTGlzdGVuZXJBb2kiuwYKDUNsaWVudE1lc3NhZ2USOQoJaGFuZHNo",
-            "YWtlGAEgASgLMiQuZGVjZW50cmFsYW5kLnB1bHNlLkhhbmRzaGFrZVJlcXVl",
-            "c3RIABI1CgVpbnB1dBgCIAEoCzIkLmRlY2VudHJhbGFuZC5wdWxzZS5QbGF5",
-            "ZXJTdGF0ZUlucHV0SAASMwoGcmVzeW5jGAMgASgLMiEuZGVjZW50cmFsYW5k",
-            "LnB1bHNlLlJlc3luY1JlcXVlc3RIABJOChRwcm9maWxlX2Fubm91bmNlbWVu",
-            "dBgEIAEoCzIuLmRlY2VudHJhbGFuZC5wdWxzZS5Qcm9maWxlVmVyc2lvbkFu",
-            "bm91bmNlbWVudEgAEjUKC2Vtb3RlX3N0YXJ0GAUgASgLMh4uZGVjZW50cmFs",
-            "YW5kLnB1bHNlLkVtb3RlU3RhcnRIABIzCgplbW90ZV9zdG9wGAYgASgLMh0u",
-            "ZGVjZW50cmFsYW5kLnB1bHNlLkVtb3RlU3RvcEgAEjcKCHRlbGVwb3J0GAcg",
-            "ASgLMiMuZGVjZW50cmFsYW5kLnB1bHNlLlRlbGVwb3J0UmVxdWVzdEgAElUK",
-            "GHNjZW5lX2xpc3RlbmVyX2hhbmRzaGFrZRgIIAEoCzIxLmRlY2VudHJhbGFu",
-            "ZC5wdWxzZS5TY2VuZUxpc3RlbmVySGFuZHNoYWtlUmVxdWVzdEgAEkgKFXNj",
-            "ZW5lX2xpc3RlbmVyX3VwZGF0ZRgJIAEoCzInLmRlY2VudHJhbGFuZC5wdWxz",
-            "ZS5TY2VuZUxpc3RlbmVyVXBkYXRlSAASPwoQYXBwbGljYXRpb25fam9pbhgM",
-            "IAEoCzIjLmRlY2VudHJhbGFuZC5wdWxzZS5BcHBsaWNhdGlvbkpvaW5IABJB",
-            "ChFhcHBsaWNhdGlvbl9sZWF2ZRgNIAEoCzIkLmRlY2VudHJhbGFuZC5wdWxz",
-            "ZS5BcHBsaWNhdGlvbkxlYXZlSAASPwoQYXBwbGljYXRpb25fc2VuZBgOIAEo",
-            "CzIjLmRlY2VudHJhbGFuZC5wdWxzZS5BcHBsaWNhdGlvblNlbmRIAEIJCgdt",
-            "ZXNzYWdlSgQIFBAVSgQIFRAWUgh2NF9oZWxsb1IHdjRfYXV0aCJQCg9BcHBs",
-            "aWNhdGlvbkpvaW4SEgoKcmVxdWVzdF9pZBgBIAEoDRIaChJqd3RfaGVhZGVy",
-            "X3BheWxvYWQYAiABKAkSDQoFcHJvb2YYAyABKAwiIwoQQXBwbGljYXRpb25M",
-            "ZWF2ZRIPCgdyb29tX2lkGAEgASgNInUKD0FwcGxpY2F0aW9uU2VuZBIPCgdy",
-            "b29tX2lkGAEgASgNEhQKDHJlY2lwaWVudF9pZBgCIAEoDRIPCgdwYXlsb2Fk",
-            "GAMgASgMEhIKCnVucmVsaWFibGUYBCABKAgSFgoOcm9zdGVyX3ZlcnNpb24Y",
-            "BSABKA1iBnByb3RvMw=="));
+            "bmVyQW9pEhkKEXByb3RvY29sX2ZlYXR1cmVzGAQgASgNEjUKBWdyYW50GAUg",
+            "ASgLMiYuZGVjZW50cmFsYW5kLnB1bHNlLlNjZW5lTGlzdGVuZXJHcmFudEoE",
+            "CAMQBCI4ChJTY2VuZUxpc3RlbmVyR3JhbnQSDwoHcGF5bG9hZBgBIAEoCRIR",
+            "CglzaWduYXR1cmUYAiABKAkiSAoTU2NlbmVMaXN0ZW5lclVwZGF0ZRIxCgNh",
+            "b2kYASADKAsyJC5kZWNlbnRyYWxhbmQucHVsc2UuU2NlbmVMaXN0ZW5lckFv",
+            "aSK7BgoNQ2xpZW50TWVzc2FnZRI5CgloYW5kc2hha2UYASABKAsyJC5kZWNl",
+            "bnRyYWxhbmQucHVsc2UuSGFuZHNoYWtlUmVxdWVzdEgAEjUKBWlucHV0GAIg",
+            "ASgLMiQuZGVjZW50cmFsYW5kLnB1bHNlLlBsYXllclN0YXRlSW5wdXRIABIz",
+            "CgZyZXN5bmMYAyABKAsyIS5kZWNlbnRyYWxhbmQucHVsc2UuUmVzeW5jUmVx",
+            "dWVzdEgAEk4KFHByb2ZpbGVfYW5ub3VuY2VtZW50GAQgASgLMi4uZGVjZW50",
+            "cmFsYW5kLnB1bHNlLlByb2ZpbGVWZXJzaW9uQW5ub3VuY2VtZW50SAASNQoL",
+            "ZW1vdGVfc3RhcnQYBSABKAsyHi5kZWNlbnRyYWxhbmQucHVsc2UuRW1vdGVT",
+            "dGFydEgAEjMKCmVtb3RlX3N0b3AYBiABKAsyHS5kZWNlbnRyYWxhbmQucHVs",
+            "c2UuRW1vdGVTdG9wSAASNwoIdGVsZXBvcnQYByABKAsyIy5kZWNlbnRyYWxh",
+            "bmQucHVsc2UuVGVsZXBvcnRSZXF1ZXN0SAASVQoYc2NlbmVfbGlzdGVuZXJf",
+            "aGFuZHNoYWtlGAggASgLMjEuZGVjZW50cmFsYW5kLnB1bHNlLlNjZW5lTGlz",
+            "dGVuZXJIYW5kc2hha2VSZXF1ZXN0SAASSAoVc2NlbmVfbGlzdGVuZXJfdXBk",
+            "YXRlGAkgASgLMicuZGVjZW50cmFsYW5kLnB1bHNlLlNjZW5lTGlzdGVuZXJV",
+            "cGRhdGVIABI/ChBhcHBsaWNhdGlvbl9qb2luGAwgASgLMiMuZGVjZW50cmFs",
+            "YW5kLnB1bHNlLkFwcGxpY2F0aW9uSm9pbkgAEkEKEWFwcGxpY2F0aW9uX2xl",
+            "YXZlGA0gASgLMiQuZGVjZW50cmFsYW5kLnB1bHNlLkFwcGxpY2F0aW9uTGVh",
+            "dmVIABI/ChBhcHBsaWNhdGlvbl9zZW5kGA4gASgLMiMuZGVjZW50cmFsYW5k",
+            "LnB1bHNlLkFwcGxpY2F0aW9uU2VuZEgAQgkKB21lc3NhZ2VKBAgUEBVKBAgV",
+            "EBZSCHY0X2hlbGxvUgd2NF9hdXRoIlAKD0FwcGxpY2F0aW9uSm9pbhISCgpy",
+            "ZXF1ZXN0X2lkGAEgASgNEhoKEmp3dF9oZWFkZXJfcGF5bG9hZBgCIAEoCRIN",
+            "CgVwcm9vZhgDIAEoDCIjChBBcHBsaWNhdGlvbkxlYXZlEg8KB3Jvb21faWQY",
+            "ASABKA0idQoPQXBwbGljYXRpb25TZW5kEg8KB3Jvb21faWQYASABKA0SFAoM",
+            "cmVjaXBpZW50X2lkGAIgASgNEg8KB3BheWxvYWQYAyABKAwSEgoKdW5yZWxp",
+            "YWJsZRgEIAEoCBIWCg5yb3N0ZXJfdmVyc2lvbhgFIAEoDWIGcHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Decentraland.Pulse.PulseSharedReflection.Descriptor, global::Decentraland.Common.OptionsReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
@@ -94,7 +96,8 @@ namespace Decentraland.Pulse {
             new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Pulse.TeleportRequest), global::Decentraland.Pulse.TeleportRequest.Parser, new[]{ "ParcelIndex", "PositionX", "PositionY", "PositionZ", "Realm" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Pulse.ParcelRect), global::Decentraland.Pulse.ParcelRect.Parser, new[]{ "MinX", "MinZ", "MaxX", "MaxZ" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Pulse.SceneListenerAoi), global::Decentraland.Pulse.SceneListenerAoi.Parser, new[]{ "Realm", "ParcelRects" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Pulse.SceneListenerHandshakeRequest), global::Decentraland.Pulse.SceneListenerHandshakeRequest.Parser, new[]{ "AuthChain", "Aoi", "ProtocolFeatures" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Pulse.SceneListenerHandshakeRequest), global::Decentraland.Pulse.SceneListenerHandshakeRequest.Parser, new[]{ "AuthChain", "Aoi", "ProtocolFeatures", "Grant" }, null, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Pulse.SceneListenerGrant), global::Decentraland.Pulse.SceneListenerGrant.Parser, new[]{ "Payload", "Signature" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Pulse.SceneListenerUpdate), global::Decentraland.Pulse.SceneListenerUpdate.Parser, new[]{ "Aoi" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Pulse.ClientMessage), global::Decentraland.Pulse.ClientMessage.Parser, new[]{ "Handshake", "Input", "Resync", "ProfileAnnouncement", "EmoteStart", "EmoteStop", "Teleport", "SceneListenerHandshake", "SceneListenerUpdate", "ApplicationJoin", "ApplicationLeave", "ApplicationSend" }, new[]{ "Message" }, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Pulse.ApplicationJoin), global::Decentraland.Pulse.ApplicationJoin.Parser, new[]{ "RequestId", "JwtHeaderPayload", "Proof" }, null, null, null, null),
@@ -3006,6 +3009,7 @@ namespace Decentraland.Pulse {
       authChain_ = other.authChain_;
       aoi_ = other.aoi_.Clone();
       protocolFeatures_ = other.protocolFeatures_;
+      grant_ = other.grant_ != null ? other.grant_.Clone() : null;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -3059,6 +3063,22 @@ namespace Decentraland.Pulse {
       }
     }
 
+    /// <summary>Field number for the "grant" field.</summary>
+    public const int GrantFieldNumber = 5;
+    private global::Decentraland.Pulse.SceneListenerGrant grant_;
+    /// <summary>
+    /// The realm and parcels this listener may observe, signed by the authoritative key and bound to
+    /// the address that signs auth_chain. dcl-one only: not in upstream decentraland/protocol yet.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Decentraland.Pulse.SceneListenerGrant Grant {
+      get { return grant_; }
+      set {
+        grant_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -3077,6 +3097,7 @@ namespace Decentraland.Pulse {
       if (AuthChain != other.AuthChain) return false;
       if(!aoi_.Equals(other.aoi_)) return false;
       if (ProtocolFeatures != other.ProtocolFeatures) return false;
+      if (!object.Equals(Grant, other.Grant)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -3087,6 +3108,7 @@ namespace Decentraland.Pulse {
       if (AuthChain.Length != 0) hash ^= AuthChain.GetHashCode();
       hash ^= aoi_.GetHashCode();
       if (ProtocolFeatures != 0) hash ^= ProtocolFeatures.GetHashCode();
+      if (grant_ != null) hash ^= Grant.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -3114,6 +3136,10 @@ namespace Decentraland.Pulse {
         output.WriteRawTag(32);
         output.WriteUInt32(ProtocolFeatures);
       }
+      if (grant_ != null) {
+        output.WriteRawTag(42);
+        output.WriteMessage(Grant);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -3133,6 +3159,10 @@ namespace Decentraland.Pulse {
         output.WriteRawTag(32);
         output.WriteUInt32(ProtocolFeatures);
       }
+      if (grant_ != null) {
+        output.WriteRawTag(42);
+        output.WriteMessage(Grant);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -3149,6 +3179,9 @@ namespace Decentraland.Pulse {
       size += aoi_.CalculateSize(_repeated_aoi_codec);
       if (ProtocolFeatures != 0) {
         size += 1 + pb::CodedOutputStream.ComputeUInt32Size(ProtocolFeatures);
+      }
+      if (grant_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(Grant);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -3168,6 +3201,12 @@ namespace Decentraland.Pulse {
       aoi_.Add(other.aoi_);
       if (other.ProtocolFeatures != 0) {
         ProtocolFeatures = other.ProtocolFeatures;
+      }
+      if (other.grant_ != null) {
+        if (grant_ == null) {
+          Grant = new global::Decentraland.Pulse.SceneListenerGrant();
+        }
+        Grant.MergeFrom(other.Grant);
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -3198,6 +3237,13 @@ namespace Decentraland.Pulse {
           }
           case 32: {
             ProtocolFeatures = input.ReadUInt32();
+            break;
+          }
+          case 42: {
+            if (grant_ == null) {
+              Grant = new global::Decentraland.Pulse.SceneListenerGrant();
+            }
+            input.ReadMessage(Grant);
             break;
           }
         }
@@ -3231,6 +3277,252 @@ namespace Decentraland.Pulse {
             ProtocolFeatures = input.ReadUInt32();
             break;
           }
+          case 42: {
+            if (grant_ == null) {
+              Grant = new global::Decentraland.Pulse.SceneListenerGrant();
+            }
+            input.ReadMessage(Grant);
+            break;
+          }
+        }
+      }
+    }
+    #endif
+
+  }
+
+  /// <summary>
+  /// A scene-listener grant: the UTF-8 grant text and its EIP-191 personal_sign signature
+  /// (0x-prefixed, 65 bytes) by the authoritative key.
+  /// </summary>
+  [global::System.Diagnostics.DebuggerDisplayAttribute("{ToString(),nq}")]
+  public sealed partial class SceneListenerGrant : pb::IMessage<SceneListenerGrant>
+  #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      , pb::IBufferMessage
+  #endif
+  {
+    private static readonly pb::MessageParser<SceneListenerGrant> _parser = new pb::MessageParser<SceneListenerGrant>(() => new SceneListenerGrant());
+    private pb::UnknownFieldSet _unknownFields;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pb::MessageParser<SceneListenerGrant> Parser { get { return _parser; } }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public static pbr::MessageDescriptor Descriptor {
+      get { return global::Decentraland.Pulse.PulseClientReflection.Descriptor.MessageTypes[11]; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    pbr::MessageDescriptor pb::IMessage.Descriptor {
+      get { return Descriptor; }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public SceneListenerGrant() {
+      OnConstruction();
+    }
+
+    partial void OnConstruction();
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public SceneListenerGrant(SceneListenerGrant other) : this() {
+      payload_ = other.payload_;
+      signature_ = other.signature_;
+      _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public SceneListenerGrant Clone() {
+      return new SceneListenerGrant(this);
+    }
+
+    /// <summary>Field number for the "payload" field.</summary>
+    public const int PayloadFieldNumber = 1;
+    private string payload_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string Payload {
+      get { return payload_; }
+      set {
+        payload_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    /// <summary>Field number for the "signature" field.</summary>
+    public const int SignatureFieldNumber = 2;
+    private string signature_ = "";
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string Signature {
+      get { return signature_; }
+      set {
+        signature_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override bool Equals(object other) {
+      return Equals(other as SceneListenerGrant);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Equals(SceneListenerGrant other) {
+      if (ReferenceEquals(other, null)) {
+        return false;
+      }
+      if (ReferenceEquals(other, this)) {
+        return true;
+      }
+      if (Payload != other.Payload) return false;
+      if (Signature != other.Signature) return false;
+      return Equals(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override int GetHashCode() {
+      int hash = 1;
+      if (Payload.Length != 0) hash ^= Payload.GetHashCode();
+      if (Signature.Length != 0) hash ^= Signature.GetHashCode();
+      if (_unknownFields != null) {
+        hash ^= _unknownFields.GetHashCode();
+      }
+      return hash;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public override string ToString() {
+      return pb::JsonFormatter.ToDiagnosticString(this);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void WriteTo(pb::CodedOutputStream output) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      output.WriteRawMessage(this);
+    #else
+      if (Payload.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteString(Payload);
+      }
+      if (Signature.Length != 0) {
+        output.WriteRawTag(18);
+        output.WriteString(Signature);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(output);
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalWriteTo(ref pb::WriteContext output) {
+      if (Payload.Length != 0) {
+        output.WriteRawTag(10);
+        output.WriteString(Payload);
+      }
+      if (Signature.Length != 0) {
+        output.WriteRawTag(18);
+        output.WriteString(Signature);
+      }
+      if (_unknownFields != null) {
+        _unknownFields.WriteTo(ref output);
+      }
+    }
+    #endif
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public int CalculateSize() {
+      int size = 0;
+      if (Payload.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(Payload);
+      }
+      if (Signature.Length != 0) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(Signature);
+      }
+      if (_unknownFields != null) {
+        size += _unknownFields.CalculateSize();
+      }
+      return size;
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(SceneListenerGrant other) {
+      if (other == null) {
+        return;
+      }
+      if (other.Payload.Length != 0) {
+        Payload = other.Payload;
+      }
+      if (other.Signature.Length != 0) {
+        Signature = other.Signature;
+      }
+      _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
+    }
+
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void MergeFrom(pb::CodedInputStream input) {
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+      input.ReadRawMessage(this);
+    #else
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, input);
+            break;
+          case 10: {
+            Payload = input.ReadString();
+            break;
+          }
+          case 18: {
+            Signature = input.ReadString();
+            break;
+          }
+        }
+      }
+    #endif
+    }
+
+    #if !GOOGLE_PROTOBUF_REFSTRUCT_COMPATIBILITY_MODE
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    void pb::IBufferMessage.InternalMergeFrom(ref pb::ParseContext input) {
+      uint tag;
+      while ((tag = input.ReadTag()) != 0) {
+      if ((tag & 7) == 4) {
+        // Abort on any end group tag.
+        return;
+      }
+      switch(tag) {
+          default:
+            _unknownFields = pb::UnknownFieldSet.MergeFieldFrom(_unknownFields, ref input);
+            break;
+          case 10: {
+            Payload = input.ReadString();
+            break;
+          }
+          case 18: {
+            Signature = input.ReadString();
+            break;
+          }
         }
       }
     }
@@ -3258,7 +3550,7 @@ namespace Decentraland.Pulse {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Decentraland.Pulse.PulseClientReflection.Descriptor.MessageTypes[11]; }
+      get { return global::Decentraland.Pulse.PulseClientReflection.Descriptor.MessageTypes[12]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -3449,7 +3741,7 @@ namespace Decentraland.Pulse {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Decentraland.Pulse.PulseClientReflection.Descriptor.MessageTypes[12]; }
+      get { return global::Decentraland.Pulse.PulseClientReflection.Descriptor.MessageTypes[13]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -4273,7 +4565,7 @@ namespace Decentraland.Pulse {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Decentraland.Pulse.PulseClientReflection.Descriptor.MessageTypes[13]; }
+      get { return global::Decentraland.Pulse.PulseClientReflection.Descriptor.MessageTypes[14]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -4545,7 +4837,7 @@ namespace Decentraland.Pulse {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Decentraland.Pulse.PulseClientReflection.Descriptor.MessageTypes[14]; }
+      get { return global::Decentraland.Pulse.PulseClientReflection.Descriptor.MessageTypes[15]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
@@ -4743,7 +5035,7 @@ namespace Decentraland.Pulse {
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public static pbr::MessageDescriptor Descriptor {
-      get { return global::Decentraland.Pulse.PulseClientReflection.Descriptor.MessageTypes[15]; }
+      get { return global::Decentraland.Pulse.PulseClientReflection.Descriptor.MessageTypes[16]; }
     }
 
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
