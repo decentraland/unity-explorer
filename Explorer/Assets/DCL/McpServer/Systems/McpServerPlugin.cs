@@ -49,7 +49,6 @@ namespace DCL.McpServer.Systems
         private readonly int reactionEmojiCount;
         private readonly ExposedCameraData exposedCameraData;
         private readonly NametagsData nametagsData;
-        private readonly bool initialShowNameTags;
 
         private readonly Arch.Core.World globalWorld;
         private readonly IGlobalWorldActions globalWorldActions;
@@ -109,7 +108,6 @@ namespace DCL.McpServer.Systems
             this.reloadSceneController = reloadSceneController;
             this.exposedCameraData = exposedCameraData;
             this.nametagsData = nametagsData;
-            initialShowNameTags = nametagsData.showNameTags;
             this.syntheticInput = syntheticInput;
             this.uiAutomation = uiAutomation;
             this.coroutineRunner = coroutineRunner;
@@ -126,10 +124,6 @@ namespace DCL.McpServer.Systems
             serverCts.SafeCancelAndDispose();
             server?.Dispose();
             captureService?.Dispose();
-
-            // NametagsData is the asset itself, and in the Editor a runtime write to it outlives Play mode:
-            // put back the value this session started with.
-            nametagsData.showNameTags = initialShowNameTags;
         }
 
         public void InjectToWorld(ref ArchSystemsWorldBuilder<Arch.Core.World> builder, in GlobalPluginArguments arguments)

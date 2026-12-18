@@ -1,6 +1,5 @@
 using Cysharp.Threading.Tasks;
 using DCL.McpServer.Core;
-using DCL.McpServer.Utils;
 using DCL.Nametags;
 using Newtonsoft.Json.Linq;
 using System.Threading;
@@ -34,10 +33,9 @@ namespace DCL.McpServer.Tools
 
         public override UniTask<McpToolResult> ExecuteAsync(JObject arguments, CancellationToken ct)
         {
-            if (arguments["visible"]?.Type != JTokenType.Boolean)
-                return UniTask.FromResult(McpToolResult.Error("'visible' is required and must be a boolean."));
+            if (arguments["visible"] is not JValue { Type: JTokenType.Boolean, Value: bool visible })
+                return UniTask.FromResult(McpToolResult.Error("visible is required and must be true or false."));
 
-            bool visible = arguments.GetBool("visible", false);
             bool previous = nametagsData.showNameTags;
             nametagsData.showNameTags = visible;
 

@@ -30,40 +30,53 @@ namespace DCL.McpServer.Tests
         [Test]
         public void HideTheNametags()
         {
+            // Act
             McpToolResult result = Execute(new JObject { ["visible"] = false });
 
+            // Assert
             Assert.That(data.showNameTags, Is.False);
-            Assert.That(result.Payload["isError"]?.Value<bool>() ?? false, Is.False);
+            Assert.That(result.Payload["isError"], Is.Null);
             Assert.That(JObject.Parse(PayloadText(result))["previousVisible"]?.Value<bool>(), Is.True);
         }
 
         [Test]
         public void ShowTheNametags()
         {
+            // Arrange
             data.showNameTags = false;
 
+            // Act
             Execute(new JObject { ["visible"] = true });
 
+            // Assert
             Assert.That(data.showNameTags, Is.True);
         }
 
         [Test]
         public void BeIdempotent()
         {
-            Execute(new JObject { ["visible"] = false });
+            // Arrange
             Execute(new JObject { ["visible"] = false });
 
+            // Act
+            McpToolResult second = Execute(new JObject { ["visible"] = false });
+
+            // Assert
             Assert.That(data.showNameTags, Is.False);
+            Assert.That(second.Payload["isError"], Is.Null);
+            Assert.That(JObject.Parse(PayloadText(second))["previousVisible"]?.Value<bool>(), Is.False);
         }
 
-        [Test]
-        public void RefuseAMissingOrNonBooleanArgument()
+        [TestCase("{}")]
+        [TestCase("{\"visible\":null}")]
+        [TestCase("{\"visible\":\"yes\"}")]
+        public void RefuseAMissingOrNonBooleanVisible(string arguments)
         {
-            McpToolResult missing = Execute(new JObject());
-            McpToolResult wrongType = Execute(new JObject { ["visible"] = "yes" });
+            // Act
+            McpToolResult result = Execute(JObject.Parse(arguments));
 
-            Assert.That(missing.Payload["isError"]?.Value<bool>(), Is.True);
-            Assert.That(wrongType.Payload["isError"]?.Value<bool>(), Is.True);
+            // Assert
+            Assert.That(result.Payload["isError"]?.Value<bool>(), Is.True);
             Assert.That(data.showNameTags, Is.True);
         }
 
