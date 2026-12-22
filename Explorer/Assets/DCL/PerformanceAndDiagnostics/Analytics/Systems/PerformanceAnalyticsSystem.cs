@@ -1,5 +1,7 @@
+using Arch.System;
 using Arch.SystemGroups;
 using Arch.SystemGroups.DefaultSystemGroups;
+using DCL.CharacterCamera.Components;
 using DCL.DebugUtilities;
 using DCL.Multiplayer.Profiles.Tables;
 using DCL.PerformanceAndDiagnostics.Analytics;
@@ -29,6 +31,7 @@ namespace DCL.Analytics.Systems
         private readonly IProfiler profiler;
 
         private readonly IReadOnlyEntityParticipantTable entityParticipantTable;
+        private readonly PlayerInputActivity inputActivity = new ();
 
         private float lastReportTime;
 
@@ -53,6 +56,10 @@ namespace DCL.Analytics.Systems
 
         protected override void Update(float t)
         {
+            float now = UnityEngine.Time.realtimeSinceStartup;
+            inputActivity.SampleDevices(now);
+            SampleCameraInputQuery(World, now);
+
             if (!realmData.Configured || loadingStatus.CurrentStage.Value != LoadingStatus.LoadingStage.Completed || !Application.isFocused)
             {
                 if (profiler.IsCollectingFrameData) profiler.StopFrameTimeDataCollection();
@@ -71,16 +78,23 @@ namespace DCL.Analytics.Systems
 
             if (lastReportTime > config.PerformanceReportInterval)
             {
-                ReportPerformanceMetrics(lastReportTime);
+                ReportPerformanceMetrics(lastReportTime, now);
                 lastReportTime = 0;
 
                 profiler.ClearFrameTimings();
             }
         }
 
-        private void ReportPerformanceMetrics(float measureTime)
+        [Query]
+        private void SampleCameraInput([Data] float now, in CameraInput cameraInput)
+        {
+            inputActivity.SampleCamera(in cameraInput, now);
+        }
+
+        private void ReportPerformanceMetrics(float measureTime, float now)
         {
             jsonObjectBuilder.Set("total_time", measureTime);
+            inputActivity.Report(jsonObjectBuilder, now);
 
             // TODO (Vit): include more detailed quality information (renderFeatures, fog, etc). Probably from QualitySettingsAsset.cs
             jsonObjectBuilder.Set("quality_level", QualitySettings.names[QualitySettings.GetQualityLevel()]);

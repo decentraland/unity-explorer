@@ -11,6 +11,7 @@ namespace Utility.Json
         private readonly Dictionary<string, string> stringValues = new ();
         private readonly Dictionary<string, float> floatValues = new ();
         private readonly Dictionary<string, int> intValues = new ();
+        private readonly Dictionary<string, bool> boolValues = new ();
 
         private readonly IObjectPool<JObject> jObjectPool = new ObjectPool<JObject>(
             () => new JObject(),
@@ -24,6 +25,7 @@ namespace Utility.Json
             stringValues.Clear();
             floatValues.Clear();
             intValues.Clear();
+            boolValues.Clear();
         }
 
         public void Set(string key, string value)
@@ -41,6 +43,11 @@ namespace Utility.Json
             intValues[key] = value;
         }
 
+        public void Set(string key, bool value)
+        {
+            boolValues[key] = value;
+        }
+
         /// <summary>
         /// <inheritdoc cref="JsonObjectBuilder.Build"/>
         /// </summary>
@@ -55,6 +62,9 @@ namespace Utility.Json
                 json[key] = value;
 
             foreach ((string key, int value) in intValues)
+                json[key] = value;
+
+            foreach ((string key, bool value) in boolValues)
                 json[key] = value;
 
             Clear();
