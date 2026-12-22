@@ -8,6 +8,7 @@ using DCL.CharacterPreview;
 using DCL.Diagnostics;
 using DCL.Profiles;
 using DCL.Profiles.Self;
+using DCL.UI;
 using DCL.UI.Profiles.Helpers;
 using DCL.Web3.Identities;
 using MVC;
@@ -35,6 +36,7 @@ namespace DCL.MarketplaceCredits.Purchase.UI
         public const string NAV_DESTINATION_GET_CREDITS = "get_credits";
         public const string NAV_DESTINATION_BACKPACK = "backpack";
         public const string NAV_DESTINATION_MARKETPLACE = "marketplace";
+        public const string NAV_DESTINATION_SHOP = "shop";
 
         private const string INSUFFICIENT_FUNDS_TEXT = "Your Credits and MANA are not enough for this item. Buy Credits or add MANA to continue.";
         private const string INSUFFICIENT_CREDITS_TEXT = "Your Credits are not enough for this item. Buy Credits to continue.";
@@ -61,6 +63,7 @@ namespace DCL.MarketplaceCredits.Purchase.UI
         private readonly ICreditsPurchaseService purchaseService;
         private readonly IWeb3IdentityCache identityCache;
         private readonly UnityAppWebBrowser webBrowser;
+        private readonly IShopOpener shopOpener;
         private readonly ICharacterPreviewFactory characterPreviewFactory;
         private readonly CharacterPreviewEventBus characterPreviewEventBus;
         private readonly SelfProfile selfProfile;
@@ -107,6 +110,7 @@ namespace DCL.MarketplaceCredits.Purchase.UI
             ICreditsPurchaseService purchaseService,
             IWeb3IdentityCache identityCache,
             UnityAppWebBrowser webBrowser,
+            IShopOpener shopOpener,
             ICharacterPreviewFactory characterPreviewFactory,
             CharacterPreviewEventBus characterPreviewEventBus,
             SelfProfile selfProfile,
@@ -125,6 +129,7 @@ namespace DCL.MarketplaceCredits.Purchase.UI
             this.purchaseService = purchaseService;
             this.identityCache = identityCache;
             this.webBrowser = webBrowser;
+            this.shopOpener = shopOpener;
             this.characterPreviewFactory = characterPreviewFactory;
             this.characterPreviewEventBus = characterPreviewEventBus;
             this.selfProfile = selfProfile;
@@ -435,13 +440,32 @@ namespace DCL.MarketplaceCredits.Purchase.UI
             OpenBackpackAfterCloseAsync(disposalCts.Token).Forget();
         }
 
-        private void OnOpenMarketplaceClicked()
+        private void OnOpenMarketplaceClicked() =>
+            OpenMarketplace(inputData);
+
+        internal void OpenMarketplace(in CreditPurchaseModalControllerParams parameters)
         {
-            if (!string.IsNullOrEmpty(inputData.FallbackMarketplaceUrl))
+            if (string.IsNullOrEmpty(parameters.FallbackMarketplaceUrl))
+                return;
+
+            string stage = MapAnalyticsStageName(currentState);
+
+            if (!parameters.IsFromShop)
             {
-                NavigationClicked?.Invoke(inputData.Listing, NAV_DESTINATION_MARKETPLACE, MapAnalyticsStageName(currentState));
-                webBrowser.OpenUrlMainThreadOnly(inputData.FallbackMarketplaceUrl);
+                navigatedAway = true;
+
+                if (shopOpener.TryOpenItem(parameters.ItemUrn))
+                {
+                    NavigationClicked?.Invoke(parameters.Listing, NAV_DESTINATION_SHOP, stage);
+                    RequestClose();
+                    return;
+                }
+
+                navigatedAway = false;
             }
+
+            NavigationClicked?.Invoke(parameters.Listing, NAV_DESTINATION_MARKETPLACE, stage);
+            webBrowser.OpenUrlMainThreadOnly(parameters.FallbackMarketplaceUrl);
         }
 
         private void ShowCharacterPreview()

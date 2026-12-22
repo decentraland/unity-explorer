@@ -1,4 +1,5 @@
 using System;
+using Newtonsoft.Json;
 
 namespace Data
 {
@@ -45,6 +46,8 @@ namespace Data
                 public bool loop; // For emotes only
                 // Absent means true.
                 public bool outlineCompatible = true;
+                [JsonConverter(typeof(StrictBooleanJsonConverter))]
+                public bool useVertexColor;
                 public SpringBonesDto springBones;
 
                 // A social emote's clips, ADR-287; absent on any other emote.

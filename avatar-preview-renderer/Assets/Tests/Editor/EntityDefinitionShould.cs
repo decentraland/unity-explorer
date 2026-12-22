@@ -1,4 +1,5 @@
 using Data;
+using Newtonsoft.Json;
 using NUnit.Framework;
 
 namespace Tests
@@ -23,6 +24,44 @@ namespace Tests
 
             // Assert
             Assert.IsFalse(definition.OutlineCompatible);
+        }
+
+        [TestCase("\"useVertexColor\":true,", true)]
+        [TestCase("\"useVertexColor\":false,", false)]
+        [TestCase("", false)]
+        [TestCase("\"useVertexColor\":null,", false)]
+        [TestCase("\"useVertexColor\":\"true\",", false)]
+        [TestCase("\"useVertexColor\":1,", false)]
+        [TestCase("\"useVertexColor\":[true],", false)]
+        public void UseTheVertexColorsOfABuilderDefinitionOnlyForABooleanTrue(string field, bool expected)
+        {
+            // Act
+            var definition = EntityDefinition.FromDefinitionJson(WearableJson(field));
+
+            // Assert
+            Assert.AreEqual(expected, definition.UseVertexColor);
+            Assert.AreEqual("earring", definition.Category);
+        }
+
+        [TestCase(",\"useVertexColor\":true", true)]
+        [TestCase(",\"useVertexColor\":false", false)]
+        [TestCase("", false)]
+        [TestCase(",\"useVertexColor\":null", false)]
+        [TestCase(",\"useVertexColor\":\"true\"", false)]
+        [TestCase(",\"useVertexColor\":1", false)]
+        [TestCase(",\"useVertexColor\":[true]", false)]
+        public void UseTheVertexColorsOfADeployedEntityOnlyForABooleanTrue(string field, bool expected)
+        {
+            // Arrange
+            var json = "{\"pointers\":[\"urn:test:earrings\"],\"type\":\"wearable\",\"content\":[]," +
+                       "\"metadata\":{\"data\":{\"category\":\"earring\"" + field + ",\"representations\":[]}}}";
+
+            // Act
+            var definition = EntityDefinition.FromActiveEntity(JsonConvert.DeserializeObject<ActiveEntity>(json));
+
+            // Assert
+            Assert.AreEqual(expected, definition.UseVertexColor);
+            Assert.AreEqual("earring", definition.Category);
         }
 
         [Test]

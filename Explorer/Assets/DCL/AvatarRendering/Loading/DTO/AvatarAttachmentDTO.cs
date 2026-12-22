@@ -1,6 +1,8 @@
 ﻿using DCL.Ipfs;
+using Newtonsoft.Json;
 using System;
 
+// ReSharper disable InconsistentNaming
 namespace DCL.AvatarRendering.Loading.DTO
 {
     [Serializable]
@@ -58,6 +60,9 @@ namespace DCL.AvatarRendering.Loading.DTO
             public string[] hides;
             public string[] removesDefaultHiding;
             public bool outlineCompatible = true;
+
+            [JsonConverter(typeof(StrictBooleanJsonConverter))]
+            public bool useVertexColor;
         }
 
         [Serializable]
@@ -70,7 +75,7 @@ namespace DCL.AvatarRendering.Loading.DTO
 
     public static class AvatarAttachmentDTOExtensions
     {
-        public static string GetHash(this AvatarAttachmentDTO DTO) =>
-            DTO.id;
+        public static string GetHash(this AvatarAttachmentDTO dto) =>
+            dto.id;
     }
 }

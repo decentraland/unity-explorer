@@ -140,6 +140,7 @@ struct VertexInput
     float4 tangent : TANGENT;
     float2 texcoord0 : TEXCOORD0;
     float2 lightmapUV   : TEXCOORD1;
+    float4 color : COLOR;
 
     UNITY_VERTEX_INPUT_INSTANCE_ID
 };
@@ -153,6 +154,7 @@ struct VertexOutput
     float3 tangentDir : TEXCOORD3;
     float3 bitangentDir : TEXCOORD4;
     float mirrorFlag : TEXCOORD5;
+    half4 vertexColor : COLOR;
 
     DECLARE_LIGHTMAP_OR_SH(lightmapUV, vertexSH, 6);
     half  fogFactor            	: TEXCOORD7; 
@@ -401,6 +403,7 @@ VertexOutput vert (VertexInput v)
     UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
 
     o.uv0 = v.texcoord0;
+    o.vertexColor = lerp(half4(1.0, 1.0, 1.0, 1.0), v.color, _UseVertexColor);
     //v.2.0.4
     // #ifdef _IS_ANGELRING_OFF
     //

@@ -20,6 +20,7 @@ using DCL.Multiplayer.Connections.DecentralandUrls;
 using DCL.Nametags;
 using DCL.PlacesAPIService;
 using DCL.Profiles;
+using DCL.UI;
 using DCL.UI.Profiles.Helpers;
 using DCL.Profiles.Self;
 using DCL.Web3.Identities;
@@ -58,6 +59,7 @@ namespace DCL.PluginSystem.Global
         private readonly ISystemClipboard systemClipboard;
         private readonly IDecentralandUrlsSource decentralandUrlsSource;
         private readonly UnityAppWebBrowser webBrowser;
+        private readonly IShopOpener shopOpener;
         private readonly IProfileRepository profileRepository;
         private readonly IRealmNavigator realmNavigator;
         private readonly IWearableStorage wearableStorage;
@@ -84,7 +86,7 @@ namespace DCL.PluginSystem.Global
             RealmData realmData, Entity playerEntity, IPlacesAPIService placesAPIService,
             ICharacterObject characterObject, ICoroutineRunner coroutineRunner,
             ICameraReelStorageService cameraReelStorageService, ICameraReelScreenshotsStorage cameraReelScreenshotsStorage, IMVCManager mvcManager,
-            ISystemClipboard systemClipboard, IDecentralandUrlsSource decentralandUrlsSource, UnityAppWebBrowser webBrowser,
+            ISystemClipboard systemClipboard, IDecentralandUrlsSource decentralandUrlsSource, UnityAppWebBrowser webBrowser, IShopOpener shopOpener,
             IProfileRepository profileRepository,
             IRealmNavigator realmNavigator, IAssetsProvisioner assetsProvisioner,
             IWearableStorage wearableStorage, IWearablesProvider wearablesProvider,
@@ -110,6 +112,7 @@ namespace DCL.PluginSystem.Global
             this.systemClipboard = systemClipboard;
             this.decentralandUrlsSource = decentralandUrlsSource;
             this.webBrowser = webBrowser;
+            this.shopOpener = shopOpener;
             this.profileRepository = profileRepository;
             this.realmNavigator = realmNavigator;
             this.assetsProvisioner = assetsProvisioner;
@@ -159,7 +162,7 @@ namespace DCL.PluginSystem.Global
                     cameraReelStorageService,
                     profileRepository,
                     mvcManager,
-                    webBrowser,
+                    shopOpener,
                     realmNavigator,
                     wearableStorage,
                     wearablesProvider,

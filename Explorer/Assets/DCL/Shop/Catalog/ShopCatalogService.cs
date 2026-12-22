@@ -46,6 +46,15 @@ namespace DCL.Shop
         public UniTask<ShopOutfitsDataset> GetOutfitsAsync(CancellationToken ct) =>
             GetOrFetchAsync(outfits, FetchOutfitsAsync, ct);
 
+        public async UniTask<ShopItemCardModel?> GetItemAsync(string catalogItemId, CancellationToken ct)
+        {
+            CatalogItemDto[] items = await api.GetCatalogItemsByIdsAsync(new[] { catalogItemId }, ct);
+            return items.Length == 0 ? null : ShopItemCardModel.FromCatalogItem(items[0]);
+        }
+
+        public static string ItemKey(string contractAddress, string itemId) =>
+            $"{contractAddress.ToLowerInvariant()}-{itemId}";
+
         public void Invalidate()
         {
             trending.Clear();
@@ -188,9 +197,6 @@ namespace DCL.Shop
 
         private static bool IsBuyableFromCreator(ShopItemCardModel model) =>
             model.PriceCredits > 0 && model.HasCreatorMint && model.Available is > 0;
-
-        private static string ItemKey(string contractAddress, string itemId) =>
-            $"{contractAddress.ToLowerInvariant()}-{itemId}";
 
         private static IReadOnlyList<ShopItemCardModel> ToModels(ShopListingDto[]? rows)
         {

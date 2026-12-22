@@ -26,6 +26,7 @@ namespace DCL.PluginSystem.Global
         private readonly MainUIView mainUIView;
         private readonly IAssetsProvisioner assetsProvisioner;
         private readonly UnityAppWebBrowser webBrowser;
+        private readonly IShopOpener shopOpener;
         private readonly IInputBlock inputBlock;
         private readonly MarketplaceCreditsAPIClient marketplaceCreditsAPIClient;
         private readonly SelfProfile selfProfile;
@@ -43,6 +44,7 @@ namespace DCL.PluginSystem.Global
             MainUIView mainUIView,
             IAssetsProvisioner assetsProvisioner,
             UnityAppWebBrowser webBrowser,
+            IShopOpener shopOpener,
             IInputBlock inputBlock,
             SelfProfile selfProfile,
             IWebRequestController webRequestController,
@@ -58,6 +60,7 @@ namespace DCL.PluginSystem.Global
             this.mainUIView = mainUIView;
             this.assetsProvisioner = assetsProvisioner;
             this.webBrowser = webBrowser;
+            this.shopOpener = shopOpener;
             this.inputBlock = inputBlock;
             this.selfProfile = selfProfile;
             this.webRequestController = webRequestController;
@@ -88,6 +91,7 @@ namespace DCL.PluginSystem.Global
                     return panelView;
                 },
                 webBrowser,
+                shopOpener,
                 inputBlock,
                 marketplaceCreditsAPIClient,
                 selfProfile,

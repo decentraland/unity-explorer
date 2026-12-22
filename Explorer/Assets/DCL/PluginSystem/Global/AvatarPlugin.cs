@@ -7,6 +7,7 @@ using DCL.AvatarRendering.AvatarShape.UnityInterface;
 using DCL.AvatarRendering.DemoScripts.Systems;
 using DCL.AvatarRendering.Wearables.Helpers;
 using DCL.DebugUtilities;
+using DCL.DebugUtilities.UIBindings;
 using DCL.FeatureFlags;
 using DCL.Nametags;
 using DCL.Optimization.PerformanceBudgeting;
@@ -201,6 +202,16 @@ namespace DCL.PluginSystem.Global
 
             //Debug scripts
             InstantiateRandomAvatarsSystem.InjectToWorld(ref builder, debugContainerBuilder, realmData, transformPoolRegistry, avatarRandomizerAsset);
+
+            DebugWidgetBuilder? vertexColorsWidget = debugContainerBuilder.TryAddWidget(IDebugContainerBuilder.Categories.WEARABLE_VERTEX_COLORS);
+
+            if (vertexColorsWidget != null)
+            {
+                var forceVertexColors = new ElementBinding<bool>(false);
+                vertexColorsWidget.AddControl(new DebugConstLabelDef("Force on all wearables"), new DebugToggleDef(forceVertexColors));
+                WearableVertexColorsDebugSystem.InjectToWorld(ref builder, forceVertexColors, skinningStrategy);
+            }
+
 #if UNITY_EDITOR
             PlayableDirectorUpdatingSystem.InjectToWorld(ref builder);
 #endif
@@ -343,16 +354,16 @@ namespace DCL.PluginSystem.Global
             public int defaultMaterialCapacity = 100;
 
             [field: SerializeField]
-            public AssetReferenceComputeShader computeShader;
+            public AssetReferenceComputeShader computeShader = null!;
 
             [field: SerializeField]
-            public StaticSettings.AvatarRandomizerSettingsRef AvatarRandomizerSettingsRef { get; set; }
+            public StaticSettings.AvatarRandomizerSettingsRef AvatarRandomizerSettingsRef { get; set; } = null!;
 
             [field: SerializeField]
-            public NametagHolderRef NametagHolder { get; set; }
+            public NametagHolderRef NametagHolder { get; set; } = null!;
 
             [field: SerializeField]
-            public StaticSettings.AvatarOutlineSettingsRef OutlineSettingsRef;
+            public StaticSettings.AvatarOutlineSettingsRef OutlineSettingsRef = null!;
 
             public AssetReferenceGameObject AvatarBase => avatarBase.EnsureNotNull();
 
@@ -364,12 +375,12 @@ namespace DCL.PluginSystem.Global
 
             public AssetReferenceMaterial GhostMaterial => ghostMaterial.EnsureNotNull();
 
-            public AssetReferenceT<Texture> DefaultMaleMouthTexture;
-            public AssetReferenceT<Texture> DefaultMaleEyesTexture;
-            public AssetReferenceT<Texture> DefaultMaleEyebrowsTexture;
-            public AssetReferenceT<Texture> DefaultFemaleMouthTexture;
-            public AssetReferenceT<Texture> DefaultFemaleEyesTexture;
-            public AssetReferenceT<Texture> DefaultFemaleEyebrowsTexture;
+            public AssetReferenceT<Texture> DefaultMaleMouthTexture = null!;
+            public AssetReferenceT<Texture> DefaultMaleEyesTexture = null!;
+            public AssetReferenceT<Texture> DefaultMaleEyebrowsTexture = null!;
+            public AssetReferenceT<Texture> DefaultFemaleMouthTexture = null!;
+            public AssetReferenceT<Texture> DefaultFemaleEyesTexture = null!;
+            public AssetReferenceT<Texture> DefaultFemaleEyebrowsTexture = null!;
 
             [Serializable]
             public class NametagsDataRef : AssetReferenceT<NametagsData>

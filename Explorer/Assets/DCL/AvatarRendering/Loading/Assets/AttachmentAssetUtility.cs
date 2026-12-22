@@ -27,9 +27,11 @@ namespace DCL.AvatarRendering.Loading.Assets
             AttachmentRegularAsset originalAsset,
             Transform parent,
             bool outlineCompatible,
-            IReadOnlyDictionary<string, SpringBoneParamsDto>? springBonesParams = null)
+            IReadOnlyDictionary<string, SpringBoneParamsDto>? springBonesParams = null,
+            bool useVertexColor = false)
         {
-            CachedAttachment wearable = InstantiateOrGetCached(attachmentsAssetsCache, originalAsset, parent, outlineCompatible, springBonesParams);
+            CachedAttachment wearable = InstantiateOrGetCached(attachmentsAssetsCache, originalAsset, parent, outlineCompatible, springBonesParams)
+               .WithUseVertexColor(useVertexColor);
 
             ProcessWearableChildren(parent, wearable);
 

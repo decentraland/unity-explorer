@@ -122,6 +122,7 @@ namespace DCL.PluginSystem.Global
         private readonly IWearableStorage wearableStorage;
         private readonly ICharacterPreviewFactory characterPreviewFactory;
         private readonly UnityAppWebBrowser webBrowser;
+        private readonly IShopOpener shopOpener;
         private readonly IEmoteStorage emoteStorage;
         private readonly IWebRequestController webRequestController;
         private readonly CharacterPreviewEventBus characterPreviewEventBus;
@@ -223,6 +224,7 @@ namespace DCL.PluginSystem.Global
             IEquippedWearables equippedWearables,
             IEquippedEmotes equippedEmotes,
             UnityAppWebBrowser webBrowser,
+            IShopOpener shopOpener,
             IEmoteStorage emoteStorage,
             IRealmData realmData,
             CharacterPreviewEventBus characterPreviewEventBus,
@@ -299,6 +301,7 @@ namespace DCL.PluginSystem.Global
             this.equippedWearables = equippedWearables;
             this.equippedEmotes = equippedEmotes;
             this.webBrowser = webBrowser;
+            this.shopOpener = shopOpener;
             this.realmData = realmData;
             this.emoteStorage = emoteStorage;
             this.characterPreviewEventBus = characterPreviewEventBus;
@@ -424,6 +427,7 @@ namespace DCL.PluginSystem.Global
                 playerEntity,
                 appArgs,
                 webBrowser,
+                shopOpener,
                 inWorldWarningNotificationView,
                 thumbnailProvider,
                 profileChangesBus,
@@ -592,7 +596,7 @@ namespace DCL.PluginSystem.Global
             var placesCardSocialActionsController = new PlacesCardSocialActionsController(placesAPIService, realmNavigator, webBrowser, clipboard, decentralandUrlsSource, navmapBus, mapPathEventBus, homePlaceEventBus);
             var placesThumbnailLoader = new ThumbnailLoader(new SpriteCache(webRequestController));
             PlacesView placesView = explorePanelView.GetComponentInChildren<PlacesView>();
-            placesController = new PlacesController(placesView, cursor, placesAPIService, placeCategoriesSO.Value, inputBlock, selfProfile, webBrowser,
+            placesController = new PlacesController(placesView, cursor, placesAPIService, placeCategoriesSO.Value, inputBlock, selfProfile, shopOpener,
                 friendsService, profileRepositoryWrapper, mvcManager, placesThumbnailLoader, placesCardSocialActionsController, homePlaceEventBus, worldPermissionsService, eventsApiService,
                 web3IdentityCache);
 
@@ -617,7 +621,7 @@ namespace DCL.PluginSystem.Global
             var shopStyling = new WearableStylingCatalog(shopRarityColors, shopRarityBackgrounds, shopCategoryIcons);
             var shopThumbnailLoader = new ThumbnailLoader(new SpriteCache(webRequestController));
             bool shopBuyEnabled = FeaturesRegistry.Instance.IsEnabled(FeatureId.CreditsWearablePurchase) && FeaturesRegistry.Instance.IsEnabled(FeatureId.UserCredits);
-            var shopBuyHandler = new CreditPurchaseBuyHandler(mvcManager, marketplaceShopAPIClient, webBrowser, static () => { }, shopBuyEnabled);
+            var shopBuyHandler = new CreditPurchaseBuyHandler(mvcManager, marketplaceShopAPIClient, webBrowser, shopOpener, static () => { }, shopBuyEnabled);
             ShopView shopView = explorePanelView.GetComponentInChildren<ShopView>();
 
             shopController = new ShopController(shopView, cursor, inputBlock, mvcManager, marketplaceShopAPIClient, shopCart, creditsPurchaseService, cartCheckoutService,
@@ -662,7 +666,8 @@ namespace DCL.PluginSystem.Global
                         { ExploreSections.Communities, communitiesBrowserController },
                         { ExploreSections.Shop, shopController },
                     },
-                    placesController);
+                    placesController,
+                    shopController);
 
                 mvcManager.RegisterController(exploreSectionModalController);
             }

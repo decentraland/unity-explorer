@@ -4,7 +4,6 @@ using DCL.Backpack.BackpackBus;
 using DCL.CharacterPreview;
 using DCL.UI;
 using System;
-using DCL.Browser;
 using DCL.FeatureFlags;
 using DCL.Multiplayer.Connections.DecentralandUrls;
 using UnityEngine;
@@ -15,7 +14,7 @@ namespace DCL.Backpack
     {
         private readonly AvatarView view;
         private readonly RectTransform rectTransform;
-        private readonly UnityAppWebBrowser webBrowser;
+        private readonly IShopOpener shopOpener;
         private readonly BackpackSlotsController slotsController;
         private readonly CategoriesPresenter categoriesPresenter;
         private readonly OutfitsPresenter outfitsPresenter;
@@ -28,7 +27,7 @@ namespace DCL.Backpack
         private readonly URLParameter marketplaceSourceParam = new ("utm_source", "client");
 
         public AvatarController(AvatarView view,
-            UnityAppWebBrowser webBrowser,
+            IShopOpener shopOpener,
             AvatarSlotView[] slotViews,
             NftTypeIconSO rarityBackgrounds,
             BackpackCommandBus backpackCommandBus,
@@ -41,7 +40,7 @@ namespace DCL.Backpack
             IDecentralandUrlsSource decentralandUrlsSource)
         {
             this.view = view;
-            this.webBrowser = webBrowser;
+            this.shopOpener = shopOpener;
             this.backpackCommandBus = backpackCommandBus;
             this.backpackInfoPanelController = backpackInfoPanelController;
             this.backpackGridController = backpackGridController;
@@ -77,7 +76,7 @@ namespace DCL.Backpack
             urlBuilder.Clear();
             urlBuilder.AppendDomain(URLDomain.FromString(decentralandUrlsSource.Url(DecentralandUrl.ShopLink)));
             urlBuilder.AppendParameter(marketplaceSourceParam);
-            webBrowser.OpenUrlMainThreadOnly(urlBuilder.Build());
+            shopOpener.OpenShop(urlBuilder.Build());
         }
 
         public void Dispose()

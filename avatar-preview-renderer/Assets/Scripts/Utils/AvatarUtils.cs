@@ -169,15 +169,23 @@ namespace Utils
         /// <param name="outlineCompatible">False keeps the renderers out of <paramref name="outlineRenderers"/>.</param>
         public static void SetupWearable(GameObject go, AvatarColors colors,
             List<Renderer> outlineRenderers, Transform avatarRootBone = null, Transform[] avatarBones = null,
-            bool includeInactive = false, bool outlineCompatible = true)
+            bool includeInactive = false, bool outlineCompatible = true, bool useVertexColor = false)
         {
             Dictionary<string, Transform> avatarBoneMap = null;
             var renderers = go.GetComponentsInChildren<SkinnedMeshRenderer>(includeInactive);
             foreach (var renderer in renderers)
             {
                 var materials = renderer.materials;
+                var vertexColor = useVertexColor && renderer.sharedMesh != null
+                                                 && renderer.sharedMesh.HasVertexAttribute(UnityEngine.Rendering.VertexAttribute.Color)
+                    ? 1f
+                    : 0f;
+
                 foreach (var material in materials)
                 {
+                    if (material.HasFloat(WearablesConstants.Shaders.USE_VERTEX_COLOR_ID))
+                        material.SetFloat(WearablesConstants.Shaders.USE_VERTEX_COLOR_ID, vertexColor);
+
                     if (material.name.Contains("skin", StringComparison.OrdinalIgnoreCase))
                     {
                         material.SetColor(WearablesConstants.Shaders.BASE_COLOR_ID, colors.Skin);

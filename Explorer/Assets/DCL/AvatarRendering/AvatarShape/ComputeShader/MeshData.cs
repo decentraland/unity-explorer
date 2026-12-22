@@ -23,7 +23,10 @@ namespace DCL.AvatarRendering.AvatarShape.ComputeShader
         /// </summary>
         public readonly int SpringBoneOffset;
 
-        public MeshData(MeshFilter mesh, Renderer renderer, Transform transform, Transform rootTransform, Material originalMaterial, AttachmentRegularAsset originalAsset, int springBoneOffset = 0)
+        public readonly bool UseVertexColor;
+
+        public MeshData(MeshFilter mesh, Renderer renderer, Transform transform, Transform rootTransform, Material originalMaterial, AttachmentRegularAsset originalAsset, int springBoneOffset = 0,
+            bool useVertexColor = false)
         {
             Mesh = mesh;
             Transform = transform;
@@ -32,6 +35,7 @@ namespace DCL.AvatarRendering.AvatarShape.ComputeShader
             Renderer = renderer;
             OriginalAsset = originalAsset;
             SpringBoneOffset = springBoneOffset;
+            UseVertexColor = useVertexColor;
         }
     }
 }

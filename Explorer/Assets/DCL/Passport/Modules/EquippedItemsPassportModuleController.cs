@@ -6,7 +6,6 @@ using DCL.AvatarRendering.Wearables;
 using DCL.AvatarRendering.Wearables.Components;
 using DCL.AvatarRendering.Wearables.Helpers;
 using DCL.Backpack;
-using DCL.Browser;
 using DCL.Diagnostics;
 using DCL.MarketplaceCredits.Purchase.UI;
 using DCL.Multiplayer.Connections.DecentralandUrls;
@@ -14,6 +13,7 @@ using DCL.Passport.Fields;
 using DCL.Passport.Modules.Creations;
 using DCL.Profiles;
 using DCL.Shop;
+using DCL.UI;
 using DCL.WebRequests;
 using ECS.Prioritization.Components;
 using ECS.StreamableLoading.Common;
@@ -39,7 +39,7 @@ namespace DCL.Passport.Modules
         private readonly EquippedItemsPassportModuleView view;
         private readonly World world;
         private readonly IWebRequestController webRequestController;
-        private readonly UnityAppWebBrowser webBrowser;
+        private readonly IShopOpener shopOpener;
         private readonly NftTypeIconSO rarityBackgrounds;
         private readonly NFTColorsSO rarityColors;
         private readonly NftTypeIconSO categoryIcons;
@@ -64,7 +64,7 @@ namespace DCL.Passport.Modules
             EquippedItemsPassportModuleView view,
             World world,
             IWebRequestController webRequestController,
-            UnityAppWebBrowser webBrowser,
+            IShopOpener shopOpener,
             NftTypeIconSO rarityBackgrounds,
             NFTColorsSO rarityColors,
             NftTypeIconSO categoryIcons,
@@ -78,7 +78,7 @@ namespace DCL.Passport.Modules
             this.view = view;
             this.world = world;
             this.webRequestController = webRequestController;
-            this.webBrowser = webBrowser;
+            this.shopOpener = shopOpener;
             this.rarityBackgrounds = rarityBackgrounds;
             this.rarityColors = rarityColors;
             this.categoryIcons = categoryIcons;
@@ -232,8 +232,8 @@ namespace DCL.Passport.Modules
                 if (hasMarketplaceActions)
                 {
                     equippedWearableItem.ViewButton.gameObject.SetActive(true);
-                    equippedWearableItem.ViewButton.onClick.AddListener(() => webBrowser.OpenUrlMainThreadOnly(marketPlaceLink));
-                    equippedWearableItem.ViewButtonSmaller.onClick.AddListener(() => webBrowser.OpenUrlMainThreadOnly(marketPlaceLink));
+                    equippedWearableItem.ViewButton.onClick.AddListener(() => shopOpener.OpenItem(wearableUrn, marketPlaceLink));
+                    equippedWearableItem.ViewButtonSmaller.onClick.AddListener(() => shopOpener.OpenItem(wearableUrn, marketPlaceLink));
                     primaryListingCandidates.Add((equippedWearableItem, wearableUrn));
                 }
 
@@ -273,8 +273,8 @@ namespace DCL.Passport.Modules
                 if (hasEmoteMarketplaceActions)
                 {
                     equippedWearableItem.ViewButton.gameObject.SetActive(true);
-                    equippedWearableItem.ViewButton.onClick.AddListener(() => webBrowser.OpenUrlMainThreadOnly(marketPlaceLink));
-                    equippedWearableItem.ViewButtonSmaller.onClick.AddListener(() => webBrowser.OpenUrlMainThreadOnly(marketPlaceLink));
+                    equippedWearableItem.ViewButton.onClick.AddListener(() => shopOpener.OpenItem(emoteUrn, marketPlaceLink));
+                    equippedWearableItem.ViewButtonSmaller.onClick.AddListener(() => shopOpener.OpenItem(emoteUrn, marketPlaceLink));
                     primaryListingCandidates.Add((equippedWearableItem, emoteUrn));
                 }
 

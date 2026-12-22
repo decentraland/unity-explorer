@@ -39,6 +39,7 @@ namespace DCL.PluginSystem.Global
         private readonly MarketplaceCreditsAPIClient marketplaceCreditsAPIClient;
         private readonly IWeb3IdentityCache web3IdentityCache;
         private readonly UnityAppWebBrowser webBrowser;
+        private readonly IShopOpener shopOpener;
         private readonly ImageControllerProvider imageControllerProvider;
         private readonly ICharacterPreviewFactory characterPreviewFactory;
         private readonly CharacterPreviewEventBus characterPreviewEventBus;
@@ -65,6 +66,7 @@ namespace DCL.PluginSystem.Global
             MarketplaceCreditsAPIClient marketplaceCreditsAPIClient,
             IWeb3IdentityCache web3IdentityCache,
             UnityAppWebBrowser webBrowser,
+            IShopOpener shopOpener,
             ImageControllerProvider imageControllerProvider,
             ICharacterPreviewFactory characterPreviewFactory,
             CharacterPreviewEventBus characterPreviewEventBus,
@@ -83,6 +85,7 @@ namespace DCL.PluginSystem.Global
             this.marketplaceCreditsAPIClient = marketplaceCreditsAPIClient;
             this.web3IdentityCache = web3IdentityCache;
             this.webBrowser = webBrowser;
+            this.shopOpener = shopOpener;
             this.imageControllerProvider = imageControllerProvider;
             this.characterPreviewFactory = characterPreviewFactory;
             this.characterPreviewEventBus = characterPreviewEventBus;
@@ -122,6 +125,7 @@ namespace DCL.PluginSystem.Global
                 creditsPurchaseService,
                 web3IdentityCache,
                 webBrowser,
+                shopOpener,
                 characterPreviewFactory,
                 characterPreviewEventBus,
                 selfProfile,

@@ -57,6 +57,7 @@ namespace DCL.PluginSystem.Global
         private readonly CharacterPreviewEventBus characterPreviewEventBus;
         private readonly IInputBlock inputBlock;
         private readonly UnityAppWebBrowser webBrowser;
+        private readonly IShopOpener shopOpener;
         private readonly WarningNotificationView inWorldWarningNotificationView;
         private readonly IThumbnailProvider thumbnailProvider;
         private readonly ProfileChangesBus profileChangesBus;
@@ -95,6 +96,7 @@ namespace DCL.PluginSystem.Global
             Entity playerEntity,
             IAppArgs appArgs,
             UnityAppWebBrowser webBrowser,
+            IShopOpener shopOpener,
             WarningNotificationView inWorldWarningNotificationView,
             IThumbnailProvider thumbnailProvider,
             ProfileChangesBus profileChangesBus,
@@ -127,6 +129,7 @@ namespace DCL.PluginSystem.Global
             this.playerEntity = playerEntity;
             this.appArgs = appArgs;
             this.webBrowser = webBrowser;
+            this.shopOpener = shopOpener;
             this.inWorldWarningNotificationView = inWorldWarningNotificationView;
             this.thumbnailProvider = thumbnailProvider;
             this.profileChangesBus = profileChangesBus;
@@ -229,7 +232,7 @@ namespace DCL.PluginSystem.Global
                 gridPool,
                 thumbnailProvider,
                 wearablesProvider,
-                webBrowser,
+                shopOpener,
                 colorToggle,
                 hairColors,
                 eyesColors,
@@ -241,7 +244,7 @@ namespace DCL.PluginSystem.Global
             );
 
             var emoteGridController = new BackpackEmoteGridController(emoteView, backpackCommandBus, backpackEventBus, rarityBackgroundsMapping, rarityColorMappings, categoryIconsMapping, equippedEmotes,
-                sortController, pageButtonView, emoteGridPool, emoteProvider, this.thumbnailProvider, webBrowser, emoteStorage, ownedNftFilter);
+                sortController, pageButtonView, emoteGridPool, emoteProvider, this.thumbnailProvider, shopOpener, emoteStorage, ownedNftFilter);
 
             var emotesController = new EmotesController(emoteView,
                 new BackpackEmoteSlotsController(emoteView.Slots, backpackEventBus, backpackCommandBus, rarityBackgroundsMapping, thumbnailProvider), emoteGridController);
@@ -268,6 +271,7 @@ namespace DCL.PluginSystem.Global
                 selfProfile,
                 web3Identity,
                 webBrowser,
+                shopOpener,
                 avatarView,
                 rarityBackgroundsMapping,
                 backpackCommandBus,
