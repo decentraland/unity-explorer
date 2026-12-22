@@ -1,5 +1,6 @@
 using Cysharp.Threading.Tasks;
 using DCL.Diagnostics;
+using DCL.FeatureFlags;
 using DCL.Utility;
 using ECS.StreamableLoading.AssetBundles;
 using System;
@@ -32,15 +33,14 @@ namespace Global.Dynamic
     ///     creates the instance on that URL (<see cref="TryCreate" />) and launches it
     ///     (<see cref="StartAsync" />), owning it from there on.
     ///     The binary is never embedded in the build: on first run the pinned release is downloaded
-    ///     (<see cref="EnsurePinnedBinaryAsync" />) and verified against its compile-time sha256. Only the
-    ///     pinned version is ever executed — a compromised GitHub release cannot propagate here without a
-    ///     deliberate pin+checksum bump in this file. Installing it removes every earlier install, so a pin
-    ///     bump leaves one copy on disk instead of accumulating them. StreamingAssets acts as an explicit
-    ///     developer override.
+    ///     (<see cref="EnsurePinnedBinaryAsync" />) and verified against the pin's sha256. Only the pinned
+    ///     version is ever executed — a compromised GitHub release cannot propagate here without a deliberate
+    ///     pin+checksum change, in <see cref="AbgenSidecarPin" /> or in the feature flag that overrides it.
+    ///     Installing it removes every earlier install, so a pin change leaves one copy on disk instead of
+    ///     accumulating them. StreamingAssets acts as an explicit developer override.
     /// </summary>
     public sealed class AbgenSidecar : IDisposable
     {
-        private const string PINNED_VERSION = "0.28.2";
         private const int MAX_RESTARTS = 3;
         private const int HEALTH_TIMEOUT_MS = 15000;
         private const int HEALTH_POLL_MS = 250;
@@ -57,6 +57,7 @@ namespace Global.Dynamic
         private const string READY_STATUS = "ready";
 
         private readonly string executablePath;
+        private readonly AbgenSidecarPin pin;
         private readonly string realmRoot;
         private readonly string catalystContentUrl;
         private readonly string upstreamCdnUrl;
@@ -83,10 +84,11 @@ namespace Global.Dynamic
 
         public string BaseUrl { get; }
 
-        private AbgenSidecar(string baseUrl, string executablePath, string realmRoot, string upstreamCdnUrl, string upstreamRegistryUrl, string cacheRoot, bool jitContentDigest, AbgenConversionMetrics metrics)
+        private AbgenSidecar(string baseUrl, string executablePath, AbgenSidecarPin pin, string realmRoot, string upstreamCdnUrl, string upstreamRegistryUrl, string cacheRoot, bool jitContentDigest, AbgenConversionMetrics metrics)
         {
             BaseUrl = baseUrl;
             this.executablePath = executablePath;
+            this.pin = pin;
             this.realmRoot = realmRoot;
             catalystContentUrl = realmRoot + CONTENT_PATH;
             this.upstreamCdnUrl = upstreamCdnUrl;
@@ -125,15 +127,16 @@ namespace Global.Dynamic
         ///     path-derived hashes, which never change.
         ///     </para>
         /// </summary>
-        public static AbgenSidecar? TryCreate(string baseUrl, string baseDomain, AbgenConversionMetrics metrics, string? cacheRoot = null, string? realmRootOverride = null, bool jitContentDigest = false)
+        public static AbgenSidecar? TryCreate(string baseUrl, string baseDomain, AbgenSidecarPin pin, AbgenConversionMetrics metrics, string? cacheRoot = null, string? realmRootOverride = null, bool jitContentDigest = false)
         {
-            string? exe = TryFindPinnedExecutable() ?? (File.Exists(StreamingAssetsExecutablePath) ? StreamingAssetsExecutablePath : null);
+            string? exe = TryFindPinnedExecutable(pin) ?? (File.Exists(StreamingAssetsExecutablePath) ? StreamingAssetsExecutablePath : null);
 
             if (exe == null)
                 return null;
 
             return new AbgenSidecar(baseUrl,
                 exe,
+                pin,
                 realmRootOverride?.TrimEnd('/') ?? $"https://peer.{baseDomain}",
                 $"https://abgen-cdn.{baseDomain}",
                 $"https://asset-bundle-registry-abgen.{baseDomain}",
@@ -218,9 +221,9 @@ namespace Global.Dynamic
                 return Unusable("a server that is not an abgen",
                     "quit whatever is on the port, then relaunch");
 
-            if (resident.version != PINNED_VERSION)
+            if (resident.version != pin.Version)
                 return Unusable($"abgen v{resident.version} (pid {resident.pid})",
-                    $"this client speaks to v{PINNED_VERSION} — quit the client that started it, or stop pid {resident.pid}, then relaunch");
+                    $"this client speaks to v{pin.Version} — quit the client that started it, or stop pid {resident.pid}, then relaunch");
 
             if (resident.catalyst_url != catalystContentUrl)
                 return Unusable($"an abgen serving {resident.catalyst_url} (pid {resident.pid})",
@@ -555,48 +558,69 @@ namespace Global.Dynamic
                 KillChild();
         }
 
-        /// <summary>Release target triple and the pinned release's archive sha256 for the current platform; null when unsupported.</summary>
-        private static (string target, string sha256)? Platform() =>
+        /// <summary>The abgen release target triple for the current platform; null when abgen has no release for it.</summary>
+        private static string? CurrentTarget() =>
             Application.platform switch
             {
-                RuntimePlatform.WindowsPlayer or RuntimePlatform.WindowsEditor => ("x86_64-pc-windows-gnu", "63827980bfd8b5615aebada707468a9d25ef1bd23c4ea5bd854e0e1e75aa68b1"),
+                RuntimePlatform.WindowsPlayer or RuntimePlatform.WindowsEditor => "x86_64-pc-windows-gnu",
                 RuntimePlatform.OSXPlayer or RuntimePlatform.OSXEditor => RuntimeInformation.ProcessArchitecture == Architecture.Arm64
-                    ? ("aarch64-apple-darwin", "3bcb23bedf610965edeaa7b0edbc9b54a2677dc9bb147c0800221cb52d1b255d")
-                    : ("x86_64-apple-darwin", "5db73b3393786311fa8807c0759f2c2f7f2f2231865dd3717ec4773162d81348"),
-                RuntimePlatform.LinuxPlayer or RuntimePlatform.LinuxEditor => ("x86_64-unknown-linux-gnu", "0671e259110c05383ad91120fb0ab364aa749dfed5e95e00633f061017f401d2"),
+                    ? "aarch64-apple-darwin"
+                    : "x86_64-apple-darwin",
+                RuntimePlatform.LinuxPlayer or RuntimePlatform.LinuxEditor => "x86_64-unknown-linux-gnu",
                 _ => null,
             };
 
-        /// <summary>The pinned version installed under <c>bin/{version}/abgen-v{version}-{target}/</c>, or null. Other installed versions are never executed.</summary>
-        private static string? TryFindPinnedExecutable()
+        /// <summary>
+        ///     The pin for this session, read from the start-up feature flags (see <see cref="AbgenSidecarPin" />).
+        ///     A flag payload that is not used is reported on the AB panel with its reason.
+        /// </summary>
+        /// <param name="flags">Null when the feature flags could not be fetched</param>
+        public static AbgenSidecarPin ResolvePin(FeatureFlagsConfiguration? flags, AbgenConversionMetrics metrics)
         {
-            string? target = Platform()?.target;
+            AbgenSidecarPin pin = AbgenSidecarPin.Resolve(flags, CurrentTarget(), out string? rejection);
+
+            if (rejection != null)
+            {
+                metrics.OnMilestone($"{FeatureFlagsStrings.ABGEN_SIDECAR_PIN} ignored ({rejection}) — using the built-in abgen v{pin.Version}");
+                ReportHub.LogWarning(ReportCategory.ASSET_BUNDLES, $"{FeatureFlagsStrings.ABGEN_SIDECAR_PIN} ignored: {rejection}; using the built-in abgen v{pin.Version}");
+            }
+            else if (!pin.IsBuiltIn)
+                ReportHub.Log(ReportCategory.ASSET_BUNDLES, $"abgen sidecar pinned to v{pin.Version} by {FeatureFlagsStrings.ABGEN_SIDECAR_PIN}");
+
+            return pin;
+        }
+
+        /// <summary>The pinned version installed under <c>bin/{version}/abgen-v{version}-{target}/</c>, or null. Other installed versions are never executed.</summary>
+        private static string? TryFindPinnedExecutable(AbgenSidecarPin pin)
+        {
+            string? target = CurrentTarget();
             if (target == null) return null;
 
             string exe = Path.Combine(Application.persistentDataPath, AbgenBundleDiskCache.SIDECAR_DIR, "bin",
-                PINNED_VERSION, $"abgen-v{PINNED_VERSION}-{target}", IsWindows ? "abgen.exe" : "abgen");
+                pin.Version, $"abgen-v{pin.Version}-{target}", IsWindows ? "abgen.exe" : "abgen");
 
             return File.Exists(exe) ? exe : null;
         }
 
         /// <summary>
-        ///     Downloads and installs the pinned release, verified against its compile-time sha256.
+        ///     Downloads and installs the pinned release, verified against the pin's sha256.
         ///     Progress is reported to the AB panel as milestone rows. True when the binary is installed
         ///     and <see cref="TryCreate" /> will resolve it; false on an unsupported platform,
         ///     cancellation or a failed download.
         /// </summary>
-        public static async UniTask<bool> EnsurePinnedBinaryAsync(AbgenConversionMetrics metrics, CancellationToken ct)
+        public static async UniTask<bool> EnsurePinnedBinaryAsync(AbgenSidecarPin pin, AbgenConversionMetrics metrics, CancellationToken ct)
         {
-            if (Platform() == null)
+            string? target = CurrentTarget();
+
+            if (target == null || !pin.TryGetSha256(target, out string sha256))
             {
-                metrics.OnMilestone($"abgen v{PINNED_VERSION} has no release for {Application.platform}");
+                metrics.OnMilestone($"abgen v{pin.Version} has no release for {Application.platform}");
                 return false;
             }
 
             try
             {
-                (string target, string sha256) = Platform()!.Value;
-                await DownloadAndInstallAsync(PINNED_VERSION, target, sha256, metrics, ct);
+                await DownloadAndInstallAsync(pin.Version, target, sha256, metrics, ct);
                 return true;
             }
             catch (OperationCanceledException) { return false; }

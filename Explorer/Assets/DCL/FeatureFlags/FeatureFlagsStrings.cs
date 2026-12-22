@@ -99,6 +99,7 @@ namespace DCL.FeatureFlags
         public const string OPTIMIZED_ASSETS = "optimized-assets";
         public const string OPTIMIZED_ASSETS_BASE_URL_VARIANT = "assets-base-url";
         public const string LSD_FORCED_AB = "alfa-lsd-forced-ab";
+        public const string ABGEN_SIDECAR_PIN = "alfa-abgen-sidecar-pin";
         public const string BUG_REPORT = "alfa-bug-report";
         public const string IN_GAME_SHOP = "alfa-in-game-shop";
         public const string MANA_PAYMENTS = "alfa-mana-payments";

@@ -408,7 +408,8 @@ namespace Global.Dynamic
                     : launchSettings.customRealm;
 
                 string baseDomain = DecentralandUrlsSource.ResolveBaseDomain(decentralandEnvironment, customBaseDomain);
-                abgenSidecar = new AbgenSidecarBootstrap(baseDomain, abgenConversionMetrics);
+                AbgenSidecarPin abgenPin = AbgenSidecar.ResolvePin(await startupFeatureFlags, abgenConversionMetrics);
+                abgenSidecar = new AbgenSidecarBootstrap(baseDomain, abgenPin, abgenConversionMetrics);
 
                 if (await abgenSidecar.StartAsync(realmRoot).AttachExternalCancellation(ct))
                     localAbBaseUrl = abgenSidecar.BaseUrl;
