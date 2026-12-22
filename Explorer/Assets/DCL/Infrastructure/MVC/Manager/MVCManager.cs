@@ -108,14 +108,20 @@ namespace MVC
 
             if (controller.State != ControllerState.ViewHidden)
             {
+                if (controller is not IReshowController<TInputData> reshowable)
+                    return;
+
                 if (windowsStackManager.CurrentFullscreenController == controller
-                    && controller.State == ControllerState.ViewFocused
-                    && controller is IReshowController<TInputData> reshowable)
+                    && controller.State == ControllerState.ViewFocused)
                 {
                     CloseAllPopups(windowsStackManager.GetNonPersistentControllersInfo().PopupControllers);
                     popupCloser.HideAsync(CancellationToken.None).Forget();
                     reshowable.OnReshowWhileVisible(command.InputData);
                 }
+                else if (controller.Layer == CanvasOrdering.SortingLayer.Popup
+                         && controller.State is ControllerState.ViewFocused or ControllerState.ViewBlurred
+                         && TryClosePopupsAbove(controller))
+                    reshowable.OnReshowWhileVisible(command.InputData);
 
                 return;
             }
@@ -211,6 +217,35 @@ namespace MVC
                 windowsStackManager.PopPopup(popupControllers[i].Item1);
 
             popupControllers.Clear();
+        }
+
+        private bool TryClosePopupsAbove(IController controller)
+        {
+            List<(IController, int)> popups = windowsStackManager.GetNonPersistentControllersInfo().PopupControllers;
+            var index = -1;
+
+            for (var i = 0; i < popups.Count; i++)
+                if (popups[i].Item1 == controller)
+                {
+                    index = i;
+                    break;
+                }
+
+            if (index < 0)
+                return false;
+
+            PopupPopInfo popInfo = default;
+
+            for (int i = popups.Count - 1; i > index; i--)
+                popInfo = windowsStackManager.PopPopup(popups[i].Item1);
+
+            if (popInfo.NewTopMostController == controller)
+            {
+                popupCloser.SetDrawOrder(popInfo.PopupCloserOrdering);
+                controller.Focus();
+            }
+
+            return true;
         }
 
         private async UniTask ShowFullScreenAsync<TView, TInputData>(ShowCommand<TView, TInputData> command, IController controller, CancellationToken ct)

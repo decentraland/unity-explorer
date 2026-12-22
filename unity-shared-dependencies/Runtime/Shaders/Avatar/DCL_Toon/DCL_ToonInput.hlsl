@@ -30,6 +30,7 @@ int _Emissive_TexArr_ID;
 int _MetallicGlossMapArr_ID;
 int _lastWearableVertCount;
 int _lastAvatarVertCount;
+float _UseVertexColor;
 CBUFFER_END
 
 // NOTE: Do not ifdef the properties for dots instancing, but ifdef the actual usage.
@@ -63,6 +64,7 @@ UNITY_DOTS_INSTANCING_START(UserPropertyMetadata)
     UNITY_DOTS_INSTANCED_PROP(float, _FadeDistance)
     UNITY_DOTS_INSTANCED_PROP(float4, _RevealPosition)
     UNITY_DOTS_INSTANCED_PROP(float, _RevealEnabled)
+    UNITY_DOTS_INSTANCED_PROP(float, _UseVertexColor)
 UNITY_DOTS_INSTANCING_END(UserPropertyMetadata)
 
 // Here, we want to avoid overriding a property like e.g. _BaseColor with something like this:
@@ -97,6 +99,7 @@ static int unity_DOTS_Sampled_Emissive_TexArr_ID;
 static int unity_DOTS_Sampled_MetallicGlossMapArr_ID;
 static int unity_DOTS_Sampled_lastWearableVertCount; 
 static int unity_DOTS_Sampled_lastAvatarVertCount;
+static float unity_DOTS_Sampled_UseVertexColor;
 
 
 void SetupDOTSToonMaterialPropertyCaches()
@@ -123,6 +126,7 @@ void SetupDOTSToonMaterialPropertyCaches()
     unity_DOTS_Sampled_MetallicGlossMapArr_ID 		= UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(int, _MetallicGlossMapArr_ID); 
     unity_DOTS_Sampled_lastWearableVertCount 		= UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(int, _lastWearableVertCount); 
     unity_DOTS_Sampled_lastAvatarVertCount 			= UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(int, _lastAvatarVertCount); 
+    unity_DOTS_Sampled_UseVertexColor 				= UNITY_ACCESS_DOTS_INSTANCED_PROP_WITH_DEFAULT(float, _UseVertexColor);
 }
 
 #undef UNITY_SETUP_DOTS_MATERIAL_PROPERTY_CACHES
@@ -150,6 +154,7 @@ void SetupDOTSToonMaterialPropertyCaches()
 #define _MetallicGlossMapArr_ID             unity_DOTS_Sampled_MetallicGlossMapArr_ID
 #define _lastWearableVertCount              unity_DOTS_Sampled_lastWearableVertCount 
 #define _lastAvatarVertCount                unity_DOTS_Sampled_lastAvatarVertCount
+#define _UseVertexColor                     unity_DOTS_Sampled_UseVertexColor
 #endif
 
 #ifdef _DCL_TEXTURE_ARRAYS

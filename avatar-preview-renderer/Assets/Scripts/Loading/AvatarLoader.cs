@@ -221,7 +221,7 @@ namespace Loading
                 outlineRenderers.Clear();
 
                 AvatarUtils.SetupWearable(go, colors, outlineRenderers, avatarRootBone, avatarBones,
-                    outlineCompatible: ed.OutlineCompatible);
+                    outlineCompatible: ed.OutlineCompatible, useVertexColor: ed.UseVertexColor);
 
                 if (hiddenCategories.Contains(ed.Category))
                 {
@@ -555,7 +555,7 @@ namespace Loading
                 // Inactive like its holder, so the setup has to include inactive renderers.
                 var copy = Instantiate(model.Root, _otherAvatar.transform);
                 AvatarUtils.SetupWearable(copy, otherColors, unusedOutlineRenderers, otherRootBone, otherBones,
-                    includeInactive: true);
+                    includeInactive: true, useVertexColor: model.Entity.UseVertexColor);
 
                 // Copied before the load hides the avatar's face, so the copy hides its own.
                 if (model.Entity.Type == EntityType.Body && PreviewConfiguration.Instance.DisableFace)

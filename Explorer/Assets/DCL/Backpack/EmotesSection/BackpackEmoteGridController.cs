@@ -9,7 +9,6 @@ using DCL.AvatarRendering.Wearables.Helpers;
 using DCL.Backpack.BackpackBus;
 using DCL.Backpack.Gifting.Models;
 using DCL.Backpack.Gifting.Services.PendingTransfers;
-using DCL.Browser;
 using DCL.CharacterPreview;
 using DCL.UI;
 using DCL.Utilities.Extensions;
@@ -46,7 +45,7 @@ namespace DCL.Backpack.EmotesSection
         private readonly IObjectPool<BackpackEmoteGridItemView> gridItemsPool;
         private readonly IEmoteProvider emoteProvider;
         private readonly IThumbnailProvider thumbnailProvider;
-        private readonly UnityAppWebBrowser webBrowser;
+        private readonly IShopOpener shopOpener;
         private readonly IEmoteStorage emoteStorage;
         private readonly IPendingTransferService ownedNftFilter;
 
@@ -71,7 +70,7 @@ namespace DCL.Backpack.EmotesSection
             IObjectPool<BackpackEmoteGridItemView> gridItemsPool,
             IEmoteProvider emoteProvider,
             IThumbnailProvider thumbnailProvider,
-            UnityAppWebBrowser webBrowser,
+            IShopOpener shopOpener,
             IEmoteStorage emoteStorage,
             IPendingTransferService ownedNftFilter)
         {
@@ -88,7 +87,7 @@ namespace DCL.Backpack.EmotesSection
             this.gridItemsPool = gridItemsPool;
             this.emoteProvider = emoteProvider;
             this.thumbnailProvider = thumbnailProvider;
-            this.webBrowser = webBrowser;
+            this.shopOpener = shopOpener;
             this.emoteStorage = emoteStorage;
             this.ownedNftFilter = ownedNftFilter;
             pageSelectorController = new PageSelectorController(view.PageSelectorView, pageButtonView);
@@ -535,6 +534,6 @@ namespace DCL.Backpack.EmotesSection
         }
 
         private void OpenMarketplaceLink(string url) =>
-            webBrowser.OpenUrlMainThreadOnly(url);
+            shopOpener.OpenShop(url);
     }
 }

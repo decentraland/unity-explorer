@@ -132,6 +132,7 @@ namespace DCL.Lobby
         private readonly LobbyWidgetHost widgetHost = new ();
         private readonly LobbyLayoutEditor layoutEditor;
         private readonly bool includeDiscover;
+        private readonly ShopOpener shopOpener;
         private readonly bool includeInGameShop;
 
         private LobbyPlacesRail? recentPlacesRail;
@@ -205,7 +206,7 @@ namespace DCL.Lobby
         /// <summary>The user is on their way to a friend, with the parcel the friend was at.</summary>
         public event Action<string, Vector2Int>? FriendJoined;
 
-        /// <summary>A top bar button opened an explore section over the panel.</summary>
+        /// <summary>A top bar button or a shop link opened an explore section over the panel.</summary>
         public event Action<ExploreSections>? ExploreSectionOpened;
 
         public LobbyDocumentController(ViewFactoryMethod viewFactory,
@@ -213,6 +214,7 @@ namespace DCL.Lobby
             ICursor cursor,
             IReadOnlyLoadingStatus loadingStatus,
             IMVCManager mvcManager,
+            ShopOpener shopOpener,
             SelfProfile selfProfile,
             ProfileChangesBus profileChangesBus,
             ICharacterPreviewFactory characterPreviewFactory,
@@ -244,6 +246,7 @@ namespace DCL.Lobby
             this.cursor = cursor;
             this.loadingStatus = loadingStatus;
             this.mvcManager = mvcManager;
+            this.shopOpener = shopOpener;
             this.selfProfile = selfProfile;
             this.profileChangesBus = profileChangesBus;
             this.characterPreviewFactory = characterPreviewFactory;
@@ -287,6 +290,7 @@ namespace DCL.Lobby
                 friends.JoinRequested = OnFriendJoin;
 
             profileMenu.SettingsRequested = ShowSettings;
+            shopOpener.OpenedOverLobby += OnShopOpened;
         }
 
         public override void Dispose()
@@ -297,6 +301,7 @@ namespace DCL.Lobby
                 viewInstance.Profile.Clicked = null;
 
             mvcManager.OnViewClosed -= ShowAgainWhenTheScreenIsFree;
+            shopOpener.OpenedOverLobby -= OnShopOpened;
             startParcel.JumpInRequestRaised -= RequestClose;
             eventCardActions.EventSetAsInterested -= OnEventInterestChanged;
             UnsubscribeFromCommunityChanges();
@@ -1474,7 +1479,10 @@ namespace DCL.Lobby
             ShowExploreSection(ExploreSections.Events);
 
         private void ShowShop() =>
-            ShowExploreSection(ExploreSections.Shop);
+            shopOpener.TryOpenShop();
+
+        private void OnShopOpened() =>
+            ExploreSectionOpened?.Invoke(ExploreSections.Shop);
 
         private void ShowCommunities() =>
             ShowExploreSection(ExploreSections.Communities);

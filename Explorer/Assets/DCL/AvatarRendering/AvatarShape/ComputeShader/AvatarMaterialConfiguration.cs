@@ -19,7 +19,6 @@ namespace DCL.AvatarRendering.AvatarShape.ComputeShader
         private static readonly int CULL_MODE = Shader.PropertyToID("_CullMode");
 
         private static readonly int Z_WRITE_MODE = Shader.PropertyToID("_ZWriteMode");
-        private static readonly int CULL = Shader.PropertyToID("_Cull");
         private static readonly int Z_WRITE = Shader.PropertyToID("_ZWrite");
         private static readonly int ALPHA_CLIP = Shader.PropertyToID("_AlphaClip");
         private static readonly int TWEAK_TRANSPARENCY = Shader.PropertyToID("_Tweak_transparency");
@@ -41,7 +40,7 @@ namespace DCL.AvatarRendering.AvatarShape.ComputeShader
 
         public static AvatarCustomSkinningComponent.MaterialSetup SetupMaterial(Renderer meshRenderer, Material originalMaterial, int lastWearableVertCount, IAvatarMaterialPoolHandler poolHandler,
             AvatarShapeComponent avatarShapeComponent,
-            in FacialFeaturesTextures facialFeatures)
+            in FacialFeaturesTextures facialFeatures, bool useVertexColor = false)
         {
             TextureArraySlot?[] slots;
             Material avatarMaterial;
@@ -50,7 +49,10 @@ namespace DCL.AvatarRendering.AvatarShape.ComputeShader
             (avatarMaterial, slots, shaderId) = TrySetupFacialFeature(meshRenderer, poolHandler, avatarShapeComponent, facialFeatures, out bool isFacialFeature);
 
             if (!isFacialFeature)
+            {
                 (avatarMaterial, slots, shaderId) = SetupRegularMaterial(originalMaterial, poolHandler);
+                avatarMaterial.SetFloat(ComputeShaderConstants.USE_VERTEX_COLOR_SHADER_ID, useVertexColor ? 1f : 0f);
+            }
 
             avatarMaterial.SetInteger(ComputeShaderConstants.LAST_WEARABLE_VERT_COUNT_ID, lastWearableVertCount);
             SetAvatarColors(avatarMaterial, originalMaterial, avatarShapeComponent);

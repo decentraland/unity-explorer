@@ -47,6 +47,7 @@ namespace DCL.PluginSystem.Global
         private readonly CharacterPreviewEventBus characterPreviewEventBus;
         private readonly SelfProfile selfProfile;
         private readonly UnityAppWebBrowser webBrowser;
+        private readonly IShopOpener shopOpener;
         private readonly IDecentralandUrlsSource decentralandUrlsSource;
         private readonly BadgesAPIClient badgesAPIClient;
         private readonly IInputBlock inputBlock;
@@ -84,6 +85,7 @@ namespace DCL.PluginSystem.Global
             CharacterPreviewEventBus characterPreviewEventBus,
             SelfProfile selfProfile,
             UnityAppWebBrowser webBrowser,
+            IShopOpener shopOpener,
             IDecentralandUrlsSource decentralandUrlsSource,
             BadgesAPIClient badgesAPIClient,
             IInputBlock inputBlock,
@@ -118,6 +120,7 @@ namespace DCL.PluginSystem.Global
             this.characterPreviewEventBus = characterPreviewEventBus;
             this.selfProfile = selfProfile;
             this.webBrowser = webBrowser;
+            this.shopOpener = shopOpener;
             this.decentralandUrlsSource = decentralandUrlsSource;
             this.badgesAPIClient = badgesAPIClient;
             this.inputBlock = inputBlock;
@@ -179,6 +182,7 @@ namespace DCL.PluginSystem.Global
                 playerEntity,
                 this.thumbnailProvider,
                 webBrowser,
+                shopOpener,
                 decentralandUrlsSource,
                 badgesAPIClient,
                 inputBlock,
@@ -213,7 +217,7 @@ namespace DCL.PluginSystem.Global
 
             mvcManager.RegisterController(new ProfileNameEditorController(
                 ProfileNameEditorController.CreateLazily(profileNameEditorView, null),
-                webBrowser, selfProfile, nftNamesProvider, decentralandUrlsSource, profileChangesBus, mvcManager, web3IdentityCache));
+                webBrowser, shopOpener, selfProfile, nftNamesProvider, profileChangesBus, mvcManager, web3IdentityCache));
 
             BuildDebugContainer();
         }

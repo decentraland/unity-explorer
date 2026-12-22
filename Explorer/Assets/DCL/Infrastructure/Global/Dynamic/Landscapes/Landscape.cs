@@ -25,7 +25,13 @@ namespace Global.Dynamic.Landscapes
         private readonly TerrainMode terrainMode;
         public readonly Transform Root;
         public bool TerrainEnabled => terrainMode is TerrainMode.All or TerrainMode.DiscoveredLayoutsOnly;
-        public bool SatelliteFloorEnabled => terrainMode is TerrainMode.All or TerrainMode.SatelliteOnly;
+
+        public SatelliteFloorPolicy FloorPolicy => terrainMode switch
+        {
+            TerrainMode.All or TerrainMode.SatelliteOnly => SatelliteFloorPolicy.WithColliders,
+            TerrainMode.DiscoveredLayoutsOnly => SatelliteFloorPolicy.VisualOnly,
+            _ => SatelliteFloorPolicy.Off,
+        };
 
         public event Action<ITerrain>? TerrainLoaded;
         public event Action<ITerrain>? TerrainHidden;
@@ -52,7 +58,7 @@ namespace Global.Dynamic.Landscapes
             IRealmData realm = realmController.RealmData;
             WorldManifest manifest = realm.WorldManifest;
             if (terrainMode == TerrainMode.DiscoveredLayoutsOnly
-                && !(realm.IsGenesis() && manifest.ActiveScenesRevision != null)
+                && !realm.HasDiscoveredGenesisLayout()
                 && !(realm.IsWorld() && manifest.HasSceneListing))
             {
                 HideGenesisTerrain();

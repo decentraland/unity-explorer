@@ -17,6 +17,7 @@ float4 fragDoubleShadeFeather(VertexOutput i, half facing : VFACE) : SV_TARGET
     // todo. not necessary to calc gi factor in  shadowcaster pass.
     SurfaceData surfaceData;
     InitializeStandardLitSurfaceDataUTS(i.uv0, surfaceData);
+    surfaceData.albedo *= i.vertexColor.rgb;
 
     InputData inputData;
     Varyings  input = (Varyings)0;
@@ -79,7 +80,7 @@ float4 fragDoubleShadeFeather(VertexOutput i, half facing : VFACE) : SV_TARGET
     // Clipping modes - early outs
     if (_IS_CLIPPING_MODE || _IS_CLIPPING_TRANSMODE)
     {
-        float fAlphaClip = _MainTex_var.a * _BaseColor.a;
+        float fAlphaClip = _MainTex_var.a * _BaseColor.a * i.vertexColor.a;
         AlphaClip(fAlphaClip, _Clipping_Level);
     }
 
@@ -102,7 +103,8 @@ float4 fragDoubleShadeFeather(VertexOutput i, half facing : VFACE) : SV_TARGET
     
     // SHARED START
     float3 Set_LightColor = lightColor.rgb;
-    float3 Set_BaseColor = lerp( (_BaseColor.rgb*_MainTex_var.rgb), ((_BaseColor.rgb*_MainTex_var.rgb)*Set_LightColor), _Is_LightColor_Base );
+    float3 baseColor = _BaseColor.rgb*_MainTex_var.rgb*i.vertexColor.rgb;
+    float3 Set_BaseColor = lerp( baseColor, (baseColor*Set_LightColor), _Is_LightColor_Base );
     
     // 1st ShadeMap
     int n1st_ShadeMapArrID = -1;//_1st_ShadeMapArr_ID;
@@ -389,7 +391,7 @@ float4 fragDoubleShadeFeather(VertexOutput i, half facing : VFACE) : SV_TARGET
     half4 finalRGBA = half4(finalColor,1);
     if (_IS_CLIPPING_MODE || _IS_CLIPPING_TRANSMODE)
     {
-        float Set_Opacity = SATURATE_IF_SDR((_MainTex_var.a+_Tweak_transparency));
+        float Set_Opacity = SATURATE_IF_SDR((_MainTex_var.a*i.vertexColor.a+_Tweak_transparency));
         finalRGBA = half4(finalColor,Set_Opacity);
     }
 

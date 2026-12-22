@@ -33,6 +33,8 @@ namespace DCL.MarketplaceCredits.Purchase.UI
 
         public bool IsEmote => Listing.category == EMOTE_CATEGORY;
 
+        public bool IsFromShop => Source is SOURCE_SHOP_GRID or SOURCE_SHOP_TRENDING or SOURCE_SHOP_NEW_CREATIONS or SOURCE_SHOP_OUTFIT;
+
         /// <summary>The key of the item's icon in the category icons mapping.</summary>
         public string? CategoryIconKey => IsEmote ? EMOTE_CATEGORY : Listing.wearableCategory;
 

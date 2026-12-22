@@ -88,6 +88,7 @@ namespace DCL.Passport
         private readonly World world;
         private readonly IThumbnailProvider thumbnailProvider;
         private readonly UnityAppWebBrowser webBrowser;
+        private readonly IShopOpener shopOpener;
         private readonly IDecentralandUrlsSource decentralandUrlsSource;
         private readonly BadgesAPIClient badgesApiClient;
         private readonly PassportProfileInfoController passportProfileInfoController;
@@ -166,6 +167,7 @@ namespace DCL.Passport
         public event Action<string, Vector2Int>? JumpToFriendClicked;
         public event Action? NameClaimRequested;
         public event Action<string, string, string>? CreditsBuyFellBackToWeb;
+        public event Action<string, string, string>? CreditsBuyFellBackToShop;
 
         public PassportController(
             ViewFactoryMethod viewFactory,
@@ -183,6 +185,7 @@ namespace DCL.Passport
             Entity playerEntity,
             IThumbnailProvider thumbnailProvider,
             UnityAppWebBrowser webBrowser,
+            IShopOpener shopOpener,
             IDecentralandUrlsSource decentralandUrlsSource,
             BadgesAPIClient badgesApiClient,
             IInputBlock inputBlock,
@@ -223,6 +226,7 @@ namespace DCL.Passport
             this.world = world;
             this.thumbnailProvider = thumbnailProvider;
             this.webBrowser = webBrowser;
+            this.shopOpener = shopOpener;
             this.decentralandUrlsSource = decentralandUrlsSource;
             this.badgesApiClient = badgesApiClient;
             this.inputBlock = inputBlock;
@@ -293,10 +297,9 @@ namespace DCL.Passport
             var userBasicInfoPassportModuleController = new UserBasicInfoPassportModuleController(
                 viewInstance.UserBasicInfoModuleView,
                 selfProfile,
-                webBrowser,
+                shopOpener,
                 mvcManager,
                 nftNamesProvider,
-                decentralandUrlsSource,
                 colorPickerController,
                 web3IdentityCache);
 
@@ -315,14 +318,15 @@ namespace DCL.Passport
                                            && FeaturesRegistry.Instance.IsEnabled(FeatureId.UserCredits)
                                            && CreditsFeatureAccess.Instance.IsUserAllowed();
 
-            var creditPurchaseBuyHandler = new CreditPurchaseBuyHandler(mvcManager, marketplaceShopApiClient, webBrowser, characterPreviewController.StopEmotePreview, isCreditPurchaseEnabled);
+            var creditPurchaseBuyHandler = new CreditPurchaseBuyHandler(mvcManager, marketplaceShopApiClient, webBrowser, shopOpener, characterPreviewController.StopEmotePreview, isCreditPurchaseEnabled);
             creditPurchaseBuyHandler.FellBackToWeb += OnCreditsBuyFellBackToWeb;
+            creditPurchaseBuyHandler.FellBackToShop += OnCreditsBuyFellBackToShop;
 
             overviewPassportModules.Add(new EquippedItemsPassportModuleController(
                 viewInstance.EquippedItemsModuleView,
                 world,
                 webRequestController,
-                webBrowser,
+                shopOpener,
                 rarityBackgrounds,
                 rarityColors,
                 categoryIcons,
@@ -355,7 +359,7 @@ namespace DCL.Passport
                 rarityBackgrounds,
                 rarityColors,
                 categoryIcons,
-                webBrowser,
+                shopOpener,
                 imageControllerProvider,
                 passportErrorsController,
                 creditPurchaseBuyHandler);
@@ -505,6 +509,9 @@ namespace DCL.Passport
 
         private void OnCreditsBuyFellBackToWeb(string reason, string itemUrn, string source) =>
             CreditsBuyFellBackToWeb?.Invoke(reason, itemUrn, source);
+
+        private void OnCreditsBuyFellBackToShop(string reason, string itemUrn, string source) =>
+            CreditsBuyFellBackToShop?.Invoke(reason, itemUrn, source);
 
         private void ShowContextMenu()
         {

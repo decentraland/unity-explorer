@@ -90,7 +90,7 @@ namespace DCL.Tests.Editor
             sort = backpack.GetComponentInChildren<BackpackSortDropdownView>(true);
             grid = new BackpackEmoteGridController(section, new BackpackCommandBus(), eventBus, icons, colors, icons,
                 Substitute.For<IEquippedEmotes>(), new BackpackSortController(sort),
-                pageButton, pool, provider, thumbnails, new UnityAppWebBrowser(Substitute.For<IDecentralandUrlsSource>()), storage, Substitute.For<IPendingTransferService>());
+                pageButton, pool, provider, thumbnails, Substitute.For<IShopOpener>(), storage, Substitute.For<IPendingTransferService>());
         }
 
         [TearDown]

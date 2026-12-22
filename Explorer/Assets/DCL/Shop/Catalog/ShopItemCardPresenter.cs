@@ -21,7 +21,8 @@ namespace DCL.Shop
 {
     public class ShopItemCardPresenter
     {
-        private const string ITEM_UNAVAILABLE_MESSAGE = "This item is no longer available.";
+        public const string ITEM_UNAVAILABLE_MESSAGE = "This item is no longer available.";
+        public const string ITEM_LOAD_FAILED_MESSAGE = "The item could not be loaded. Please try again.";
 
         private readonly ShopCart cart;
         private readonly CreditPurchaseBuyHandler buyHandler;
@@ -113,12 +114,20 @@ namespace DCL.Shop
         public async UniTask AddToCartAsync(ShopItemCardModel model, ShopCartSource source, Action<bool> setResolving, CancellationToken ct)
         {
             setResolving(true);
-            ShopListingDto? listing = await ResolveListingAsync(model, ct);
+            Result<ShopListingDto?> result = await ResolveListingAsync(model, ct);
 
             if (ct.IsCancellationRequested)
                 return;
 
             setResolving(false);
+
+            if (!result.Success)
+            {
+                NotificationsBusController.Instance.AddNotification(new ServerErrorNotification(ITEM_LOAD_FAILED_MESSAGE));
+                return;
+            }
+
+            ShopListingDto? listing = result.Value;
 
             if (listing == null || listing.priceCredits <= 0 || (listing.IsPrimary() && listing.available <= 0))
             {
@@ -132,21 +141,28 @@ namespace DCL.Shop
         public async UniTask BuyAsync(ShopItemCardModel model, Sprite? thumbnail, string source, Action<bool> setResolving, CancellationToken ct)
         {
             setResolving(true);
-            ShopListingDto? listing = await ResolveListingAsync(model, ct);
+            Result<ShopListingDto?> result = await ResolveListingAsync(model, ct);
 
             if (ct.IsCancellationRequested)
                 return;
 
             setResolving(false);
-            string itemUrl = ItemUrl(model);
 
-            if (listing == null)
+            if (!result.Success)
             {
-                webBrowser.OpenUrlMainThreadOnly(itemUrl);
+                NotificationsBusController.Instance.AddNotification(new ServerErrorNotification(ITEM_LOAD_FAILED_MESSAGE));
                 return;
             }
 
-            await buyHandler.HandleBuyClickAsync(listing, model.Urn, itemUrl, thumbnail, source, ct);
+            ShopListingDto? listing = result.Value;
+
+            if (listing == null)
+            {
+                NotificationsBusController.Instance.AddNotification(new ServerErrorNotification(ITEM_UNAVAILABLE_MESSAGE));
+                return;
+            }
+
+            await buyHandler.HandleBuyClickAsync(listing, model.Urn, ItemUrl(model), thumbnail, source, ct);
         }
 
         public void View(ShopItemCardModel model) =>
@@ -158,21 +174,20 @@ namespace DCL.Shop
         private GiftItemStyleSnapshot StyleOf(ShopItemCardModel model) =>
             styling.GetStyleSnapshot(model.Rarity, model.IsEmote ? ShopItemCardModel.CATEGORY_EMOTE : model.WearableCategory);
 
-        private async UniTask<ShopListingDto?> ResolveListingAsync(ShopItemCardModel model, CancellationToken ct)
+        private async UniTask<Result<ShopListingDto?>> ResolveListingAsync(ShopItemCardModel model, CancellationToken ct)
         {
             if (model.Listing != null)
-                return model.Listing;
+                return Result<ShopListingDto?>.SuccessResult(model.Listing);
 
             if (model.ItemId == null)
-                return null;
+                return Result<ShopListingDto?>.SuccessResult(null);
 
             Result<ShopListingDto?> result = await api.GetShopListingForItemAsync(model.ContractAddress, model.ItemId, false, ct).SuppressToResultAsync(ReportCategory.UI);
 
-            if (!result.Success || result.Value == null)
-                return null;
+            if (result.Success && result.Value != null)
+                ListingResolved?.Invoke(model, result.Value);
 
-            ListingResolved?.Invoke(model, result.Value);
-            return result.Value;
+            return result;
         }
     }
 }

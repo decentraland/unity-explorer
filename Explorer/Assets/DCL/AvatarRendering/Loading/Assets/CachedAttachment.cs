@@ -13,17 +13,27 @@ namespace DCL.AvatarRendering.Loading.Assets
         public readonly List<Renderer> Renderers;
         public readonly bool OutlineCompatible;
         public readonly SpringBoneData[] SpringBones;
+        public readonly bool UseVertexColor;
 
-        public CachedAttachment(AttachmentRegularAsset originalAsset, GameObject instance, bool outlineCompatible, SpringBoneData[] springBones)
+        public CachedAttachment(AttachmentRegularAsset originalAsset, GameObject instance, bool outlineCompatible, SpringBoneData[] springBones, bool useVertexColor = false)
+            : this(originalAsset, instance, new List<Renderer>(), outlineCompatible, springBones, useVertexColor)
+        {
+            ProfilingCounters.CachedWearablesAmount.Value++;
+        }
+
+        private CachedAttachment(AttachmentRegularAsset originalAsset, GameObject instance, List<Renderer> renderers, bool outlineCompatible, SpringBoneData[] springBones, bool useVertexColor)
         {
             OriginalAsset = originalAsset;
             Instance = instance;
-            Renderers = new List<Renderer>();
+            Renderers = renderers;
             OutlineCompatible = outlineCompatible;
             SpringBones = springBones;
-
-            ProfilingCounters.CachedWearablesAmount.Value++;
+            UseVertexColor = useVertexColor;
         }
+
+        // Instances are cached by asset, and two wearables with different flags can share one model file.
+        public CachedAttachment WithUseVertexColor(bool useVertexColor) =>
+            new (OriginalAsset, Instance, Renderers, OutlineCompatible, SpringBones, useVertexColor);
 
         public void Dispose()
         {

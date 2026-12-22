@@ -147,8 +147,7 @@ namespace DCL.ExplorePanel
             if (sectionToShow != lastShownSection)
                 sectionSelector.SetAnimationState(false, tabsBySections[lastShownSection]);
 
-            if (sectionToShow == ExploreSections.Shop && parameter.ShopSection != null)
-                ShopController.RequestSection(parameter.ShopSection.Value);
+            RequestShopContent(sectionToShow, parameter);
 
             ShowSection(sectionToShow);
 
@@ -249,8 +248,7 @@ namespace DCL.ExplorePanel
 
             ExploreSections sectionToShow = inputData.IsSectionProvided ? inputData.Section : lastShownSection;
 
-            if (sectionToShow == ExploreSections.Shop && inputData.ShopSection != null)
-                ShopController.RequestSection(inputData.ShopSection.Value);
+            RequestShopContent(sectionToShow, inputData);
 
             foreach ((ExploreSections section, TabSelectorView? tab) in tabsBySections)
             {
@@ -294,6 +292,12 @@ namespace DCL.ExplorePanel
                     ShopOpenedFromStartMenu?.Invoke();
                     break;
             }
+        }
+
+        private void RequestShopContent(ExploreSections sectionToShow, in ExplorePanelParameter parameter)
+        {
+            if (sectionToShow == ExploreSections.Shop)
+                ShopController.Request(parameter.ShopSection, parameter.ShopItemId);
         }
 
         private void ToggleSection(bool isOn, TabSelectorView tabSelectorView, ExploreSections shownSection, bool animate)
@@ -518,18 +522,20 @@ namespace DCL.ExplorePanel
         public readonly BackpackSections? BackpackSection;
         public readonly SettingsController.SettingsSection? SettingsSection;
         public readonly ShopSection? ShopSection;
+        public readonly string? ShopItemId;
 
         /// <summary>
         /// Whether a specific section has to be opened when the explore panel is shown or not (using the default one).
         /// </summary>
         public readonly bool IsSectionProvided;
 
-        public ExplorePanelParameter(ExploreSections section, BackpackSections? backpackSection = null, SettingsController.SettingsSection? settingsSection = null, ShopSection? shopSection = null)
+        public ExplorePanelParameter(ExploreSections section, BackpackSections? backpackSection = null, SettingsController.SettingsSection? settingsSection = null, ShopSection? shopSection = null, string? shopItemId = null)
         {
             Section = section;
             BackpackSection = backpackSection;
             SettingsSection = settingsSection;
             ShopSection = shopSection;
+            ShopItemId = shopItemId;
             IsSectionProvided = true;
         }
     }

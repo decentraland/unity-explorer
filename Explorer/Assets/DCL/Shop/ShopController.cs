@@ -36,7 +36,7 @@ using BigInteger = System.Numerics.BigInteger;
 
 namespace DCL.Shop
 {
-    public class ShopController : IHostableSection, IDisposable
+    public class ShopController : IHostableSection, IShopEntryPoint, IShopItemHost, IDisposable
     {
         private const int COUNTDOWN_TICK_MS = 1000;
         private const int BOTTOM_RIGHT_CORNER = 3;
@@ -73,6 +73,7 @@ namespace DCL.Shop
         private bool isSectionShown;
         private bool isItemPanelOpen;
         private readonly ShopPendingSection pendingSection = new (UNRELEASED_SECTIONS);
+        private readonly ShopItemRequest itemRequest;
 
         public ShopOverviewController OverviewController { get; }
 
@@ -93,6 +94,8 @@ namespace DCL.Shop
         public ShopCart Cart { get; }
 
         public ShopSection CurrentSection { get; private set; }
+
+        public ShopItemCardModel? OpenedItem => isItemPanelOpen ? ItemPanel.Model : null;
 
         public RectTransform? CurrentHost => view.transform.parent as RectTransform;
 
@@ -142,6 +145,7 @@ namespace DCL.Shop
             Cart = cart;
 
             catalog = new ShopCatalogService(api);
+            itemRequest = new ShopItemRequest(this, catalog);
             creators = new ShopCreatorCache(profileRepositoryWrapper);
             Favorites = new ShopFavorites(api, identityCache);
             presenter = new ShopItemCardPresenter(cart, buyHandler, api, webBrowser, urlsSource, identityCache, styling, thumbnailLoader, creators);
@@ -255,6 +259,7 @@ namespace DCL.Shop
             countdownCts.SafeCancelAndDispose();
             modalCts.SafeCancelAndDispose();
             manaBalanceCts.SafeCancelAndDispose();
+            itemRequest.Dispose();
         }
 
         public void Activate()
@@ -279,6 +284,7 @@ namespace DCL.Shop
             Favorites.Reload();
             Preview.Show();
             ShowSection(pendingSection.Take());
+            itemRequest.Activate();
             cursor.Unlock();
 
             countdownCts = countdownCts.SafeRestart();
@@ -301,6 +307,7 @@ namespace DCL.Shop
             DeactivateNames();
             countdownCts.SafeCancelAndDispose();
             manaBalanceCts.SafeCancelAndDispose();
+            itemRequest.Deactivate();
             view.SetViewActive(false);
         }
 
@@ -328,15 +335,13 @@ namespace DCL.Shop
         public void AttachToHome() =>
             AttachTo(homeHost);
 
-        /// <summary>
-        ///     Shows <paramref name="section" /> now if the shop is active, otherwise on its next activation. Unreleased sections are ignored.
-        /// </summary>
-        public void RequestSection(ShopSection section)
+        public void Request(ShopSection? section, string? catalogItemId)
         {
-            if (isSectionActivated)
-                ShowSection(section);
-            else
-                pendingSection.Request(section);
+            if (section != null)
+                RequestSection(section.Value);
+
+            if (catalogItemId != null)
+                itemRequest.Request(catalogItemId);
         }
 
         public void ShowSection(ShopSection section)
@@ -410,6 +415,17 @@ namespace DCL.Shop
         {
             modalCts = modalCts.SafeRestart();
             OpenBuyCreditsAsync(modalCts.Token).Forget();
+        }
+
+        /// <summary>
+        ///     Shows <paramref name="section" /> now if the shop is active, otherwise on its next activation. Unreleased sections are ignored.
+        /// </summary>
+        private void RequestSection(ShopSection section)
+        {
+            if (isSectionActivated)
+                ShowSection(section);
+            else
+                pendingSection.Request(section);
         }
 
         private IShopGridSection? SectionFor(ShopSection section) =>

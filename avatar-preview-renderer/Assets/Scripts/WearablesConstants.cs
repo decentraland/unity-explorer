@@ -66,5 +66,6 @@ public static class WearablesConstants
         public static readonly int BASE_COLOR_ID = Shader.PropertyToID("_BaseColor");
         public static readonly int MAIN_TEX_ID = Shader.PropertyToID("_MainTex");
         public static readonly int MASK_TEX_ID = Shader.PropertyToID("_MaskTex");
+        public static readonly int USE_VERTEX_COLOR_ID = Shader.PropertyToID("_UseVertexColor");
     }
 }
