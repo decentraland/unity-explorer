@@ -160,8 +160,19 @@ namespace Loading
                 {
                     audioClip = DownloadHandlerAudioClip.GetContent(www);
 
-                    if (audioClip == null)
+                    // On WebGL the browser decodes the clip after GetContent returns.
+                    while (audioClip != null && audioClip.loadState == AudioDataLoadState.Loading)
+                        await Awaitable.NextFrameAsync();
+
+                    if (audioClip == null || audioClip.loadState == AudioDataLoadState.Failed)
+                    {
                         Debug.LogError($"Failed to decode audio clip {audioFile.Key}");
+
+                        if (audioClip != null)
+                            Object.Destroy(audioClip);
+
+                        audioClip = null;
+                    }
                 }
             }
 
