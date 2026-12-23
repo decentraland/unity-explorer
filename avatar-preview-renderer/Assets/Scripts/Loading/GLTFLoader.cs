@@ -142,19 +142,37 @@ namespace Loading
                     audioType = AudioType.WAV;
 
                 if (audioFile.Key.EndsWith(".ogg", StringComparison.OrdinalIgnoreCase))
+#if UNITY_WEBGL && !UNITY_EDITOR
+                    // WebGL refuses to stream OGGVORBIS; the MPEG path hands the bytes to the browser's decodeAudioData, which sniffs the real format.
+                    audioType = AudioType.MPEG;
+#else
                     audioType = AudioType.OGGVORBIS;
-
+#endif
 
                 using var www = UnityWebRequestMultimedia.GetAudioClip(audioFile.Value, audioType);
                 await www.SendWebRequest();
 
-                if (www.result == UnityWebRequest.Result.ConnectionError)
+                if (www.result != UnityWebRequest.Result.Success)
                 {
-                    Debug.Log(www.error);
+                    Debug.LogError($"Failed to download audio clip {audioFile.Key}: {www.error}");
                 }
                 else
                 {
                     audioClip = DownloadHandlerAudioClip.GetContent(www);
+
+                    // On WebGL the browser decodes the clip after GetContent returns.
+                    while (audioClip != null && audioClip.loadState == AudioDataLoadState.Loading)
+                        await Awaitable.NextFrameAsync();
+
+                    if (audioClip == null || audioClip.loadState == AudioDataLoadState.Failed)
+                    {
+                        Debug.LogError($"Failed to decode audio clip {audioFile.Key}");
+
+                        if (audioClip != null)
+                            Object.Destroy(audioClip);
+
+                        audioClip = null;
+                    }
                 }
             }
 
