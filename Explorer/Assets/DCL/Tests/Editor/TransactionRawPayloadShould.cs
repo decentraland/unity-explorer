@@ -88,5 +88,19 @@ namespace DCL.EditModeTests
 
             StringAssert.Contains("Typed data\nnot json", TransactionRawPayload.Format(request));
         }
+
+        [Test]
+        public void RenderMessageAndOmitTransactionFields()
+        {
+            var request = new TransactionConfirmationRequest
+            {
+                Method = "personal_sign",
+                ChainId = 137,
+                NetworkName = "Polygon",
+                Message = "0x566f746520666f7220726564", // "Vote for red"
+            };
+
+            Assert.AreEqual("Method\npersonal_sign\n\nNetwork\nPolygon (137)\n\nMessage\nVote for red", TransactionRawPayload.Format(request));
+        }
     }
 }

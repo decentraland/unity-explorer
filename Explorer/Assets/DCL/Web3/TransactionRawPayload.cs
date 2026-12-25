@@ -6,8 +6,9 @@ using System.Text;
 namespace DCL.Web3
 {
     /// <summary>
-    ///     Renders a web3 request verbatim for the raw review panel, shown when the request maps to
-    ///     <see cref="TransactionKind.Unknown" /> and there is nothing to summarize.
+    ///     Renders a web3 request for the raw review panel, shown when the request maps to
+    ///     <see cref="TransactionKind.Unknown" /> and there is nothing to summarize, or when it is a message
+    ///     to sign.
     /// </summary>
     public static class TransactionRawPayload
     {
@@ -24,6 +25,8 @@ namespace DCL.Web3
 
             if (request.IsTypedDataSignature)
                 AppendField(payload, "Typed data", WithIndent(request.TypedData));
+            else if (request.IsPersonalSignature)
+                AppendField(payload, "Message", PersonalSignMessage.ToDisplayText(request.Message ?? string.Empty));
             else
             {
                 AppendField(payload, "To", request.To);
