@@ -81,6 +81,11 @@ namespace SceneRuntime.Apis.Modules.Ethereums
 
                     return new SignMessageResponse(hex, message, (string?)response.result ?? string.Empty);
                 }
+                catch (Web3MethodNotAllowedException)
+                {
+                    // Not an engine fault.
+                    return new SignMessageResponse(hex, message, string.Empty);
+                }
                 catch (Exception e)
                 {
                     sceneExceptionsHandler.OnEngineException(e);

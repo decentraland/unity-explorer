@@ -14,6 +14,11 @@ namespace DCL.EditModeTests
         private const string FIVE_TOKENS_WORD = "0000000000000000000000000000000000000000000000004563918244f40000";
         private const string RECIPIENT_WORD = "000000000000000000000000430637b3f9c6d36e25f8221b6531390f777e433f";
 
+        private const string NONCE_FIELD = "{\"name\":\"nonce\",\"type\":\"uint256\"}";
+        private const string FROM_FIELD = "{\"name\":\"from\",\"type\":\"address\"}";
+        private const string CONTRACT_FIELD = "{\"name\":\"verifyingContract\",\"type\":\"address\"}";
+        private const string SALT_FIELD = "{\"name\":\"salt\",\"type\":\"bytes32\"}";
+
         private static readonly BigInteger FIVE_TOKENS = BigInteger.Parse("5000000000000000000");
 
         [Test]
@@ -202,9 +207,42 @@ namespace DCL.EditModeTests
             Assert.IsEmpty(result.Recipient);
         }
 
+        [Test]
+        public void RejectUndeclaredMessageField()
+        {
+            string typedData = MetaTransactionTypedData(MANA_CONTRACT, "0xa9059cbb" + RECIPIENT_WORD + FIVE_TOKENS_WORD)
+               .Replace("\"nonce\":0", "\"nonce\":0,\"note\":\"x\"");
+
+            Assert.IsFalse(DecodedTransaction.TryFromMetaTransaction(typedData, out DecodedTransaction _));
+        }
+
+        [TestCase(NONCE_FIELD + "," + FROM_FIELD, FROM_FIELD + "," + NONCE_FIELD)]
+        [TestCase("\"functionSignature\",\"type\":\"bytes\"", "\"functionSignature\",\"type\":\"string\"")]
+        [TestCase("\"name\":\"functionSignature\"", "\"name\":\"data\"")]
+        [TestCase("\"nonce\",\"type\":\"uint256\"", "\"nonce\",\"type\":\"uint128\"")]
+        public void RejectOtherStructs(string declared, string replacement)
+        {
+            string typedData = MetaTransactionTypedData(MANA_CONTRACT, "0xa9059cbb" + RECIPIENT_WORD + FIVE_TOKENS_WORD);
+            StringAssert.Contains(declared, typedData);
+
+            Assert.IsFalse(DecodedTransaction.TryFromMetaTransaction(typedData.Replace(declared, replacement), out DecodedTransaction _));
+        }
+
+        [TestCase(CONTRACT_FIELD + ",", "")]
+        [TestCase("," + SALT_FIELD, "")]
+        [TestCase("\"EIP712Domain\"", "\"Domain\"")]
+        public void RejectOtherDomains(string declared, string replacement)
+        {
+            string typedData = MetaTransactionTypedData(MANA_CONTRACT, "0xa9059cbb" + RECIPIENT_WORD + FIVE_TOKENS_WORD);
+            StringAssert.Contains(declared, typedData);
+
+            Assert.IsFalse(DecodedTransaction.TryFromMetaTransaction(typedData.Replace(declared, replacement), out DecodedTransaction _));
+        }
+
         // EIP-712 payload of a Polygon native meta-transaction, as a scene sends it.
         private static string MetaTransactionTypedData(string verifyingContract, string functionSignature) =>
-            "{\"types\":{\"MetaTransaction\":[{\"name\":\"nonce\",\"type\":\"uint256\"},{\"name\":\"from\",\"type\":\"address\"},{\"name\":\"functionSignature\",\"type\":\"bytes\"}]},"
+            "{\"types\":{\"EIP712Domain\":[{\"name\":\"name\",\"type\":\"string\"},{\"name\":\"version\",\"type\":\"string\"}," + CONTRACT_FIELD + "," + SALT_FIELD + "],"
+            + "\"MetaTransaction\":[" + NONCE_FIELD + "," + FROM_FIELD + ",{\"name\":\"functionSignature\",\"type\":\"bytes\"}]},"
             + $"\"domain\":{{\"name\":\"Decentraland MANA\",\"version\":\"1\",\"verifyingContract\":\"{verifyingContract}\",\"salt\":\"0x0000000000000000000000000000000000000000000000000000000000013881\"}},"
             + "\"primaryType\":\"MetaTransaction\","
             + $"\"message\":{{\"nonce\":0,\"from\":\"{RECIPIENT}\",\"functionSignature\":\"{functionSignature}\"}}}}";

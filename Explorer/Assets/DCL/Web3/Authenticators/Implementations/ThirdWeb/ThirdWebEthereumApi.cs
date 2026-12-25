@@ -216,7 +216,10 @@ namespace DCL.Web3.Authenticators
             {
                 // personal_sign params: [message, address]
                 var message = request.@params[0].ToString();
-                string signature = await wallet.PersonalSign(message);
+
+                string signature = PersonalSignMessage.TryDecodeHex(message, out byte[] bytes)
+                    ? await wallet.PersonalSign(bytes)
+                    : await wallet.PersonalSign(message);
 
                 return new EthApiResponse
                 {
@@ -262,6 +265,10 @@ namespace DCL.Web3.Authenticators
                 ChainId = (int)chainId,
                 NetworkName = ChainUtils.GetNetworkNameById((int)chainId),
             };
+
+            // personal_sign params: [message, address]
+            if (string.Equals(request.method, "personal_sign") && request.@params.Length > 0)
+                confirmationRequest.Message = request.@params[0].ToString();
 
             // eth_signTypedData_v4 params: [address, typedData]
             if (string.Equals(request.method, "eth_signTypedData_v4") && request.@params.Length > 1)
