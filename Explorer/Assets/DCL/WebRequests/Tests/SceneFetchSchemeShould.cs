@@ -90,13 +90,13 @@ namespace DCL.WebRequests.Tests
         public void PreserveUnrestrictedRequestsOutsideTheScenePolicy()
         {
             // Arrange
-            const string resource = "file:///unused";
+            const string RESOURCE = "file:///unused";
 
             // Act
-            CommonArguments arguments = resource;
+            CommonArguments arguments = RESOURCE;
 
             // Assert
-            Assert.DoesNotThrow(() => arguments.ValidateUrl(resource));
+            Assert.DoesNotThrow(() => arguments.ValidateUrl(RESOURCE));
         }
     }
 }

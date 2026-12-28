@@ -26,13 +26,15 @@ namespace SceneRuntime.Apis.Modules.SignedFetch.Messages
         public readonly string body;
         public readonly PropertyBag headers;
 
-        public FlatFetchResponse(bool ok, long status, string statusText, string body, Dictionary<string, string> headers)
+        public FlatFetchResponse(bool ok, long status, string statusText, string body, Dictionary<string, string>? headers)
         {
             this.ok = ok;
             this.status = status;
             this.statusText = statusText;
             this.body = body;
             this.headers = new PropertyBag();
+
+            if (headers == null) return;
 
             foreach (var header in headers)
                 this.headers.Add(header.Key, header.Value);
@@ -52,7 +54,7 @@ namespace SceneRuntime.Apis.Modules.SignedFetch.Messages
                 webRequest.responseCode,
                 webRequest.responseCode.ToString()!,
                 webRequest.downloadHandler?.text ?? string.Empty,
-                webRequest.GetResponseHeaders()!
+                webRequest.GetResponseHeaders()
             ));
         }
     }

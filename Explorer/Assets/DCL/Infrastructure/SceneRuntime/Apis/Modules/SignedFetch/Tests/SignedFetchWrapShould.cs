@@ -102,6 +102,14 @@ namespace SceneRuntime.Apis.Modules.SignedFetch.Tests
             disposeCts.Dispose();
         }
 
+        [Test]
+        public void ReturnEmptyHeadersWhenNoneWereReceived()
+        {
+            var response = new FlatFetchResponse(false, 0, "0", string.Empty, headers: null);
+
+            Assert.That(response.headers, Is.Empty);
+        }
+
         [TestCase("http://example.invalid", "get")]
         [TestCase("file:///unused", "post")]
         [TestCase("other://example.invalid", "put")]
