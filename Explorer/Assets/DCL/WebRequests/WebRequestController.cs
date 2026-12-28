@@ -108,7 +108,7 @@ namespace DCL.WebRequests
                 {
                     analyticsContainer.OnException(request, exception);
 
-                    // Validate error responses before the request is disposed and the caller can read the body.
+                    // Failed requests can also end on a disallowed URL.
                     if (envelope.CommonArguments.AllowedSchemes != CommonArguments.SchemePolicy.Any)
                         envelope.CommonArguments.ValidateUrl(wr.url);
 

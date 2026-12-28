@@ -143,7 +143,14 @@ namespace SceneRuntime.Apis.Modules.SignedFetch
             CommonArguments.SchemePolicy policy = realmData.IsLocalSceneDevelopment
                 ? CommonArguments.SchemePolicy.HttpOrHttps
                 : CommonArguments.SchemePolicy.HttpsOnly;
-            var arguments = new CommonArguments(URLAddress.FromString(request.url), allowedSchemes: policy);
+            CommonArguments arguments;
+
+            try { arguments = new CommonArguments(URLAddress.FromString(request.url), allowedSchemes: policy); }
+            catch (InvalidOperationException e)
+            {
+                ReportHub.LogWarning(GetReportData(), $"Signed fetch rejected: {e.Message}");
+                throw;
+            }
 
             ReportHub.Log(ReportCategory.SCENE_FETCH_REQUEST, $"Signed request received {request}");
 
@@ -261,8 +268,6 @@ namespace SceneRuntime.Apis.Modules.SignedFetch
                 }
                 catch (InvalidOperationException e)
                 {
-                    // The request was refused before it was sent (e.g. a plain http URL): the scene asked for something
-                    // the player build does not allow, so it is reported as the scene's problem, not as a client exception
                     ReportHub.LogWarning(GetReportData(), $"Signed fetch to '{request.url}' rejected: {e.Message}");
                     throw;
                 }

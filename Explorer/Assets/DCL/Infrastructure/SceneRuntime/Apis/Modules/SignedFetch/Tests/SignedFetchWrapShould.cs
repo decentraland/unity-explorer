@@ -173,6 +173,40 @@ namespace SceneRuntime.Apis.Modules.SignedFetch.Tests
 
         }
 
+        [Test]
+        public void DispatchWithSceneSchemePolicy([Values("get", "post", "put", "delete")] string method, [Values(false, true)] bool local)
+        {
+            // Arrange
+            realmData.IsLocalSceneDevelopment.Returns(local);
+            webController.RequestHub.Returns(Substitute.For<IRequestHub>());
+            string url = local ? "http://example.invalid" : "https://example.invalid";
+            CommonArguments.SchemePolicy expected = local ? CommonArguments.SchemePolicy.HttpOrHttps : CommonArguments.SchemePolicy.HttpsOnly;
+
+            // Act
+            try { signedFetchWrap.SignedFetch(url, "", "{}", method); }
+            catch (ArgumentNullException)
+            {
+                // EditMode has no script engine to create the promise after dispatch.
+            }
+
+            // Assert
+            switch (method)
+            {
+                case "get": AssertDispatched<GenericGetRequest, GenericGetArguments>(); break;
+                case "post": AssertDispatched<GenericPostRequest, GenericPostArguments>(); break;
+                case "put": AssertDispatched<GenericPutRequest, GenericPostArguments>(); break;
+                case "delete": AssertDispatched<GenericDeleteRequest, GenericPostArguments>(); break;
+                default: Assert.Fail($"Unexpected method {method}"); break;
+            }
+
+            void AssertDispatched<TRequest, TArgs>() where TRequest: struct, ITypedWebRequest where TArgs: struct
+            {
+                _ = webController.Received(1).SendAsync<TRequest, TArgs, FlatFetchResponse<TRequest>, FlatFetchResponse>(
+                    Arg.Is<RequestEnvelope<TRequest, TArgs>>(e => e.CommonArguments.AllowedSchemes == expected && e.CommonArguments.URL.Value == url),
+                    Arg.Any<FlatFetchResponse<TRequest>>());
+            }
+        }
+
         private void DoAssertions(SignedFetchWrap.SignatureMetadata metadata)
         {
             // Assert the signer is always "decentraland-kernel-scene"
