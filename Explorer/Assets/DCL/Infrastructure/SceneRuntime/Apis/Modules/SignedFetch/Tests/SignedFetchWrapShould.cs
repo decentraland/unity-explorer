@@ -84,6 +84,7 @@ namespace SceneRuntime.Apis.Modules.SignedFetch.Tests
                 return authChain;
             });
             identityCache.Identity.Returns(mockIdentity);
+            identityCache.ClearReceivedCalls();
 
             signedFetchWrap = new SignedFetchWrap(
                 webController,
@@ -101,11 +102,50 @@ namespace SceneRuntime.Apis.Modules.SignedFetch.Tests
             disposeCts.Dispose();
         }
 
-        [Test]
-        public void UseCorrectMetadataWhenInvokingGetSignedHeaders()
+        [TestCase("http://example.invalid", "get")]
+        [TestCase("file:///unused", "post")]
+        [TestCase("other://example.invalid", "put")]
+        [TestCase("relative", "delete")]
+        [TestCase("wss://example.invalid", "get")]
+        [TestCase("https://", "get")]
+        [TestCase("", "get")]
+        public void RejectNonHttpsBeforeDispatch(string url, string method)
         {
             // Arrange
-            string url = "https://example.com/api";
+            realmData.IsLocalSceneDevelopment.Returns(false);
+
+            // Act
+            Assert.Throws<InvalidOperationException>(() => signedFetchWrap.SignedFetch(url, "", "{}", method));
+
+            // Assert
+            Assert.That(webController.ReceivedCalls(), Is.Empty);
+            Assert.That(identityCache.ReceivedCalls(), Is.Empty);
+        }
+
+        [TestCase("other://example.invalid", false)]
+        [TestCase("other://example.invalid", true)]
+        [TestCase("http://example.invalid", false)]
+        [TestCase("ws://example.invalid", false)]
+        public void RejectDisallowedUrlsBeforeSigningHeaders(string url, bool local)
+        {
+            // Arrange
+            realmData.IsLocalSceneDevelopment.Returns(local);
+
+            // Act
+            Assert.Throws<InvalidOperationException>(() => signedFetchWrap.GetSignedHeaders(url, "", "{}", "get"));
+
+            // Assert
+            Assert.That(identityCache.ReceivedCalls(), Is.Empty);
+        }
+
+        [TestCase("https://example.com/api", false)]
+        [TestCase("wss://example.invalid", false)]
+        [TestCase("http://example.invalid", true)]
+        [TestCase("ws://example.invalid", true)]
+        public void UseCorrectMetadataWhenInvokingGetSignedHeaders(string url, bool local)
+        {
+            // Arrange
+            realmData.IsLocalSceneDevelopment.Returns(local);
             string body = "";
             string headers = "{}";
             string method = "GET";

@@ -1,3 +1,4 @@
+using CommunicationData.URLHelpers;
 using Cysharp.Threading.Tasks;
 using DCL.Diagnostics;
 using DCL.Multiplayer.Connections.DecentralandUrls;
@@ -64,6 +65,12 @@ namespace SceneRuntime.Apis.Modules.SignedFetch
 
         private string GetSignedHeaders(SignedFetchRequest request)
         {
+            if (!Uri.TryCreate(request.url, UriKind.Absolute, out Uri? uri)
+                || uri == null || string.IsNullOrEmpty(uri.Host)
+                || !(uri.Scheme == "https" || uri.Scheme == "wss"
+                     || (realmData.IsLocalSceneDevelopment && (uri.Scheme == "http" || uri.Scheme == "ws"))))
+                throw new InvalidOperationException("Cannot sign headers for this URL scheme.");
+
             string? method = request.init?.method?.ToLower();
             ulong unixTimestamp = DateTime.UtcNow.UnixTimeAsMilliseconds();
             string? hashBody = null;
@@ -133,6 +140,11 @@ namespace SceneRuntime.Apis.Modules.SignedFetch
 
         private object SignedFetch(SignedFetchRequest request)
         {
+            CommonArguments.SchemePolicy policy = realmData.IsLocalSceneDevelopment
+                ? CommonArguments.SchemePolicy.HttpOrHttps
+                : CommonArguments.SchemePolicy.HttpsOnly;
+            var arguments = new CommonArguments(URLAddress.FromString(request.url), allowedSchemes: policy);
+
             ReportHub.Log(ReportCategory.SCENE_FETCH_REQUEST, $"Signed request received {request}");
 
             string? method = request.init?.method?.ToLower();
@@ -170,7 +182,7 @@ namespace SceneRuntime.Apis.Modules.SignedFetch
                     {
                         case null:
                             response = await webController.SignedFetchPostAsync<FlatFetchResponse<GenericPostRequest>, FlatFetchResponse>(
-                                request.url,
+                                arguments,
                                 new FlatFetchResponse<GenericPostRequest>(),
                                 signatureMetadata,
                                 GetReportData(),
@@ -179,7 +191,7 @@ namespace SceneRuntime.Apis.Modules.SignedFetch
                             break;
                         case "post":
                             response = await webController.PostAsync<FlatFetchResponse<GenericPostRequest>, FlatFetchResponse>(
-                                request.url,
+                                arguments,
                                 new FlatFetchResponse<GenericPostRequest>(),
                                 GenericPostArguments.CreateJsonOrDefault(request.init?.body),
                                 token,
@@ -190,7 +202,7 @@ namespace SceneRuntime.Apis.Modules.SignedFetch
                             break;
                         case "get":
                             response = await webController.GetAsync<FlatFetchResponse<GenericGetRequest>, FlatFetchResponse>(
-                                request.url,
+                                arguments,
                                 new FlatFetchResponse<GenericGetRequest>(),
                                 token,
                                 headersInfo: headers,
@@ -200,7 +212,7 @@ namespace SceneRuntime.Apis.Modules.SignedFetch
                             break;
                         case "put":
                             response = await webController.PutAsync<FlatFetchResponse<GenericPutRequest>, FlatFetchResponse>(
-                                request.url,
+                                arguments,
                                 new FlatFetchResponse<GenericPutRequest>(),
                                 GenericPostArguments.CreateJsonOrDefault(request.init?.body),
                                 token,
@@ -211,7 +223,7 @@ namespace SceneRuntime.Apis.Modules.SignedFetch
                             break;
                         case "delete":
                             response = await webController.DeleteAsync<FlatFetchResponse<GenericDeleteRequest>, FlatFetchResponse>(
-                                request.url,
+                                arguments,
                                 new FlatFetchResponse<GenericDeleteRequest>(),
                                 GenericPostArguments.CreateJsonOrDefault(request.init?.body),
                                 token,

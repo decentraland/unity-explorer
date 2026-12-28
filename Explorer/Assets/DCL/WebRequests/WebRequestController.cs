@@ -86,6 +86,9 @@ namespace DCL.WebRequests
                         analyticsContainer.OnRequestStarted(in envelope, request);
 
                         await request.SendRequestAsync(envelope.Ct, expectedContentLength, progressReporter);
+
+                        if (envelope.CommonArguments.AllowedSchemes != CommonArguments.SchemePolicy.Any)
+                            envelope.CommonArguments.ValidateUrl(wr.url);
                         analyticsContainer.OnRequestFinished(request);
                     }
 
@@ -104,6 +107,10 @@ namespace DCL.WebRequests
                 catch (UnityWebRequestException exception)
                 {
                     analyticsContainer.OnException(request, exception);
+
+                    // Validate error responses before the request is disposed and the caller can read the body.
+                    if (envelope.CommonArguments.AllowedSchemes != CommonArguments.SchemePolicy.Any)
+                        envelope.CommonArguments.ValidateUrl(wr.url);
 
                     // No result can be concluded in this case
                     if (envelope.ShouldIgnoreResponseError(exception.UnityWebRequest!))
