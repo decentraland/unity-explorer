@@ -53,7 +53,7 @@ namespace DCL.WebRequests
                      || (AllowedSchemes == SchemePolicy.HttpOrHttps && url.StartsWith("http://", StringComparison.OrdinalIgnoreCase)))
                 || !Uri.TryCreate(url, UriKind.Absolute, out Uri? uri)
                 || string.IsNullOrEmpty(uri.Host))
-                throw new InvalidOperationException("Request URL does not use a permitted web scheme.");
+                throw new InvalidOperationException("The original request URL or final redirect target does not use a permitted web scheme.");
         }
 
         public TimeSpan TotalTimeout() =>

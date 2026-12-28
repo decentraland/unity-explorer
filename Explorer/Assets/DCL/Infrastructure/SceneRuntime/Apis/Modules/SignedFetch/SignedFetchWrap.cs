@@ -67,8 +67,8 @@ namespace SceneRuntime.Apis.Modules.SignedFetch
         {
             if (!Uri.TryCreate(request.url, UriKind.Absolute, out Uri? uri)
                 || string.IsNullOrEmpty(uri.Host)
-                || !(uri.Scheme == "https" || uri.Scheme == "wss"
-                     || (realmData.IsLocalSceneDevelopment && (uri.Scheme == "http" || uri.Scheme == "ws"))))
+                || !(uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == "wss"
+                     || (realmData.IsLocalSceneDevelopment && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == "ws"))))
             {
                 ReportHub.LogWarning(GetReportData(), "Signed headers rejected: the URL scheme is not permitted.");
                 throw new InvalidOperationException("Cannot sign headers for this URL scheme.");
@@ -271,7 +271,7 @@ namespace SceneRuntime.Apis.Modules.SignedFetch
                 }
                 catch (InvalidOperationException e)
                 {
-                    ReportHub.LogWarning(GetReportData(), $"Signed fetch to '{request.url}' rejected: {e.Message}");
+                    ReportHub.LogWarning(GetReportData(), $"Signed fetch rejected: {e.Message}");
                     throw;
                 }
                 catch (Exception e)

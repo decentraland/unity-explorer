@@ -133,6 +133,7 @@ namespace SceneRuntime.Apis.Modules.SignedFetch.Tests
         [TestCase("other://example.invalid", false)]
         [TestCase("other://example.invalid", true)]
         [TestCase("http://example.invalid", false)]
+        [TestCase("Http://example.invalid", false)]
         [TestCase("ws://example.invalid", false)]
         public void RejectDisallowedUrlsBeforeSigningHeaders(string url, bool local)
         {
@@ -147,6 +148,7 @@ namespace SceneRuntime.Apis.Modules.SignedFetch.Tests
         }
 
         [TestCase("https://example.com/api", false)]
+        [TestCase("Https://example.invalid", false)]
         [TestCase("wss://example.invalid", false)]
         [TestCase("http://example.invalid", true)]
         [TestCase("ws://example.invalid", true)]

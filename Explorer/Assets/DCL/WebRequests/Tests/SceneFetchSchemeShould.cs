@@ -46,7 +46,7 @@ namespace DCL.WebRequests.Tests
             finally { File.Delete(path); }
 
             // Assert
-            Assert.That(rejection?.Message, Does.Contain("permitted web scheme"));
+            Assert.That(rejection?.Message, Does.Contain("redirect").And.Contain("permitted web scheme"));
         }
 
         [TestCase("HTTPS://example.invalid")]
@@ -71,8 +71,11 @@ namespace DCL.WebRequests.Tests
             // Arrange
             var arguments = new CommonArguments(URLAddress.FromString(HTTPS_URL), allowedSchemes: CommonArguments.SchemePolicy.HttpsOnly);
 
-            // Act and assert
-            Assert.Throws<InvalidOperationException>(() => arguments.ValidateUrl(url));
+            // Act
+            InvalidOperationException rejection = Assert.Throws<InvalidOperationException>(() => arguments.ValidateUrl(url));
+
+            // Assert
+            Assert.That(rejection.Message, Does.Contain("redirect").And.Not.Contain(HTTPS_URL));
         }
 
         [Test]
