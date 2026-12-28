@@ -93,7 +93,7 @@ namespace DCL.AvatarRendering.AvatarShape.ComputeShader
             if (meshData.OriginalAsset.TryMarkTangentsRecalculated(mesh))
                 mesh.RecalculateTangents();
 
-            computeSkinningBufferContainer.CopyAllBuffers(mesh, currentMeshVertexCount, vertexCounter, skinnedMeshCounter, boneCount, meshData.SpringBoneOffset);
+            computeSkinningBufferContainer.CopyAllBuffers(mesh, currentMeshVertexCount, vertexCounter, skinnedMeshCounter, boneCount, meshData.SpringBoneOffset, meshData.JointSlots);
         }
 
         private (int vertCount, int totalBoneBufferCount) SetupCounters(IReadOnlyList<MeshData> meshesData, int boneCount)
@@ -174,6 +174,7 @@ namespace DCL.AvatarRendering.AvatarShape.ComputeShader
                         }
 
                         Material originalMaterial = cachedWearable.OriginalAsset.RendererInfos[j].Material;
+                        int[]? jointSlots = cachedWearable.OriginalAsset.GetJointSlots(j);
 
                         if (meshRenderer is SkinnedMeshRenderer renderer)
                         {
@@ -183,7 +184,7 @@ namespace DCL.AvatarRendering.AvatarShape.ComputeShader
                             cachedWearable.Renderers.Add(tuple.Item1);
 
                             targetList.Add(new MeshData(tuple.Item2, tuple.Item1, tuple.Item1.transform, instance.transform,
-                                originalMaterial, cachedWearable.OriginalAsset, springBoneOffset, cachedWearable.UseVertexColor));
+                                originalMaterial, cachedWearable.OriginalAsset, springBoneOffset, cachedWearable.UseVertexColor, jointSlots));
                         }
                         else
                         {
@@ -191,7 +192,7 @@ namespace DCL.AvatarRendering.AvatarShape.ComputeShader
 
                             // From Pooled Object
                             targetList.Add(new MeshData(meshRenderer.GetComponent<MeshFilter>(), meshRenderer, meshRenderer.transform, instance.transform,
-                                originalMaterial, cachedWearable.OriginalAsset, springBoneOffset, cachedWearable.UseVertexColor));
+                                originalMaterial, cachedWearable.OriginalAsset, springBoneOffset, cachedWearable.UseVertexColor, jointSlots));
                         }
                     }
                 }

@@ -32,6 +32,7 @@ namespace DCL.AvatarRendering.Loading.Assets
 
         private readonly List<RendererInfo> rendererInfos;
         private readonly HashSet<EntityId> tangentsRecalculatedMeshes = new ();
+        private int[]?[]? jointSlots;
         public readonly GameObject MainAsset;
 
         public IReadOnlyList<RendererInfo> RendererInfos => rendererInfos;
@@ -69,6 +70,28 @@ namespace DCL.AvatarRendering.Loading.Assets
         /// </summary>
         public bool TryMarkTangentsRecalculated(Mesh mesh) =>
             tangentsRecalculatedMeshes.Add(mesh.GetEntityId());
+
+        /// <summary>
+        ///     Resolves <see cref="WearableJointSlots" /> for each of the renderers of an instance of this asset.
+        ///     Every instance shares the result, so only the first call does the work. It has to happen before the
+        ///     skinning setup replaces the skinned renderers, which are the ones that know the joints.
+        /// </summary>
+        public void EnsureJointSlots(IReadOnlyList<Renderer> instanceRenderers)
+        {
+            if (jointSlots != null) return;
+
+            jointSlots = new int[]?[instanceRenderers.Count];
+
+            for (var i = 0; i < instanceRenderers.Count; i++)
+                if (instanceRenderers[i] is SkinnedMeshRenderer skinnedMeshRenderer)
+                    jointSlots[i] = WearableJointSlots.Resolve(skinnedMeshRenderer);
+        }
+
+        /// <summary>
+        ///     Slot of every joint of the renderer, or null when its joint indices can be used as they are.
+        /// </summary>
+        public int[]? GetJointSlots(int rendererIndex) =>
+            jointSlots != null && rendererIndex < jointSlots.Length ? jointSlots[rendererIndex] : null;
 
         public readonly struct RendererInfo
         {

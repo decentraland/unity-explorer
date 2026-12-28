@@ -25,8 +25,13 @@ namespace DCL.AvatarRendering.AvatarShape.ComputeShader
 
         public readonly bool UseVertexColor;
 
+        /// <summary>
+        ///     Slot of every joint of <see cref="Mesh" /> in the skinning buffers, or null when the joint indices are the slots.
+        /// </summary>
+        public readonly int[]? JointSlots;
+
         public MeshData(MeshFilter mesh, Renderer renderer, Transform transform, Transform rootTransform, Material originalMaterial, AttachmentRegularAsset originalAsset, int springBoneOffset = 0,
-            bool useVertexColor = false)
+            bool useVertexColor = false, int[]? jointSlots = null)
         {
             Mesh = mesh;
             Transform = transform;
@@ -36,6 +41,7 @@ namespace DCL.AvatarRendering.AvatarShape.ComputeShader
             OriginalAsset = originalAsset;
             SpringBoneOffset = springBoneOffset;
             UseVertexColor = useVertexColor;
+            JointSlots = jointSlots;
         }
     }
 }
