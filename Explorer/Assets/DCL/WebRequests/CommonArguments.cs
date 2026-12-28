@@ -1,4 +1,5 @@
 using CommunicationData.URLHelpers;
+using DCL.Browser;
 using Newtonsoft.Json;
 using System;
 
@@ -48,10 +49,9 @@ namespace DCL.WebRequests
         {
             if (AllowedSchemes == SchemePolicy.Any) return;
 
-            if (url == null
-                || !(url.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
-                     || (AllowedSchemes == SchemePolicy.HttpOrHttps && url.StartsWith("http://", StringComparison.OrdinalIgnoreCase)))
+            if (!ExternalUrlPolicy.IsWebScheme(url)
                 || !Uri.TryCreate(url, UriKind.Absolute, out Uri? uri)
+                || (AllowedSchemes != SchemePolicy.HttpOrHttps && uri.Scheme != Uri.UriSchemeHttps)
                 || string.IsNullOrEmpty(uri.Host))
                 throw new InvalidOperationException("The original request URL or final redirect target does not use a permitted web scheme.");
         }

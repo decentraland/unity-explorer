@@ -64,6 +64,7 @@ namespace DCL.WebRequests.Tests
         [TestCase("")]
         [TestCase("https://")]
         [TestCase("http://example.invalid")]
+        [TestCase("HTTP://example.invalid")]
         [TestCase("other://example.invalid")]
         [TestCase("file:///unused")]
         public void RejectInvalidOrNonHttpsFinalUrl(string? url)
@@ -86,6 +87,8 @@ namespace DCL.WebRequests.Tests
 
             // Act and assert
             Assert.DoesNotThrow(() => arguments.ValidateUrl(HTTPS_URL));
+            Assert.DoesNotThrow(() => arguments.ValidateUrl("HTTP://example.invalid/next"));
+            Assert.Throws<InvalidOperationException>(() => arguments.ValidateUrl("http://"));
             Assert.Throws<InvalidOperationException>(() => arguments.ValidateUrl("file:///unused"));
         }
 
