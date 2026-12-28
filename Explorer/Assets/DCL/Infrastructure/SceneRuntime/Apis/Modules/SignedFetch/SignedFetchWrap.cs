@@ -66,10 +66,13 @@ namespace SceneRuntime.Apis.Modules.SignedFetch
         private string GetSignedHeaders(SignedFetchRequest request)
         {
             if (!Uri.TryCreate(request.url, UriKind.Absolute, out Uri? uri)
-                || uri == null || string.IsNullOrEmpty(uri.Host)
+                || string.IsNullOrEmpty(uri.Host)
                 || !(uri.Scheme == "https" || uri.Scheme == "wss"
                      || (realmData.IsLocalSceneDevelopment && (uri.Scheme == "http" || uri.Scheme == "ws"))))
+            {
+                ReportHub.LogWarning(GetReportData(), "Signed headers rejected: the URL scheme is not permitted.");
                 throw new InvalidOperationException("Cannot sign headers for this URL scheme.");
+            }
 
             string? method = request.init?.method?.ToLower();
             ulong unixTimestamp = DateTime.UtcNow.UnixTimeAsMilliseconds();

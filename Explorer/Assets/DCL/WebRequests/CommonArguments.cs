@@ -52,7 +52,7 @@ namespace DCL.WebRequests
                 || !(url.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
                      || (AllowedSchemes == SchemePolicy.HttpOrHttps && url.StartsWith("http://", StringComparison.OrdinalIgnoreCase)))
                 || !Uri.TryCreate(url, UriKind.Absolute, out Uri? uri)
-                || string.IsNullOrEmpty(uri?.Host))
+                || string.IsNullOrEmpty(uri.Host))
                 throw new InvalidOperationException("Request URL does not use a permitted web scheme.");
         }
 
