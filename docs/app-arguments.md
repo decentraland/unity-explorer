@@ -125,7 +125,7 @@ Unity selects the dcl.dev realm on mainnet and uses its auth bridge, feature fla
 
 Not every host of this launch follows the base domain. See [what the dcl.dev launch takes from elsewhere](custom-base-domain.md#what-the-dcldev-launch-takes-from-elsewhere).
 
-With `--gateway https://dcl2.dev`, Unity reads bundles, LODs and satellite tiles directly from `https://abgen-cdn.dcl2.dev` and queries `https://dcl2.dev/asset-bundle-registry`. Remote optimized-asset flags cannot redirect these requests. In local preview, the sidecar takes precedence for bundles, LODs and the registry. Satellite tiles still come from the CDN. Select the realm and environment explicitly to visit a parcel on DEV.
+With `--gateway https://dcl2.dev`, Unity reads bundles, LODs and satellite tiles directly from `https://abgen-cdn.dcl2.dev` and queries `https://dcl2.dev/asset-bundle-registry`. These URLs are independent of [`--base-domain`](#base-domain) and remote optimized-asset flags. In local preview, the sidecar takes precedence for bundles, LODs and the registry. Satellite tiles still come from the CDN. Select the realm and environment explicitly to visit a parcel on DEV.
 
 ```powershell
 .\Decentraland.exe --dclenv zone --gateway https://dcl2.dev --realm https://dcl2.dev --position 20,4
@@ -135,7 +135,7 @@ With `--gateway https://dcl2.dev`, Unity reads bundles, LODs and satellite tiles
 
 ### `base-domain`
 **Type:** String (bare domain)
-**Description:** Targets a deployment served under a base domain other than `decentraland.{org,zone}` — every backend host resolves under it (`peer.<domain>`, `comms-gatekeeper.<domain>`, `feature-flags.<domain>`, …). It selects the `Custom` environment, whose chain is mainnet unless [`eth-network`](#eth-network) says otherwise, and whose community-message router identity is `message-router-dev-0`. See [Custom base domain](custom-base-domain.md).
+**Description:** Targets a deployment served under a base domain other than `decentraland.{org,zone}` — backend hosts resolve under it by default (`peer.<domain>`, `comms-gatekeeper.<domain>`, `feature-flags.<domain>`, …). It selects the `Custom` environment, whose chain is mainnet unless [`eth-network`](#eth-network) says otherwise, and whose community-message router identity is `message-router-dev-0`. See [Custom base domain](custom-base-domain.md).
 
 The value must be a bare domain — no scheme, port or path — and it takes precedence over `dclenv`. Hosts under it are trusted for deep-link realm switching, so it is **command-line only**: it is never accepted from a `decentraland://` link.
 

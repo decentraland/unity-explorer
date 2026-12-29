@@ -35,14 +35,20 @@ newly added url with a hand-written domain is caught.
 
 ## What follows the base domain
 
-- **Every backend url** (`DecentralandUrlsSource`), including the pre-login feature-flag
+- **Default backend URLs** (`DecentralandUrlsSource`), including the pre-login feature-flag
   host (`GetFeatureFlagsUrl`), the catalyst server list (`RealmNamesMap`) and the
   smart-wearable content fallback (`SmartWearableCache`).
 - **Gateway routing** (`GatewayUrlsSource`): supported hosts route through
   `gateway.<base-domain>/…`. `IsGatewayTransformable` accepts exactly a single-label
   subdomain under this client's own `BaseDomain`, so an overridden or flag-driven host — or
-  another environment's domain — passes through untouched. It only engages when the
-  `use-gateway` flag served by *that deployment's* feature-flags backend enables it.
+  another environment's domain — passes through untouched. An explicit [`--gateway`](app-arguments.md#gateway)
+  selects the gateway and forces routing on. Otherwise the deployment's `use-gateway`
+  flag decides whether to route through the default gateway.
+- **Converted assets** normally follow the base domain. With `--gateway https://dcl2.dev`,
+  the CDN stays at `https://abgen-cdn.dcl2.dev` and the registry at
+  `https://dcl2.dev/asset-bundle-registry` even when `--base-domain` names another host.
+  A local preview sidecar takes precedence for bundles, LODs and the registry.
+  See also the [dcl.dev exceptions](#what-the-dcldev-launch-takes-from-elsewhere).
 - **Teleport validation** (`ChatEnvironmentValidator`): realms must sit under the base
   domain — a custom deployment neither rejects its own realms nor accepts decentraland
   ones.
@@ -182,7 +188,7 @@ set to a foreign realm, which would filter *out* that deployment's real parcels 
 fail to load scenes wherever decentraland has none.
 
 The forward path is per-deployment manifests. `FetchNonGenesisManifestAsync` already reads
-`{assetBundleRegistry}/worlds/{realmName}/manifest` and the registry follows the base domain,
+`{assetBundleRegistry}/worlds/{realmName}/manifest` and the registry follows the base domain by default,
 so a custom deployment can serve manifests for its own worlds today. Only the *genesis*
 manifest has no per-deployment source, because it is a static S3 artifact rather than a
 registry endpoint.
