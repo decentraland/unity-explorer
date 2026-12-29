@@ -44,10 +44,9 @@ newly added url with a hand-written domain is caught.
   another environment's domain — passes through untouched. An explicit [`--gateway`](app-arguments.md#gateway)
   selects the gateway and forces routing on. Otherwise the deployment's `use-gateway`
   flag decides whether to route through the default gateway.
-- **Converted assets** normally follow the base domain. With `--gateway https://dcl2.dev`,
-  the CDN stays at `https://abgen-cdn.dcl2.dev` and the registry at
-  `https://dcl2.dev/asset-bundle-registry` even when `--base-domain` names another host.
-  A local preview sidecar takes precedence for bundles, LODs and the registry.
+- **Converted assets** normally follow the base domain. [`--asset-cdn-url`](app-arguments.md#asset-cdn-url)
+  and [`--asset-registry-url`](app-arguments.md#asset-registry-url) override each endpoint
+  independently. A local preview sidecar takes precedence for bundles, LODs and the registry.
   See also the [dcl.dev exceptions](#what-the-dcldev-launch-takes-from-elsewhere).
 - **Teleport validation** (`ChatEnvironmentValidator`): realms must sit under the base
   domain — a custom deployment neither rejects its own realms nor accepts decentraland
@@ -74,7 +73,7 @@ newly added url with a hand-written domain is caught.
 domain, and three groups of hosts do not follow it (`DclDevGateway`, `GatewayUrlsSource`):
 
 - **Converted assets**: the abgen registry, the abgen CDN, the LOD hosts and the satellite
-  map tiles resolve under `decentraland.org`. The asset flags of the feature-flags document
+  map tiles default to `decentraland.org`. The asset flags of the feature-flags document
   are not read for them.
 - **Pulse**: the relay is a host of its own, named by the launch default for
   [`--pulse-server`](app-arguments.md#pulse-server), not `pulse-server.<base-domain>`.

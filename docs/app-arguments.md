@@ -125,10 +125,24 @@ Unity selects the dcl.dev realm on mainnet and uses its auth bridge, feature fla
 
 Not every host of this launch follows the base domain. See [what the dcl.dev launch takes from elsewhere](custom-base-domain.md#what-the-dcldev-launch-takes-from-elsewhere).
 
-With `--gateway https://dcl2.dev`, Unity reads bundles, LODs and satellite tiles directly from `https://abgen-cdn.dcl2.dev` and queries `https://dcl2.dev/asset-bundle-registry`. These URLs are independent of [`--base-domain`](#base-domain) and remote optimized-asset flags. In local preview, the sidecar takes precedence for bundles, LODs and the registry. Satellite tiles still come from the CDN. Select the realm and environment explicitly to visit a parcel on DEV.
+---
+
+### `asset-cdn-url`
+
+Sets the CDN root for asset bundles, manifests, LODs and satellite map tiles. Pass the root without the `/LOD` or `/SatelliteMaps` suffix.
+
+### `asset-registry-url`
+
+Sets the asset bundle registry root for entity and version lookups and world manifests. Profile requests and the choice of whether to resolve scene pointers through the realm are unchanged.
+
+Both arguments are optional and command-line only. Each overrides gateway routing and the `optimized-assets` flag for its own endpoint. Use a registry that describes the versions published on the selected CDN. Supply absolute HTTP(S) URLs without credentials, query strings or fragments. Paths are allowed.
+
+In local preview, the [sidecar](abgen-sidecar.md) still handles bundles, LODs and registry requests when active. Satellite tiles use the CDN directly.
+
+To visit the DEV test scene, pass both URLs explicitly.
 
 ```powershell
-.\Decentraland.exe --dclenv zone --gateway https://dcl2.dev --realm https://dcl2.dev --position 20,4
+.\Decentraland.exe --dclenv zone --gateway https://dcl2.dev --realm https://dcl2.dev --asset-cdn-url https://abgen-cdn.dcl2.dev --asset-registry-url https://dcl2.dev/asset-bundle-registry --position 20,4
 ```
 
 ---

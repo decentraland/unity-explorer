@@ -14,7 +14,6 @@ namespace DCL.Browser
     public class GatewayUrlsSource : DecentralandUrlsSource
     {
         private const string GATEWAY_SUBDOMAIN = "gateway";
-        private const string DCL2_GATEWAY_PREFIX = "https://dcl2.dev/";
         private const int HTTPS_PREFIX_LENGTH = 8; // "https://".Length
         private const string DCL_DEV_FAQS_URL = DclDevGateway.ORIGIN + "/docs/player/faqs/decentraland-101/";
 
@@ -137,24 +136,14 @@ namespace DCL.Browser
         private readonly string[] abgenOrigins;
         private readonly string gatewayPrefix;
         private readonly string domainSuffix;
-        private readonly bool isDcl2Gateway;
 
         // Otherwise flag-gated for every environment alike: a custom deployment only routes through a gateway
         // when the "use-gateway" flag its own feature-flags backend serves says so, so opting in stays that
         // deployment's call.
         private bool enabled => cliGatewayPrefix != null || FeatureFlagsConfiguration.Instance.IsEnabled(FeatureFlagsStrings.USE_GATEWAY);
 
-        protected override bool useRemoteAssetFlags => !IsDclDevGateway && !isDcl2Gateway;
-
-        // dcl.dev's /dcl-dev contains a snapshot of the CDN root plus its own conversions.
-        // The registry can list newer root versions before they are copied into that path.
-        protected override string assetCdnBase => isDcl2Gateway
-            ? "https://abgen-cdn.dcl2.dev"
-            : IsDclDevGateway ? $"https://abgen-cdn.{IDecentralandUrlsSource.ORG_DOMAIN}/dcl-dev" : base.assetCdnBase;
-
-        protected override string assetRegistryBase => isDcl2Gateway
-            ? $"{DCL2_GATEWAY_PREFIX}asset-bundle-registry"
-            : IsDclDevGateway ? $"https://asset-bundle-registry-abgen.{IDecentralandUrlsSource.ORG_DOMAIN}" : base.assetRegistryBase;
+        protected override string? assetCdnOverride { get; }
+        protected override string? assetRegistryOverride { get; }
 
         public GatewayUrlsSource(
             DecentralandEnvironment environment,
@@ -167,12 +156,22 @@ namespace DCL.Browser
             string? customBaseDomain = null,
             string? cliGatewayPrefix = null,
             string? pulseHost = null,
-            bool useRealmScenePointers = false)
+            bool useRealmScenePointers = false,
+            string? cliAssetCdnUrl = null,
+            string? cliAssetRegistryUrl = null)
             : base(environment, realmData, launchMode, gatekeeperMode, customGatekeeperUrl, cliGatekeeperUrl, localAbBaseUrl, customBaseDomain, pulseHost, useRealmScenePointers)
         {
             this.cliGatewayPrefix = cliGatewayPrefix;
             IsDclDevGateway = DclDevGateway.IsOrigin(cliGatewayPrefix);
-            isDcl2Gateway = cliGatewayPrefix == DCL2_GATEWAY_PREFIX;
+            assetCdnOverride = cliAssetCdnUrl?.TrimEnd('/');
+            assetRegistryOverride = cliAssetRegistryUrl?.TrimEnd('/');
+
+            if (IsDclDevGateway)
+            {
+                // /dcl-dev is a snapshot plus its own conversions. Registry versions can precede the next copy.
+                assetCdnOverride ??= $"https://abgen-cdn.{IDecentralandUrlsSource.ORG_DOMAIN}/dcl-dev";
+                assetRegistryOverride ??= $"https://asset-bundle-registry-abgen.{IDecentralandUrlsSource.ORG_DOMAIN}";
+            }
 
             resolvedNonClientHosts = new List<string>(SUPPORTED_SUBDOMAINS_OF_NON_CLIENT_ORIGIN.Length);
 
@@ -194,26 +193,34 @@ namespace DCL.Browser
         public new static GatewayUrlsSource CreateForTest(string customBaseDomain, ILaunchMode launchMode) =>
             new (DecentralandEnvironment.Custom, new IRealmData.Fake(), launchMode, customBaseDomain: customBaseDomain);
 
-        /// <summary>
-        ///     <paramref name="gatewayUrl" /> reduced to the prefix every gatewayed url is built from, or false when
-        ///     it is not an absolute http(s) url with a host and without query or fragment. The caller reports and
-        ///     abandons the launch rather than coercing a value into something plausible: this arg forces routing on,
-        ///     so a misread one sends every supported service to a host nobody named.
-        /// </summary>
         public static bool TryNormalizeGatewayPrefix(string gatewayUrl, out string prefix)
         {
-            prefix = string.Empty;
+            Uri? uri = ParseServiceUrl(gatewayUrl);
+            prefix = uri == null ? string.Empty : uri.ToString().TrimEnd('/') + "/";
+            return uri != null;
+        }
 
-            if (!Uri.TryCreate(gatewayUrl.Trim(), UriKind.Absolute, out Uri? uri)
-                || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps)
-                || string.IsNullOrEmpty(uri.Host)
-                || !string.IsNullOrEmpty(uri.Query)
-                || !string.IsNullOrEmpty(uri.Fragment))
+        public static bool TryNormalizeAssetBaseUrl(string url, out string baseUrl)
+        {
+            Uri? uri = ParseServiceUrl(url);
+            if (uri == null || uri.UserInfo.Length != 0)
+            {
+                baseUrl = string.Empty;
                 return false;
+            }
 
-            prefix = uri.ToString().TrimEnd('/') + "/";
+            baseUrl = uri.AbsoluteUri.TrimEnd('/');
             return true;
         }
+
+        private static Uri? ParseServiceUrl(string url) =>
+            Uri.TryCreate(url.Trim(), UriKind.Absolute, out Uri? uri)
+            && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps)
+            && !string.IsNullOrEmpty(uri.Host)
+            && string.IsNullOrEmpty(uri.Query)
+            && string.IsNullOrEmpty(uri.Fragment)
+                ? uri
+                : null;
 
         /// <summary>
         ///     The origin every supported service is routed through, or null while routing is off — a caller must not
@@ -247,13 +254,14 @@ namespace DCL.Browser
 
         protected override UrlData RawUrl(DecentralandUrl decentralandUrl)
         {
-            if (IsDclDevGateway && DCL_DEV_URLS.TryGetValue(decentralandUrl, out string dclDevUrl))
+            if (IsDclDevGateway && DCL_DEV_URLS.TryGetValue(decentralandUrl, out string? dclDevUrl))
                 return dclDevUrl;
 
             UrlData serviceUrl = base.RawUrl(decentralandUrl);
 
-            // The CDN stays direct even when --base-domain dcl2.dev makes it a same-domain host.
-            if (isDcl2Gateway && decentralandUrl is DecentralandUrl.AssetBundlesCDN or DecentralandUrl.LodAssetBundlesCDN)
+            // Explicit endpoints stay direct even when they are subdomains of BaseDomain.
+            if ((assetCdnOverride != null && decentralandUrl is DecentralandUrl.AssetBundlesCDN or DecentralandUrl.LodAssetBundlesCDN)
+                || (assetRegistryOverride != null && decentralandUrl is DecentralandUrl.AssetBundleRegistry or DecentralandUrl.AssetBundleRegistryVersion))
                 return serviceUrl;
 
             if (!enabled || serviceUrl.Url == null || !SUPPORTED_URLS.Contains(decentralandUrl))
@@ -322,8 +330,7 @@ namespace DCL.Browser
             if (IsDclDevGateway || !enabled || !url.StartsWith(gatewayPrefix, StringComparison.OrdinalIgnoreCase))
                 return url;
 
-            string original = ReverseGatewayTransform(url);
-            return original;
+            return ReverseGatewayTransform(url);
         }
 
         /// <summary>

@@ -51,6 +51,8 @@ namespace Global.AppArgs
         ///     supported-service traffic at the named host, so a deep link must never set it.
         /// </summary>
         public const string GATEWAY = "gateway";
+        public const string ASSET_CDN_URL = "asset-cdn-url";
+        public const string ASSET_REGISTRY_URL = "asset-registry-url";
 
         /// <summary>
         ///     Points every backend host at a deployment served under this base domain instead of
