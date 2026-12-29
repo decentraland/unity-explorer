@@ -67,18 +67,8 @@ namespace DCL.Browser.DecentralandUrls
 
         protected virtual bool useRemoteAssetFlags => true;
 
-        /// <summary>
-        ///     The domain the converted-asset hosts are composed under: the asset-bundle, LOD and satellite-tile CDNs and the
-        ///     asset-bundle registry. The profile endpoints stay on <see cref="BaseDomain" />.
-        /// </summary>
-        protected virtual string assetCdnDomain => BaseDomain;
-
-        /// <summary>
-        ///     The path under the asset CDN's host that holds the converted assets: the asset bundles, the LODs and their
-        ///     descriptors, and the satellite tiles. Empty for the host's root; otherwise it starts with a slash and has no
-        ///     trailing one. The asset-bundle registry is a host of its own and takes none.
-        /// </summary>
-        protected virtual string assetCdnSubPath => string.Empty;
+        protected virtual string assetCdnBase => $"https://abgen-cdn.{BaseDomain}";
+        protected virtual string assetRegistryBase => $"https://asset-bundle-registry-abgen.{BaseDomain}";
 
         private bool useRegistryForScenePointers =>
             !useRealmScenePointers && launchMode.CurrentMode != LaunchMode.LocalSceneDevelopment
@@ -355,18 +345,13 @@ namespace DCL.Browser.DecentralandUrls
                 DecentralandUrl.Account => $"https://{BaseDomain}/account/",
                 DecentralandUrl.MinimumSpecs => $"https://docs.{BaseDomain}/player/FAQs/decentraland-101/#what-hardware-do-i-need-to-run-decentraland",
                 DecentralandUrl.Market => $"https://market.{BaseDomain}",
-                // Asset bundles and the registry that describes them live on the abgen hosts: the registry's versions
-                // and statuses describe the content at abgen-cdn's root, so the two are resolved as a pair. The registry
-                // is a host of its own and takes no sub-path. A sub-path (assetCdnSubPath) holds a copy of the root taken
-                // at one point in time, plus what its own converter publishes: a version the registry names after that
-                // copy is missing there until it is copied again.
-                DecentralandUrl.AssetBundlesCDN => ResolveOptimizedAssetsUrl($"https://abgen-cdn.{assetCdnDomain}{assetCdnSubPath}"),
+                DecentralandUrl.AssetBundlesCDN => ResolveOptimizedAssetsUrl(assetCdnBase),
 
                 // LOD bundles ({base}/LOD/{level}/{sceneId}_{level}_{platform}) and ISS descriptors
                 // ({base}/lods-unity/manifests/{sceneId}_InitialSceneState.json) live on abgen-cdn beside the asset
                 // bundles; the descriptors are nested under ABGEN_LODS_DESCRIPTOR_SUBPATH there.
-                DecentralandUrl.LodAssetBundlesCDN => ResolveOptimizedAssetsUrl($"https://abgen-cdn.{assetCdnDomain}{assetCdnSubPath}"),
-                DecentralandUrl.LodGeneratorCDN => ResolveOptimizedAssetsUrl($"https://abgen-cdn.{assetCdnDomain}{assetCdnSubPath}{ABGEN_LODS_DESCRIPTOR_SUBPATH}"),
+                DecentralandUrl.LodAssetBundlesCDN => ResolveOptimizedAssetsUrl(assetCdnBase),
+                DecentralandUrl.LodGeneratorCDN => ResolveOptimizedAssetsUrl($"{assetCdnBase}{ABGEN_LODS_DESCRIPTOR_SUBPATH}"),
                 DecentralandUrl.ArchipelagoStatus => $"https://archipelago-ea-stats.{BaseDomain}/status",
                 DecentralandUrl.ArchipelagoHotScenes => $"https://archipelago-ea-stats.{BaseDomain}/hot-scenes",
                 DecentralandUrl.GatekeeperStatus => $"{RawUrl(DecentralandUrl.Gatekeeper).Url!}/status",
@@ -380,7 +365,7 @@ namespace DCL.Browser.DecentralandUrls
                 DecentralandUrl.CameraReelLink => $"https://{BaseDomain}/reels",
                 DecentralandUrl.Blocklist => $"https://config.{BaseDomain}/denylist.json",
                 DecentralandUrl.ApiFriends => $"wss://rpc-social-service-ea.{BaseDomain}",
-                DecentralandUrl.AssetBundleRegistry => ResolveOptimizedAssetsUrl($"https://asset-bundle-registry-abgen.{assetCdnDomain}"),
+                DecentralandUrl.AssetBundleRegistry => ResolveOptimizedAssetsUrl(assetRegistryBase),
 
                 DecentralandUrl.AssetBundleRegistryVersion => ComposeRegistryUrl("/entities/versions"),
                 DecentralandUrl.MarketplaceClaimName => $"https://{BaseDomain}/marketplace/names/claim",
@@ -397,7 +382,7 @@ namespace DCL.Browser.DecentralandUrls
                 DecentralandUrl.CommunitiesV2 => $"https://social-api.{BaseDomain}/v2/communities",
                 DecentralandUrl.ReferralProgress => $"https://social-api.{BaseDomain}/v1/referral-progress",
                 DecentralandUrl.CommunityThumbnail => $"https://assets-cdn.{BaseDomain}/social/communities/{{0}}/raw-thumbnail.png",
-                DecentralandUrl.SatelliteMapTiles => $"https://abgen-cdn.{assetCdnDomain}{assetCdnSubPath}/SatelliteMaps",
+                DecentralandUrl.SatelliteMapTiles => $"{assetCdnBase}/SatelliteMaps",
                 DecentralandUrl.Members => $"https://social-api.{BaseDomain}/v1/members",
                 DecentralandUrl.MembersV2 => $"https://social-api.{BaseDomain}/v2/members",
                 DecentralandUrl.CommunityProfileLink => $"https://{BaseDomain}/social/communities/{{0}}?utm_org=dcl&utm_source=explorer&utm_medium=organic&utm_campaign=communities",

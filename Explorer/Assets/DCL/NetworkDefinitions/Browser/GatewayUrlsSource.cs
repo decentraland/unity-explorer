@@ -14,7 +14,7 @@ namespace DCL.Browser
     public class GatewayUrlsSource : DecentralandUrlsSource
     {
         private const string GATEWAY_SUBDOMAIN = "gateway";
-        private const string DCL_DEV_ASSET_CDN_SUB_PATH = "/dcl-dev";
+        private const string DCL2_GATEWAY_PREFIX = "https://dcl2.dev/";
         private const int HTTPS_PREFIX_LENGTH = 8; // "https://".Length
         private const string DCL_DEV_FAQS_URL = DclDevGateway.ORIGIN + "/docs/player/faqs/decentraland-101/";
 
@@ -137,18 +137,22 @@ namespace DCL.Browser
         private readonly string[] abgenOrigins;
         private readonly string gatewayPrefix;
         private readonly string domainSuffix;
+        private readonly bool isDcl2Gateway;
 
         // Otherwise flag-gated for every environment alike: a custom deployment only routes through a gateway
         // when the "use-gateway" flag its own feature-flags backend serves says so, so opting in stays that
         // deployment's call.
         private bool enabled => cliGatewayPrefix != null || FeatureFlagsConfiguration.Instance.IsEnabled(FeatureFlagsStrings.USE_GATEWAY);
 
-        // Under dcl.dev the asset flags of the feature-flags document are not read, and the converted-asset hosts are decentraland.org's.
-        protected override bool useRemoteAssetFlags => !IsDclDevGateway;
-        protected override string assetCdnDomain => IsDclDevGateway ? IDecentralandUrlsSource.ORG_DOMAIN : BaseDomain;
+        protected override bool useRemoteAssetFlags => !IsDclDevGateway && !isDcl2Gateway;
 
-        // dcl.dev's converted assets are published under a path of their own on that CDN.
-        protected override string assetCdnSubPath => IsDclDevGateway ? DCL_DEV_ASSET_CDN_SUB_PATH : string.Empty;
+        protected override string assetCdnBase => isDcl2Gateway
+            ? "https://abgen-cdn.dcl2.dev"
+            : IsDclDevGateway ? $"https://abgen-cdn.{IDecentralandUrlsSource.ORG_DOMAIN}/dcl-dev" : base.assetCdnBase;
+
+        protected override string assetRegistryBase => isDcl2Gateway
+            ? $"{DCL2_GATEWAY_PREFIX}asset-bundle-registry"
+            : IsDclDevGateway ? $"https://asset-bundle-registry-abgen.{IDecentralandUrlsSource.ORG_DOMAIN}" : base.assetRegistryBase;
 
         public GatewayUrlsSource(
             DecentralandEnvironment environment,
@@ -166,6 +170,7 @@ namespace DCL.Browser
         {
             this.cliGatewayPrefix = cliGatewayPrefix;
             IsDclDevGateway = DclDevGateway.IsOrigin(cliGatewayPrefix);
+            isDcl2Gateway = cliGatewayPrefix == DCL2_GATEWAY_PREFIX;
 
             resolvedNonClientHosts = new List<string>(SUPPORTED_SUBDOMAINS_OF_NON_CLIENT_ORIGIN.Length);
 
@@ -244,6 +249,10 @@ namespace DCL.Browser
                 return dclDevUrl;
 
             UrlData serviceUrl = base.RawUrl(decentralandUrl);
+
+            // The CDN stays direct even when --base-domain dcl2.dev makes it a same-domain host.
+            if (isDcl2Gateway && decentralandUrl is DecentralandUrl.AssetBundlesCDN or DecentralandUrl.LodAssetBundlesCDN)
+                return serviceUrl;
 
             if (!enabled || serviceUrl.Url == null || !SUPPORTED_URLS.Contains(decentralandUrl))
                 return serviceUrl;
