@@ -135,15 +135,17 @@ Sets the CDN root for asset bundles, manifests, LODs and satellite map tiles. Pa
 
 Sets the asset bundle registry root for entity and version lookups and world manifests. Profile requests and the choice of whether to resolve scene pointers through the realm are unchanged.
 
-Both arguments are optional and command-line only. Each overrides gateway routing and the `optimized-assets` flag for its own endpoint. Use a registry that describes the versions published on the selected CDN. Supply absolute HTTP(S) URLs without credentials, query strings or fragments. Paths are allowed.
+Both arguments are optional and command-line only. Each overrides gateway routing and the `optimized-assets` flag for its own endpoint. Use a registry that describes the versions published on the selected CDN. Supply absolute HTTP(S) URLs without credentials, query strings or fragments. Paths are allowed. Empty or invalid values stop startup.
 
 In local preview, the [sidecar](abgen-sidecar.md) still handles bundles, LODs and registry requests when active. Satellite tiles use the CDN directly.
 
-To visit the DEV test scene, pass both URLs explicitly.
+To test the DEV scene with terrain enabled, pass both URLs and face north toward `20,4` from the starting parcel.
 
 ```powershell
-.\Decentraland.exe --dclenv zone --gateway https://dcl2.dev --realm https://dcl2.dev --asset-cdn-url https://abgen-cdn.dcl2.dev --asset-registry-url https://dcl2.dev/asset-bundle-registry --position 20,4
+.\Decentraland.exe --dclenv zone --gateway https://dcl2.dev --asset-cdn-url https://abgen-cdn.dcl2.dev --asset-registry-url https://dcl2.dev/asset-bundle-registry --position 20,-3
 ```
+
+The gateway's routed Genesis URL and an explicit `--realm https://dcl2.dev` both support [terrain discovery](custom-base-domain.md#world-manifest-parcel-loading-and-roads). No extra terrain flag is needed.
 
 ---
 

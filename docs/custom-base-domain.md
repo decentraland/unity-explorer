@@ -141,21 +141,16 @@ These decisions are not domain-derived, and each carries an explicit `Custom` ar
 | Decision | `Custom` resolves to | Why |
 | --- | --- | --- |
 | Community-message router (`LiveKitChatMessagesBus`, `ChatReactionsFactory`) | `message-router-dev-0` | A custom deployment's comms-message-sfu has to join under this identity for relayed messages to authenticate. |
-| Genesis City manifest (`WorldManifestProvider`) | *no manifest* — the fetch is skipped | It describes decentraland's own Genesis City; a custom realm reusing one of its realm names is a different world. |
+| Static Genesis City manifest (`WorldManifestProvider`) | Skips the S3 download | The built-in layout only describes Decentraland’s own Genesis City. |
 
 ## World manifest, parcel loading and roads
 
-Two independent signals decide that a realm *is Genesis City*, and they key off different
-things — which matters because only one of them responds to how the deployment names its realm.
-
-**The manifest path is chosen by realm name, matched against decentraland's own list.**
-`WorldManifestProvider.MAIN_REALM_NAMES` is a hardcoded set — `main`, `baldr`, `hela`,
-`heimdallr`, `shiva`, `artemis`, `loki`, `dg`, `hephaestus`, `unicorn`, `marvel`, `nftworld` —
-compared against `configurations.realmName` from the deployment's `/about`. A custom deployment
-calling its main realm `main` collides with that list and takes the genesis branch; calling it
-anything else takes neither the genesis nor the `.dcl.eth` world branch. Both end at
-`WorldManifest.Empty` today, so the name does not change the outcome — but the list is
-decentraland's naming, and a deployment cannot opt out of matching it.
+**Terrain discovery.** With terrain enabled, a gateway can supply its own Genesis layout.
+The realm must be the gateway root or its routed Genesis URL, with no fixed scene URNs or
+local preview parcels. For a realm outside the built-in Genesis and `.dcl.eth` manifest
+paths, `/about` must advertise the gateway's own `/content` endpoint. Explorer reads
+`/content/entities/active/scenes` from that gateway and revalidates the layout on return
+from a World. The dedicated `dcl.dev` launch keeps its existing discovery defaults.
 
 **`RealmKind` ignores the name.** It comes from whether `/about` lists fixed scene URNs: none
 means `GenesisCity`, otherwise `World` (`RealmData.Reconfigure`). A custom catalyst realm
@@ -171,7 +166,7 @@ regardless of what its own content looks like. Nothing here changes that: it is 
 a deployment that mirrors Genesis City, wrong for one with its own layout — fixing it means
 gating roads on something other than `RealmKind`, or shipping per-deployment road data.
 
-**Manifest.** `Custom` resolves to no genesis manifest (above), so `WorldManifest.IsEmpty`:
+**Without a layout.** If discovery fails or no manifest applies, `WorldManifest.IsEmpty` is true.
 
 - `LoadPointersByIncreasingRadiusSystem` only filters by occupied parcels when the manifest
   is non-empty, so a custom genesis realm requests pointers for every parcel in radius rather
@@ -186,11 +181,8 @@ Skipping is still the right trade: the alternative was applying decentraland's o
 set to a foreign realm, which would filter *out* that deployment's real parcels and silently
 fail to load scenes wherever decentraland has none.
 
-The forward path is per-deployment manifests. `FetchNonGenesisManifestAsync` already reads
-`{assetBundleRegistry}/worlds/{realmName}/manifest` and the registry follows the base domain by default,
-so a custom deployment can serve manifests for its own worlds today. Only the *genesis*
-manifest has no per-deployment source, because it is a static S3 artifact rather than a
-registry endpoint.
+For Worlds, `FetchNonGenesisManifestAsync` reads
+`{assetBundleRegistry}/worlds/{realmName}/manifest`. The registry follows the base domain by default.
 
 ## Authentication
 

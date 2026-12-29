@@ -11,7 +11,7 @@ using Utility;
 // ReSharper disable once CheckNamespace
 namespace DCL.Browser
 {
-    public class GatewayUrlsSource : DecentralandUrlsSource
+    public sealed class GatewayUrlsSource : DecentralandUrlsSource
     {
         private const string GATEWAY_SUBDOMAIN = "gateway";
         private const int HTTPS_PREFIX_LENGTH = 8; // "https://".Length
@@ -24,7 +24,6 @@ namespace DCL.Browser
             [DecentralandUrl.ApiFriends] = DclDevGateway.SOCIAL_RPC_URL,
             [DecentralandUrl.PeerAbout] = DclDevGateway.ORIGIN + "/about",
             [DecentralandUrl.PeerContent] = DclDevGateway.ORIGIN + "/content/contents",
-            [DecentralandUrl.ActiveScenes] = DclDevGateway.ORIGIN + "/content/entities/active/scenes",
             [DecentralandUrl.Servers] = DclDevGateway.ORIGIN + "/lambdas/contracts/servers",
             [DecentralandUrl.Blocklist] = DclDevGateway.ORIGIN + "/config/denylist.json",
             [DecentralandUrl.MarketplaceServer] = DclDevGateway.ORIGIN + "/marketplace-api",
@@ -254,6 +253,9 @@ namespace DCL.Browser
 
         protected override UrlData RawUrl(DecentralandUrl decentralandUrl)
         {
+            if (decentralandUrl == DecentralandUrl.ActiveScenes && GatewayOrigin is { } gateway)
+                return $"{gateway}content/entities/active/scenes";
+
             if (IsDclDevGateway && DCL_DEV_URLS.TryGetValue(decentralandUrl, out string? dclDevUrl))
                 return dclDevUrl;
 

@@ -1,7 +1,10 @@
 using CommunicationData.URLHelpers;
 using Cysharp.Threading.Tasks;
+using DCL.Browser;
+using DCL.FeatureFlags;
 using DCL.Ipfs;
 using DCL.Multiplayer.Connections.DecentralandUrls;
+using DCL.Utility;
 using DCL.WebRequests;
 using ECS;
 using Global.Dynamic;
@@ -16,12 +19,22 @@ using Unity.Mathematics;
 
 namespace Global.Tests.EditMode
 {
-    public class DclDevGenesisShould
+    public class GatewayGenesisShould
     {
         private const string CITY = "https://dcl.dev";
         private const string SCENES = "[{\"id\":\"first\",\"pointers\":[\"-34,107\",\"-33,107\"]},{\"id\":\"second\",\"pointers\":[\"0,0\",\"163,59\"]}]";
 
         private const string RETURN_REALM = CITY + "/realm-provider-ea/main";
+
+        [SetUp]
+        public void SetUp()
+        {
+            FeatureFlagsConfiguration.Reset();
+            FeatureFlagsConfiguration.Initialize(new FeatureFlagsConfiguration(FeatureFlagsResultDto.Empty));
+        }
+
+        [TearDown]
+        public void TearDown() => FeatureFlagsConfiguration.Reset();
 
         [TestCase(CITY, CITY, true)]
         [TestCase(CITY, RETURN_REALM, true)]
@@ -38,14 +51,84 @@ namespace Global.Tests.EditMode
         {
             // Arrange
             var urls = Substitute.For<IDecentralandUrlsSource>();
-            urls.IsDclDevGateway.Returns(AppArgs.DclDevGateway.IsOrigin(gateway));
+            urls.GatewayOrigin.Returns(gateway == null ? null : new System.Uri(gateway).AbsoluteUri);
             urls.Url(DecentralandUrl.Genesis).Returns(RETURN_REALM);
 
             // Act
-            bool matches = DclDevGenesis.IsGenesisRealm(urls, URLDomain.FromString(realm));
+            bool matches = GatewayGenesis.IsGenesisRealm(urls, URLDomain.FromString(realm));
 
             // Assert
             Assert.AreEqual(expected, matches);
+        }
+
+        [TestCase("https://example.org/")]
+        [TestCase("https://example.org/realm-provider-ea/main")]
+        public async Task DiscoverGatewayOccupancyWithoutADeploymentSpecificRealmName(string realm)
+        {
+            var urls = new GatewayUrlsSource(DecentralandEnvironment.Zone, new IRealmData.Fake(), ILaunchMode.PLAY,
+                cliGatewayPrefix: "https://example.org/");
+            var about = new ServerAbout();
+            about.configurations.realmName = "custom-city";
+            about.content.publicUrl = "https://example.org/content/";
+            var web = Substitute.For<IWebRequestController>();
+            string? requestedUrl = null;
+            web.SendAsync<GenericGetRequest, GenericGetArguments, WorldManifestProvider.GetActiveScenesOp, (string? body, string? etag)>(
+                    Arg.Do<RequestEnvelope<GenericGetRequest, GenericGetArguments>>(request => requestedUrl = request.CommonArguments.URL.Value),
+                    Arg.Any<WorldManifestProvider.GetActiveScenesOp>())
+               .Returns(UniTask.FromResult<(string?, string?)>((SCENES, "revision")));
+
+            var provider = new WorldManifestProvider(web, urls, discoverGenesisLayout: true);
+            var result = await provider.FetchWorldManifestAsync(URLDomain.FromString(realm), about, DecentralandEnvironment.Zone, false, CancellationToken.None);
+            using WorldManifest manifest = result.Manifest;
+
+            Assert.AreEqual("https://example.org/content/entities/active/scenes", requestedUrl);
+            Assert.AreEqual("revision", manifest.ActiveScenesRevision);
+            Assert.AreEqual(4, manifest.GetOccupiedParcels().Count);
+            Assert.IsNull(result.SceneUrns);
+        }
+
+        [Test]
+        public async Task IgnoreAnIncompleteGatewayLayout()
+        {
+            var urls = new GatewayUrlsSource(DecentralandEnvironment.Zone, new IRealmData.Fake(), ILaunchMode.PLAY,
+                cliGatewayPrefix: "https://example.org/");
+            var about = new ServerAbout();
+            about.configurations.realmName = "custom-city";
+            about.content.publicUrl = "https://example.org/content";
+            var web = Substitute.For<IWebRequestController>();
+            web.SendAsync<GenericGetRequest, GenericGetArguments, WorldManifestProvider.GetActiveScenesOp, (string? body, string? etag)>(
+                    Arg.Any<RequestEnvelope<GenericGetRequest, GenericGetArguments>>(), Arg.Any<WorldManifestProvider.GetActiveScenesOp>())
+               .Returns(UniTask.FromResult<(string?, string?)>(("[]", "empty")));
+            var provider = new WorldManifestProvider(web, urls, discoverGenesisLayout: true);
+
+            var result = await provider.FetchWorldManifestAsync(URLDomain.FromString("https://example.org"), about, DecentralandEnvironment.Zone, false, CancellationToken.None);
+
+            Assert.IsTrue(result.Manifest.IsEmpty);
+            Assert.IsNull(result.SceneUrns);
+            CollectionAssert.IsNotEmpty(web.ReceivedCalls());
+        }
+
+        [TestCase("https://other.example.org/content", true, false, false, false)]
+        [TestCase("https://example.org/content", false, false, false, false)]
+        [TestCase("https://example.org/content", true, true, false, false)]
+        [TestCase("https://example.org/content", true, false, true, false)]
+        [TestCase("https://example.org/content", true, false, false, true)]
+        public async Task SkipGatewayDiscoveryWithoutAnEligibleCity(string content, bool enabled, bool local, bool fixedScene, bool localParcels)
+        {
+            var urls = new GatewayUrlsSource(DecentralandEnvironment.Zone, new IRealmData.Fake(), ILaunchMode.PLAY,
+                cliGatewayPrefix: "https://example.org/");
+            var about = new ServerAbout();
+            about.configurations.realmName = "custom-city";
+            about.content.publicUrl = content;
+            if (fixedScene) about.configurations.scenesUrn.Add("fixed");
+            if (localParcels) about.configurations.localSceneParcels.Add("1,2");
+            var web = Substitute.For<IWebRequestController>();
+            var provider = new WorldManifestProvider(web, urls, enabled);
+
+            var result = await provider.FetchWorldManifestAsync(URLDomain.FromString("https://example.org"), about, DecentralandEnvironment.Zone, local, CancellationToken.None);
+
+            Assert.IsTrue(result.Manifest.IsEmpty);
+            CollectionAssert.IsEmpty(web.ReceivedCalls());
         }
 
         [TestCase(HttpStatusCode.OK, SCENES, SCENES, "v1")]
@@ -76,6 +159,7 @@ namespace Global.Tests.EditMode
             // Arrange
             var urls = Substitute.For<IDecentralandUrlsSource>();
             urls.IsDclDevGateway.Returns(true);
+            urls.GatewayOrigin.Returns(CITY + "/");
             urls.Url(DecentralandUrl.Genesis).Returns(RETURN_REALM);
             urls.Url(DecentralandUrl.WorldServer).Returns(CITY + "/worlds-content-server/world");
             urls.Url(DecentralandUrl.ActiveScenes).Returns(CITY + "/content/entities/active/scenes");
@@ -134,6 +218,7 @@ namespace Global.Tests.EditMode
             // Arrange
             var urls = Substitute.For<IDecentralandUrlsSource>();
             urls.IsDclDevGateway.Returns(true);
+            urls.GatewayOrigin.Returns(CITY + "/");
             urls.Url(DecentralandUrl.WorldServer).Returns(CITY + "/worlds-content-server/world");
             var web = Substitute.For<IWebRequestController>();
             var provider = new WorldManifestProvider(web, urls, enabled);
@@ -150,7 +235,7 @@ namespace Global.Tests.EditMode
         public void UseAllPointersIncludingParcelsMissingFromTheProductionManifest()
         {
             // Act
-            int2[] parcels = DclDevGenesis.ParseOccupiedParcels(SCENES, null, CancellationToken.None);
+            int2[] parcels = GatewayGenesis.ParseOccupiedParcels(SCENES, null, CancellationToken.None);
 
             // Assert
             CollectionAssert.AreEquivalent(new[] { new int2(-34, 107), new int2(-33, 107), int2.zero, new int2(163, 59) }, parcels);
@@ -160,7 +245,7 @@ namespace Global.Tests.EditMode
         public void DeduplicateEquivalentParcelCoordinates()
         {
             // Act
-            int2[] parcels = DclDevGenesis.ParseOccupiedParcels("[{\"pointers\":[\"12,-7\",\"12, -7\"]}]", null, CancellationToken.None);
+            int2[] parcels = GatewayGenesis.ParseOccupiedParcels("[{\"pointers\":[\"12,-7\",\"12, -7\"]}]", null, CancellationToken.None);
 
             // Assert
             CollectionAssert.AreEqual(new[] { new int2(12, -7) }, parcels);
@@ -175,10 +260,10 @@ namespace Global.Tests.EditMode
         [TestCase("[{\"pointers\":[\"0,0\",\"999999,0\"]}]")]
         [TestCase("[{\"pointers\":[\"0,0\"]},{}]")]
         public void RejectAnIncompleteLayout(string json) =>
-            Assert.Catch<JsonException>(() => DclDevGenesis.ParseOccupiedParcels(json, null, CancellationToken.None));
+            Assert.Catch<JsonException>(() => GatewayGenesis.ParseOccupiedParcels(json, null, CancellationToken.None));
 
         [Test]
         public void StopOnCancellation() =>
-            Assert.Catch<System.OperationCanceledException>(() => DclDevGenesis.ParseOccupiedParcels(SCENES, null, new CancellationToken(true)));
+            Assert.Catch<System.OperationCanceledException>(() => GatewayGenesis.ParseOccupiedParcels(SCENES, null, new CancellationToken(true)));
     }
 }

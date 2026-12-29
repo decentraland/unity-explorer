@@ -46,9 +46,9 @@ namespace Global.Dynamic
         private readonly IDecentralandUrlsSource urls;
         private readonly bool discoverGenesisLayout;
         private WorldManifest? cachedMainManifest;
-        private int2[]? cachedDevParcels;
-        private string? devETag;
-        private string? devRevision;
+        private int2[]? cachedGatewayParcels;
+        private string? gatewayETag;
+        private string? gatewayRevision;
 
         public WorldManifestProvider(IWebRequestController webRequestController, IDecentralandUrlsSource urls, bool discoverGenesisLayout)
         {
@@ -67,9 +67,11 @@ namespace Global.Dynamic
                 if (!isLocalSceneDevelopment && urls.IsDclDevGateway && IsWorldRealm(realm))
                     return await FetchListingAsync(realm, about.spawnCoordinates, ct);
 
-                if (!isLocalSceneDevelopment && about.configurations.scenesUrn.Count == 0
-                    && about.configurations.localSceneParcels.Count == 0 && DclDevGenesis.IsGenesisRealm(urls, realm))
-                    return (discoverGenesisLayout ? await FetchDclDevGenesisAsync(ct) : WorldManifest.Empty, null);
+                bool gatewayCity = !isLocalSceneDevelopment && about.configurations.scenesUrn.Count == 0
+                                   && about.configurations.localSceneParcels.Count == 0 && GatewayGenesis.IsGenesisRealm(urls, realm);
+
+                if (gatewayCity && urls.IsDclDevGateway)
+                    return (discoverGenesisLayout ? await FetchGatewayGenesisAsync(ct) : WorldManifest.Empty, null);
 
                 if (MAIN_REALM_NAMES.Contains(realmName))
                     return (GenesisManifestUrl(environment) is { } genesisManifestUrl
@@ -81,6 +83,10 @@ namespace Global.Dynamic
                     var registry = URLDomain.FromString(urls.Url(DecentralandUrl.AssetBundleRegistry));
                     return (await FetchNonGenesisManifestAsync(registry, realmName, ct), null);
                 }
+
+                // Only use the gateway's own content directory. Never redirect discovery to an advertised host.
+                if (discoverGenesisLayout && gatewayCity && about.content.publicUrl.TrimEnd('/') == urls.GatewayOrigin + "content")
+                    return (await FetchGatewayGenesisAsync(ct), null);
             }
             catch (OperationCanceledException) { throw; }
             catch (Exception e)
@@ -91,36 +97,36 @@ namespace Global.Dynamic
             return (WorldManifest.Empty, null);
         }
 
-        private async UniTask<WorldManifest> FetchDclDevGenesisAsync(CancellationToken ct)
+        private async UniTask<WorldManifest> FetchGatewayGenesisAsync(CancellationToken ct)
         {
             var url = URLAddress.FromString(urls.Url(DecentralandUrl.ActiveScenes));
-            WebRequestHeadersInfo? headers = devETag == null ? null : new WebRequestHeadersInfo().Add("If-None-Match", devETag);
+            WebRequestHeadersInfo? headers = gatewayETag == null ? null : new WebRequestHeadersInfo().Add("If-None-Match", gatewayETag);
 
             var response = await webRequestController.GetAsync<GetActiveScenesOp, (string? body, string? etag)>(
                 new CommonArguments(url, RetryPolicy.NONE), new GetActiveScenesOp(), ct, ReportCategory.REALM, headers);
 
             if (response.body != null)
             {
-                int2[]? previous = cachedDevParcels;
-                int2[] parcels = await DCLTask.RunOnThreadPool(() => DclDevGenesis.ParseOccupiedParcels(response.body, previous, ct), cancellationToken: ct);
+                int2[]? previous = cachedGatewayParcels;
+                int2[] parcels = await DCLTask.RunOnThreadPool(() => GatewayGenesis.ParseOccupiedParcels(response.body, previous, ct), cancellationToken: ct);
                 ct.ThrowIfCancellationRequested();
 
-                devETag = response.etag;
+                gatewayETag = response.etag;
                 if (!ReferenceEquals(parcels, previous))
                 {
-                    cachedDevParcels = parcels;
-                    devRevision = devETag ?? Guid.NewGuid().ToString("N");
+                    cachedGatewayParcels = parcels;
+                    gatewayRevision = gatewayETag ?? Guid.NewGuid().ToString("N");
                 }
             }
 
             ct.ThrowIfCancellationRequested();
-            if (cachedDevParcels == null || devRevision == null)
-                throw new InvalidOperationException("dcl.dev returned 304 without a cached Genesis layout");
+            if (cachedGatewayParcels == null || gatewayRevision == null)
+                throw new InvalidOperationException("Gateway returned 304 without a cached Genesis layout");
 
-            ReportHub.Log(ReportCategory.REALM, $"Genesis occupancy {(response.body == null ? "revalidated" : "loaded")} from dcl.dev: {cachedDevParcels.Length} parcels");
+            ReportHub.Log(ReportCategory.REALM, $"Genesis occupancy {(response.body == null ? "revalidated" : "loaded")} from {url.Value}: {cachedGatewayParcels.Length} parcels");
 
             // RealmData disposes its native set on unload. Only the managed coordinates survive a realm change.
-            return WorldManifest.CreateFromActiveScenes(cachedDevParcels, devRevision);
+            return WorldManifest.CreateFromActiveScenes(cachedGatewayParcels, gatewayRevision);
         }
 
         private bool IsWorldRealm(URLDomain realm)
@@ -233,10 +239,10 @@ namespace Global.Dynamic
         ///     the default three attempts — which delay every such realm change by the full backoff — nor the error
         ///     report they raise on the way.
         /// </summary>
-        private async UniTask<WorldManifest> FetchNonGenesisManifestAsync(URLDomain assetBundleRegistry, string worldURL, CancellationToken ct)
+        private async UniTask<WorldManifest> FetchNonGenesisManifestAsync(URLDomain assetBundleRegistry, string realmName, CancellationToken ct)
         {
             Result<string> result = await webRequestController
-                                         .GetAsync(new CommonArguments(assetBundleRegistry.Append(URLPath.FromString($"worlds/{worldURL}/manifest")), RetryPolicy.NONE), ct,
+                                         .GetAsync(new CommonArguments(assetBundleRegistry.Append(URLPath.FromString($"worlds/{realmName}/manifest")), RetryPolicy.NONE), ct,
                                               ReportCategory.REALM)
                                          .StoreTextAsync()
                                          .SuppressToResultAsync();
@@ -251,7 +257,7 @@ namespace Global.Dynamic
             }
             catch (Exception e)
             {
-                ReportHub.LogWarning(ReportCategory.REALM, $"World manifest for '{worldURL}' could not be parsed: {e.Message}");
+                ReportHub.LogWarning(ReportCategory.REALM, $"World manifest for '{realmName}' could not be parsed: {e.Message}");
                 return WorldManifest.Empty;
             }
         }
