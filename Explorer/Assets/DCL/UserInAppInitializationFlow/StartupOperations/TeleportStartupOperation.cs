@@ -60,8 +60,8 @@ namespace DCL.UserInAppInitializationFlow
             if (useDefault)
                 return startParcel.Peek();
 
-            // World manifest spawn coordinate takes next priority
-            if (realmController.RealmData.WorldManifest is { IsEmpty: false, spawn_coordinate: { } spawn })
+            // Active scenes describe occupancy only. Their placeholder (0, 0) must not override the start parcel.
+            if (realmController.RealmData.WorldManifest is { IsEmpty: false, ActiveScenesRevision: null, spawn_coordinate: { } spawn })
                 return new Vector2Int(spawn.x, spawn.y);
 
             // Local scene development: use the scene's base parcel as spawn point
