@@ -67,7 +67,13 @@ namespace DCL.Browser.DecentralandUrls
 
         protected virtual bool useRemoteAssetFlags => true;
 
+        /// <summary>
+        ///     Root of the converted assets. Override together with <see cref="assetRegistryBase"/>
+        ///     so the registry reports the bundle versions available on this CDN.
+        /// </summary>
         protected virtual string assetCdnBase => $"https://abgen-cdn.{BaseDomain}";
+
+        /// <summary>Root of the registry for the bundles at <see cref="assetCdnBase"/>.</summary>
         protected virtual string assetRegistryBase => $"https://asset-bundle-registry-abgen.{BaseDomain}";
 
         private bool useRegistryForScenePointers =>
