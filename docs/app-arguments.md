@@ -125,7 +125,7 @@ Unity selects the dcl.dev realm on mainnet and uses its auth bridge, feature fla
 
 Not every host of this launch follows the base domain. See [what the dcl.dev launch takes from elsewhere](custom-base-domain.md#what-the-dcldev-launch-takes-from-elsewhere).
 
-With `--gateway https://dcl2.dev`, Unity reads bundles, LODs and satellite tiles directly from `https://abgen-cdn.dcl2.dev` and queries `https://dcl2.dev/asset-bundle-registry`. The local preview sidecar still takes precedence over the bundle and registry URLs. Remote optimized-asset flags cannot redirect these requests. Select the realm and environment explicitly to visit a parcel on DEV.
+With `--gateway https://dcl2.dev`, Unity reads bundles, LODs and satellite tiles directly from `https://abgen-cdn.dcl2.dev` and queries `https://dcl2.dev/asset-bundle-registry`. Remote optimized-asset flags cannot redirect these requests. In local preview, the sidecar takes precedence for bundles, LODs and the registry. Satellite tiles still come from the CDN. Select the realm and environment explicitly to visit a parcel on DEV.
 
 ```powershell
 .\Decentraland.exe --dclenv zone --gateway https://dcl2.dev --realm https://dcl2.dev --position 20,4

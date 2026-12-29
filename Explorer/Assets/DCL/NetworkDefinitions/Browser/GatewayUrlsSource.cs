@@ -146,6 +146,8 @@ namespace DCL.Browser
 
         protected override bool useRemoteAssetFlags => !IsDclDevGateway && !isDcl2Gateway;
 
+        // dcl.dev's /dcl-dev contains a snapshot of the CDN root plus its own conversions.
+        // The registry can list newer root versions before they are copied into that path.
         protected override string assetCdnBase => isDcl2Gateway
             ? "https://abgen-cdn.dcl2.dev"
             : IsDclDevGateway ? $"https://abgen-cdn.{IDecentralandUrlsSource.ORG_DOMAIN}/dcl-dev" : base.assetCdnBase;
