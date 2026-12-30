@@ -11,7 +11,7 @@ namespace DCL.Web3.Authenticators
         private const string ETH_SIGN_TYPED_DATA_V4 = "eth_signTypedData_v4";
         private const string PERSONAL_SIGN = "personal_sign";
 
-        public string Method { get; set; }
+        public string Method { get; set; } = string.Empty;
         public int ChainId { get; set; }
 
         public bool IsTransaction => string.Equals(Method, ETH_SEND_TRANSACTION, StringComparison.OrdinalIgnoreCase);
@@ -29,7 +29,6 @@ namespace DCL.Web3.Authenticators
         public string? To { get; set; }
         public string? Value { get; set; }
         public string? Data { get; set; }
-        public object[]? Params { get; set; }
 
         /// <summary>
         ///     The EIP-712 payload of an <see cref="IsTypedDataSignature" /> request.

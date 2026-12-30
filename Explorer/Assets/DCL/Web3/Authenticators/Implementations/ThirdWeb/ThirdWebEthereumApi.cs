@@ -261,7 +261,6 @@ namespace DCL.Web3.Authenticators
             var confirmationRequest = new TransactionConfirmationRequest
             {
                 Method = request.method,
-                Params = request.@params,
                 ChainId = (int)chainId,
                 NetworkName = ChainUtils.GetNetworkNameById((int)chainId),
             };
