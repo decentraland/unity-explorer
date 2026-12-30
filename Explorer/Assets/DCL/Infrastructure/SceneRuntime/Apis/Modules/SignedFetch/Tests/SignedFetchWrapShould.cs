@@ -84,6 +84,7 @@ namespace SceneRuntime.Apis.Modules.SignedFetch.Tests
                 return authChain;
             });
             identityCache.Identity.Returns(mockIdentity);
+            identityCache.ClearReceivedCalls();
 
             signedFetchWrap = new SignedFetchWrap(
                 webController,
@@ -102,10 +103,59 @@ namespace SceneRuntime.Apis.Modules.SignedFetch.Tests
         }
 
         [Test]
-        public void UseCorrectMetadataWhenInvokingGetSignedHeaders()
+        public void ReturnEmptyHeadersWhenNoneWereReceived()
+        {
+            var response = new FlatFetchResponse(false, 0, "0", string.Empty, headers: null);
+
+            Assert.That(response.headers, Is.Empty);
+        }
+
+        [TestCase("http://example.invalid", "get")]
+        [TestCase("file:///unused", "post")]
+        [TestCase("other://example.invalid", "put")]
+        [TestCase("relative", "delete")]
+        [TestCase("wss://example.invalid", "get")]
+        [TestCase("https://", "get")]
+        [TestCase("", "get")]
+        public void RejectNonHttpsBeforeDispatch(string url, string method)
         {
             // Arrange
-            string url = "https://example.com/api";
+            realmData.IsLocalSceneDevelopment.Returns(false);
+
+            // Act
+            Assert.Throws<InvalidOperationException>(() => signedFetchWrap.SignedFetch(url, "", "{}", method));
+
+            // Assert
+            Assert.That(webController.ReceivedCalls(), Is.Empty);
+            Assert.That(identityCache.ReceivedCalls(), Is.Empty);
+        }
+
+        [TestCase("other://example.invalid", false)]
+        [TestCase("other://example.invalid", true)]
+        [TestCase("http://example.invalid", false)]
+        [TestCase("Http://example.invalid", false)]
+        [TestCase("ws://example.invalid", false)]
+        public void RejectDisallowedUrlsBeforeSigningHeaders(string url, bool local)
+        {
+            // Arrange
+            realmData.IsLocalSceneDevelopment.Returns(local);
+
+            // Act
+            Assert.Throws<InvalidOperationException>(() => signedFetchWrap.GetSignedHeaders(url, "", "{}", "get"));
+
+            // Assert
+            Assert.That(identityCache.ReceivedCalls(), Is.Empty);
+        }
+
+        [TestCase("https://example.com/api", false)]
+        [TestCase("Https://example.invalid", false)]
+        [TestCase("wss://example.invalid", false)]
+        [TestCase("http://example.invalid", true)]
+        [TestCase("ws://example.invalid", true)]
+        public void UseCorrectMetadataWhenInvokingGetSignedHeaders(string url, bool local)
+        {
+            // Arrange
+            realmData.IsLocalSceneDevelopment.Returns(local);
             string body = "";
             string headers = "{}";
             string method = "GET";
@@ -131,6 +181,40 @@ namespace SceneRuntime.Apis.Modules.SignedFetch.Tests
             DoAssertions(metadata);
 
 
+        }
+
+        [Test]
+        public void DispatchWithSceneSchemePolicy([Values("get", "post", "put", "delete")] string method, [Values(false, true)] bool local)
+        {
+            // Arrange
+            realmData.IsLocalSceneDevelopment.Returns(local);
+            webController.RequestHub.Returns(Substitute.For<IRequestHub>());
+            string url = local ? "http://example.invalid" : "https://example.invalid";
+            CommonArguments.SchemePolicy expected = local ? CommonArguments.SchemePolicy.HttpOrHttps : CommonArguments.SchemePolicy.HttpsOnly;
+
+            // Act
+            try { signedFetchWrap.SignedFetch(url, "", "{}", method); }
+            catch (ArgumentNullException)
+            {
+                // EditMode has no script engine to create the promise after dispatch.
+            }
+
+            // Assert
+            switch (method)
+            {
+                case "get": AssertDispatched<GenericGetRequest, GenericGetArguments>(); break;
+                case "post": AssertDispatched<GenericPostRequest, GenericPostArguments>(); break;
+                case "put": AssertDispatched<GenericPutRequest, GenericPostArguments>(); break;
+                case "delete": AssertDispatched<GenericDeleteRequest, GenericPostArguments>(); break;
+                default: Assert.Fail($"Unexpected method {method}"); break;
+            }
+
+            void AssertDispatched<TRequest, TArgs>() where TRequest: struct, ITypedWebRequest where TArgs: struct
+            {
+                _ = webController.Received(1).SendAsync<TRequest, TArgs, FlatFetchResponse<TRequest>, FlatFetchResponse>(
+                    Arg.Is<RequestEnvelope<TRequest, TArgs>>(e => e.CommonArguments.AllowedSchemes == expected && e.CommonArguments.URL.Value == url),
+                    Arg.Any<FlatFetchResponse<TRequest>>());
+            }
         }
 
         private void DoAssertions(SignedFetchWrap.SignatureMetadata metadata)

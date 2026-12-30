@@ -1,4 +1,5 @@
 using CommunicationData.URLHelpers;
+using DCL.Browser;
 using Newtonsoft.Json;
 using System;
 
@@ -6,6 +7,13 @@ namespace DCL.WebRequests
 {
     public readonly struct CommonArguments
     {
+        public enum SchemePolicy : byte
+        {
+            Any,
+            HttpsOnly,
+            HttpOrHttps,
+        }
+
         /// <summary>
         ///     No timeout
         /// </summary>
@@ -18,13 +26,16 @@ namespace DCL.WebRequests
 
         public readonly int Timeout;
         public readonly RetryPolicy RetryPolicy;
+        public readonly SchemePolicy AllowedSchemes;
 
         [JsonConstructor]
-        public CommonArguments(URLAddress url, RetryPolicy? retryPolicy = null, int timeout = DEFAULT_TIMEOUT)
+        public CommonArguments(URLAddress url, RetryPolicy? retryPolicy = null, int timeout = DEFAULT_TIMEOUT, SchemePolicy allowedSchemes = SchemePolicy.Any)
         {
             URL = url;
             Timeout = timeout;
             RetryPolicy = retryPolicy ?? RetryPolicy.DEFAULT;
+            AllowedSchemes = allowedSchemes;
+            ValidateUrl(url.Value);
         }
 
         public static implicit operator CommonArguments(URLAddress url) =>
@@ -32,6 +43,18 @@ namespace DCL.WebRequests
 
         public static implicit operator CommonArguments(string url) =>
             new (URLAddress.FromString(url));
+
+        /// <summary>Apply the request's scheme restriction to its original and final URLs.</summary>
+        public void ValidateUrl(string? url)
+        {
+            if (AllowedSchemes == SchemePolicy.Any) return;
+
+            if (!ExternalUrlPolicy.IsWebScheme(url)
+                || !Uri.TryCreate(url, UriKind.Absolute, out Uri? uri)
+                || (AllowedSchemes != SchemePolicy.HttpOrHttps && uri.Scheme != Uri.UriSchemeHttps)
+                || string.IsNullOrEmpty(uri.Host))
+                throw new InvalidOperationException("The original request URL or final redirect target does not use a permitted web scheme.");
+        }
 
         public TimeSpan TotalTimeout() =>
             Timeout == 0
