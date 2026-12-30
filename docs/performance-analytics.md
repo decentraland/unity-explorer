@@ -67,6 +67,16 @@ Frame-time family: `min_frame_time`, `max_frame_time`, `mean_frame_time`, `frame
 
 GPU family: the same fields with a `gpu_` prefix (including `gpu_hiccups_excess_time` and `gpu_hiccups_samples_amount`). GPU hiccups use the same threshold as the main thread, so there is no separate `gpu_hiccups_threshold`.
 
+Player input, collected by [`PlayerInputActivity`](../Explorer/Assets/DCL/PerformanceAndDiagnostics/Analytics/Systems/PlayerInputActivity.cs). Only the kind of input is recorded, never which key was pressed or where the pointer was:
+
+| Field | Meaning |
+|---|---|
+| `seconds_since_last_input` | Real time since the latest input of any kind below, `0` while a key is held. It keeps growing across reports while the player is idle. Absent until the first input. |
+| `input_keyboard` | A key was down at some point since the previous report. |
+| `input_mouse` | The mouse moved, scrolled or had a button down. |
+| `input_gamepad` | A gamepad or joystick had a stick outside its dead zone or a button down. |
+| `input_camera` | The player moved or zoomed the camera, with any device. Looking around with the mouse sets `input_mouse` too. |
+
 Plus quality/memory context: `quality_level`, `player_count`, `total_time`, JS heap (`jsheap_*`, `running_v8_engines`), and process memory (`total_used_memory`, `system_used_memory`, `gc_used_memory`, `total_gc_alloc`).
 
 ## Interpretation notes
