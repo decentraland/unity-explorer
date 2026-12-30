@@ -24,7 +24,7 @@ namespace DCL.CharacterMotion.Animation
         {
             bool isGrounded = rigidTransform is { IsGrounded: true, IsOnASteepSlope: false } || rigidTransform.IsStuck;
             Vector3 velocity = rigidTransform.MoveVelocity.Velocity;
-            float verticalVelocity = rigidTransform.GravityVelocity.y + velocity.y + rigidTransform.ExternalVelocity.y;
+            float verticalVelocity = rigidTransform.GravityVelocity.y + velocity.y + rigidTransform.ExternalVelocity.y + rigidTransform.PhysicsVelocity.y;
 
             bool jumpTriggered = jumpState.JumpCount > animationComponent.States.JumpCount;
             bool glidingTriggered = glideState.Value == GlideStateValue.OpeningProp && animationComponent.States.GlideState != GlideStateValue.OpeningProp;

@@ -76,7 +76,10 @@ namespace DCL.Chat.Commands
         private static void ResetExternalPhysics(CharacterRigidTransform rigidTransform)
         {
             rigidTransform.ExternalForceContributions.Clear();
+            rigidTransform.PhysicsForceContributions.Clear();
 
+            rigidTransform.PhysicsImpulse =
+            rigidTransform.PhysicsVelocity =
             rigidTransform.ExternalForce =
             rigidTransform.ExternalAcceleration =
             rigidTransform.ExternalImpulse =

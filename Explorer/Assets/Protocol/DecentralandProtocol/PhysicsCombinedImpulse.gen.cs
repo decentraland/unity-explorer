@@ -26,14 +26,15 @@ namespace DCL.ECSComponents {
           string.Concat(
             "CjpkZWNlbnRyYWxhbmQvc2RrL2NvbXBvbmVudHMvcGh5c2ljc19jb21iaW5l",
             "ZF9pbXB1bHNlLnByb3RvEhtkZWNlbnRyYWxhbmQuc2RrLmNvbXBvbmVudHMa",
-            "IWRlY2VudHJhbGFuZC9jb21tb24vdmVjdG9ycy5wcm90byJaChhQQlBoeXNp",
-            "Y3NDb21iaW5lZEltcHVsc2USLAoGdmVjdG9yGAEgASgLMhwuZGVjZW50cmFs",
-            "YW5kLmNvbW1vbi5WZWN0b3IzEhAKCGV2ZW50X2lkGAIgASgNQhSqAhFEQ0wu",
-            "RUNTQ29tcG9uZW50c2IGcHJvdG8z"));
+            "IWRlY2VudHJhbGFuZC9jb21tb24vdmVjdG9ycy5wcm90byKQAQoYUEJQaHlz",
+            "aWNzQ29tYmluZWRJbXB1bHNlEiwKBnZlY3RvchgBIAEoCzIcLmRlY2VudHJh",
+            "bGFuZC5jb21tb24uVmVjdG9yMxIQCghldmVudF9pZBgCIAEoDRI0Cg5waHlz",
+            "aWNzX3ZlY3RvchgDIAEoCzIcLmRlY2VudHJhbGFuZC5jb21tb24uVmVjdG9y",
+            "M0IUqgIRRENMLkVDU0NvbXBvbmVudHNiBnByb3RvMw=="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Decentraland.Common.VectorsReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::DCL.ECSComponents.PBPhysicsCombinedImpulse), global::DCL.ECSComponents.PBPhysicsCombinedImpulse.Parser, new[]{ "Vector", "EventId" }, null, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::DCL.ECSComponents.PBPhysicsCombinedImpulse), global::DCL.ECSComponents.PBPhysicsCombinedImpulse.Parser, new[]{ "Vector", "EventId", "PhysicsVector" }, null, null, null, null)
           }));
     }
     #endregion
@@ -88,6 +89,7 @@ namespace DCL.ECSComponents {
     public PBPhysicsCombinedImpulse(PBPhysicsCombinedImpulse other) : this() {
       vector_ = other.vector_ != null ? other.vector_.Clone() : null;
       eventId_ = other.eventId_;
+      physicsVector_ = other.physicsVector_ != null ? other.physicsVector_.Clone() : null;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -101,7 +103,9 @@ namespace DCL.ECSComponents {
     public const int VectorFieldNumber = 1;
     private global::Decentraland.Common.Vector3 vector_;
     /// <summary>
-    /// Includes impulse direction and magnitude
+    /// An impulse under the legacy push rules, the ones deployed scenes rely on: it adds to a push velocity of its own
+    /// that fades at 1.5/s (5.5/s on the ground) and is capped at 50 m/s, and an upward one also stops the player's
+    /// fall. Includes impulse direction and magnitude.
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -127,6 +131,22 @@ namespace DCL.ECSComponents {
       }
     }
 
+    /// <summary>Field number for the "physics_vector" field.</summary>
+    public const int PhysicsVectorFieldNumber = 3;
+    private global::Decentraland.Common.Vector3 physicsVector_;
+    /// <summary>
+    /// An impulse that changes the player's velocity at once, as a push would: gravity and forces then act on the
+    /// velocity it gives. Includes impulse direction and magnitude.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Decentraland.Common.Vector3 PhysicsVector {
+      get { return physicsVector_; }
+      set {
+        physicsVector_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -144,6 +164,7 @@ namespace DCL.ECSComponents {
       }
       if (!object.Equals(Vector, other.Vector)) return false;
       if (EventId != other.EventId) return false;
+      if (!object.Equals(PhysicsVector, other.PhysicsVector)) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -153,6 +174,7 @@ namespace DCL.ECSComponents {
       int hash = 1;
       if (vector_ != null) hash ^= Vector.GetHashCode();
       if (EventId != 0) hash ^= EventId.GetHashCode();
+      if (physicsVector_ != null) hash ^= PhysicsVector.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -179,6 +201,10 @@ namespace DCL.ECSComponents {
         output.WriteRawTag(16);
         output.WriteUInt32(EventId);
       }
+      if (physicsVector_ != null) {
+        output.WriteRawTag(26);
+        output.WriteMessage(PhysicsVector);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -197,6 +223,10 @@ namespace DCL.ECSComponents {
         output.WriteRawTag(16);
         output.WriteUInt32(EventId);
       }
+      if (physicsVector_ != null) {
+        output.WriteRawTag(26);
+        output.WriteMessage(PhysicsVector);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -212,6 +242,9 @@ namespace DCL.ECSComponents {
       }
       if (EventId != 0) {
         size += 1 + pb::CodedOutputStream.ComputeUInt32Size(EventId);
+      }
+      if (physicsVector_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(PhysicsVector);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -233,6 +266,12 @@ namespace DCL.ECSComponents {
       }
       if (other.EventId != 0) {
         EventId = other.EventId;
+      }
+      if (other.physicsVector_ != null) {
+        if (physicsVector_ == null) {
+          PhysicsVector = new global::Decentraland.Common.Vector3();
+        }
+        PhysicsVector.MergeFrom(other.PhysicsVector);
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -264,6 +303,13 @@ namespace DCL.ECSComponents {
             EventId = input.ReadUInt32();
             break;
           }
+          case 26: {
+            if (physicsVector_ == null) {
+              PhysicsVector = new global::Decentraland.Common.Vector3();
+            }
+            input.ReadMessage(PhysicsVector);
+            break;
+          }
         }
       }
     #endif
@@ -292,6 +338,13 @@ namespace DCL.ECSComponents {
           }
           case 16: {
             EventId = input.ReadUInt32();
+            break;
+          }
+          case 26: {
+            if (physicsVector_ == null) {
+              PhysicsVector = new global::Decentraland.Common.Vector3();
+            }
+            input.ReadMessage(PhysicsVector);
             break;
           }
         }

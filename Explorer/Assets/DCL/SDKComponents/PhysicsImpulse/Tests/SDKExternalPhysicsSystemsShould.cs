@@ -164,6 +164,113 @@ namespace DCL.SDKComponents.PhysicsImpulse.Tests
             Assert.AreEqual(Vector3.zero, RunApplyExternalForce().ExternalForce);
         }
 
+        [Test]
+        public void KeepPhysicsForceApartFromLegacyForce()
+        {
+            // Arrange - `{ legacy: false }` leaves `vector` unset
+            world.Create(
+                new CRDTEntity(SpecialEntitiesID.PLAYER_ENTITY),
+                new PBPhysicsCombinedForce { PhysicsVector = ToProtoVector(FORCE_B) });
+
+            // Act
+            system.Update(0);
+
+            // Assert
+            CharacterRigidTransform rigidTransform = globalWorld.Get<CharacterRigidTransform>(playerEntity);
+            Assert.AreEqual(FORCE_B, rigidTransform.PhysicsForceContributions[world]);
+            Assert.IsFalse(rigidTransform.ExternalForceContributions.ContainsKey(world));
+        }
+
+        [Test]
+        public void TakeBothForcesFromOneComponent()
+        {
+            // Arrange
+            world.Create(
+                new CRDTEntity(SpecialEntitiesID.PLAYER_ENTITY),
+                new PBPhysicsCombinedForce { Vector = ToProtoVector(FORCE_A), PhysicsVector = ToProtoVector(FORCE_B) });
+
+            // Act
+            system.Update(0);
+
+            // Assert
+            CharacterRigidTransform rigidTransform = globalWorld.Get<CharacterRigidTransform>(playerEntity);
+            Assert.AreEqual(FORCE_A, rigidTransform.ExternalForceContributions[world]);
+            Assert.AreEqual(FORCE_B, rigidTransform.PhysicsForceContributions[world]);
+        }
+
+        [Test]
+        public void RemovePhysicsForceWhenSceneStopsBeingCurrent()
+        {
+            // Arrange
+            world.Create(
+                new CRDTEntity(SpecialEntitiesID.PLAYER_ENTITY),
+                new PBPhysicsCombinedForce { PhysicsVector = ToProtoVector(FORCE_B) });
+
+            system.Update(0);
+
+            // Act
+            system.OnSceneIsCurrentChanged(false);
+
+            // Assert
+            Assert.IsFalse(globalWorld.Get<CharacterRigidTransform>(playerEntity).PhysicsForceContributions.ContainsKey(world));
+        }
+
+        [Test]
+        public void RemovePhysicsForceWhenForceComponentIsRemoved()
+        {
+            // Arrange
+            Entity forceEntity = world.Create(
+                new CRDTEntity(SpecialEntitiesID.PLAYER_ENTITY),
+                new PBPhysicsCombinedForce { PhysicsVector = ToProtoVector(FORCE_B) });
+
+            system.Update(0);
+
+            // Act
+            world.Remove<PBPhysicsCombinedForce>(forceEntity);
+            system.Update(0);
+
+            // Assert
+            Assert.IsFalse(globalWorld.Get<CharacterRigidTransform>(playerEntity).PhysicsForceContributions.ContainsKey(world));
+        }
+
+        [Test]
+        public void ApplyPhysicsImpulseOnceApartFromLegacyImpulse()
+        {
+            // Arrange - `{ legacy: false }` leaves `vector` unset
+            var impulse = new PBPhysicsCombinedImpulse { PhysicsVector = ToProtoVector(FORCE_A), EventId = 1, IsDirty = true };
+            world.Create(new CRDTEntity(SpecialEntitiesID.PLAYER_ENTITY), impulse);
+
+            // Act - the second update finds the impulse already taken
+            system.Update(0);
+            system.Update(0);
+
+            // Assert
+            CharacterRigidTransform rigidTransform = globalWorld.Get<CharacterRigidTransform>(playerEntity);
+            Assert.AreEqual(FORCE_A, rigidTransform.PhysicsImpulse);
+            Assert.AreEqual(Vector3.zero, rigidTransform.ExternalImpulse);
+            Assert.IsFalse(impulse.IsDirty);
+        }
+
+        [Test]
+        public void TakeBothImpulsesFromOneComponent()
+        {
+            // Arrange
+            world.Create(
+                new CRDTEntity(SpecialEntitiesID.PLAYER_ENTITY),
+                new PBPhysicsCombinedImpulse { Vector = ToProtoVector(FORCE_A), PhysicsVector = ToProtoVector(FORCE_B), EventId = 1, IsDirty = true });
+
+            // Act
+            system.Update(0);
+
+            // Assert
+            CharacterRigidTransform rigidTransform = globalWorld.Get<CharacterRigidTransform>(playerEntity);
+            Assert.AreEqual(FORCE_A, rigidTransform.ExternalImpulse);
+            Assert.AreEqual(FORCE_B, rigidTransform.PhysicsImpulse);
+        }
+
+        private static Decentraland.Common.Vector3 ToProtoVector(Vector3 vector) =>
+            new () { X = vector.x, Y = vector.y, Z = vector.z };
+
         private static ISceneStateProvider CurrentSceneStateProvider()
         {
             ISceneStateProvider provider = Substitute.For<ISceneStateProvider>();

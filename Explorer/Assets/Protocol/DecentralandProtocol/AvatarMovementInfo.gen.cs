@@ -29,7 +29,7 @@ namespace DCL.ECSComponents {
             "ZW50cmFsYW5kL2NvbW1vbi92ZWN0b3JzLnByb3RvGjxkZWNlbnRyYWxhbmQv",
             "c2RrL2NvbXBvbmVudHMvYXZhdGFyX2xvY29tb3Rpb25fc2V0dGluZ3MucHJv",
             "dG8aMGRlY2VudHJhbGFuZC9zZGsvY29tcG9uZW50cy9pbnB1dF9tb2RpZmll",
-            "ci5wcm90byKLBQoUUEJBdmF0YXJNb3ZlbWVudEluZm8SEQoJc3RlcF90aW1l",
+            "ci5wcm90byKnCAoUUEJBdmF0YXJNb3ZlbWVudEluZm8SEQoJc3RlcF90aW1l",
             "GAEgASgCEhoKEnByZXZpb3VzX3N0ZXBfdGltZRgCIAEoAhI4ChJyZXF1ZXN0",
             "ZWRfdmVsb2NpdHkYAyABKAsyHC5kZWNlbnRyYWxhbmQuY29tbW9uLlZlY3Rv",
             "cjMSNQoPYWN0dWFsX3ZlbG9jaXR5GAQgASgLMhwuZGVjZW50cmFsYW5kLmNv",
@@ -42,16 +42,25 @@ namespace DCL.ECSComponents {
             "ZGVjZW50cmFsYW5kLmNvbW1vbi5WZWN0b3IzSACIAQESGwoOd2Fsa190aHJl",
             "c2hvbGQYCSABKAJIAYgBARJWChZhY3RpdmVfYW5pbWF0aW9uX3N0YXRlGAog",
             "ASgLMjEuZGVjZW50cmFsYW5kLnNkay5jb21wb25lbnRzLkF2YXRhckFuaW1h",
-            "dGlvblN0YXRlSAKIAQFCDgoMX3dhbGtfdGFyZ2V0QhEKD193YWxrX3RocmVz",
-            "aG9sZEIZChdfYWN0aXZlX2FuaW1hdGlvbl9zdGF0ZSKLAQoUQXZhdGFyQW5p",
-            "bWF0aW9uU3RhdGUSCwoDc3JjGAEgASgJEgwKBGxvb3AYAiABKAgSDQoFc3Bl",
-            "ZWQYAyABKAISDAoEaWRsZRgEIAEoCBIVCg1wbGF5YmFja190aW1lGAUgASgC",
-            "EhAKCGR1cmF0aW9uGAYgASgCEhIKCmxvb3BfY291bnQYByABKA1CFKoCEURD",
-            "TC5FQ1NDb21wb25lbnRzYgZwcm90bzM="));
+            "dGlvblN0YXRlSAKIAQESOQoObGVnYWN5X2ltcHVsc2UYCyABKAsyHC5kZWNl",
+            "bnRyYWxhbmQuY29tbW9uLlZlY3RvcjNIA4gBARI3CgxsZWdhY3lfZm9yY2UY",
+            "DCABKAsyHC5kZWNlbnRyYWxhbmQuY29tbW9uLlZlY3RvcjNIBIgBARI6Cg9w",
+            "aHlzaWNzX2ltcHVsc2UYDSABKAsyHC5kZWNlbnRyYWxhbmQuY29tbW9uLlZl",
+            "Y3RvcjNIBYgBARI4Cg1waHlzaWNzX2ZvcmNlGA4gASgLMhwuZGVjZW50cmFs",
+            "YW5kLmNvbW1vbi5WZWN0b3IzSAaIAQESPAoRY29sbGlkZXJfdmVsb2NpdHkY",
+            "DyABKAsyHC5kZWNlbnRyYWxhbmQuY29tbW9uLlZlY3RvcjNIB4gBARISCgpj",
+            "b250cm9sbGVkGBAgASgIQg4KDF93YWxrX3RhcmdldEIRCg9fd2Fsa190aHJl",
+            "c2hvbGRCGQoXX2FjdGl2ZV9hbmltYXRpb25fc3RhdGVCEQoPX2xlZ2FjeV9p",
+            "bXB1bHNlQg8KDV9sZWdhY3lfZm9yY2VCEgoQX3BoeXNpY3NfaW1wdWxzZUIQ",
+            "Cg5fcGh5c2ljc19mb3JjZUIUChJfY29sbGlkZXJfdmVsb2NpdHkiiwEKFEF2",
+            "YXRhckFuaW1hdGlvblN0YXRlEgsKA3NyYxgBIAEoCRIMCgRsb29wGAIgASgI",
+            "Eg0KBXNwZWVkGAMgASgCEgwKBGlkbGUYBCABKAgSFQoNcGxheWJhY2tfdGlt",
+            "ZRgFIAEoAhIQCghkdXJhdGlvbhgGIAEoAhISCgpsb29wX2NvdW50GAcgASgN",
+            "QhSqAhFEQ0wuRUNTQ29tcG9uZW50c2IGcHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Decentraland.Common.VectorsReflection.Descriptor, global::DCL.ECSComponents.AvatarLocomotionSettingsReflection.Descriptor, global::DCL.ECSComponents.InputModifierReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
-            new pbr::GeneratedClrTypeInfo(typeof(global::DCL.ECSComponents.PBAvatarMovementInfo), global::DCL.ECSComponents.PBAvatarMovementInfo.Parser, new[]{ "StepTime", "PreviousStepTime", "RequestedVelocity", "ActualVelocity", "ExternalVelocity", "ActiveAvatarLocomotionSettings", "ActiveInputModifier", "WalkTarget", "WalkThreshold", "ActiveAnimationState" }, new[]{ "WalkTarget", "WalkThreshold", "ActiveAnimationState" }, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::DCL.ECSComponents.PBAvatarMovementInfo), global::DCL.ECSComponents.PBAvatarMovementInfo.Parser, new[]{ "StepTime", "PreviousStepTime", "RequestedVelocity", "ActualVelocity", "ExternalVelocity", "ActiveAvatarLocomotionSettings", "ActiveInputModifier", "WalkTarget", "WalkThreshold", "ActiveAnimationState", "LegacyImpulse", "LegacyForce", "PhysicsImpulse", "PhysicsForce", "ColliderVelocity", "Controlled" }, new[]{ "WalkTarget", "WalkThreshold", "ActiveAnimationState", "LegacyImpulse", "LegacyForce", "PhysicsImpulse", "PhysicsForce", "ColliderVelocity" }, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::DCL.ECSComponents.AvatarAnimationState), global::DCL.ECSComponents.AvatarAnimationState.Parser, new[]{ "Src", "Loop", "Speed", "Idle", "PlaybackTime", "Duration", "LoopCount" }, null, null, null, null)
           }));
     }
@@ -106,6 +115,12 @@ namespace DCL.ECSComponents {
       walkTarget_ = other.walkTarget_ != null ? other.walkTarget_.Clone() : null;
       walkThreshold_ = other.walkThreshold_;
       activeAnimationState_ = other.activeAnimationState_ != null ? other.activeAnimationState_.Clone() : null;
+      legacyImpulse_ = other.legacyImpulse_ != null ? other.legacyImpulse_.Clone() : null;
+      legacyForce_ = other.legacyForce_ != null ? other.legacyForce_.Clone() : null;
+      physicsImpulse_ = other.physicsImpulse_ != null ? other.physicsImpulse_.Clone() : null;
+      physicsForce_ = other.physicsForce_ != null ? other.physicsForce_.Clone() : null;
+      colliderVelocity_ = other.colliderVelocity_ != null ? other.colliderVelocity_.Clone() : null;
+      controlled_ = other.controlled_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -165,7 +180,7 @@ namespace DCL.ECSComponents {
     public const int ActualVelocityFieldNumber = 4;
     private global::Decentraland.Common.Vector3 actualVelocity_;
     /// <summary>
-    /// the resulting velocity in the latest frame, taking collisions into account; absent if none was applied. Not a mean over the period
+    /// the resulting velocity in the latest frame, taking collisions into account; absent if none was applied. Not a mean over the period. While the engine moves the player itself (a movePlayerTo with a duration) it is that move's velocity, with requested_velocity absent: the scene controlling movement animates the move from it and writes none of it back
     /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
@@ -275,6 +290,95 @@ namespace DCL.ECSComponents {
       }
     }
 
+    /// <summary>Field number for the "legacy_impulse" field.</summary>
+    public const int LegacyImpulseFieldNumber = 11;
+    private global::Decentraland.Common.Vector3 legacyImpulse_;
+    /// <summary>
+    /// The pushes in external_velocity, apart, over the same period, each set only when there was such a push. Impulses are
+    /// summed; forces are the mean force over the period (previous_step_time); the collider push is the mean velocity of
+    /// pushing from moving colliders.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Decentraland.Common.Vector3 LegacyImpulse {
+      get { return legacyImpulse_; }
+      set {
+        legacyImpulse_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "legacy_force" field.</summary>
+    public const int LegacyForceFieldNumber = 12;
+    private global::Decentraland.Common.Vector3 legacyForce_;
+    /// <summary>
+    /// PhysicsCombinedForce.vector
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Decentraland.Common.Vector3 LegacyForce {
+      get { return legacyForce_; }
+      set {
+        legacyForce_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "physics_impulse" field.</summary>
+    public const int PhysicsImpulseFieldNumber = 13;
+    private global::Decentraland.Common.Vector3 physicsImpulse_;
+    /// <summary>
+    /// PhysicsCombinedImpulse.physics_vector
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Decentraland.Common.Vector3 PhysicsImpulse {
+      get { return physicsImpulse_; }
+      set {
+        physicsImpulse_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "physics_force" field.</summary>
+    public const int PhysicsForceFieldNumber = 14;
+    private global::Decentraland.Common.Vector3 physicsForce_;
+    /// <summary>
+    /// PhysicsCombinedForce.physics_vector
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Decentraland.Common.Vector3 PhysicsForce {
+      get { return physicsForce_; }
+      set {
+        physicsForce_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "collider_velocity" field.</summary>
+    public const int ColliderVelocityFieldNumber = 15;
+    private global::Decentraland.Common.Vector3 colliderVelocity_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public global::Decentraland.Common.Vector3 ColliderVelocity {
+      get { return colliderVelocity_; }
+      set {
+        colliderVelocity_ = value;
+      }
+    }
+
+    /// <summary>Field number for the "controlled" field.</summary>
+    public const int ControlledFieldNumber = 16;
+    private bool controlled_;
+    /// <summary>
+    /// this scene's AvatarMovement is the one in use; the engine can still move the player itself, as for a movePlayerTo
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool Controlled {
+      get { return controlled_; }
+      set {
+        controlled_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -300,6 +404,12 @@ namespace DCL.ECSComponents {
       if (!object.Equals(WalkTarget, other.WalkTarget)) return false;
       if (!pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.Equals(WalkThreshold, other.WalkThreshold)) return false;
       if (!object.Equals(ActiveAnimationState, other.ActiveAnimationState)) return false;
+      if (!object.Equals(LegacyImpulse, other.LegacyImpulse)) return false;
+      if (!object.Equals(LegacyForce, other.LegacyForce)) return false;
+      if (!object.Equals(PhysicsImpulse, other.PhysicsImpulse)) return false;
+      if (!object.Equals(PhysicsForce, other.PhysicsForce)) return false;
+      if (!object.Equals(ColliderVelocity, other.ColliderVelocity)) return false;
+      if (Controlled != other.Controlled) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -317,6 +427,12 @@ namespace DCL.ECSComponents {
       if (walkTarget_ != null) hash ^= WalkTarget.GetHashCode();
       if (HasWalkThreshold) hash ^= pbc::ProtobufEqualityComparers.BitwiseSingleEqualityComparer.GetHashCode(WalkThreshold);
       if (activeAnimationState_ != null) hash ^= ActiveAnimationState.GetHashCode();
+      if (legacyImpulse_ != null) hash ^= LegacyImpulse.GetHashCode();
+      if (legacyForce_ != null) hash ^= LegacyForce.GetHashCode();
+      if (physicsImpulse_ != null) hash ^= PhysicsImpulse.GetHashCode();
+      if (physicsForce_ != null) hash ^= PhysicsForce.GetHashCode();
+      if (colliderVelocity_ != null) hash ^= ColliderVelocity.GetHashCode();
+      if (Controlled != false) hash ^= Controlled.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -375,6 +491,30 @@ namespace DCL.ECSComponents {
         output.WriteRawTag(82);
         output.WriteMessage(ActiveAnimationState);
       }
+      if (legacyImpulse_ != null) {
+        output.WriteRawTag(90);
+        output.WriteMessage(LegacyImpulse);
+      }
+      if (legacyForce_ != null) {
+        output.WriteRawTag(98);
+        output.WriteMessage(LegacyForce);
+      }
+      if (physicsImpulse_ != null) {
+        output.WriteRawTag(106);
+        output.WriteMessage(PhysicsImpulse);
+      }
+      if (physicsForce_ != null) {
+        output.WriteRawTag(114);
+        output.WriteMessage(PhysicsForce);
+      }
+      if (colliderVelocity_ != null) {
+        output.WriteRawTag(122);
+        output.WriteMessage(ColliderVelocity);
+      }
+      if (Controlled != false) {
+        output.WriteRawTag(128, 1);
+        output.WriteBool(Controlled);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -425,6 +565,30 @@ namespace DCL.ECSComponents {
         output.WriteRawTag(82);
         output.WriteMessage(ActiveAnimationState);
       }
+      if (legacyImpulse_ != null) {
+        output.WriteRawTag(90);
+        output.WriteMessage(LegacyImpulse);
+      }
+      if (legacyForce_ != null) {
+        output.WriteRawTag(98);
+        output.WriteMessage(LegacyForce);
+      }
+      if (physicsImpulse_ != null) {
+        output.WriteRawTag(106);
+        output.WriteMessage(PhysicsImpulse);
+      }
+      if (physicsForce_ != null) {
+        output.WriteRawTag(114);
+        output.WriteMessage(PhysicsForce);
+      }
+      if (colliderVelocity_ != null) {
+        output.WriteRawTag(122);
+        output.WriteMessage(ColliderVelocity);
+      }
+      if (Controlled != false) {
+        output.WriteRawTag(128, 1);
+        output.WriteBool(Controlled);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -464,6 +628,24 @@ namespace DCL.ECSComponents {
       }
       if (activeAnimationState_ != null) {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(ActiveAnimationState);
+      }
+      if (legacyImpulse_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(LegacyImpulse);
+      }
+      if (legacyForce_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(LegacyForce);
+      }
+      if (physicsImpulse_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(PhysicsImpulse);
+      }
+      if (physicsForce_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(PhysicsForce);
+      }
+      if (colliderVelocity_ != null) {
+        size += 1 + pb::CodedOutputStream.ComputeMessageSize(ColliderVelocity);
+      }
+      if (Controlled != false) {
+        size += 2 + 1;
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -527,6 +709,39 @@ namespace DCL.ECSComponents {
           ActiveAnimationState = new global::DCL.ECSComponents.AvatarAnimationState();
         }
         ActiveAnimationState.MergeFrom(other.ActiveAnimationState);
+      }
+      if (other.legacyImpulse_ != null) {
+        if (legacyImpulse_ == null) {
+          LegacyImpulse = new global::Decentraland.Common.Vector3();
+        }
+        LegacyImpulse.MergeFrom(other.LegacyImpulse);
+      }
+      if (other.legacyForce_ != null) {
+        if (legacyForce_ == null) {
+          LegacyForce = new global::Decentraland.Common.Vector3();
+        }
+        LegacyForce.MergeFrom(other.LegacyForce);
+      }
+      if (other.physicsImpulse_ != null) {
+        if (physicsImpulse_ == null) {
+          PhysicsImpulse = new global::Decentraland.Common.Vector3();
+        }
+        PhysicsImpulse.MergeFrom(other.PhysicsImpulse);
+      }
+      if (other.physicsForce_ != null) {
+        if (physicsForce_ == null) {
+          PhysicsForce = new global::Decentraland.Common.Vector3();
+        }
+        PhysicsForce.MergeFrom(other.PhysicsForce);
+      }
+      if (other.colliderVelocity_ != null) {
+        if (colliderVelocity_ == null) {
+          ColliderVelocity = new global::Decentraland.Common.Vector3();
+        }
+        ColliderVelocity.MergeFrom(other.ColliderVelocity);
+      }
+      if (other.Controlled != false) {
+        Controlled = other.Controlled;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -608,6 +823,45 @@ namespace DCL.ECSComponents {
             input.ReadMessage(ActiveAnimationState);
             break;
           }
+          case 90: {
+            if (legacyImpulse_ == null) {
+              LegacyImpulse = new global::Decentraland.Common.Vector3();
+            }
+            input.ReadMessage(LegacyImpulse);
+            break;
+          }
+          case 98: {
+            if (legacyForce_ == null) {
+              LegacyForce = new global::Decentraland.Common.Vector3();
+            }
+            input.ReadMessage(LegacyForce);
+            break;
+          }
+          case 106: {
+            if (physicsImpulse_ == null) {
+              PhysicsImpulse = new global::Decentraland.Common.Vector3();
+            }
+            input.ReadMessage(PhysicsImpulse);
+            break;
+          }
+          case 114: {
+            if (physicsForce_ == null) {
+              PhysicsForce = new global::Decentraland.Common.Vector3();
+            }
+            input.ReadMessage(PhysicsForce);
+            break;
+          }
+          case 122: {
+            if (colliderVelocity_ == null) {
+              ColliderVelocity = new global::Decentraland.Common.Vector3();
+            }
+            input.ReadMessage(ColliderVelocity);
+            break;
+          }
+          case 128: {
+            Controlled = input.ReadBool();
+            break;
+          }
         }
       }
     #endif
@@ -686,6 +940,45 @@ namespace DCL.ECSComponents {
               ActiveAnimationState = new global::DCL.ECSComponents.AvatarAnimationState();
             }
             input.ReadMessage(ActiveAnimationState);
+            break;
+          }
+          case 90: {
+            if (legacyImpulse_ == null) {
+              LegacyImpulse = new global::Decentraland.Common.Vector3();
+            }
+            input.ReadMessage(LegacyImpulse);
+            break;
+          }
+          case 98: {
+            if (legacyForce_ == null) {
+              LegacyForce = new global::Decentraland.Common.Vector3();
+            }
+            input.ReadMessage(LegacyForce);
+            break;
+          }
+          case 106: {
+            if (physicsImpulse_ == null) {
+              PhysicsImpulse = new global::Decentraland.Common.Vector3();
+            }
+            input.ReadMessage(PhysicsImpulse);
+            break;
+          }
+          case 114: {
+            if (physicsForce_ == null) {
+              PhysicsForce = new global::Decentraland.Common.Vector3();
+            }
+            input.ReadMessage(PhysicsForce);
+            break;
+          }
+          case 122: {
+            if (colliderVelocity_ == null) {
+              ColliderVelocity = new global::Decentraland.Common.Vector3();
+            }
+            input.ReadMessage(ColliderVelocity);
+            break;
+          }
+          case 128: {
+            Controlled = input.ReadBool();
             break;
           }
         }

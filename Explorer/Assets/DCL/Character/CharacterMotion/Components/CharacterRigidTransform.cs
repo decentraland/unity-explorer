@@ -68,6 +68,17 @@ namespace DCL.CharacterMotion.Components
         // Decays over time via drag/friction
         public Vector3 ExternalVelocity;
 
+        // Per-scene-world contributions of physics forces (PBPhysicsCombinedForce.physics_vector).
+        // Each scene world writes ONLY its own slot.
+        public readonly Dictionary<World, Vector3> PhysicsForceContributions = new ();
+
+        // Pending physics impulse (PBPhysicsCombinedImpulse.physics_vector), cleared after applying
+        public Vector3 PhysicsImpulse;
+
+        // Velocity that physics pushes add to the character. Gravity and these pushes act on one ballistic speed,
+        // GravityVelocity.y + PhysicsVelocity.y (see ApplyPhysicsPush)
+        public Vector3 PhysicsVelocity;
+
         public struct MovementVelocity
         {
             // Current sideways velocity

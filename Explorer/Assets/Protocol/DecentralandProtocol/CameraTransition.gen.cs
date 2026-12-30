@@ -98,6 +98,9 @@ namespace DCL.ECSComponents {
 
     /// <summary>Field number for the "time" field.</summary>
     public const int TimeFieldNumber = 1;
+    /// <summary>
+    /// seconds. range 0 to 60
+    /// </summary>
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public float Time {

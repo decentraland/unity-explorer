@@ -133,6 +133,9 @@ namespace DCL.Character.CharacterMotion.Systems
             // External impulses must run after gravity so it nullify gravity velocity.y
             ApplyExternalImpulse.Execute(settings, ref rigidTransform, ref jumpState);
 
+            // Physics pushes act on the ballistic speed, so they run once gravity has its velocity for this tick
+            ApplyPhysicsPush.Execute(settings, ref rigidTransform, dt);
+
             // Drag
             ApplyHorizontalAirDrag.Execute(settings, ref rigidTransform, dt);
             ApplyExternalVelocityDragAndClamp.Execute(settings, ref rigidTransform, dt);

@@ -34,88 +34,89 @@ namespace Decentraland.Kernel.Apis {
             "X3RhcmdldBgCIAEoCzIcLmRlY2VudHJhbGFuZC5jb21tb24uVmVjdG9yM0gA",
             "iAEBEjgKDWF2YXRhcl90YXJnZXQYAyABKAsyHC5kZWNlbnRyYWxhbmQuY29t",
             "bW9uLlZlY3RvcjNIAYgBARIVCghkdXJhdGlvbhgEIAEoAkgCiAEBQhAKDl9j",
-            "YW1lcmFfdGFyZ2V0QhAKDl9hdmF0YXJfdGFyZ2V0QgsKCV9kdXJhdGlvbiKF",
+            "YW1lcmFfdGFyZ2V0QhAKDl9hdmF0YXJfdGFyZ2V0QgsKCV9kdXJhdGlvbiKv",
             "AQoRVGVsZXBvcnRUb1JlcXVlc3QSPAoRd29ybGRfY29vcmRpbmF0ZXMYASAB",
             "KAsyHC5kZWNlbnRyYWxhbmQuY29tbW9uLlZlY3RvcjJIAIgBARISCgVyZWFs",
-            "bRgCIAEoCUgBiAEBQhQKEl93b3JsZF9jb29yZGluYXRlc0IICgZfcmVhbG0i",
-            "ewoTVHJpZ2dlckVtb3RlUmVxdWVzdBIYChBwcmVkZWZpbmVkX2Vtb3RlGAEg",
-            "ASgJEkEKBG1hc2sYAiABKA4yLi5kZWNlbnRyYWxhbmQuc2RrLmNvbXBvbmVu",
-            "dHMuY29tbW9uLkF2YXRhck1hc2tIAIgBAUIHCgVfbWFzayJFChJDaGFuZ2VS",
-            "ZWFsbVJlcXVlc3QSDQoFcmVhbG0YASABKAkSFAoHbWVzc2FnZRgCIAEoCUgA",
-            "iAEBQgoKCF9tZXNzYWdlIiUKFk9wZW5FeHRlcm5hbFVybFJlcXVlc3QSCwoD",
-            "dXJsGAEgASgJIiMKFE9wZW5OZnREaWFsb2dSZXF1ZXN0EgsKA3VybhgBIAEo",
-            "CSIXChVVbmJsb2NrUG9pbnRlclJlcXVlc3QiMAoTQ29tbXNBZGFwdGVyUmVx",
-            "dWVzdBIZChFjb25uZWN0aW9uX3N0cmluZxgBIAEoCSKPAQoYVHJpZ2dlclNj",
-            "ZW5lRW1vdGVSZXF1ZXN0EgsKA3NyYxgBIAEoCRIRCgRsb29wGAIgASgISACI",
-            "AQESQQoEbWFzaxgDIAEoDjIuLmRlY2VudHJhbGFuZC5zZGsuY29tcG9uZW50",
-            "cy5jb21tb24uQXZhdGFyTWFza0gBiAEBQgcKBV9sb29wQgcKBV9tYXNrIiIK",
-            "D1N1Y2Nlc3NSZXNwb25zZRIPCgdzdWNjZXNzGAEgASgIIhYKFFRyaWdnZXJF",
-            "bW90ZVJlc3BvbnNlIicKFE1vdmVQbGF5ZXJUb1Jlc3BvbnNlEg8KB3N1Y2Nl",
-            "c3MYASABKAgijAEKE1dhbGtQbGF5ZXJUb1JlcXVlc3QSOwoVbmV3X3JlbGF0",
-            "aXZlX3Bvc2l0aW9uGAEgASgLMhwuZGVjZW50cmFsYW5kLmNvbW1vbi5WZWN0",
-            "b3IzEhYKDnN0b3BfdGhyZXNob2xkGAIgASgCEhQKB3RpbWVvdXQYAyABKAJI",
-            "AIgBAUIKCghfdGltZW91dCInChRXYWxrUGxheWVyVG9SZXNwb25zZRIPCgdz",
-            "dWNjZXNzGAEgASgIIhQKElRlbGVwb3J0VG9SZXNwb25zZSInChFTZXRVaUZv",
-            "Y3VzUmVxdWVzdBISCgplbGVtZW50X2lkGAEgASgJIhUKE0NsZWFyVWlGb2N1",
-            "c1JlcXVlc3QiEwoRR2V0VWlGb2N1c1JlcXVlc3QiOQoPVWlGb2N1c1Jlc3Bv",
-            "bnNlEhcKCmVsZW1lbnRfaWQYASABKAlIAIgBAUINCgtfZWxlbWVudF9pZCIm",
-            "ChZDb3B5VG9DbGlwYm9hcmRSZXF1ZXN0EgwKBHRleHQYASABKAkiDwoNRW1w",
-            "dHlSZXNwb25zZSISChBTdG9wRW1vdGVSZXF1ZXN0IoUCChVPcGVuRXhwbG9y",
-            "ZXJVaVJlcXVlc3QSOgoCdWkYASABKA4yLi5kZWNlbnRyYWxhbmQuc2RrLmNv",
-            "bXBvbmVudHMuY29tbW9uLkV4cGxvcmVyVWkSFwoKcmVxdWVzdF9pZBgCIAEo",
-            "DUgBiAEBElsKDWl0ZW1fcHVyY2hhc2UYCiABKAsyQi5kZWNlbnRyYWxhbmQu",
-            "a2VybmVsLmFwaXMuT3BlbkV4cGxvcmVyVWlSZXF1ZXN0Lkl0ZW1QdXJjaGFz",
-            "ZVBhcmFtc0gAGiEKEkl0ZW1QdXJjaGFzZVBhcmFtcxILCgN1cm4YASABKAlC",
-            "CAoGcGFyYW1zQg0KC19yZXF1ZXN0X2lkIl0KFk9wZW5FeHBsb3JlclVpUmVz",
-            "cG9uc2USQwoLb3Blbl9yZXN1bHQYASABKA4yLi5kZWNlbnRyYWxhbmQua2Vy",
-            "bmVsLmFwaXMuT3BlbkV4cGxvcmVyVWlSZXN1bHQqpgEKFE9wZW5FeHBsb3Jl",
-            "clVpUmVzdWx0Eg8KC1VOU1BFQ0lGSUVEEAASCgoGT1BFTkVEEAESFAoQV0FT",
-            "X0FMUkVBRFlfT1BFThACEh4KGlJFSkVDVEVEX05PVF9DVVJSRU5UX1NDRU5F",
-            "EAMSHQoZUkVKRUNURURfRkVBVFVSRV9ESVNBQkxFRBAEEhwKGFJFSkVDVEVE",
-            "X05PX1VTRVJfR0VTVFVSRRAFMpkNChhSZXN0cmljdGVkQWN0aW9uc1NlcnZp",
-            "Y2USbwoMTW92ZVBsYXllclRvEi0uZGVjZW50cmFsYW5kLmtlcm5lbC5hcGlz",
-            "Lk1vdmVQbGF5ZXJUb1JlcXVlc3QaLi5kZWNlbnRyYWxhbmQua2VybmVsLmFw",
-            "aXMuTW92ZVBsYXllclRvUmVzcG9uc2UiABJvCgxXYWxrUGxheWVyVG8SLS5k",
-            "ZWNlbnRyYWxhbmQua2VybmVsLmFwaXMuV2Fsa1BsYXllclRvUmVxdWVzdBou",
-            "LmRlY2VudHJhbGFuZC5rZXJuZWwuYXBpcy5XYWxrUGxheWVyVG9SZXNwb25z",
-            "ZSIAEmkKClRlbGVwb3J0VG8SKy5kZWNlbnRyYWxhbmQua2VybmVsLmFwaXMu",
-            "VGVsZXBvcnRUb1JlcXVlc3QaLC5kZWNlbnRyYWxhbmQua2VybmVsLmFwaXMu",
-            "VGVsZXBvcnRUb1Jlc3BvbnNlIgASbwoMVHJpZ2dlckVtb3RlEi0uZGVjZW50",
-            "cmFsYW5kLmtlcm5lbC5hcGlzLlRyaWdnZXJFbW90ZVJlcXVlc3QaLi5kZWNl",
-            "bnRyYWxhbmQua2VybmVsLmFwaXMuVHJpZ2dlckVtb3RlUmVzcG9uc2UiABJo",
-            "CgtDaGFuZ2VSZWFsbRIsLmRlY2VudHJhbGFuZC5rZXJuZWwuYXBpcy5DaGFu",
-            "Z2VSZWFsbVJlcXVlc3QaKS5kZWNlbnRyYWxhbmQua2VybmVsLmFwaXMuU3Vj",
-            "Y2Vzc1Jlc3BvbnNlIgAScAoPT3BlbkV4dGVybmFsVXJsEjAuZGVjZW50cmFs",
-            "YW5kLmtlcm5lbC5hcGlzLk9wZW5FeHRlcm5hbFVybFJlcXVlc3QaKS5kZWNl",
-            "bnRyYWxhbmQua2VybmVsLmFwaXMuU3VjY2Vzc1Jlc3BvbnNlIgASbAoNT3Bl",
-            "bk5mdERpYWxvZxIuLmRlY2VudHJhbGFuZC5rZXJuZWwuYXBpcy5PcGVuTmZ0",
-            "RGlhbG9nUmVxdWVzdBopLmRlY2VudHJhbGFuZC5rZXJuZWwuYXBpcy5TdWNj",
-            "ZXNzUmVzcG9uc2UiABJ2ChhTZXRDb21tdW5pY2F0aW9uc0FkYXB0ZXISLS5k",
-            "ZWNlbnRyYWxhbmQua2VybmVsLmFwaXMuQ29tbXNBZGFwdGVyUmVxdWVzdBop",
-            "LmRlY2VudHJhbGFuZC5rZXJuZWwuYXBpcy5TdWNjZXNzUmVzcG9uc2UiABJ0",
-            "ChFUcmlnZ2VyU2NlbmVFbW90ZRIyLmRlY2VudHJhbGFuZC5rZXJuZWwuYXBp",
-            "cy5UcmlnZ2VyU2NlbmVFbW90ZVJlcXVlc3QaKS5kZWNlbnRyYWxhbmQua2Vy",
-            "bmVsLmFwaXMuU3VjY2Vzc1Jlc3BvbnNlIgASZgoKU2V0VWlGb2N1cxIrLmRl",
-            "Y2VudHJhbGFuZC5rZXJuZWwuYXBpcy5TZXRVaUZvY3VzUmVxdWVzdBopLmRl",
-            "Y2VudHJhbGFuZC5rZXJuZWwuYXBpcy5VaUZvY3VzUmVzcG9uc2UiABJqCgxD",
-            "bGVhclVpRm9jdXMSLS5kZWNlbnRyYWxhbmQua2VybmVsLmFwaXMuQ2xlYXJV",
-            "aUZvY3VzUmVxdWVzdBopLmRlY2VudHJhbGFuZC5rZXJuZWwuYXBpcy5VaUZv",
-            "Y3VzUmVzcG9uc2UiABJmCgpHZXRVaUZvY3VzEisuZGVjZW50cmFsYW5kLmtl",
-            "cm5lbC5hcGlzLkdldFVpRm9jdXNSZXF1ZXN0GikuZGVjZW50cmFsYW5kLmtl",
-            "cm5lbC5hcGlzLlVpRm9jdXNSZXNwb25zZSIAEm4KD0NvcHlUb0NsaXBib2Fy",
-            "ZBIwLmRlY2VudHJhbGFuZC5rZXJuZWwuYXBpcy5Db3B5VG9DbGlwYm9hcmRS",
-            "ZXF1ZXN0GicuZGVjZW50cmFsYW5kLmtlcm5lbC5hcGlzLkVtcHR5UmVzcG9u",
-            "c2UiABJkCglTdG9wRW1vdGUSKi5kZWNlbnRyYWxhbmQua2VybmVsLmFwaXMu",
-            "U3RvcEVtb3RlUmVxdWVzdBopLmRlY2VudHJhbGFuZC5rZXJuZWwuYXBpcy5T",
-            "dWNjZXNzUmVzcG9uc2UiABJ1Cg5PcGVuRXhwbG9yZXJVaRIvLmRlY2VudHJh",
-            "bGFuZC5rZXJuZWwuYXBpcy5PcGVuRXhwbG9yZXJVaVJlcXVlc3QaMC5kZWNl",
-            "bnRyYWxhbmQua2VybmVsLmFwaXMuT3BlbkV4cGxvcmVyVWlSZXNwb25zZSIA",
-            "YgZwcm90bzM="));
+            "bRgCIAEoCUgBiAEBEhgKC3NwYXduX3BvaW50GAMgASgJSAKIAQFCFAoSX3dv",
+            "cmxkX2Nvb3JkaW5hdGVzQggKBl9yZWFsbUIOCgxfc3Bhd25fcG9pbnQiewoT",
+            "VHJpZ2dlckVtb3RlUmVxdWVzdBIYChBwcmVkZWZpbmVkX2Vtb3RlGAEgASgJ",
+            "EkEKBG1hc2sYAiABKA4yLi5kZWNlbnRyYWxhbmQuc2RrLmNvbXBvbmVudHMu",
+            "Y29tbW9uLkF2YXRhck1hc2tIAIgBAUIHCgVfbWFzayJFChJDaGFuZ2VSZWFs",
+            "bVJlcXVlc3QSDQoFcmVhbG0YASABKAkSFAoHbWVzc2FnZRgCIAEoCUgAiAEB",
+            "QgoKCF9tZXNzYWdlIiUKFk9wZW5FeHRlcm5hbFVybFJlcXVlc3QSCwoDdXJs",
+            "GAEgASgJIiMKFE9wZW5OZnREaWFsb2dSZXF1ZXN0EgsKA3VybhgBIAEoCSIX",
+            "ChVVbmJsb2NrUG9pbnRlclJlcXVlc3QiMAoTQ29tbXNBZGFwdGVyUmVxdWVz",
+            "dBIZChFjb25uZWN0aW9uX3N0cmluZxgBIAEoCSKPAQoYVHJpZ2dlclNjZW5l",
+            "RW1vdGVSZXF1ZXN0EgsKA3NyYxgBIAEoCRIRCgRsb29wGAIgASgISACIAQES",
+            "QQoEbWFzaxgDIAEoDjIuLmRlY2VudHJhbGFuZC5zZGsuY29tcG9uZW50cy5j",
+            "b21tb24uQXZhdGFyTWFza0gBiAEBQgcKBV9sb29wQgcKBV9tYXNrIiIKD1N1",
+            "Y2Nlc3NSZXNwb25zZRIPCgdzdWNjZXNzGAEgASgIIhYKFFRyaWdnZXJFbW90",
+            "ZVJlc3BvbnNlIicKFE1vdmVQbGF5ZXJUb1Jlc3BvbnNlEg8KB3N1Y2Nlc3MY",
+            "ASABKAgijAEKE1dhbGtQbGF5ZXJUb1JlcXVlc3QSOwoVbmV3X3JlbGF0aXZl",
+            "X3Bvc2l0aW9uGAEgASgLMhwuZGVjZW50cmFsYW5kLmNvbW1vbi5WZWN0b3Iz",
+            "EhYKDnN0b3BfdGhyZXNob2xkGAIgASgCEhQKB3RpbWVvdXQYAyABKAJIAIgB",
+            "AUIKCghfdGltZW91dCInChRXYWxrUGxheWVyVG9SZXNwb25zZRIPCgdzdWNj",
+            "ZXNzGAEgASgIIhQKElRlbGVwb3J0VG9SZXNwb25zZSInChFTZXRVaUZvY3Vz",
+            "UmVxdWVzdBISCgplbGVtZW50X2lkGAEgASgJIhUKE0NsZWFyVWlGb2N1c1Jl",
+            "cXVlc3QiEwoRR2V0VWlGb2N1c1JlcXVlc3QiOQoPVWlGb2N1c1Jlc3BvbnNl",
+            "EhcKCmVsZW1lbnRfaWQYASABKAlIAIgBAUINCgtfZWxlbWVudF9pZCImChZD",
+            "b3B5VG9DbGlwYm9hcmRSZXF1ZXN0EgwKBHRleHQYASABKAkiDwoNRW1wdHlS",
+            "ZXNwb25zZSISChBTdG9wRW1vdGVSZXF1ZXN0IoUCChVPcGVuRXhwbG9yZXJV",
+            "aVJlcXVlc3QSOgoCdWkYASABKA4yLi5kZWNlbnRyYWxhbmQuc2RrLmNvbXBv",
+            "bmVudHMuY29tbW9uLkV4cGxvcmVyVWkSFwoKcmVxdWVzdF9pZBgCIAEoDUgB",
+            "iAEBElsKDWl0ZW1fcHVyY2hhc2UYCiABKAsyQi5kZWNlbnRyYWxhbmQua2Vy",
+            "bmVsLmFwaXMuT3BlbkV4cGxvcmVyVWlSZXF1ZXN0Lkl0ZW1QdXJjaGFzZVBh",
+            "cmFtc0gAGiEKEkl0ZW1QdXJjaGFzZVBhcmFtcxILCgN1cm4YASABKAlCCAoG",
+            "cGFyYW1zQg0KC19yZXF1ZXN0X2lkIl0KFk9wZW5FeHBsb3JlclVpUmVzcG9u",
+            "c2USQwoLb3Blbl9yZXN1bHQYASABKA4yLi5kZWNlbnRyYWxhbmQua2VybmVs",
+            "LmFwaXMuT3BlbkV4cGxvcmVyVWlSZXN1bHQqpgEKFE9wZW5FeHBsb3JlclVp",
+            "UmVzdWx0Eg8KC1VOU1BFQ0lGSUVEEAASCgoGT1BFTkVEEAESFAoQV0FTX0FM",
+            "UkVBRFlfT1BFThACEh4KGlJFSkVDVEVEX05PVF9DVVJSRU5UX1NDRU5FEAMS",
+            "HQoZUkVKRUNURURfRkVBVFVSRV9ESVNBQkxFRBAEEhwKGFJFSkVDVEVEX05P",
+            "X1VTRVJfR0VTVFVSRRAFMpkNChhSZXN0cmljdGVkQWN0aW9uc1NlcnZpY2US",
+            "bwoMTW92ZVBsYXllclRvEi0uZGVjZW50cmFsYW5kLmtlcm5lbC5hcGlzLk1v",
+            "dmVQbGF5ZXJUb1JlcXVlc3QaLi5kZWNlbnRyYWxhbmQua2VybmVsLmFwaXMu",
+            "TW92ZVBsYXllclRvUmVzcG9uc2UiABJvCgxXYWxrUGxheWVyVG8SLS5kZWNl",
+            "bnRyYWxhbmQua2VybmVsLmFwaXMuV2Fsa1BsYXllclRvUmVxdWVzdBouLmRl",
+            "Y2VudHJhbGFuZC5rZXJuZWwuYXBpcy5XYWxrUGxheWVyVG9SZXNwb25zZSIA",
+            "EmkKClRlbGVwb3J0VG8SKy5kZWNlbnRyYWxhbmQua2VybmVsLmFwaXMuVGVs",
+            "ZXBvcnRUb1JlcXVlc3QaLC5kZWNlbnRyYWxhbmQua2VybmVsLmFwaXMuVGVs",
+            "ZXBvcnRUb1Jlc3BvbnNlIgASbwoMVHJpZ2dlckVtb3RlEi0uZGVjZW50cmFs",
+            "YW5kLmtlcm5lbC5hcGlzLlRyaWdnZXJFbW90ZVJlcXVlc3QaLi5kZWNlbnRy",
+            "YWxhbmQua2VybmVsLmFwaXMuVHJpZ2dlckVtb3RlUmVzcG9uc2UiABJoCgtD",
+            "aGFuZ2VSZWFsbRIsLmRlY2VudHJhbGFuZC5rZXJuZWwuYXBpcy5DaGFuZ2VS",
+            "ZWFsbVJlcXVlc3QaKS5kZWNlbnRyYWxhbmQua2VybmVsLmFwaXMuU3VjY2Vz",
+            "c1Jlc3BvbnNlIgAScAoPT3BlbkV4dGVybmFsVXJsEjAuZGVjZW50cmFsYW5k",
+            "Lmtlcm5lbC5hcGlzLk9wZW5FeHRlcm5hbFVybFJlcXVlc3QaKS5kZWNlbnRy",
+            "YWxhbmQua2VybmVsLmFwaXMuU3VjY2Vzc1Jlc3BvbnNlIgASbAoNT3Blbk5m",
+            "dERpYWxvZxIuLmRlY2VudHJhbGFuZC5rZXJuZWwuYXBpcy5PcGVuTmZ0RGlh",
+            "bG9nUmVxdWVzdBopLmRlY2VudHJhbGFuZC5rZXJuZWwuYXBpcy5TdWNjZXNz",
+            "UmVzcG9uc2UiABJ2ChhTZXRDb21tdW5pY2F0aW9uc0FkYXB0ZXISLS5kZWNl",
+            "bnRyYWxhbmQua2VybmVsLmFwaXMuQ29tbXNBZGFwdGVyUmVxdWVzdBopLmRl",
+            "Y2VudHJhbGFuZC5rZXJuZWwuYXBpcy5TdWNjZXNzUmVzcG9uc2UiABJ0ChFU",
+            "cmlnZ2VyU2NlbmVFbW90ZRIyLmRlY2VudHJhbGFuZC5rZXJuZWwuYXBpcy5U",
+            "cmlnZ2VyU2NlbmVFbW90ZVJlcXVlc3QaKS5kZWNlbnRyYWxhbmQua2VybmVs",
+            "LmFwaXMuU3VjY2Vzc1Jlc3BvbnNlIgASZgoKU2V0VWlGb2N1cxIrLmRlY2Vu",
+            "dHJhbGFuZC5rZXJuZWwuYXBpcy5TZXRVaUZvY3VzUmVxdWVzdBopLmRlY2Vu",
+            "dHJhbGFuZC5rZXJuZWwuYXBpcy5VaUZvY3VzUmVzcG9uc2UiABJqCgxDbGVh",
+            "clVpRm9jdXMSLS5kZWNlbnRyYWxhbmQua2VybmVsLmFwaXMuQ2xlYXJVaUZv",
+            "Y3VzUmVxdWVzdBopLmRlY2VudHJhbGFuZC5rZXJuZWwuYXBpcy5VaUZvY3Vz",
+            "UmVzcG9uc2UiABJmCgpHZXRVaUZvY3VzEisuZGVjZW50cmFsYW5kLmtlcm5l",
+            "bC5hcGlzLkdldFVpRm9jdXNSZXF1ZXN0GikuZGVjZW50cmFsYW5kLmtlcm5l",
+            "bC5hcGlzLlVpRm9jdXNSZXNwb25zZSIAEm4KD0NvcHlUb0NsaXBib2FyZBIw",
+            "LmRlY2VudHJhbGFuZC5rZXJuZWwuYXBpcy5Db3B5VG9DbGlwYm9hcmRSZXF1",
+            "ZXN0GicuZGVjZW50cmFsYW5kLmtlcm5lbC5hcGlzLkVtcHR5UmVzcG9uc2Ui",
+            "ABJkCglTdG9wRW1vdGUSKi5kZWNlbnRyYWxhbmQua2VybmVsLmFwaXMuU3Rv",
+            "cEVtb3RlUmVxdWVzdBopLmRlY2VudHJhbGFuZC5rZXJuZWwuYXBpcy5TdWNj",
+            "ZXNzUmVzcG9uc2UiABJ1Cg5PcGVuRXhwbG9yZXJVaRIvLmRlY2VudHJhbGFu",
+            "ZC5rZXJuZWwuYXBpcy5PcGVuRXhwbG9yZXJVaVJlcXVlc3QaMC5kZWNlbnRy",
+            "YWxhbmQua2VybmVsLmFwaXMuT3BlbkV4cGxvcmVyVWlSZXNwb25zZSIAYgZw",
+            "cm90bzM="));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { global::Decentraland.Common.VectorsReflection.Descriptor, global::DCL.ECSComponents.AvatarMaskReflection.Descriptor, global::DCL.ECSComponents.ExplorerUiReflection.Descriptor, },
           new pbr::GeneratedClrTypeInfo(new[] {typeof(global::Decentraland.Kernel.Apis.OpenExplorerUiResult), }, null, new pbr::GeneratedClrTypeInfo[] {
             new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Apis.MovePlayerToRequest), global::Decentraland.Kernel.Apis.MovePlayerToRequest.Parser, new[]{ "NewRelativePosition", "CameraTarget", "AvatarTarget", "Duration" }, new[]{ "CameraTarget", "AvatarTarget", "Duration" }, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Apis.TeleportToRequest), global::Decentraland.Kernel.Apis.TeleportToRequest.Parser, new[]{ "WorldCoordinates", "Realm" }, new[]{ "WorldCoordinates", "Realm" }, null, null, null),
+            new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Apis.TeleportToRequest), global::Decentraland.Kernel.Apis.TeleportToRequest.Parser, new[]{ "WorldCoordinates", "Realm", "SpawnPoint" }, new[]{ "WorldCoordinates", "Realm", "SpawnPoint" }, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Apis.TriggerEmoteRequest), global::Decentraland.Kernel.Apis.TriggerEmoteRequest.Parser, new[]{ "PredefinedEmote", "Mask" }, new[]{ "Mask" }, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Apis.ChangeRealmRequest), global::Decentraland.Kernel.Apis.ChangeRealmRequest.Parser, new[]{ "Realm", "Message" }, new[]{ "Message" }, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Kernel.Apis.OpenExternalUrlRequest), global::Decentraland.Kernel.Apis.OpenExternalUrlRequest.Parser, new[]{ "Url" }, null, null, null, null),
@@ -564,6 +565,7 @@ namespace Decentraland.Kernel.Apis {
     public TeleportToRequest(TeleportToRequest other) : this() {
       worldCoordinates_ = other.worldCoordinates_ != null ? other.worldCoordinates_.Clone() : null;
       realm_ = other.realm_;
+      spawnPoint_ = other.spawnPoint_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -619,6 +621,36 @@ namespace Decentraland.Kernel.Apis {
       realm_ = null;
     }
 
+    /// <summary>Field number for the "spawn_point" field.</summary>
+    public const int SpawnPointFieldNumber = 3;
+    private readonly static string SpawnPointDefaultValue = "";
+
+    private string spawnPoint_;
+    /// <summary>
+    /// The name (compared in lowercase) of the spawn point to land on in the scene at the parcel.
+    /// Omitted, or the scene has none of that name: the scene's default spawn.
+    /// </summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public string SpawnPoint {
+      get { return spawnPoint_ ?? SpawnPointDefaultValue; }
+      set {
+        spawnPoint_ = pb::ProtoPreconditions.CheckNotNull(value, "value");
+      }
+    }
+    /// <summary>Gets whether the "spawn_point" field is set</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasSpawnPoint {
+      get { return spawnPoint_ != null; }
+    }
+    /// <summary>Clears the value of the "spawn_point" field</summary>
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public void ClearSpawnPoint() {
+      spawnPoint_ = null;
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -636,6 +668,7 @@ namespace Decentraland.Kernel.Apis {
       }
       if (!object.Equals(WorldCoordinates, other.WorldCoordinates)) return false;
       if (Realm != other.Realm) return false;
+      if (SpawnPoint != other.SpawnPoint) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -645,6 +678,7 @@ namespace Decentraland.Kernel.Apis {
       int hash = 1;
       if (worldCoordinates_ != null) hash ^= WorldCoordinates.GetHashCode();
       if (HasRealm) hash ^= Realm.GetHashCode();
+      if (HasSpawnPoint) hash ^= SpawnPoint.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -671,6 +705,10 @@ namespace Decentraland.Kernel.Apis {
         output.WriteRawTag(18);
         output.WriteString(Realm);
       }
+      if (HasSpawnPoint) {
+        output.WriteRawTag(26);
+        output.WriteString(SpawnPoint);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -689,6 +727,10 @@ namespace Decentraland.Kernel.Apis {
         output.WriteRawTag(18);
         output.WriteString(Realm);
       }
+      if (HasSpawnPoint) {
+        output.WriteRawTag(26);
+        output.WriteString(SpawnPoint);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -704,6 +746,9 @@ namespace Decentraland.Kernel.Apis {
       }
       if (HasRealm) {
         size += 1 + pb::CodedOutputStream.ComputeStringSize(Realm);
+      }
+      if (HasSpawnPoint) {
+        size += 1 + pb::CodedOutputStream.ComputeStringSize(SpawnPoint);
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -725,6 +770,9 @@ namespace Decentraland.Kernel.Apis {
       }
       if (other.HasRealm) {
         Realm = other.Realm;
+      }
+      if (other.HasSpawnPoint) {
+        SpawnPoint = other.SpawnPoint;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -756,6 +804,10 @@ namespace Decentraland.Kernel.Apis {
             Realm = input.ReadString();
             break;
           }
+          case 26: {
+            SpawnPoint = input.ReadString();
+            break;
+          }
         }
       }
     #endif
@@ -784,6 +836,10 @@ namespace Decentraland.Kernel.Apis {
           }
           case 18: {
             Realm = input.ReadString();
+            break;
+          }
+          case 26: {
+            SpawnPoint = input.ReadString();
             break;
           }
         }

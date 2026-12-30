@@ -30,17 +30,18 @@ namespace Decentraland.Common.Sdk {
             "CmJvZHlfc2hhcGUYASABKAkSEgoKc2tpbl9jb2xvchgCIAEoCRISCgpoYWly",
             "X2NvbG9yGAMgASgJEhEKCWV5ZV9jb2xvchgEIAEoCRIRCgl3ZWFyYWJsZXMY",
             "BSADKAkSNQoJc25hcHNob3RzGAYgASgLMiIuZGVjZW50cmFsYW5kLmNvbW1v",
-            "bi5zZGsuU25hcHNob3RzIsIBCghVc2VyRGF0YRIUCgxkaXNwbGF5X25hbWUY",
+            "bi5zZGsuU25hcHNob3RzItwBCghVc2VyRGF0YRIUCgxkaXNwbGF5X25hbWUY",
             "ASABKAkSFwoKcHVibGljX2tleRgCIAEoCUgAiAEBEhoKEmhhc19jb25uZWN0",
             "ZWRfd2ViMxgDIAEoCBIPCgd1c2VyX2lkGAQgASgJEg8KB3ZlcnNpb24YBSAB",
             "KAUSOgoGYXZhdGFyGAYgASgLMiouZGVjZW50cmFsYW5kLmNvbW1vbi5zZGsu",
-            "QXZhdGFyRm9yVXNlckRhdGFCDQoLX3B1YmxpY19rZXliBnByb3RvMw=="));
+            "QXZhdGFyRm9yVXNlckRhdGESGAoQaGFzX2NsYWltZWRfbmFtZRgHIAEoCEIN",
+            "CgtfcHVibGljX2tleWIGcHJvdG8z"));
       descriptor = pbr::FileDescriptor.FromGeneratedCode(descriptorData,
           new pbr::FileDescriptor[] { },
           new pbr::GeneratedClrTypeInfo(null, null, new pbr::GeneratedClrTypeInfo[] {
             new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Common.Sdk.Snapshots), global::Decentraland.Common.Sdk.Snapshots.Parser, new[]{ "Face256", "Body" }, null, null, null, null),
             new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Common.Sdk.AvatarForUserData), global::Decentraland.Common.Sdk.AvatarForUserData.Parser, new[]{ "BodyShape", "SkinColor", "HairColor", "EyeColor", "Wearables", "Snapshots" }, null, null, null, null),
-            new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Common.Sdk.UserData), global::Decentraland.Common.Sdk.UserData.Parser, new[]{ "DisplayName", "PublicKey", "HasConnectedWeb3", "UserId", "Version", "Avatar" }, new[]{ "PublicKey" }, null, null, null)
+            new pbr::GeneratedClrTypeInfo(typeof(global::Decentraland.Common.Sdk.UserData), global::Decentraland.Common.Sdk.UserData.Parser, new[]{ "DisplayName", "PublicKey", "HasConnectedWeb3", "UserId", "Version", "Avatar", "HasClaimedName" }, new[]{ "PublicKey" }, null, null, null)
           }));
     }
     #endregion
@@ -704,6 +705,7 @@ namespace Decentraland.Common.Sdk {
       userId_ = other.userId_;
       version_ = other.version_;
       avatar_ = other.avatar_ != null ? other.avatar_.Clone() : null;
+      hasClaimedName_ = other.hasClaimedName_;
       _unknownFields = pb::UnknownFieldSet.Clone(other._unknownFields);
     }
 
@@ -799,6 +801,18 @@ namespace Decentraland.Common.Sdk {
       }
     }
 
+    /// <summary>Field number for the "has_claimed_name" field.</summary>
+    public const int HasClaimedNameFieldNumber = 7;
+    private bool hasClaimedName_;
+    [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
+    [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
+    public bool HasClaimedName {
+      get { return hasClaimedName_; }
+      set {
+        hasClaimedName_ = value;
+      }
+    }
+
     [global::System.Diagnostics.DebuggerNonUserCodeAttribute]
     [global::System.CodeDom.Compiler.GeneratedCode("protoc", null)]
     public override bool Equals(object other) {
@@ -820,6 +834,7 @@ namespace Decentraland.Common.Sdk {
       if (UserId != other.UserId) return false;
       if (Version != other.Version) return false;
       if (!object.Equals(Avatar, other.Avatar)) return false;
+      if (HasClaimedName != other.HasClaimedName) return false;
       return Equals(_unknownFields, other._unknownFields);
     }
 
@@ -833,6 +848,7 @@ namespace Decentraland.Common.Sdk {
       if (UserId.Length != 0) hash ^= UserId.GetHashCode();
       if (Version != 0) hash ^= Version.GetHashCode();
       if (avatar_ != null) hash ^= Avatar.GetHashCode();
+      if (HasClaimedName != false) hash ^= HasClaimedName.GetHashCode();
       if (_unknownFields != null) {
         hash ^= _unknownFields.GetHashCode();
       }
@@ -875,6 +891,10 @@ namespace Decentraland.Common.Sdk {
         output.WriteRawTag(50);
         output.WriteMessage(Avatar);
       }
+      if (HasClaimedName != false) {
+        output.WriteRawTag(56);
+        output.WriteBool(HasClaimedName);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(output);
       }
@@ -909,6 +929,10 @@ namespace Decentraland.Common.Sdk {
         output.WriteRawTag(50);
         output.WriteMessage(Avatar);
       }
+      if (HasClaimedName != false) {
+        output.WriteRawTag(56);
+        output.WriteBool(HasClaimedName);
+      }
       if (_unknownFields != null) {
         _unknownFields.WriteTo(ref output);
       }
@@ -936,6 +960,9 @@ namespace Decentraland.Common.Sdk {
       }
       if (avatar_ != null) {
         size += 1 + pb::CodedOutputStream.ComputeMessageSize(Avatar);
+      }
+      if (HasClaimedName != false) {
+        size += 1 + 1;
       }
       if (_unknownFields != null) {
         size += _unknownFields.CalculateSize();
@@ -969,6 +996,9 @@ namespace Decentraland.Common.Sdk {
           Avatar = new global::Decentraland.Common.Sdk.AvatarForUserData();
         }
         Avatar.MergeFrom(other.Avatar);
+      }
+      if (other.HasClaimedName != false) {
+        HasClaimedName = other.HasClaimedName;
       }
       _unknownFields = pb::UnknownFieldSet.MergeFrom(_unknownFields, other._unknownFields);
     }
@@ -1016,6 +1046,10 @@ namespace Decentraland.Common.Sdk {
             input.ReadMessage(Avatar);
             break;
           }
+          case 56: {
+            HasClaimedName = input.ReadBool();
+            break;
+          }
         }
       }
     #endif
@@ -1060,6 +1094,10 @@ namespace Decentraland.Common.Sdk {
               Avatar = new global::Decentraland.Common.Sdk.AvatarForUserData();
             }
             input.ReadMessage(Avatar);
+            break;
+          }
+          case 56: {
+            HasClaimedName = input.ReadBool();
             break;
           }
         }

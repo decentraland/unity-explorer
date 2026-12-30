@@ -56,7 +56,7 @@ namespace DCL.CharacterMotion.Systems
             Transform characterTransform = characterController.transform;
             Vector3 movementDelta = rigidTransform.MoveVelocity.Velocity * dt;
             Vector3 gravityDelta = CalculateGravityDelta(dt, rigidTransform, platformComponent);
-            Vector3 externalDelta = rigidTransform.ExternalVelocity * dt;
+            Vector3 externalDelta = (rigidTransform.ExternalVelocity + rigidTransform.PhysicsVelocity) * dt;
             Vector3 prevPos = characterTransform.position;
 
             // Force the platform collider to update its position, so slope modifier raycast can work properly
