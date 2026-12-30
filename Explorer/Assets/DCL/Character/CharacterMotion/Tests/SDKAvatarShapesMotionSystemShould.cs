@@ -67,6 +67,40 @@ namespace DCL.Character.CharacterMotion.Tests
             Assert.That(MovementBlend(), Is.EqualTo(expectedBlend));
         }
 
+        [TestCase(3f, 10f, WALK_BLEND)]
+        [TestCase(9f, 10f, WALK_BLEND)]
+        [TestCase(3f, 20f, JOG_BLEND)]
+        [TestCase(0.5f, 1.5f, WALK_BLEND)]
+        [TestCase(0.5f, 3f, JOG_BLEND)]
+        [TestCase(0.25f, 3f, RUN_BLEND)]
+        public void PlayAnimationMatchingSpeedRelativeToBodyScale(float scale, float speed, float expectedBlend)
+        {
+            // Arrange
+            avatarGameObject.transform.localScale = Vector3.one * scale;
+
+            // Act
+            MoveTargetContinuously(speed, fps: 60, duration: 3f);
+
+            // Assert
+            Assert.That(MovementBlend(), Is.EqualTo(expectedBlend));
+        }
+
+        [Test]
+        public void PlayAnimationRelativeToBodyScaleWhenManagedByTween()
+        {
+            // Arrange
+            avatarGameObject.transform.localScale = Vector3.one * 3f;
+            ref CharacterInterpolationMovementComponent movement = ref world.Get<CharacterInterpolationMovementComponent>(entity);
+            movement.IsPositionManagedByTween = true;
+            movement.TargetPosition = Vector3.right;
+
+            // Act
+            system!.Update(0.1f);
+
+            // Assert
+            Assert.That(MovementBlend(), Is.EqualTo(WALK_BLEND));
+        }
+
         [Test]
         public void KeepAnimationAndFacingBetweenSceneTicks()
         {

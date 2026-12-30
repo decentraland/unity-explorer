@@ -57,7 +57,7 @@ namespace DCL.Character.CharacterMotion.Systems
             UpdateTargetSpeed(deltaTime, ref characterInterpolationMovementComponent);
             UpdatePosition(deltaTime, characterTransformComponent, in characterInterpolationMovementComponent);
             UpdateRotation(deltaTime, characterTransformComponent, in characterInterpolationMovementComponent);
-            UpdateAnimations(deltaTime, view, in characterInterpolationMovementComponent, ref animationComponent);
+            UpdateAnimations(deltaTime, view, characterTransformComponent, in characterInterpolationMovementComponent, ref animationComponent);
 
             characterInterpolationMovementComponent.LastPosition = characterTransformComponent.Transform.position;
         }
@@ -156,6 +156,7 @@ namespace DCL.Character.CharacterMotion.Systems
         private static void UpdateAnimations(
             float deltaTime,
             IAvatarView view,
+            CharacterTransform characterTransformComponent,
             in CharacterInterpolationMovementComponent characterInterpolationMovementComponent,
             ref CharacterAnimationComponent animationComponent)
         {
@@ -167,9 +168,9 @@ namespace DCL.Character.CharacterMotion.Systems
                 // A tween places the avatar exactly on the target, so the distance is what it covers in this frame
                 float speed = characterInterpolationMovementComponent.IsPositionManagedByTween
                     ? Mathf.Round(distanceToTarget / deltaTime * 1000f) / 1000f
-                    : Mathf.Max(GetApproachSpeed(distanceToTarget), characterInterpolationMovementComponent.TargetSpeed);
+                    : GetAnimationSpeed(distanceToTarget, in characterInterpolationMovementComponent);
 
-                movementBlendValue = RemotePlayerUtils.GetBlendValueFromSpeed(speed);
+                movementBlendValue = RemotePlayerUtils.GetBlendValueFromSpeed(speed / GetBodyScale(characterTransformComponent));
             }
             else if (IsTargetMoving(in characterInterpolationMovementComponent))
                 movementBlendValue = animationComponent.States.MovementBlendValue;
@@ -184,6 +185,24 @@ namespace DCL.Character.CharacterMotion.Systems
 
             // other states
             AnimationStatesLogic.SetAnimatorParameters(view, animationComponent.States, jumpTriggered: false, glidingTriggered: false);
+        }
+
+        private static float GetAnimationSpeed(float distanceToTarget, in CharacterInterpolationMovementComponent movementComponent)
+        {
+            // While the avatar keeps pace with a moving target its speed is the target's, which can be lower than the approach speed
+            if (distanceToTarget < WALK_DISTANCE && movementComponent.TargetSpeed > 0f && IsTargetMoving(in movementComponent))
+                return movementComponent.TargetSpeed;
+
+            return Mathf.Max(GetApproachSpeed(distanceToTarget), movementComponent.TargetSpeed);
+        }
+
+        /// <summary>
+        ///     The stride grows with the body, so the animation follows the speed relative to the body size.
+        /// </summary>
+        private static float GetBodyScale(CharacterTransform characterTransformComponent)
+        {
+            Vector3 scale = characterTransformComponent.Transform.lossyScale;
+            return Mathf.Max(Mathf.Abs(scale.x), Mathf.Max(Mathf.Abs(scale.y), Mathf.Abs(scale.z)));
         }
 
         private static void SetGroundedMovement(ref CharacterAnimationComponent animationComponent, float movementBlendValue)
