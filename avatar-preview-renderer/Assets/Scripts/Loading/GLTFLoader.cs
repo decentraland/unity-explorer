@@ -46,7 +46,7 @@ namespace Loading
                 var instantiator = new GameObjectInstantiator(importer, root.transform);
                 await importer.InstantiateSceneAsync(instantiator);
 
-                Sanitize(root.transform);
+                Sanitize(root.transform, instantiator.SceneTransform);
 
                 Debug.Log($"GLB loaded: {representation.MainFile}");
 
@@ -205,9 +205,10 @@ namespace Loading
                     propAnim.AddClip(propClip, entityDefinition.URN);
                     propAnim.clip = propClip;
 
-                    await importer.InstantiateMainSceneAsync(prop.transform);
+                    var instantiator = new GameObjectInstantiator(importer, prop.transform);
+                    await importer.InstantiateMainSceneAsync(instantiator);
 
-                    Sanitize(prop.transform);
+                    Sanitize(prop.transform, instantiator.SceneTransform);
                 }
 
                 var metrics = prop != null
@@ -270,27 +271,22 @@ namespace Loading
         } 
         
         /// <summary>
+        /// Moves the root nodes of a glTF that has several out of the <paramref name="scene"/> object they
+        /// are instantiated under and into <paramref name="root"/>, where the animation clip paths start.
         /// Examples of urns that need this:
         ///
         /// urn:decentraland:matic:collections-v2:0xee8ae4c668edd43b34b98934d6d2ff82e41e6488:0
         /// urn:decentraland:matic:collections-v2:0xee8ae4c668edd43b34b98934d6d2ff82e41e6488:5
         /// </summary>
-        private static void Sanitize(Transform root)
+        internal static void Sanitize(Transform root, [CanBeNull] Transform scene)
         {
-            // If the wearable has 2 root objects they get placed under a Scene object, and we don't want that
-            if (root.childCount == 1 && root.GetChild(0).name == "Scene")
-            {
-                var sceneChild = root.GetChild(0);
+            // Null when the glTF has no main scene, the root itself when it has a single root node.
+            if (scene == null || scene == root) return;
 
-                while (sceneChild.childCount > 0)
-                {
-                    var child = sceneChild.GetChild(0);
-                    child.SetParent(root, true);
-                }
+            while (scene.childCount > 0)
+                scene.GetChild(0).SetParent(root, true);
 
-                Object.Destroy(sceneChild.gameObject);
-            }
-
+            Object.Destroy(scene.gameObject);
         }
     }
 }
