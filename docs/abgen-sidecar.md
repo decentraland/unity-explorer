@@ -1,6 +1,6 @@
 # Local asset bundles via the abgen sidecar
 
-**Pinned:** abgen v0.28.2 · **Gated** by the `alfa-lsd-forced-ab` feature flag, read at startup
+**Pinned:** abgen v0.28.2 built in, replaceable by the `alfa-abgen-sidecar-pin` feature flag · **Gated** by the `alfa-lsd-forced-ab` feature flag, read at startup
 (off or unreachable means raw GLTFs and no sidecar); no Editor switch, no opt-in argument (Creator
 Hub's legacy `local-ab=true` is accepted and ignored); `--lsd-raw-gltf` is the opt-out and skips the
 sidecar entirely · **Guarantee:** every scene-model failure — install, launch, manifest, a single
@@ -75,12 +75,43 @@ scene (the single-threaded valleys between BC7 bursts now overlap); peak RSS run
 ## Binary acquisition
 
 The binary is never embedded in the build. On first run `AbgenSidecarBootstrap` downloads the
-**pinned release** into `persistentDataPath/abgen/bin/{version}/`, verified against its
-compile-time sha256, then starts the sidecar in the same session; download progress lands in the
+**pinned release** into `persistentDataPath/abgen/bin/{version}/`, verified against the pin's
+sha256, then starts the sidecar in the same session; download progress lands in the
 AB panel as milestone rows (25% steps). Only the pinned version is ever executed — upgrading
-abgen requires a deliberate pin+checksum bump in `AbgenSidecar`, so a compromised GitHub release
+abgen requires a deliberate pin+checksum change, so a compromised GitHub release
 cannot propagate to users on its own. `StreamingAssets/abgen(.exe)` acts as an explicit developer
 override when no pinned install exists.
+
+### Changing the pin without a client release
+
+The pin (`AbgenSidecarPin`) is a version plus the sha256 of its archive per release target. The one
+compiled into the client is the default. The `alfa-abgen-sidecar-pin` feature flag replaces it when
+it is on and its `config` variant carries a json payload:
+
+```json
+{
+  "version": "0.28.2",
+  "sha256": {
+    "x86_64-pc-windows-gnu": "<sha256>",
+    "aarch64-apple-darwin": "<sha256>",
+    "x86_64-apple-darwin": "<sha256>",
+    "x86_64-unknown-linux-gnu": "<sha256>"
+  }
+}
+```
+
+The checksums are the `abgen-v{version}-{target}.tar.gz` lines of that release's `SHA256SUMS.txt`.
+The flag is read once at startup, with the same fetch as `alfa-lsd-forced-ab`.
+
+- The built-in pin stays in place when the flag is off or unreachable, the version is not a plain
+  `x.y.z`, or the payload has no valid sha256 for the running platform. A payload that was ignored
+  is reported on the AB tab with its reason.
+- Installing a pin removes every other installed version, so moving the flag between versions
+  downloads the archive again on the next local-scene launch.
+- A sidecar of another version left running by another client is not adopted, as with a built-in
+  pin change.
+- The archive is verified against the flag's checksum, so the flag decides which abgen release a
+  client runs. Edit access to it carries the trust a pin bump in code review had before.
 
 **Boot holds on the warm-up**: the scene's bundles-vs-GLTFs verdict is made once, at the scene's
 first manifest request, and a failure is cached for the session (`IrrecoverableFailures`). So
