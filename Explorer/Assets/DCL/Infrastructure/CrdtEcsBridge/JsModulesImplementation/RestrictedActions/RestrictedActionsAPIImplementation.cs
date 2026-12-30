@@ -1,5 +1,6 @@
 using Cysharp.Threading.Tasks;
 using DCL.AvatarRendering.Emotes;
+using DCL.Browser;
 using DCL.ChangeRealmPrompt;
 using DCL.Clipboard;
 using DCL.CrdtEcsBridge.JsModulesImplementation;
@@ -15,6 +16,7 @@ using DCL.NotificationsBus.NotificationTypes;
 using DCL.SceneRuntime.Apis.RestrictedActionsApi;
 using DCL.TeleportPrompt;
 using DCL.Utilities;
+using DCL.WebRequests;
 using Decentraland.Kernel.Apis;
 using MVC;
 using SceneRunner.Scene;
@@ -70,6 +72,12 @@ namespace CrdtEcsBridge.RestrictedActions
             if (!sceneStateProvider.IsCurrent)
                 return false;
 
+            if (ExternalUrlPolicy.IsWebScheme(url) && !SceneUrlPolicy.AllowsExternalLink(url, sceneData.RequestPolicy))
+            {
+                ReportHub.LogError(ReportCategory.RESTRICTED_ACTIONS, $"OpenExternalUrl: Url '{url}' is not available to the scene");
+                return false;
+            }
+
             OpenUrlAsync(url).Forget();
             return true;
         }
@@ -113,13 +121,17 @@ namespace CrdtEcsBridge.RestrictedActions
             destination.Match(
                 this,
                 static (self, parcel) => self.TeleportAsync(parcel).Forget(),
-                static (self, realm) => self.ChangeRealmAsync(string.Empty, realm.Realm, realm.Parcel).Forget()
+                static (self, realm) =>
+                {
+                    if (self.IsRealmAvailable(realm.Realm))
+                        self.ChangeRealmAsync(string.Empty, realm.Realm, realm.Parcel).Forget();
+                }
             );
         }
 
         public bool TryChangeRealm(string message, string realm)
         {
-            if (!sceneStateProvider.IsCurrent)
+            if (!sceneStateProvider.IsCurrent || !IsRealmAvailable(realm))
                 return false;
 
             ChangeRealmAsync(message, realm).Forget();
@@ -299,6 +311,18 @@ namespace CrdtEcsBridge.RestrictedActions
         {
             await UniTask.SwitchToMainThread();
             await mvcManager.ShowAsync(TeleportPromptController.IssueCommand(new TeleportPromptController.Params(coords)));
+        }
+
+        /// <summary>
+        ///     World names and realm aliases never contain a colon, so a realm that does is an address.
+        /// </summary>
+        private bool IsRealmAvailable(string realm)
+        {
+            if (realm.IndexOf(':') < 0 || SceneUrlPolicy.AllowsWebRequest(realm, sceneData.RequestPolicy))
+                return true;
+
+            ReportHub.LogError(ReportCategory.RESTRICTED_ACTIONS, $"ChangeRealm: Realm '{realm}' is not available to the scene");
+            return false;
         }
 
         private async UniTask ChangeRealmAsync(string message, string realm, Vector2Int? position = null)

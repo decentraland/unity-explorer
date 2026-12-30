@@ -1,4 +1,3 @@
-using CommunicationData.URLHelpers;
 using Cysharp.Threading.Tasks;
 using DCL.Diagnostics;
 using DCL.WebRequests;
@@ -15,9 +14,9 @@ namespace DCL.AssetsProvision.CodeResolver
             this.webRequestController = webRequestController;
         }
 
-        public async UniTask<string> GetJsCodeAsync(URLAddress url, CancellationToken cancellationToken = default)
+        public async UniTask<string> GetJsCodeAsync(CommonArguments commonArguments, CancellationToken cancellationToken = default)
         {
-            string text = await webRequestController.GetAsync(new CommonArguments(url), cancellationToken, ReportCategory.SCENE_LOADING).StoreTextAsync();
+            string text = await webRequestController.GetAsync(commonArguments, cancellationToken, ReportCategory.SCENE_LOADING).StoreTextAsync();
             return text;
         }
     }

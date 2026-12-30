@@ -23,7 +23,7 @@ namespace ECS.StreamableLoading.GLTF.DownloadProvider
 
         public GltFastSceneDownloadProvider(World world, ISceneData sceneData, IPartitionComponent partitionComponent, string targetGltfOriginalPath, ReportData reportData,
             IWebRequestController webRequestController, IAcquiredBudget? acquiredBudget)
-            : base(world, partitionComponent, reportData, webRequestController, acquiredBudget)
+            : base(world, partitionComponent, reportData, webRequestController, acquiredBudget, sceneData.ContentPolicy)
         {
             this.sceneData = sceneData;
             this.targetGltfOriginalPath = targetGltfOriginalPath;

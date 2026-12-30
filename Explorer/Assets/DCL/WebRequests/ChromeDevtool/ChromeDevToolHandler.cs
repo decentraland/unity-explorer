@@ -19,6 +19,11 @@ namespace DCL.WebRequests.ChromeDevtool
         /// </summary>
         public const string LOADER_ID = "";
 
+        /// <summary>
+        ///     The port of the devtools bridge
+        /// </summary>
+        public const int PORT = 1473;
+
         private const string DOCUMENT_URL = "https://local.client.decentraland.com/";
 
         private const int INITIAL_CAPACITY = 1024;
@@ -54,8 +59,6 @@ namespace DCL.WebRequests.ChromeDevtool
 #if UNITY_WEBGL // ChromeDevtoolProtocolClient is not supported on WebGL. WebSocket server cannot be instantiated from a webpage, use mock
             return new ChromeDevToolHandler(0, null!);
 #else
-            const int PORT = 1473;
-
             ChromeDevToolHandler newInstance = null!;
 
             var bridge = new Bridge(

@@ -2,6 +2,7 @@ using CommunicationData.URLHelpers;
 using DCL.Diagnostics;
 using DCL.Ipfs;
 using DCL.SceneRunner.Scene;
+using DCL.WebRequests;
 using SceneRuntime.ScenePermissions;
 using System;
 using System.Collections.Generic;
@@ -31,6 +32,8 @@ namespace SceneRunner.Scene
         public SceneShortInfo SceneShortInfo { get; }
         public ParcelMathHelper.SceneGeometry Geometry { get; }
         public IReadOnlyList<Vector2Int> Parcels { get; }
+        public CommonArguments.SchemePolicy RequestPolicy { get; }
+        public CommonArguments.SchemePolicy ContentPolicy { get; }
         public bool IsWearableBuilderCollectionPreview { get; set; }
 
         public SceneData(
@@ -40,7 +43,9 @@ namespace SceneRunner.Scene
             ParcelMathHelper.SceneGeometry geometry,
             IReadOnlyList<Vector2Int> parcels,
             StaticSceneMessages staticSceneMessages,
-            ISSDescriptor issDescriptor)
+            ISSDescriptor issDescriptor,
+            CommonArguments.SchemePolicy requestPolicy,
+            CommonArguments.SchemePolicy contentPolicy)
         {
             SceneContent = sceneContent;
             SceneEntityDefinition = sceneDefinition;
@@ -49,6 +54,8 @@ namespace SceneRunner.Scene
             SceneShortInfo = new SceneShortInfo(baseParcel, sceneDefinition.id, sceneDefinition.metadata.sdkVersion);
             Geometry = geometry;
             ISSDescriptor = issDescriptor;
+            RequestPolicy = requestPolicy;
+            ContentPolicy = contentPolicy;
         }
 
         public bool HasRequiredPermission(string permission)
@@ -86,10 +93,10 @@ namespace SceneRunner.Scene
             if (TryGetContentUrl(url, out result))
                 return true;
 
-            bool isAllowed = CHECK_ALLOWED_MEDIA_HOSTNAMES
-                ? HasRequiredPermission(ScenePermissionNames.ALLOW_MEDIA_HOSTNAMES) // permission gate
-                  && IsUrlDomainAllowed(url) // whitelist
-                : Uri.TryCreate(url, UriKind.Absolute, out _); // general syntax check
+            bool isAllowed = SceneUrlPolicy.AllowsWebRequest(url, RequestPolicy)
+                             && (!CHECK_ALLOWED_MEDIA_HOSTNAMES
+                                 || (HasRequiredPermission(ScenePermissionNames.ALLOW_MEDIA_HOSTNAMES) // permission gate
+                                     && IsUrlDomainAllowed(url))); // whitelist
 
             if (isAllowed)
             {

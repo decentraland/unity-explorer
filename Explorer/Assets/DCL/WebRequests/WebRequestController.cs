@@ -57,6 +57,11 @@ namespace DCL.WebRequests
             RetryPolicy retryPolicy = envelope.CommonArguments.RetryPolicy;
             int attemptNumber = 0;
 
+            // Redirects of restricted requests are followed here, each address is validated first
+            bool restricted = envelope.CommonArguments.AllowedSchemes != CommonArguments.SchemePolicy.Any;
+            RequestRedirect? redirect = null;
+            int redirectsCount = 0;
+
             // ensure disposal of headersInfo
             using RequestEnvelope<TWebRequest, TWebRequestArgs> _ = envelope;
 
@@ -66,14 +71,21 @@ namespace DCL.WebRequests
                 if (envelope.signInfo.HasValue && web3IdentityCache.Identity == null)
                     return default(TResult?);
 
-                TWebRequest request = envelope.InitializedWebRequest(web3IdentityCache);
+                TWebRequest request = envelope.InitializedWebRequest(web3IdentityCache, redirect);
                 bool idempotent = request.IsIdempotent(envelope.signInfo);
 
                 // No matter what we must release UnityWebRequest, otherwise it crashes in the destructor
                 using UnityWebRequest wr = request.UnityWebRequest;
+                bool followRedirects = restricted && wr.redirectLimit > 0;
 
                 try
                 {
+                    if (restricted)
+                    {
+                        envelope.CommonArguments.ValidateUrl(wr.url);
+                        wr.redirectLimit = 0;
+                    }
+
                     analyticsContainer.OnBeforeBudgeting(in envelope, request);
 
                     // Budget the web request itself only:
@@ -81,14 +93,16 @@ namespace DCL.WebRequests
                     // and content processing as it's off the main thread
                     using (await budget.AcquireAsync(envelope.Ct))
                     {
-                        attemptNumber++;
+                        if (redirect == null)
+                            attemptNumber++;
 
                         analyticsContainer.OnRequestStarted(in envelope, request);
 
                         await request.SendRequestAsync(envelope.Ct, expectedContentLength, progressReporter);
 
-                        if (envelope.CommonArguments.AllowedSchemes != CommonArguments.SchemePolicy.Any)
+                        if (restricted)
                             envelope.CommonArguments.ValidateUrl(wr.url);
+
                         analyticsContainer.OnRequestFinished(request);
                     }
 
@@ -106,10 +120,20 @@ namespace DCL.WebRequests
                 }
                 catch (UnityWebRequestException exception)
                 {
+                    if (followRedirects && redirectsCount < RequestRedirect.MAX_COUNT && RequestRedirect.TryRead(wr, out RequestRedirect next))
+                    {
+                        analyticsContainer.OnRequestFinished(request);
+                        analyticsContainer.OnProcessDataFinished(request);
+
+                        redirect = next;
+                        redirectsCount++;
+                        continue;
+                    }
+
                     analyticsContainer.OnException(request, exception);
 
                     // Failed requests can also end on a disallowed URL.
-                    if (envelope.CommonArguments.AllowedSchemes != CommonArguments.SchemePolicy.Any)
+                    if (restricted)
                         envelope.CommonArguments.ValidateUrl(wr.url);
 
                     // No result can be concluded in this case
@@ -137,6 +161,10 @@ namespace DCL.WebRequests
                     }
 
                     await UniTask.Delay(retryDelay, DelayType.Realtime, cancellationToken: envelope.Ct);
+
+                    // The next attempt starts over from the original address
+                    redirect = null;
+                    redirectsCount = 0;
                 }
                 catch (Exception exception)
                 {

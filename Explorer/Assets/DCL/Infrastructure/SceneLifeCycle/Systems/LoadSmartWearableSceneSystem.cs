@@ -32,18 +32,20 @@ namespace ECS.SceneLifeCycle.Systems
         private readonly IWebRequestController webRequestController;
         private readonly SmartWearableCache smartWearableCache;
         private readonly IDecentralandUrlsSource urlsSource;
+        private readonly IRealmData realmData;
 
         public LoadSmartWearableSceneSystem(
             Arch.Core.World world,
             IStreamableCache<GetSmartWearableSceneIntention.Result, GetSmartWearableSceneIntention> cache,
             IWebRequestController webRequestController,
             ISceneFactory sceneFactory,
-            SmartWearableCache smartWearableCache, IDecentralandUrlsSource urlsSource) : base(world, cache)
+            SmartWearableCache smartWearableCache, IDecentralandUrlsSource urlsSource, IRealmData realmData) : base(world, cache)
         {
             this.webRequestController = webRequestController;
             this.sceneFactory = sceneFactory;
             this.smartWearableCache = smartWearableCache;
             this.urlsSource = urlsSource;
+            this.realmData = realmData;
         }
 
         protected override async UniTask<StreamableLoadingResult<GetSmartWearableSceneIntention.Result>> FlowInternalAsync(GetSmartWearableSceneIntention intention, StreamableLoadingState state, IPartitionComponent partition, CancellationToken ct)
@@ -67,10 +69,19 @@ namespace ECS.SceneLifeCycle.Systems
                     new Exception($"sceneMetadata of {wearable.GetName()} is null"));
             }
 
+            CommonArguments.SchemePolicy contentPolicy = SceneUrlPolicy.ForContent(realmData);
+
+            if (!SceneUrlPolicy.AllowsContentBase(sceneContent.ContentBaseUrl.Value, contentPolicy))
+            {
+                return new StreamableLoadingResult<GetSmartWearableSceneIntention.Result>(
+                    ReportCategory.WEARABLE,
+                    new Exception($"{wearable.GetName()} can't be loaded from '{sceneContent.ContentBaseUrl.Value}'"));
+            }
+
             AssetBundleManifestVersion manifestVersion = wearable.DTO.assetBundleManifestVersion!;
             SceneEntityDefinition sceneDefinition = new SceneEntityDefinition(wearable.DTO.id!, sceneMetadata, manifestVersion);
 
-            ReadOnlyMemory<byte> crdt = await GetCrdtAsync(sceneContent, ct);
+            ReadOnlyMemory<byte> crdt = await GetCrdtAsync(sceneContent, contentPolicy, ct);
             if (ct.IsCancellationRequested) return new StreamableLoadingResult<GetSmartWearableSceneIntention.Result>();
 
             var definitionComponent = SceneDefinitionComponentFactory.CreateFromDefinition(sceneDefinition, new IpfsPath(sceneDefinition.id!, URLDomain.FromString(urlsSource.Url(DecentralandUrl.Content))), true);
@@ -82,7 +93,9 @@ namespace ECS.SceneLifeCycle.Systems
                 definitionComponent.SceneGeometry,
                 definitionComponent.Parcels,
                 new StaticSceneMessages(crdt),
-                ISSDescriptor.NONE);
+                ISSDescriptor.NONE,
+                SceneUrlPolicy.ForSceneCode(realmData, sceneContent.ContentBaseUrl),
+                contentPolicy);
 
             // Set the flag is we are using the special DTO for builder collection preview
             sceneData.IsWearableBuilderCollectionPreview = wearable.DTO is BuilderWearableDTO;
@@ -105,7 +118,7 @@ namespace ECS.SceneLifeCycle.Systems
             return new StreamableLoadingResult<GetSmartWearableSceneIntention.Result>(result);
         }
 
-        private async UniTask<ReadOnlyMemory<byte>> GetCrdtAsync(ISceneContent sceneContent, CancellationToken ct)
+        private async UniTask<ReadOnlyMemory<byte>> GetCrdtAsync(ISceneContent sceneContent, CommonArguments.SchemePolicy contentPolicy, CancellationToken ct)
         {
             if (!sceneContent.TryGetContentUrl("main.crdt", out var url))
             {
@@ -113,7 +126,7 @@ namespace ECS.SceneLifeCycle.Systems
                 return ReadOnlyMemory<byte>.Empty;
             }
 
-            return await webRequestController.GetAsync(new CommonArguments(url), ct, GetReportData()).GetDataCopyAsync();
+            return await webRequestController.GetAsync(new CommonArguments(url, allowedSchemes: contentPolicy), ct, GetReportData()).GetDataCopyAsync();
         }
     }
 }

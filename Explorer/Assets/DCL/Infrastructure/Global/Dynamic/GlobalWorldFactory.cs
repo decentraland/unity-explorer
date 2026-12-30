@@ -172,7 +172,7 @@ namespace Global.Dynamic
             ResolveISSDescriptorSystem.InjectToWorld(ref builder);
 
             LoadSceneSystem.InjectToWorld(ref builder,
-                new LoadSceneSystemLogic(webRequestController, assetBundleCdnUrl, localSceneDevelopment),
+                new LoadSceneSystemLogic(webRequestController, realmData, assetBundleCdnUrl, localSceneDevelopment),
                 sceneFactory, NoCache<ISceneFacade, GetSceneFacadeIntention>.INSTANCE);
 
             GlobalDeferredLoadingSystem.InjectToWorld(ref builder, sceneBudget, memoryBudget, scenesCache, playerEntity);
@@ -213,7 +213,7 @@ namespace Global.Dynamic
 
             UpdateCurrentSceneSystem.InjectToWorld(ref builder, realmData, scenesCache, currentSceneInfo, playerEntity, debugContainerBuilder);
 
-            LoadSmartWearableSceneSystem.InjectToWorld(ref builder, NoCache<GetSmartWearableSceneIntention.Result, GetSmartWearableSceneIntention>.INSTANCE, webRequestController, sceneFactory, staticContainer.SmartWearableCache, urlsSource);
+            LoadSmartWearableSceneSystem.InjectToWorld(ref builder, NoCache<GetSmartWearableSceneIntention.Result, GetSmartWearableSceneIntention>.INSTANCE, webRequestController, sceneFactory, staticContainer.SmartWearableCache, urlsSource, realmData);
             LoadSmartWearablePreviewSceneSystem.InjectToWorld(ref builder, webRequestController, urlsSource);
 
             var pluginArgs = new GlobalPluginArguments(playerEntity, world.Create());

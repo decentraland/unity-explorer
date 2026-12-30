@@ -1,5 +1,4 @@
 using CommunicationData.URLHelpers;
-using DCL.Browser;
 using Newtonsoft.Json;
 using System;
 
@@ -7,8 +6,14 @@ namespace DCL.WebRequests
 {
     public readonly struct CommonArguments
     {
+        /// <summary>
+        ///     Restricted requests are limited in both schemes and hosts, see <see cref="SceneUrlPolicy" />
+        /// </summary>
         public enum SchemePolicy : byte
         {
+            /// <summary>
+            ///     No restriction, for the requests the client makes on its own
+            /// </summary>
             Any,
             HttpsOnly,
             HttpOrHttps,
@@ -44,17 +49,16 @@ namespace DCL.WebRequests
         public static implicit operator CommonArguments(string url) =>
             new (URLAddress.FromString(url));
 
-        /// <summary>Apply the request's scheme restriction to its original and final URLs.</summary>
+        /// <summary>Apply the request's restriction to its original URL and to every address it is redirected to.</summary>
         public void ValidateUrl(string? url)
         {
-            if (AllowedSchemes == SchemePolicy.Any) return;
+            if (AllowedSchemes == SchemePolicy.Any || SceneUrlPolicy.AllowsWebRequest(url, AllowedSchemes)) return;
 
-            if (!ExternalUrlPolicy.IsWebScheme(url)
-                || !Uri.TryCreate(url, UriKind.Absolute, out Uri? uri)
-                || (AllowedSchemes != SchemePolicy.HttpOrHttps && uri.Scheme != Uri.UriSchemeHttps)
-                || string.IsNullOrEmpty(uri.Host))
-                throw new InvalidOperationException("The original request URL or final redirect target does not use a permitted web scheme.");
+            throw new InvalidOperationException("The original request URL or a redirect target does not use a permitted web scheme or host.");
         }
+
+        public CommonArguments RestrictedTo(SchemePolicy allowedSchemes) =>
+            new (URL, RetryPolicy, Timeout, allowedSchemes);
 
         public TimeSpan TotalTimeout() =>
             Timeout == 0

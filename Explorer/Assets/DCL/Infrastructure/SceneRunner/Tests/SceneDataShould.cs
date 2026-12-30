@@ -1,0 +1,64 @@
+using CommunicationData.URLHelpers;
+using DCL.Ipfs;
+using DCL.SceneRunner.Scene;
+using DCL.WebRequests;
+using NUnit.Framework;
+using SceneRunner.Scene;
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using Utility;
+
+namespace SceneRunner.Tests
+{
+    public class SceneDataShould
+    {
+        private const string CONTENT_BASE = "http://127.0.0.1:8000/content/contents/";
+
+        [TestCase("https://example.com/video.mp4", CommonArguments.SchemePolicy.HttpsOnly, true)]
+        [TestCase("https://example.com/video.mp4", CommonArguments.SchemePolicy.HttpOrHttps, true)]
+        [TestCase("http://example.com/video.mp4", CommonArguments.SchemePolicy.HttpsOnly, false)]
+        [TestCase("http://localhost:3000/video.mp4", CommonArguments.SchemePolicy.HttpsOnly, false)]
+        [TestCase("https://192.168.1.10/video.mp4", CommonArguments.SchemePolicy.HttpsOnly, false)]
+        [TestCase("http://localhost:3000/video.mp4", CommonArguments.SchemePolicy.HttpOrHttps, true)]
+        [TestCase("http://localhost:8123/video.mp4", CommonArguments.SchemePolicy.HttpOrHttps, false)]
+        [TestCase("file:///unused.png", CommonArguments.SchemePolicy.HttpsOnly, false)]
+        [TestCase("file:///unused.png", CommonArguments.SchemePolicy.HttpOrHttps, false)]
+        [TestCase("missing.png", CommonArguments.SchemePolicy.HttpOrHttps, false)]
+        public void ResolveOnlyMediaAddressesAvailableToScene(string url, CommonArguments.SchemePolicy policy, bool expected)
+        {
+            // Arrange
+            SceneData sceneData = CreateSceneData(policy);
+
+            // Act
+            bool isResolved = sceneData.TryGetMediaUrl(url, out URLAddress result);
+
+            // Assert
+            Assert.That(isResolved, Is.EqualTo(expected));
+            Assert.That(result.Value, Is.EqualTo(expected ? url : URLAddress.EMPTY.Value));
+        }
+
+        [Test]
+        public void ResolveMediaFromSceneContentUnderAnyRules([Values] CommonArguments.SchemePolicy policy)
+        {
+            // Arrange
+            SceneData sceneData = CreateSceneData(policy);
+
+            // Act
+            bool isResolved = sceneData.TryGetMediaUrl("images/icon.png", out URLAddress result);
+
+            // Assert
+            Assert.That(isResolved, Is.True);
+            Assert.That(result.Value, Is.EqualTo($"{CONTENT_BASE}hash"));
+        }
+
+        private static SceneData CreateSceneData(CommonArguments.SchemePolicy requestPolicy)
+        {
+            var content = new SceneHashedContent(new[] { new ContentDefinition { file = "images/icon.png", hash = "hash" } }, URLDomain.FromString(CONTENT_BASE));
+            var definition = new SceneEntityDefinition("test-scene", new SceneMetadata { allowedMediaHostnames = new List<string>() });
+
+            return new SceneData(content, definition, Vector2Int.zero, default(ParcelMathHelper.SceneGeometry), Array.Empty<Vector2Int>(), StaticSceneMessages.EMPTY,
+                ISSDescriptor.NONE, requestPolicy, CommonArguments.SchemePolicy.HttpOrHttps);
+        }
+    }
+}

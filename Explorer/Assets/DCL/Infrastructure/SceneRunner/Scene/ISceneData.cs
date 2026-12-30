@@ -2,6 +2,7 @@
 using DCL.Diagnostics;
 using DCL.Ipfs;
 using DCL.SceneRunner.Scene;
+using DCL.WebRequests;
 using System.Collections.Generic;
 using UnityEngine;
 using Utility;
@@ -39,6 +40,16 @@ namespace SceneRunner.Scene
         ///     Main.crdt file that should be applied first before launching the scene
         /// </summary>
         StaticSceneMessages StaticSceneMessages { get; }
+
+        /// <summary>
+        ///     Which addresses the code of the scene can open, see <see cref="SceneUrlPolicy.ForSceneCode" />
+        /// </summary>
+        CommonArguments.SchemePolicy RequestPolicy { get; }
+
+        /// <summary>
+        ///     Where the files of the scene can be downloaded from, see <see cref="SceneUrlPolicy.ForContent" />
+        /// </summary>
+        CommonArguments.SchemePolicy ContentPolicy { get; }
 
         /// <summary>
         ///     Whether this scene was loaded from a wearable which is part of a collection preview.
@@ -125,6 +136,8 @@ namespace SceneRunner.Scene
             public SceneEntityDefinition SceneEntityDefinition => new (string.Empty, new SceneMetadata());
             public ParcelMathHelper.SceneGeometry Geometry => new (Vector3.zero, new ParcelMathHelper.SceneCircumscribedPlanes(), 0.0f);
             public StaticSceneMessages StaticSceneMessages => StaticSceneMessages.EMPTY;
+            public CommonArguments.SchemePolicy RequestPolicy => CommonArguments.SchemePolicy.HttpsOnly;
+            public CommonArguments.SchemePolicy ContentPolicy => CommonArguments.SchemePolicy.HttpsOnly;
 
             public bool HasRequiredPermission(string permission) =>
                 true;

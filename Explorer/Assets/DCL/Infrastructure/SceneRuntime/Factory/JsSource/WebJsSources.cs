@@ -1,6 +1,6 @@
-using CommunicationData.URLHelpers;
 using Cysharp.Threading.Tasks;
 using DCL.AssetsProvision.CodeResolver;
+using DCL.WebRequests;
 using System.Threading;
 
 namespace SceneRuntime.Factory.WebSceneSource
@@ -14,7 +14,7 @@ namespace SceneRuntime.Factory.WebSceneSource
             this.codeContentResolver = codeContentResolver;
         }
 
-        public UniTask<string> SceneSourceCodeAsync(URLAddress path, CancellationToken ct) =>
-            codeContentResolver.GetCodeContent(path, ct);
+        public UniTask<string> SceneSourceCodeAsync(CommonArguments commonArguments, CancellationToken ct) =>
+            codeContentResolver.GetCodeContent(commonArguments, ct);
     }
 }

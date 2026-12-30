@@ -9,7 +9,7 @@ namespace SceneRuntime.Apis.Modules.FetchApi
     public interface ISimpleFetchApi : IDisposable
     {
         public UniTask<Response> FetchAsync(string requestMethod, string url, object headers, bool hasBody, string body,
-            string redirect, int timeout, IWebRequestController webController, CancellationToken ct, bool isLocalSceneDevelopment);
+            string redirect, int timeout, IWebRequestController webController, CancellationToken ct, CommonArguments.SchemePolicy allowedSchemes);
 
         public struct Response
         {

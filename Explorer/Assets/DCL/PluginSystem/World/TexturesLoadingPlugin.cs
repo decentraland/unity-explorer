@@ -49,7 +49,7 @@ namespace DCL.PluginSystem.World
             else
                 cache = texturesCache;
 
-            LoadTextureSystem.InjectToWorld(ref builder, cache, webRequestController, diskCache, profileRepository);
+            LoadTextureSystem.InjectToWorld(ref builder, cache, webRequestController, diskCache, profileRepository, sharedDependencies.SceneData.ContentPolicy);
         }
 
         public void InjectToWorld(ref ArchSystemsWorldBuilder<Arch.Core.World> builder, in GlobalPluginArguments arguments) =>

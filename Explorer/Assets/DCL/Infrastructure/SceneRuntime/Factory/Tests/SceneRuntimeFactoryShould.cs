@@ -114,7 +114,7 @@ namespace SceneRuntime.Factory.Tests
                 }
                 catch (System.ArgumentException e)
                 {
-                    Assert.That(e.ParamName, Is.EqualTo("path"));
+                    Assert.That(e.ParamName, Is.EqualTo("commonArguments"));
                 }
             });
 

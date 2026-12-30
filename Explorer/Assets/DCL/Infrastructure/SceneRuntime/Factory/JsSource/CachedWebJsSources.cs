@@ -1,7 +1,7 @@
-using CommunicationData.URLHelpers;
 using Cysharp.Threading.Tasks;
 using DCL.Utilities.Extensions;
 using DCL.Utility.Types;
+using DCL.WebRequests;
 using ECS.StreamableLoading.Cache.Disk;
 using ECS.StreamableLoading.Cache.Disk.Cacheables;
 using ECS.StreamableLoading.Cache.Generic;
@@ -24,23 +24,23 @@ namespace SceneRuntime.Factory.JsSource
             this.cache = new GenericCache<string, string>(cache, diskCache, DiskHashCompute.INSTANCE, EXTENSION);
         }
 
-        public async UniTask<string> SceneSourceCodeAsync(URLAddress path, CancellationToken ct)
+        public async UniTask<string> SceneSourceCodeAsync(CommonArguments commonArguments, CancellationToken ct)
         {
-            string key = path.Value;
+            string key = commonArguments.URL.Value;
 
             if (key.StartsWith("file://", StringComparison.Ordinal))
-                return await origin.SceneSourceCodeAsync(path, ct);
+                return await origin.SceneSourceCodeAsync(commonArguments, ct);
 
-            EnumResult<Option<string>, TaskError> result = await cache.ContentOrFetchAsync(key, origin, true, static v => SceneSourceCodeAsync(v), ct);
+            EnumResult<Option<string>, TaskError> result = await cache.ContentOrFetchAsync(key, (origin, commonArguments), true, static v => SceneSourceCodeAsync(v), ct);
 
             if (result.Success == false)
-                throw new Exception($"CachedWebJsSources: SceneSourceCodeAsync failed for url {path.Value}: {result.Error!.Value.State} {result.Error!.Value.Message}");
+                throw new Exception($"CachedWebJsSources: SceneSourceCodeAsync failed for url {key}: {result.Error!.Value.State} {result.Error!.Value.Message}");
 
             return result.Unwrap().Value.EnsureNotNull();
         }
 
-        private static UniTask<string> SceneSourceCodeAsync((string key, IWebJsSources ctx, CancellationToken token) value) =>
-            value.ctx!.SceneSourceCodeAsync(URLAddress.FromString(value.key!), value.token);
+        private static UniTask<string> SceneSourceCodeAsync((string key, (IWebJsSources origin, CommonArguments commonArguments) ctx, CancellationToken token) value) =>
+            value.ctx.origin.SceneSourceCodeAsync(value.ctx.commonArguments, value.token);
 
         private class DiskHashCompute : AbstractDiskHashCompute<string>
         {

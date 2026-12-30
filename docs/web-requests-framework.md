@@ -49,6 +49,22 @@ public readonly int Timeout = 0;
 
 Repetitions are handled inside the implementation of `IWebRequestController`. If needed (for test purposes) this behavior can be overridden.
 
+### Requests on behalf of a scene
+
+An address that comes from a scene is limited by `CommonArguments.AllowedSchemes`. The rules live in `SceneUrlPolicy` and are shared by every channel available to a scene: `fetch`, `signedFetch`, WebSocket, media, textures, audio, models, scene files, links and realm changes.
+
+| `SchemePolicy` | Accepts |
+|---|---|
+| `Any` | Everything. The default, for the requests the client makes on its own |
+| `HttpsOnly` | `https`/`wss` with a public host |
+| `HttpOrHttps` | Also `http`/`ws` and hosts of the local network, except for the ports the client listens on itself |
+
+- `ISceneData.RequestPolicy` applies to the addresses picked by the scene code: `HttpOrHttps` in local scene development when the realm and the scene files are served from this machine, `HttpsOnly` otherwise.
+- `ISceneData.ContentPolicy` applies to the scene files: `HttpOrHttps` when the realm is served from this machine, `HttpsOnly` otherwise.
+- `WebRequestController` follows the redirects of a restricted request itself and validates every address before anything is sent to it. A refused address results in `InvalidOperationException`.
+- A new channel that opens an address on behalf of a scene must pass one of the two policies.
+- A port the client starts listening on must be added to `SceneUrlPolicy` (`ReservePorts` when it is known only at runtime).
+
 ## Signing
 
 Some requests require a signature to validate the identity of the caller. Those are sensitive APIs that should not be abused by third-party consumers.

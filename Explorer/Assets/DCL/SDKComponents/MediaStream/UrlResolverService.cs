@@ -14,14 +14,16 @@ namespace DCL.SDKComponents.MediaStream
 
         private readonly IWebRequestController webRequestController;
         private readonly IYouTubeUrlResolver youTubeResolver;
+        private readonly CommonArguments.SchemePolicy allowedSchemes;
 
-        public UrlResolverService(IWebRequestController webRequestController)
-            : this(webRequestController, new YouTubeUrlResolver(webRequestController)) { }
+        public UrlResolverService(IWebRequestController webRequestController, CommonArguments.SchemePolicy allowedSchemes)
+            : this(webRequestController, new YouTubeUrlResolver(webRequestController), allowedSchemes) { }
 
-        internal UrlResolverService(IWebRequestController webRequestController, IYouTubeUrlResolver youTubeResolver)
+        internal UrlResolverService(IWebRequestController webRequestController, IYouTubeUrlResolver youTubeResolver, CommonArguments.SchemePolicy allowedSchemes)
         {
             this.webRequestController = webRequestController;
             this.youTubeResolver = youTubeResolver;
+            this.allowedSchemes = allowedSchemes;
         }
 
         public async UniTask<ResolvedMediaUrl> ResolveAsync(string url, ReportData reportData, CancellationToken ct)
@@ -82,7 +84,7 @@ namespace DCL.SDKComponents.MediaStream
         {
             int queryStart = url.IndexOf('?');
             bool hasSignedQuery = queryStart >= 0 && url.StartsWith(VIMEO_EXTERNAL_PREFIX, StringComparison.Ordinal);
-            bool isReachable = !hasSignedQuery && await webRequestController.IsHeadReachableAsync(reportData, URLAddress.FromString(url), ct, 5, true);
+            bool isReachable = !hasSignedQuery && await webRequestController.IsHeadReachableAsync(reportData, URLAddress.FromString(url), ct, 5, true, allowedSchemes);
 
             // Fallback: some servers don't handle HEAD requests correctly
             if (!isReachable)
@@ -93,9 +95,30 @@ namespace DCL.SDKComponents.MediaStream
             return new ResolvedMediaUrl(url, isReachable);
         }
 
-        private static async UniTask<bool> IsGetReachableAsync(string url, CancellationToken ct)
+        private async UniTask<bool> IsGetReachableAsync(string url, CancellationToken ct)
+        {
+            string? address = url;
+
+            for (var i = 0; i <= RequestRedirect.MAX_COUNT && SceneUrlPolicy.AllowsWebRequest(address, allowedSchemes); i++)
+            {
+                (bool isReachable, string? redirectUrl) = await TryGetAsync(address, ct);
+
+                if (isReachable)
+                    return true;
+
+                address = redirectUrl;
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        ///     Waits for the first bytes of the response without following a redirect, which is returned instead.
+        /// </summary>
+        private static async UniTask<(bool isReachable, string? redirectUrl)> TryGetAsync(string url, CancellationToken ct)
         {
             UnityWebRequest request = UnityWebRequest.Get(url);
+            request.redirectLimit = 0;
 
             try
             {
@@ -104,21 +127,21 @@ namespace DCL.SDKComponents.MediaStream
                 catch (InvalidOperationException e)
                 {
                     ReportHub.LogWarning(ReportCategory.MEDIA_STREAM, $"Resource <{url}> is not reachable: {e.Message}");
-                    return false;
+                    return (false, null);
                 }
 
                 while (request.downloadedBytes == 0)
                 {
                     if (ct.IsCancellationRequested)
-                        return false;
+                        return (false, null);
 
                     if (!string.IsNullOrEmpty(request.error))
-                        return false;
+                        return (false, RequestRedirect.TryRead(request, out RequestRedirect redirect) ? redirect.Url : null);
 
                     await UniTask.Yield();
                 }
 
-                return true;
+                return (true, null);
             }
             finally
             {

@@ -16,7 +16,7 @@ namespace SceneRuntime.Apis.Modules.FetchApi
         }
 
         public async UniTask<ISimpleFetchApi.Response> FetchAsync(string requestMethod, string url, object headers, bool hasBody, string body,
-            string redirect, int timeout, IWebRequestController webController, CancellationToken ct, bool isLocalSceneDevelopment)
+            string redirect, int timeout, IWebRequestController webController, CancellationToken ct, CommonArguments.SchemePolicy allowedSchemes)
         {
             string args = $"request method: {requestMethod} "
                           + $"url: {url} "
@@ -30,7 +30,7 @@ namespace SceneRuntime.Apis.Modules.FetchApi
 
             try
             {
-                ISimpleFetchApi.Response result = await origin.FetchAsync(requestMethod, url, headers, hasBody, body, redirect, timeout, webController, ct, isLocalSceneDevelopment);
+                ISimpleFetchApi.Response result = await origin.FetchAsync(requestMethod, url, headers, hasBody, body, redirect, timeout, webController, ct, allowedSchemes);
                 ReportHub.Log(ReportCategory.GENERIC_WEB_REQUEST, $"SimpleFetchApi, Fetch request successes with: {args}");
                 return result;
             }

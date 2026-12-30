@@ -1,5 +1,7 @@
 using Cysharp.Threading.Tasks;
+using DCL.Diagnostics;
 using DCL.WebRequests;
+using DCL.WebRequests.Tests;
 using NSubstitute;
 using NUnit.Framework;
 using System;
@@ -24,7 +26,7 @@ namespace DCL.SDKComponents.MediaStream.Tests
         {
             webRequestController = Substitute.For<IWebRequestController>();
             youTubeResolver = Substitute.For<IYouTubeUrlResolver>();
-            service = new UrlResolverService(webRequestController, youTubeResolver);
+            service = new UrlResolverService(webRequestController, youTubeResolver, CommonArguments.SchemePolicy.HttpsOnly);
         }
 
         // --- YouTube routing ---
@@ -159,6 +161,56 @@ namespace DCL.SDKComponents.MediaStream.Tests
 
             // Act & Assert
             await service.ResolveAsync(SIGNED_VIMEO_URL, default, cts.Token).AsTask();
+        }
+
+        [TestCase("file:///unused.mp4", CommonArguments.SchemePolicy.HttpsOnly)]
+        [TestCase("file:///unused.mp4", CommonArguments.SchemePolicy.HttpOrHttps)]
+        [TestCase("https://localhost:3000/stream.mp4", CommonArguments.SchemePolicy.HttpsOnly)]
+        [TestCase("http://localhost:8123/stream.mp4", CommonArguments.SchemePolicy.HttpOrHttps)]
+        public async Task ResolveAsync_WhenAddressIsNotAvailableToScene_ReturnsUnreachableWithoutRequest(string url, CommonArguments.SchemePolicy policy)
+        {
+            // Arrange
+            service = new UrlResolverService(webRequestController, youTubeResolver, policy);
+
+            // Act
+            ResolvedMediaUrl result = await service.ResolveAsync(url, default, CancellationToken.None).AsTask();
+
+            // Assert
+            Assert.That(result.IsReachable, Is.False);
+
+            _ = webRequestController.DidNotReceiveWithAnyArgs()
+                                    .SendAsync<GenericHeadRequest, GenericHeadArguments, WebRequestUtils.NoOp<GenericHeadRequest>, WebRequestUtils.NoResult>(
+                                         default, default, default);
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public async Task ResolveAsync_WhenRedirected_FollowsOnlyAvailableAddresses(bool toReservedPort)
+        {
+            // Arrange
+            using var target = new LocalHttpServer(static (request, response) =>
+            {
+                if (request.Method != "HEAD") LocalHttpServer.Respond(response, "stream");
+            });
+
+            if (toReservedPort)
+                SceneUrlPolicy.ReservePorts(target.Port, 1);
+
+            // HEAD is refused, so the reachability is defined by the GET fallback
+            using var origin = new LocalHttpServer((request, response) =>
+            {
+                if (request.Method == "HEAD") response.StatusCode = 404;
+                else LocalHttpServer.Redirect(response, 302, $"{target.Url}/stream.mp4");
+            });
+
+            service = new UrlResolverService(IWebRequestController.TEST, youTubeResolver, CommonArguments.SchemePolicy.HttpOrHttps);
+
+            // Act
+            ResolvedMediaUrl result = await service.ResolveAsync($"{origin.Url}/stream.mp4", ReportCategory.MEDIA_STREAM, CancellationToken.None).AsTask();
+
+            // Assert
+            Assert.That(result.IsReachable, Is.EqualTo(!toReservedPort));
+            Assert.That(target.Requests, Is.EqualTo(toReservedPort ? Array.Empty<string>() : new[] { "GET /stream.mp4" }));
         }
 
         // --- Cancellation ---

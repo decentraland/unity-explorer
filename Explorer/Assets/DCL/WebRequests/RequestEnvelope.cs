@@ -94,10 +94,12 @@ namespace DCL.WebRequests
             return sb.ToString();
         }
 
-        public TWebRequest InitializedWebRequest(IWeb3IdentityCache web3IdentityCache)
+        public TWebRequest InitializedWebRequest(IWeb3IdentityCache web3IdentityCache, RequestRedirect? redirect = null)
         {
             TWebRequest request = initializeRequest(CommonArguments.URL, ref args);
             UnityWebRequest unityWebRequest = request.UnityWebRequest;
+
+            redirect?.ApplyTo(unityWebRequest);
 
             CertificateHandler? certificateHandler = LocalCertificateValidation.CreateCertificateHandler(unityWebRequest.url);
             if (certificateHandler != null)

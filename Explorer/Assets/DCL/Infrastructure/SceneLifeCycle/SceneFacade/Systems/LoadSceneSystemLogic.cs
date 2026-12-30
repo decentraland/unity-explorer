@@ -24,12 +24,14 @@ namespace ECS.SceneLifeCycle.Systems
         private const string MAIN_CRDT = "main.crdt";
 
         private readonly IWebRequestController webRequestController;
+        private readonly IRealmData realmData;
         private readonly URLDomain assetBundleURL;
         private readonly bool localSceneDevelopment;
 
-        public LoadSceneSystemLogic(IWebRequestController webRequestController, URLDomain assetBundleURL, bool localSceneDevelopment = false)
+        public LoadSceneSystemLogic(IWebRequestController webRequestController, IRealmData realmData, URLDomain assetBundleURL, bool localSceneDevelopment = false)
         {
             this.webRequestController = webRequestController;
+            this.realmData = realmData;
             this.assetBundleURL = assetBundleURL;
             this.localSceneDevelopment = localSceneDevelopment;
         }
@@ -42,19 +44,24 @@ namespace ECS.SceneLifeCycle.Systems
 
             ReportHub.LogProductionInfo( $"Loading scene '{definition?.GetLogSceneName()}' began");
 
+            CommonArguments.SchemePolicy contentPolicy = SceneUrlPolicy.ForContent(realmData);
+
+            if (!SceneUrlPolicy.AllowsContentBase(ipfsPath.BaseUrl.Value, contentPolicy))
+                throw new InvalidOperationException($"Scene '{ipfsPath.EntityId}' can't be loaded from '{ipfsPath.BaseUrl.Value}'");
+
             var hashedContent = await GetSceneHashedContentAsync(definition, ipfsPath.BaseUrl, reportCategory, ct);
             // First process the scene metadata.
             // Fixes possible race conditions with the setup of the scene definition
-            await OverrideSceneMetadataAsync(hashedContent, intention, reportCategory, ipfsPath.EntityId, ct);
+            await OverrideSceneMetadataAsync(hashedContent, intention, reportCategory, ipfsPath.EntityId, contentPolicy, ct);
             await UniTask.SwitchToMainThread(ct);
 
-            ReadOnlyMemory<byte> mainCrdt = await LoadMainCrdtAsync(hashedContent, reportCategory, ct);
+            ReadOnlyMemory<byte> mainCrdt = await LoadMainCrdtAsync(hashedContent, reportCategory, contentPolicy, ct);
 
             // Create scene data
             var baseParcel = intention.DefinitionComponent.Definition.metadata.scene.DecodedBase;
             var sceneData = new SceneData(hashedContent, definitionComponent.Definition, baseParcel,
                 definitionComponent.SceneGeometry, definitionComponent.Parcels, new StaticSceneMessages(mainCrdt),
-                intention.ISSDescriptor);
+                intention.ISSDescriptor, SceneUrlPolicy.ForSceneCode(realmData, ipfsPath.BaseUrl), contentPolicy);
 
             // Launch at the end of the frame
             await UniTask.SwitchToMainThread(PlayerLoopTiming.LastPostLateUpdate, ct);
@@ -108,20 +115,21 @@ namespace ECS.SceneLifeCycle.Systems
             }
         }
 
-        private async UniTask<ReadOnlyMemory<byte>> LoadMainCrdtAsync(ISceneContent sceneContent, ReportData reportCategory, CancellationToken ct)
+        private async UniTask<ReadOnlyMemory<byte>> LoadMainCrdtAsync(ISceneContent sceneContent, ReportData reportCategory, CommonArguments.SchemePolicy contentPolicy, CancellationToken ct)
         {
             // CDN-first resolution is handled by URL overrides injected into SceneHashedContent when available.
             if (!sceneContent.TryGetContentUrl(MAIN_CRDT, out URLAddress url))
                 return ReadOnlyMemory<byte>.Empty;
 
-            return await webRequestController.GetAsync(new CommonArguments(url), ct, reportCategory).GetDataCopyAsync();
+            return await webRequestController.GetAsync(new CommonArguments(url, allowedSchemes: contentPolicy), ct, reportCategory).GetDataCopyAsync();
         }
 
         /// <summary>
         ///     Loads scene metadata from a separate endpoint to ensure it contains "baseUrl" and overrides the existing metadata
         ///     with new one
         /// </summary>
-        private async UniTask<bool> OverrideSceneMetadataAsync(ISceneContent sceneContent, GetSceneFacadeIntention intention, ReportData reportCategory, string sceneID, CancellationToken ct)
+        private async UniTask<bool> OverrideSceneMetadataAsync(ISceneContent sceneContent, GetSceneFacadeIntention intention, ReportData reportCategory, string sceneID,
+            CommonArguments.SchemePolicy contentPolicy, CancellationToken ct)
         {
             if (!sceneContent.TryGetContentUrl(SCENE_JSON, out var sceneJsonUrl))
             {
@@ -134,7 +142,7 @@ namespace ECS.SceneLifeCycle.Systems
 
             try
             {
-                await webRequestController.GetAsync(new CommonArguments(sceneJsonUrl), ct, reportCategory)
+                await webRequestController.GetAsync(new CommonArguments(sceneJsonUrl, allowedSchemes: contentPolicy), ct, reportCategory)
                                           .OverwriteFromJsonAsync(target, WRJsonParser.Unity, WRThreadFlags.SwitchToThreadPool);
             }
             catch (UnityWebRequestException ex)

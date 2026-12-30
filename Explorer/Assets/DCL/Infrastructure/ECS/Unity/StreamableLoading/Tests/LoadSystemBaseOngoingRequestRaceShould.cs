@@ -59,7 +59,8 @@ namespace ECS.StreamableLoading.Tests
             var system = new LoadTextureSystem(
                 world, cache, mockWebRequestController,
                 IDiskCache<TextureData>.Null.INSTANCE,
-                Substitute.For<IProfileRepository>());
+                Substitute.For<IProfileRepository>(),
+                CommonArguments.SchemePolicy.Any);
 
             system.Initialize();
 

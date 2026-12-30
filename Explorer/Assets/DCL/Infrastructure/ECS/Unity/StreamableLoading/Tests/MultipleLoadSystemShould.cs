@@ -26,7 +26,7 @@ namespace ECS.StreamableLoading.Tests
             var world = World.Create();
 
             var loadSystem = new LoadTextureSystem(world, new TexturesCache<GetTextureIntention>(), IWebRequestController.TEST, IDiskCache<TextureData>.Null.INSTANCE,
-                Substitute.For<IProfileRepository>());
+                Substitute.For<IProfileRepository>(), CommonArguments.SchemePolicy.Any);
             var promises = new List<Promise>(REQUESTS_COUNT);
             for (var i = 0; i < REQUESTS_COUNT; i++) promises.Add(NewPromise(world));
 

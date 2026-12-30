@@ -20,6 +20,7 @@ using DCL.Utilities.Extensions;
 using DCL.Utility;
 using DCL.Web3.Authenticators;
 using DCL.Web3.Identities;
+using DCL.WebRequests;
 using DCL.WebRequests.Analytics;
 using ECS;
 using ECS.StreamableLoading.Cache.Disk;
@@ -44,6 +45,11 @@ namespace Global.Dynamic
 {
     public class Bootstrap : IBootstrap
     {
+        /// <summary>
+        ///     How many consecutive ports McpServerPlugin tries, starting from the configured one
+        /// </summary>
+        private const int MCP_PORT_ATTEMPTS = 10;
+
         private readonly DebugSettings.DebugSettings debugSettings;
         private readonly RealmUrls realmUrls;
         private readonly IAppArgs appArgs;
@@ -222,6 +228,9 @@ namespace Global.Dynamic
 
         public void InitializeFeaturesRegistry()
         {
+            if (appArgs.TryGetValue(AppArgsFlags.MCP_PORT, out string? mcpPort) && int.TryParse(mcpPort, out int port))
+                SceneUrlPolicy.ReservePorts(port, MCP_PORT_ATTEMPTS);
+
             FeaturesRegistry.Initialize(new FeaturesRegistry(appArgs, realmLaunchSettings.CurrentMode is LaunchMode.LocalSceneDevelopment));
         }
 

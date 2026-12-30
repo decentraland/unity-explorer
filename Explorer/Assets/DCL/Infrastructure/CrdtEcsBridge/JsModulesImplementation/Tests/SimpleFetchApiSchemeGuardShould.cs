@@ -1,73 +1,155 @@
-﻿using NUnit.Framework;
+using Cysharp.Threading.Tasks;
+using DCL.Diagnostics;
+using DCL.Profiles;
+using DCL.WebRequests;
+using DCL.WebRequests.Tests;
+using NSubstitute;
+using NUnit.Framework;
 using SceneRuntime.Apis.Modules.FetchApi;
+using SceneRuntime.ScenePermissions;
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using UnityEngine;
 
 namespace CrdtEcsBridge.JsModulesImplementation.Tests
 {
     public class SimpleFetchApiSchemeGuardShould
     {
-        private const string HTTPS_URL = "https://peer.decentraland.org/lambdas/profiles/0xabc";
-        private const string FILE_URL = "file:///C:/local/file.txt";
-        private const string LOOPBACK_HTTP_URL = "http://127.0.0.1:8080/internal";
+        private const string BODY = "{\"value\":1}";
 
-        private static ISimpleFetchApi.Response SuccessfulResponse(string url) =>
-            new ()
+        private static readonly Dictionary<string, object> NO_HEADERS = new ();
+
+        private LocalHttpServer backend = null!;
+        private LocalHttpServer reserved = null!;
+        private SimpleFetchApiImplementation fetchApi = null!;
+
+        [SetUp]
+        public void SetUp()
+        {
+            backend = new LocalHttpServer((request, response) =>
             {
-                Ok = true,
-                Status = 200,
-                StatusText = "200",
-                URL = url,
-                Data = "response-body",
-                Type = "basic",
-            };
+                if (request.Path == "/redirect") LocalHttpServer.Redirect(response, 307, $"{reserved.Url}/next");
+                else LocalHttpServer.Respond(response, $"{request.Method} {request.Body}".TrimEnd());
+            });
 
-        [Test]
-        public void KeepHttpsFinalUrlUntouched()
+            reserved = new LocalHttpServer(static (_, response) => LocalHttpServer.Respond(response, "reserved"));
+            SceneUrlPolicy.ReservePorts(reserved.Port, 1);
+
+            fetchApi = new SimpleFetchApiImplementation(new SceneShortInfo(Vector2Int.zero, "test"), new AllowEverythingJsApiPermissionsProvider(), Substitute.For<IProfileRepository>());
+        }
+
+        [TearDown]
+        public void TearDown()
         {
-            ISimpleFetchApi.Response result = SimpleFetchApiImplementation.EnforceHttpsFinalScheme(SuccessfulResponse(HTTPS_URL), isLocalSceneDevelopment: false);
-
-            Assert.That(SimpleFetchApiImplementation.ShouldBlockNonHttps(SuccessfulResponse(HTTPS_URL), isLocalSceneDevelopment: false), Is.False);
-            Assert.That(result.Ok, Is.True);
-            Assert.That(result.URL, Is.EqualTo(HTTPS_URL));
-            Assert.That(result.Data, Is.EqualTo("response-body"));
-            Assert.That(result.Type, Is.EqualTo("basic"));
+            backend.Dispose();
+            reserved.Dispose();
         }
 
         [Test]
-        public void BlockFileFinalUrlOutsideLocalSceneDevelopment()
+        public async Task RejectNonWebSchemesInEveryMode(
+            [Values("file:///C:/unused.txt", "FILE:///unused", "ftp://example.com", "relative", "")] string url,
+            [Values(CommonArguments.SchemePolicy.HttpsOnly, CommonArguments.SchemePolicy.HttpOrHttps)] CommonArguments.SchemePolicy policy)
         {
-            ISimpleFetchApi.Response result = SimpleFetchApiImplementation.EnforceHttpsFinalScheme(SuccessfulResponse(FILE_URL), isLocalSceneDevelopment: false);
+            // Arrange
+            IWebRequestController controller = Substitute.For<IWebRequestController>();
 
-            Assert.That(SimpleFetchApiImplementation.ShouldBlockNonHttps(SuccessfulResponse(FILE_URL), isLocalSceneDevelopment: false), Is.True);
-            Assert.That(result.Ok, Is.False);
-            Assert.That(result.Status, Is.EqualTo(0));
-            Assert.That(result.StatusText, Is.EqualTo("Blocked non-https redirect"));
-            Assert.That(result.Data, Is.Empty);
-            Assert.That(result.Headers, Is.Null);
-            Assert.That(result.Type, Is.EqualTo("error"));
-            // the final URL is preserved for diagnostics; the body is dropped
-            Assert.That(result.URL, Is.EqualTo(FILE_URL));
+            // Act
+            bool isRejected = await IsRejectedBeforeDispatchAsync(FetchAsync("GET", url, policy, controller));
+
+            // Assert
+            Assert.That(isRejected, Is.True);
+            Assert.That(controller.ReceivedCalls(), Is.Empty);
+        }
+
+        [TestCase("http://example.com")]
+        [TestCase("http://localhost:3000")]
+        [TestCase("https://localhost:3000")]
+        [TestCase("https://127.0.0.1")]
+        public async Task RejectLocalAndPlainAddressesOutsideLocalPreview(string url)
+        {
+            // Arrange
+            IWebRequestController controller = Substitute.For<IWebRequestController>();
+
+            // Act
+            bool isRejected = await IsRejectedBeforeDispatchAsync(FetchAsync("POST", url, CommonArguments.SchemePolicy.HttpsOnly, controller));
+
+            // Assert
+            Assert.That(isRejected, Is.True);
+            Assert.That(controller.ReceivedCalls(), Is.Empty);
         }
 
         [Test]
-        public void BlockInternalHttpFinalUrlOutsideLocalSceneDevelopment()
+        public async Task DispatchPublicHttpsWithTheRulesOfTheScene(
+            [Values(CommonArguments.SchemePolicy.HttpsOnly, CommonArguments.SchemePolicy.HttpOrHttps)] CommonArguments.SchemePolicy policy)
         {
-            ISimpleFetchApi.Response result = SimpleFetchApiImplementation.EnforceHttpsFinalScheme(SuccessfulResponse(LOOPBACK_HTTP_URL), isLocalSceneDevelopment: false);
+            // Arrange
+            const string URL = "https://example.invalid/api";
+            IWebRequestController controller = Substitute.For<IWebRequestController>();
 
-            Assert.That(SimpleFetchApiImplementation.ShouldBlockNonHttps(SuccessfulResponse(LOOPBACK_HTTP_URL), isLocalSceneDevelopment: false), Is.True);
-            Assert.That(result.Ok, Is.False);
-            Assert.That(result.Data, Is.Empty);
-            Assert.That(result.Type, Is.EqualTo("error"));
+            // Act
+            await FetchAsync("GET", URL, policy, controller);
+
+            // Assert
+            _ = controller.Received(1)
+                          .SendAsync<GenericGetRequest, GenericGetArguments, SimpleFetchAdHoc.GenerateResponseOp<GenericGetRequest>, ISimpleFetchApi.Response>(
+                               Arg.Is<RequestEnvelope<GenericGetRequest, GenericGetArguments>>(e => e.CommonArguments.AllowedSchemes == policy && e.CommonArguments.URL.Value == URL),
+                               Arg.Any<SimpleFetchAdHoc.GenerateResponseOp<GenericGetRequest>>(),
+                               Arg.Any<long>(),
+                               Arg.Any<IProgress<float>?>());
+        }
+
+        [TestCase("GET", "GET")]
+        [TestCase("POST", "POST " + BODY)]
+        public async Task ReachOwnBackendInLocalPreview(string method, string expected)
+        {
+            // Act
+            ISimpleFetchApi.Response response = await FetchAsync(method, $"{backend.Url}/api", CommonArguments.SchemePolicy.HttpOrHttps, IWebRequestController.TEST);
+
+            // Assert
+            Assert.That(response.Ok, Is.True);
+            Assert.That(response.Status, Is.EqualTo(200));
+            Assert.That(response.Data, Is.EqualTo(expected));
         }
 
         [Test]
-        public void KeepFileFinalUrlInLocalSceneDevelopment()
+        public async Task RejectReservedPortInLocalPreview()
         {
-            ISimpleFetchApi.Response result = SimpleFetchApiImplementation.EnforceHttpsFinalScheme(SuccessfulResponse(FILE_URL), isLocalSceneDevelopment: true);
+            // Act
+            bool isRejected = await IsRejectedBeforeDispatchAsync(FetchAsync("POST", $"{reserved.Url}/api", CommonArguments.SchemePolicy.HttpOrHttps, IWebRequestController.TEST));
 
-            Assert.That(SimpleFetchApiImplementation.ShouldBlockNonHttps(SuccessfulResponse(FILE_URL), isLocalSceneDevelopment: true), Is.False);
-            Assert.That(result.Ok, Is.True);
-            Assert.That(result.URL, Is.EqualTo(FILE_URL));
-            Assert.That(result.Data, Is.EqualTo("response-body"));
+            // Assert
+            Assert.That(isRejected, Is.True);
+            Assert.That(reserved.Requests, Is.Empty);
+        }
+
+        [TestCase("GET")]
+        [TestCase("POST")]
+        public async Task ReturnErrorResponseInsteadOfFollowingRedirectToDisallowedAddress(string method)
+        {
+            // Act
+            ISimpleFetchApi.Response response = await FetchAsync(method, $"{backend.Url}/redirect", CommonArguments.SchemePolicy.HttpOrHttps, IWebRequestController.TEST);
+
+            // Assert
+            Assert.That(response.Ok, Is.False);
+            Assert.That(response.Status, Is.EqualTo(0));
+            Assert.That(response.Data, Is.Empty);
+            Assert.That(response.Headers, Is.Null);
+            Assert.That(response.Type, Is.EqualTo("error"));
+            Assert.That(backend.Requests, Has.Length.EqualTo(1));
+            Assert.That(reserved.Requests, Is.Empty);
+        }
+
+        private async Task<ISimpleFetchApi.Response> FetchAsync(string method, string url, CommonArguments.SchemePolicy policy, IWebRequestController controller) =>
+            await fetchApi.FetchAsync(method, url, NO_HEADERS, method != "GET", BODY, "follow", 0, controller, CancellationToken.None, policy);
+
+        private static async Task<bool> IsRejectedBeforeDispatchAsync(Task<ISimpleFetchApi.Response> request)
+        {
+            try { await request; }
+            catch (Exception e) { return e.Message.Contains("Can't make a request to this address"); }
+
+            return false;
         }
     }
 }

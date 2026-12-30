@@ -10,6 +10,7 @@ using DCL.CharacterMotion.Components;
 using DCL.Diagnostics;
 using DCL.ECSComponents;
 using DCL.Ipfs;
+using DCL.WebRequests;
 using NUnit.Framework;
 using SceneRunner.Scene;
 using System.Collections.Generic;
@@ -289,6 +290,8 @@ namespace CrdtEcsBridge.RestrictedActions.Tests
             public SceneEntityDefinition SceneEntityDefinition { get; set; } = new ("sceneId", new SceneMetadata());
             public ParcelMathHelper.SceneGeometry Geometry => new (Vector3.zero, new ParcelMathHelper.SceneCircumscribedPlanes(), 0.0f);
             public StaticSceneMessages StaticSceneMessages => StaticSceneMessages.EMPTY;
+            public CommonArguments.SchemePolicy RequestPolicy => CommonArguments.SchemePolicy.HttpsOnly;
+            public CommonArguments.SchemePolicy ContentPolicy => CommonArguments.SchemePolicy.HttpsOnly;
             public bool IsWearableBuilderCollectionPreview { get; set; }
 
             public bool HasRequiredPermission(string permission) => true;
