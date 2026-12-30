@@ -17,6 +17,7 @@ namespace DCL.Web3
 
         private const int MAX_MESSAGE_LENGTH = 4096;
         private const int MAX_PARAM_LENGTH = 2 + (MAX_MESSAGE_LENGTH * 6); // The prefix, then up to 3 bytes per character
+        private const int MAX_TYPED_DATA_LENGTH = 16384; // As the popup shows it, with indentation
 
         // Reserved layout: a title line, a line with an address after its label, and at least one more line.
         private const int RESERVED_MIN_LINES = 3;
@@ -38,7 +39,7 @@ namespace DCL.Web3
         private static void EnsureValidMessage(object?[] @params)
         {
             if (@params.Length == 0 || @params[0] == null)
-                throw new Web3MethodNotAllowedException($"{PERSONAL_SIGN} requires a message");
+                throw InvalidParams($"{PERSONAL_SIGN} requires a message");
 
             foreach (object? param in @params)
             {
@@ -48,10 +49,10 @@ namespace DCL.Web3
                 string text = param.ToString();
 
                 if (IsTooLong(text))
-                    throw new Web3MethodNotAllowedException($"{PERSONAL_SIGN} supports messages of up to {MAX_MESSAGE_LENGTH} characters");
+                    throw InvalidParams($"{PERSONAL_SIGN} supports messages of up to {MAX_MESSAGE_LENGTH} characters");
 
                 if (IsReserved(text))
-                    throw new Web3MethodNotAllowedException($"{PERSONAL_SIGN} does not support this message");
+                    throw InvalidParams($"{PERSONAL_SIGN} does not support this message");
             }
         }
 
@@ -102,8 +103,14 @@ namespace DCL.Web3
         {
             // [address, typedData]
             if (@params.Length < 2 || @params[1]?.ToString() is not { } typedData || !IsFullyDeclared(typedData))
-                throw new Web3MethodNotAllowedException($"{ETH_SIGN_TYPED_DATA_V4} requires typed data whose fields are all declared in its types");
+                throw InvalidParams($"{ETH_SIGN_TYPED_DATA_V4} requires typed data whose fields are all declared in its types");
+
+            if (TransactionRawPayload.FormatTypedData(typedData).Length > MAX_TYPED_DATA_LENGTH)
+                throw InvalidParams($"{ETH_SIGN_TYPED_DATA_V4} supports typed data of up to {MAX_TYPED_DATA_LENGTH} characters, counted with indentation");
         }
+
+        private static Web3MethodNotAllowedException InvalidParams(string message) =>
+            new (message, Web3MethodNotAllowedException.INVALID_PARAMS);
 
         private static bool IsFullyDeclared(string typedDataJson)
         {

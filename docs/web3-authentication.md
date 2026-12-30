@@ -99,10 +99,10 @@ new DappWeb3Authenticator(..., whitelistMethods: new HashSet<string> { "eth_sign
 
 ### Signature requests from scenes
 
-`RestrictedEthereumApi` validates the params of the signature requests a scene makes with `SceneSignRequestValidator`. An unsupported request gets a JSON-RPC error and does not open the confirmation popup.
+`RestrictedEthereumApi` validates the params of the signature requests a scene makes with `SceneSignRequestValidator`. An unsupported request gets the JSON-RPC error `-32602` (invalid params) and does not open the confirmation popup. `signMessage` returns an empty signature instead, and the reason is logged as a warning.
 
-- `personal_sign`: the message can have up to 4096 characters, as plain text or hex-encoded UTF-8. Hex-encoded messages are decoded before they are signed. The popup shows the message text.
-- `eth_signTypedData_v4`: the data has only `types`, `primaryType`, `domain` and `message`. Every field in `domain` and `message` must be declared in `types`, including `EIP712Domain`, and keys must not repeat.
+- `personal_sign`: the message can have up to 4096 characters, as plain text or hex-encoded UTF-8. Hex-encoded messages are decoded before they are signed. The popup shows the message text. For email and guest logins, `signMessage` signatures used to cover the hex string. They now cover the message text, so a backend has to verify them against the text.
+- `eth_signTypedData_v4`: the data has only `types`, `primaryType`, `domain` and `message`. Every field in `domain` and `message` must be declared in `types`, including `EIP712Domain`, and keys must not repeat. It can have up to 16384 characters, counted with the indentation the popup shows.
 
 ### From the Explorer Client (C#)
 

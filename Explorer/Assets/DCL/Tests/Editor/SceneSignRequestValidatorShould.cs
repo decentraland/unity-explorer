@@ -123,6 +123,38 @@ namespace DCL.EditModeTests
                 AssertRejected("eth_signTypedData_v4", ADDRESS, typedData);
         }
 
+        [Test]
+        public void LimitTheDisplayedLengthOfTypedData()
+        {
+            int room = 16384 - TransactionRawPayload.FormatTypedData(Note("string", "\"\"")).Length;
+
+            AssertAccepted("eth_signTypedData_v4", ADDRESS, Note("string", $"\"{new string('a', room)}\""));
+            AssertRejected("eth_signTypedData_v4", ADDRESS, Note("string", $"\"{new string('a', room + 1)}\""));
+        }
+
+        [Test]
+        public void CountTheIndentationOfTypedData()
+        {
+            const int DEPTH = 40;
+
+            var type = new StringBuilder("uint256");
+            var items = new StringBuilder("0");
+
+            for (var i = 0; i < 250; i++)
+                items.Append(",0");
+
+            string flat = items.ToString();
+
+            for (var i = 0; i < DEPTH; i++)
+            {
+                type.Append("[]");
+                items.Insert(0, '[').Append(']');
+            }
+
+            AssertAccepted("eth_signTypedData_v4", ADDRESS, Note("uint256[]", $"[{flat}]"));
+            AssertRejected("eth_signTypedData_v4", ADDRESS, Note(type.ToString(), items.ToString()));
+        }
+
         [TestCase("not json")]
         [TestCase("[]")]
         [TestCase("{}")]
@@ -165,8 +197,11 @@ namespace DCL.EditModeTests
         private static void AssertAccepted(string method, params object?[] requestParams) =>
             Assert.DoesNotThrow(() => SceneSignRequestValidator.EnsureValid(Request(method, requestParams)));
 
-        private static void AssertRejected(string method, params object?[] requestParams) =>
-            Assert.Throws<Web3MethodNotAllowedException>(() => SceneSignRequestValidator.EnsureValid(Request(method, requestParams)));
+        private static void AssertRejected(string method, params object?[] requestParams)
+        {
+            var exception = Assert.Throws<Web3MethodNotAllowedException>(() => SceneSignRequestValidator.EnsureValid(Request(method, requestParams)));
+            Assert.AreEqual(Web3MethodNotAllowedException.INVALID_PARAMS, exception.Code);
+        }
 
         private static EthApiRequest Request(string method, params object?[] requestParams) =>
             new () { id = 1, method = method, @params = requestParams! };
@@ -180,6 +215,10 @@ namespace DCL.EditModeTests
 
             return hex.ToString();
         }
+
+        private static string Note(string type, string value) =>
+            "{\"types\":{" + DOMAIN_TYPE + ",\"Note\":[{\"name\":\"value\",\"type\":\"" + type + "\"}]},"
+            + DOMAIN + ",\"primaryType\":\"Note\",\"message\":{\"value\":" + value + "}}";
 
         private static string MetaTransaction(string payloadField, string message) =>
             "{\"types\":{" + DOMAIN_TYPE + ",\"MetaTransaction\":[{\"name\":\"nonce\",\"type\":\"uint256\"},{\"name\":\"from\",\"type\":\"address\"},{\"name\":\"" + payloadField + "\",\"type\":\"bytes\"}]},"

@@ -10,6 +10,17 @@ namespace DCL.Web3
     /// </summary>
     public static class PersonalSignMessage
     {
+        /// <summary>
+        ///     What a character follows. Joiners, variation selectors and marks change it and have no glyph of their own.
+        /// </summary>
+        private enum Preceding
+        {
+            Nothing,
+            Glyph,
+            Selector,
+            Joiner,
+        }
+
         private const string HEX_PREFIX = "0x";
         private const int MAX_SPACES = 8;
         private const char ZERO_WIDTH_NON_JOINER = '\u200C';
@@ -55,24 +66,13 @@ namespace DCL.Web3
             return EscapeInvisibleCharacters(WHITESPACE_RUN.Replace(text, static run => DescribeGap(run.Value)));
         }
 
-        private static string DescribeGap(string gap)
-        {
-            var lineBreaks = 0;
-
-            foreach (char c in gap)
-                if (c == '\n')
-                    lineBreaks++;
-
-            if (lineBreaks > 2)
-                return $"\n[{lineBreaks - 1} blank lines]\n";
-
-            return gap.Length > MAX_SPACES ? $" [{gap.Length} spaces] " : gap;
-        }
-
-        private static string EscapeInvisibleCharacters(string text)
+        /// <summary>
+        ///     Writes characters without a glyph as escape sequences and leaves spaces and line breaks as they are.
+        /// </summary>
+        public static string EscapeInvisibleCharacters(string text)
         {
             var result = new StringBuilder(text.Length);
-            var followsGlyph = false;
+            var preceding = Preceding.Nothing;
 
             for (var i = 0; i < text.Length; i++)
             {
@@ -81,7 +81,7 @@ namespace DCL.Web3
                 if (c is '\n' or '\t')
                 {
                     result.Append(c);
-                    followsGlyph = false;
+                    preceding = Preceding.Nothing;
                     continue;
                 }
 
@@ -91,14 +91,23 @@ namespace DCL.Web3
 
                 bool isPair = char.IsHighSurrogate(c) && i + 1 < text.Length && char.IsLowSurrogate(text[i + 1]);
 
-                if (IsInvisible(c, CharUnicodeInfo.GetUnicodeCategory(text, i), followsGlyph))
+                if (IsInvisible(text, i, preceding))
+                {
                     result.Append(isPair ? $"\\U{char.ConvertToUtf32(c, text[i + 1]):X8}" : $"\\u{(int)c:X4}");
-                else if (isPair)
-                    result.Append(c).Append(text[i + 1]);
+                    preceding = Preceding.Nothing;
+                }
                 else
+                {
                     result.Append(c);
 
-                followsGlyph = !char.IsWhiteSpace(c);
+                    if (isPair)
+                        result.Append(text[i + 1]);
+
+                    preceding = IsJoiner(c) ? Preceding.Joiner
+                        : IsVariationSelector(text, i) ? Preceding.Selector
+                        : char.IsWhiteSpace(c) ? Preceding.Nothing
+                        : Preceding.Glyph;
+                }
 
                 if (isPair)
                     i++;
@@ -107,15 +116,44 @@ namespace DCL.Web3
             return result.ToString();
         }
 
-        private static bool IsInvisible(char c, UnicodeCategory category, bool followsGlyph)
+        private static string DescribeGap(string gap)
         {
-            // Joiners and combining marks change the glyph they follow.
-            if (c is ZERO_WIDTH_JOINER or ZERO_WIDTH_NON_JOINER || category is UnicodeCategory.NonSpacingMark or UnicodeCategory.EnclosingMark)
-                return !followsGlyph;
+            var lineBreaks = 0;
+            var spaces = 0;
 
-            // Letters and symbols with a blank glyph.
-            if (c is '\u115F' or '\u1160' or '\u2800' or '\u3164' or '\uFFA0')
+            foreach (char c in gap)
+            {
+                if (c == '\n')
+                    lineBreaks++;
+                else if (c != '\r')
+                    spaces++;
+            }
+
+            if (lineBreaks > 2)
+                return $"\n[{lineBreaks - 1} blank lines]\n";
+
+            return spaces > MAX_SPACES ? $"{new string('\n', lineBreaks)} [{spaces} spaces] " : gap;
+        }
+
+        private static bool IsInvisible(string text, int index, Preceding preceding)
+        {
+            char c = text[index];
+
+            // One selector and one joiner can change the glyph they follow. Any further ones do nothing.
+            if (IsVariationSelector(text, index))
+                return preceding != Preceding.Glyph;
+
+            if (IsJoiner(c))
+                return preceding is Preceding.Nothing or Preceding.Joiner;
+
+            // Letters, symbols and marks with a blank glyph.
+            if (c is '\u034F' or '\u115F' or '\u1160' or '\u17B4' or '\u17B5' or '\u2800' or '\u3164' or '\uFFA0')
                 return true;
+
+            UnicodeCategory category = CharUnicodeInfo.GetUnicodeCategory(text, index);
+
+            if (category is UnicodeCategory.NonSpacingMark or UnicodeCategory.EnclosingMark)
+                return preceding == Preceding.Nothing;
 
             return category is UnicodeCategory.Control
                 or UnicodeCategory.Format
@@ -125,5 +163,12 @@ namespace DCL.Web3
                 or UnicodeCategory.Surrogate
                 or UnicodeCategory.OtherNotAssigned;
         }
+
+        private static bool IsJoiner(char c) =>
+            c is ZERO_WIDTH_JOINER or ZERO_WIDTH_NON_JOINER;
+
+        private static bool IsVariationSelector(string text, int index) =>
+            text[index] is (>= '\uFE00' and <= '\uFE0F') or (>= '\u180B' and <= '\u180D') or '\u180F'
+            || (text[index] == '\uDB40' && index + 1 < text.Length && text[index + 1] is >= '\uDD00' and <= '\uDDEF');
     }
 }
