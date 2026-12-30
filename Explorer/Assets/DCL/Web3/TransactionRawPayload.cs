@@ -6,8 +6,9 @@ using System.Text;
 namespace DCL.Web3
 {
     /// <summary>
-    ///     Renders a web3 request verbatim for the raw review panel, shown when the request maps to
-    ///     <see cref="TransactionKind.Unknown" /> and there is nothing to summarize.
+    ///     Renders a web3 request for the raw review panel, shown when the request maps to
+    ///     <see cref="TransactionKind.Unknown" /> and there is nothing to summarize, or when it is a message
+    ///     to sign.
     /// </summary>
     public static class TransactionRawPayload
     {
@@ -23,7 +24,9 @@ namespace DCL.Web3
             AppendField(payload, "Network", Network(request));
 
             if (request.IsTypedDataSignature)
-                AppendField(payload, "Typed data", WithIndent(request.TypedData));
+                AppendField(payload, "Typed data", FormatTypedData(request.TypedData ?? string.Empty));
+            else if (request.IsPersonalSignature)
+                AppendField(payload, "Message", PersonalSignMessage.ToDisplayText(request.Message ?? string.Empty));
             else
             {
                 AppendField(payload, "To", request.To);
@@ -34,6 +37,20 @@ namespace DCL.Web3
             }
 
             return payload.ToString().TrimEnd();
+        }
+
+        /// <summary>
+        ///     Indents so a one-line EIP-712 payload is readable, leaving anything unparseable or ambiguous
+        ///     as it arrived. Characters without a glyph are written as escape sequences.
+        /// </summary>
+        public static string FormatTypedData(string json)
+        {
+            string text = json;
+
+            try { text = JToken.Parse(json, NO_DUPLICATE_KEYS).ToString(Formatting.Indented); }
+            catch (JsonException) { }
+
+            return PersonalSignMessage.EscapeInvisibleCharacters(text);
         }
 
         private static string Network(TransactionConfirmationRequest request) =>
@@ -47,19 +64,6 @@ namespace DCL.Web3
                 return;
 
             payload.Append(label).Append('\n').Append(value).Append("\n\n");
-        }
-
-        /// <summary>
-        ///     Indents so a one-line EIP-712 payload is readable, leaving anything unparseable or ambiguous
-        ///     as it arrived.
-        /// </summary>
-        private static string? WithIndent(string? json)
-        {
-            if (string.IsNullOrEmpty(json))
-                return json;
-
-            try { return JToken.Parse(json, NO_DUPLICATE_KEYS).ToString(Formatting.Indented); }
-            catch (JsonException) { return json; }
         }
     }
 }

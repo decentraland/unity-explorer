@@ -27,11 +27,27 @@ namespace DCL.Web3
         private const string TRANSFER_SELECTOR = "a9059cbb";
 
         private const string META_TRANSACTION_TYPE = "MetaTransaction";
+        private const string DOMAIN_TYPE = "EIP712Domain";
 
         private const int SELECTOR_LENGTH = 8; // 4 bytes
         private const int WORD_LENGTH = 64; // 32 bytes
         private const int ADDRESS_LENGTH = 40; // 20 bytes
         private const int ERC20_TRANSFER_LENGTH = SELECTOR_LENGTH + (WORD_LENGTH * 2);
+
+        private static readonly (string name, string type)[] META_TRANSACTION_FIELDS =
+        {
+            ("nonce", "uint256"),
+            ("from", "address"),
+            ("functionSignature", "bytes"),
+        };
+
+        private static readonly (string name, string type)[] DOMAIN_FIELDS =
+        {
+            ("name", "string"),
+            ("version", "string"),
+            ("verifyingContract", "address"),
+            ("salt", "bytes32"),
+        };
 
         private static readonly DecodedTransaction UNKNOWN = new (TransactionKind.Unknown, string.Empty, BigInteger.Zero, null);
 
@@ -93,7 +109,8 @@ namespace DCL.Web3
 
         /// <summary>
         ///     The authorized call is in `message.functionSignature`, the token contract in the domain's
-        ///     `verifyingContract`.
+        ///     `verifyingContract`. Only typed data that declares and carries exactly the fields of this
+        ///     meta-transaction is decoded.
         /// </summary>
         public static bool TryFromMetaTransaction(string? typedDataJson, out DecodedTransaction decoded)
         {
@@ -109,10 +126,14 @@ namespace DCL.Web3
                 if (!string.Equals(typedData["primaryType"]?.ToString(), META_TRANSACTION_TYPE, StringComparison.Ordinal))
                     return false;
 
-                string? functionSignature = (typedData["message"] as JObject)?["functionSignature"]?.ToString();
-                string? tokenContract = (typedData["domain"] as JObject)?["verifyingContract"]?.ToString();
+                if (typedData["types"] is not JObject types
+                    || typedData["domain"] is not JObject domain
+                    || typedData["message"] is not JObject message
+                    || !MatchesFields(types[DOMAIN_TYPE], domain, DOMAIN_FIELDS)
+                    || !MatchesFields(types[META_TRANSACTION_TYPE], message, META_TRANSACTION_FIELDS))
+                    return false;
 
-                DecodedTransaction call = From(tokenContract, null, functionSignature);
+                DecodedTransaction call = From(domain["verifyingContract"]?.ToString(), null, message["functionSignature"]?.ToString());
 
                 if (call.Kind != TransactionKind.Erc20Transfer)
                     return false;
@@ -123,6 +144,23 @@ namespace DCL.Web3
             // A malformed payload from the scene is undecodable, not an error.
             catch (JsonException) { return false; }
             catch (FormatException) { return false; }
+        }
+
+        private static bool MatchesFields(JToken? declaration, JObject value, (string name, string type)[] fields)
+        {
+            if (declaration is not JArray declared || declared.Count != fields.Length || value.Count != fields.Length)
+                return false;
+
+            for (var i = 0; i < fields.Length; i++)
+            {
+                if (declared[i] is not JObject field
+                    || !string.Equals(field["name"]?.ToString(), fields[i].name, StringComparison.Ordinal)
+                    || !string.Equals(field["type"]?.ToString(), fields[i].type, StringComparison.Ordinal)
+                    || !value.ContainsKey(fields[i].name))
+                    return false;
+            }
+
+            return true;
         }
 
         private static string StripHexPrefix(string? hex)

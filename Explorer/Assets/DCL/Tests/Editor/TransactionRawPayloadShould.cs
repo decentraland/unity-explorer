@@ -88,5 +88,33 @@ namespace DCL.EditModeTests
 
             StringAssert.Contains("Typed data\nnot json", TransactionRawPayload.Format(request));
         }
+
+        [TestCase("a\u202Eb")]
+        [TestCase(@"a\u202Eb")]
+        public void EscapeCharactersWithoutAGlyphInTypedData(string name)
+        {
+            var request = new TransactionConfirmationRequest
+            {
+                Method = "eth_signTypedData_v4",
+                ChainId = 137,
+                TypedData = "{\"name\":\"" + name + "\"}",
+            };
+
+            StringAssert.Contains("{\n  \"name\": \"a\\u202Eb\"\n}", TransactionRawPayload.Format(request));
+        }
+
+        [Test]
+        public void RenderMessageAndOmitTransactionFields()
+        {
+            var request = new TransactionConfirmationRequest
+            {
+                Method = "personal_sign",
+                ChainId = 137,
+                NetworkName = "Polygon",
+                Message = "0x566f746520666f7220726564", // "Vote for red"
+            };
+
+            Assert.AreEqual("Method\npersonal_sign\n\nNetwork\nPolygon (137)\n\nMessage\nVote for red", TransactionRawPayload.Format(request));
+        }
     }
 }

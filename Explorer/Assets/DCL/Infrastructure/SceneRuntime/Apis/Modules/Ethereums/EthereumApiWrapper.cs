@@ -1,4 +1,5 @@
 using Cysharp.Threading.Tasks;
+using DCL.Diagnostics;
 using DCL.Web3;
 using DCL.Web3.Identities;
 using JetBrains.Annotations;
@@ -14,9 +15,6 @@ namespace SceneRuntime.Apis.Modules.Ethereums
 {
     public class EthereumApiWrapper : JsApiWrapper
     {
-        // JSON-RPC 2.0 "Method not found": https://www.jsonrpc.org/specification#error_object
-        private const long JSON_RPC_METHOD_NOT_FOUND = -32601;
-
         private readonly IEthereumApi ethereumApi;
         private readonly ISceneExceptionsHandler sceneExceptionsHandler;
         private readonly IWeb3IdentityCache web3IdentityCache;
@@ -57,38 +55,8 @@ namespace SceneRuntime.Apis.Modules.Ethereums
         {
             signMessageCancellationToken = signMessageCancellationToken.SafeRestart();
 
-            return RequestPersonalSignatureAsync(signMessageCancellationToken.Token)
+            return SignMessageAsync(message, signMessageCancellationToken.Token)
                .ToDisconnectedPromise(this);
-
-            async UniTask<SignMessageResponse> RequestPersonalSignatureAsync(CancellationToken ct)
-            {
-                await UniTask.SwitchToMainThread();
-
-                var hex = $"0x{Encoding.UTF8.GetBytes(message).ToHex()!}";
-
-                try
-                {
-                    var response = await ethereumApi.SendAsync(new EthApiRequest
-                    {
-                        id = Guid.NewGuid().GetHashCode(),
-                        method = "personal_sign",
-                        @params = new object[]
-                        {
-                            hex,
-                            web3IdentityCache.Identity!.Address.ToString(),
-                        },
-                    }, Web3RequestSource.SdkScene, ct);
-
-                    return new SignMessageResponse(hex, message, (string?)response.result ?? string.Empty);
-                }
-                catch (Exception e)
-                {
-                    sceneExceptionsHandler.OnEngineException(e);
-
-                    // Returns empty signature in case of error
-                    return new SignMessageResponse(hex, message, string.Empty);
-                }
-            }
         }
 
         [PublicAPI("Used by StreamingAssets/Js/Modules/EthereumController.js")]
@@ -125,7 +93,7 @@ namespace SceneRuntime.Apis.Modules.Ethereums
                             result = null,
                             error = new EthApiError
                             {
-                                code = JSON_RPC_METHOD_NOT_FOUND,
+                                code = e.Code,
                                 message = e.Message,
                             },
                         }),
@@ -145,6 +113,42 @@ namespace SceneRuntime.Apis.Modules.Ethereums
                         }),
                     };
                 }
+            }
+        }
+
+        internal async UniTask<SignMessageResponse> SignMessageAsync(string message, CancellationToken ct)
+        {
+            await UniTask.SwitchToMainThread();
+
+            var hex = $"0x{Encoding.UTF8.GetBytes(message).ToHex()!}";
+
+            try
+            {
+                var response = await ethereumApi.SendAsync(new EthApiRequest
+                {
+                    id = Guid.NewGuid().GetHashCode(),
+                    method = "personal_sign",
+                    @params = new object[]
+                    {
+                        hex,
+                        web3IdentityCache.Identity!.Address.ToString(),
+                    },
+                }, Web3RequestSource.SdkScene, ct);
+
+                return new SignMessageResponse(hex, message, (string?)response.result ?? string.Empty);
+            }
+            catch (Web3MethodNotAllowedException e)
+            {
+                // Not an engine fault.
+                ReportHub.LogWarning(ReportCategory.AUTHENTICATION, $"signMessage was refused: {e.Message}");
+                return new SignMessageResponse(hex, message, string.Empty);
+            }
+            catch (Exception e)
+            {
+                sceneExceptionsHandler.OnEngineException(e);
+
+                // Returns empty signature in case of error
+                return new SignMessageResponse(hex, message, string.Empty);
             }
         }
     }

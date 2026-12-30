@@ -23,6 +23,8 @@ namespace DCL.Web3
             if (!jsApiPermissionsProvider.CanInvokeWeb3API())
                 throw new Web3MethodNotAllowedException("The Web3 API is not allowed");
 
+            SceneSignRequestValidator.EnsureValid(request);
+
             return impl.SendAsync(request, source, ct);
         }
 

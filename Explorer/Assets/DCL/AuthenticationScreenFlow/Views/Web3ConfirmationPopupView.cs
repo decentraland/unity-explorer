@@ -55,7 +55,7 @@ namespace DCL.AuthenticationScreenFlow
         /// <summary>
         ///     Confirms the transaction or signature, then the recipient when
         ///     <paramref name="recipientDescription" /> is given. <paramref name="rawPayload" /> is the
-        ///     request verbatim, shown when it matches no shape the client can summarize.
+        ///     text of the request, shown when it is given.
         /// </summary>
         public async UniTask<bool> ShowForResultAsync(TransactionConfirmationRequest request, string? recipientDescription, string? rawPayload, CancellationToken ct)
         {

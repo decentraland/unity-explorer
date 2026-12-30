@@ -51,6 +51,12 @@ namespace DCL.EditModeTests
         }
 
         [Test]
+        public void NameTheOwnWalletAsRecipient()
+        {
+            Assert.AreEqual("Are you sure you want to send 5 ETH to your own wallet?", TransactionRecipientUtils.OwnWalletDescription("5 ETH"));
+        }
+
+        [Test]
         public void KeepTheManaSpriteOfTheAmountIntact()
         {
             var decoded = new DecodedTransaction(TransactionKind.Erc20Transfer, RECIPIENT, FIVE_TOKENS, MANA_CONTRACT);

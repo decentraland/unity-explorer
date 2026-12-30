@@ -17,8 +17,9 @@ namespace DCL.AuthenticationScreenFlow
     ///     Drives the transaction/signing confirmation popup. Not registered in the MVC manager: the popup
     ///     is opened from the web3 provider callback while a request is in flight.
     ///     A social-login user cannot review a scene request in an external wallet, so anything that can
-    ///     move assets asks for a second confirmation naming the recipient (scene creator, profile, or
-    ///     outside wallet). When nothing can be named the first step shows the raw payload instead.
+    ///     move assets asks for a second confirmation naming the recipient (own wallet, scene creator,
+    ///     profile, or outside wallet). When nothing can be named the first step shows the raw payload
+    ///     instead, and a message to sign is shown there too.
     /// </summary>
     public class Web3ConfirmationPopupController
     {
@@ -43,15 +44,8 @@ namespace DCL.AuthenticationScreenFlow
         {
             try
             {
-                if (!NeedsFullReview(request))
-                    return await view.ShowForResultAsync(request, null, null, ct);
-
-                // The second step summarizes a mapped transfer, so the payload it was decoded from would
-                // only add noise; an unmapped one has nothing else to show.
-                if (!TryDecodeRecipient(request, out DecodedTransaction decoded))
-                    return await view.ShowForResultAsync(request, TransactionRecipientUtils.UNKNOWN_REQUEST_DESCRIPTION, TransactionRawPayload.Format(request), ct);
-
-                return await view.ShowForResultAsync(request, await DescribeRecipientAsync(decoded, ct), null, ct);
+                (string? description, string? rawPayload) = await ReviewAsync(request, ct);
+                return await view.ShowForResultAsync(request, description, rawPayload, ct);
             }
             catch (OperationCanceledException) { return false; }
             catch (Exception e)
@@ -62,19 +56,32 @@ namespace DCL.AuthenticationScreenFlow
         }
 
         /// <summary>
-        ///     Only a request that can move assets gets the raw payload and the second confirmation;
-        ///     internal features (Gifting, Donations) state what they send in their own UI.
+        ///     What the popup states about the request: the description of its second step and the raw payload
+        ///     of its first one. Null leaves that part out.
         /// </summary>
-        private static bool NeedsFullReview(TransactionConfirmationRequest request) =>
-            request.MovesAssets && !request.HideDetailsPanel;
-
-        private async UniTask<string?> DescribeRecipientAsync(DecodedTransaction decoded, CancellationToken ct)
+        internal async UniTask<(string? description, string? rawPayload)> ReviewAsync(TransactionConfirmationRequest request, CancellationToken ct)
         {
-            // A request that pays the user's own wallet has no recipient to warn about.
-            if (string.Equals(identityCache.Identity?.Address.ToString(), decoded.Recipient, StringComparison.OrdinalIgnoreCase))
-                return null;
+            // Internal features (Gifting, Donations) state what they send in their own UI.
+            if (request.HideDetailsPanel)
+                return (null, null);
 
+            if (!request.MovesAssets)
+                return (null, request.IsPersonalSignature ? TransactionRawPayload.Format(request) : null);
+
+            // The second step summarizes a mapped transfer, so the payload it was decoded from would
+            // only add noise; an unmapped one has nothing else to show.
+            if (!TryDecodeRecipient(request, out DecodedTransaction decoded))
+                return (TransactionRecipientUtils.UNKNOWN_REQUEST_DESCRIPTION, TransactionRawPayload.Format(request));
+
+            return (await DescribeRecipientAsync(decoded, ct), null);
+        }
+
+        private async UniTask<string> DescribeRecipientAsync(DecodedTransaction decoded, CancellationToken ct)
+        {
             string amount = TransactionRecipientUtils.Amount(decoded);
+
+            if (string.Equals(identityCache.Identity?.Address.ToString(), decoded.Recipient, StringComparison.OrdinalIgnoreCase))
+                return TransactionRecipientUtils.OwnWalletDescription(amount);
 
             // Checked before the profile lookup: a creator almost always has a profile too, which would
             // collapse every send to a creator into the generic profile copy.
