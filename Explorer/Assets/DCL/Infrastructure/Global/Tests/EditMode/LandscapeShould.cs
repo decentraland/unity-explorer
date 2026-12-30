@@ -76,15 +76,17 @@ namespace Global.Tests.EditMode
             }
         }
 
-        [TestCase(false, LandscapeError.LandscapeDisabled)]
-        [TestCase(true, LandscapeError.TerrainDataUnavailable)]
-        public async Task NeverNotifyRenderersWithoutGeneratedTerrain(bool hasLayout, LandscapeError expected)
+        [TestCase(TerrainMode.DiscoveredLayoutsOnly, false, LandscapeError.LandscapeDisabled)]
+        [TestCase(TerrainMode.DiscoveredLayoutsOnly, true, LandscapeError.TerrainDataUnavailable)]
+        [TestCase(TerrainMode.All, false, LandscapeError.LandscapeDisabled)]
+        [TestCase(TerrainMode.All, true, LandscapeError.TerrainDataUnavailable)]
+        public async Task NeverNotifyRenderersWithoutGeneratedTerrain(TerrainMode mode, bool hasLayout, LandscapeError expected)
         {
             // Arrange
             using WorldManifest manifest = hasLayout ? WorldManifest.CreateFromActiveScenes(new[] { int2.zero }, "revision") : WorldManifest.Empty;
             realm.RealmType.Returns(new ReactiveProperty<RealmKind>(RealmKind.GenesisCity));
             realm.WorldManifest.Returns(manifest);
-            landscape = new Landscape(controller, genesis, worlds, TerrainMode.DiscoveredLayoutsOnly);
+            landscape = new Landscape(controller, genesis, worlds, mode);
             landscape.TerrainLoaded += _ => Assert.Fail("Uninitialized terrain must never reach the renderer");
 
             // Act
@@ -94,16 +96,18 @@ namespace Global.Tests.EditMode
             Assert.AreEqual(expected, result.Error?.State);
         }
 
-        [TestCase(false, "a", 0, 0)]
-        [TestCase(true, "a", 0, 1)]
-        [TestCase(true, "b", 1, 0)]
-        public async Task ReuseOnlyCompleteGenesisTerrainOfTheSameRevision(bool complete, string nextRevision, int hidden, int loaded)
+        [TestCase(TerrainMode.DiscoveredLayoutsOnly, false, "a", 0, 0)]
+        [TestCase(TerrainMode.DiscoveredLayoutsOnly, true, "a", 0, 1)]
+        [TestCase(TerrainMode.DiscoveredLayoutsOnly, true, "b", 1, 0)]
+        [TestCase(TerrainMode.All, true, "a", 0, 1)]
+        [TestCase(TerrainMode.All, true, "b", 1, 0)]
+        public async Task ReuseOnlyCompleteGenesisTerrainOfTheSameRevision(TerrainMode mode, bool complete, string nextRevision, int hidden, int loaded)
         {
             // Arrange. Empty input stops regeneration before it can create GPU resources.
             WorldManifest manifest = WorldManifest.CreateFromActiveScenes(System.Array.Empty<int2>(), nextRevision);
             realm.RealmType.Returns(new ReactiveProperty<RealmKind>(RealmKind.GenesisCity));
             realm.WorldManifest.Returns(manifest);
-            landscape = new Landscape(controller, genesis, worlds, TerrainMode.DiscoveredLayoutsOnly);
+            landscape = new Landscape(controller, genesis, worlds, mode);
             var data = ScriptableObject.CreateInstance<LandscapeData>();
             var generation = ScriptableObject.CreateInstance<TerrainGenerationData>();
             var texture = new Texture2D(2, 2, TextureFormat.R8, false);
@@ -173,18 +177,21 @@ namespace Global.Tests.EditMode
             else Assert.AreEqual(0f, height);
         }
 
-        [TestCase(true)]
-        [TestCase(false)]
-        public void CheckLocalTeleportsAgainstOnlyVisibleWorldTerrain(bool shown)
+        [TestCase(RealmKind.World, true)]
+        [TestCase(RealmKind.World, false)]
+        [TestCase(RealmKind.GenesisCity, true)]
+        [TestCase(RealmKind.GenesisCity, false)]
+        public void CheckLocalTeleportsAgainstOnlyVisibleTerrain(RealmKind kind, bool shown)
         {
             // Arrange
-            realm.RealmType.Returns(new ReactiveProperty<RealmKind>(RealmKind.World));
-            landscape = new Landscape(controller, genesis, worlds, TerrainMode.DiscoveredLayoutsOnly);
+            realm.RealmType.Returns(new ReactiveProperty<RealmKind>(kind));
+            landscape = new Landscape(controller, genesis, worlds, TerrainMode.All);
             using var parcels = new NativeHashSet<int2>(1, Allocator.Temp);
             parcels.Add(int2.zero);
             var model = new TerrainModel(16, parcels, 1);
-            typeof(WorldTerrainGenerator).GetProperty(nameof(WorldTerrainGenerator.TerrainModel))!.SetValue(worlds, model);
-            typeof(WorldTerrainGenerator).GetProperty(nameof(WorldTerrainGenerator.IsTerrainShown))!.SetValue(worlds, shown);
+            ITerrain terrain = landscape.CurrentTerrain;
+            terrain.GetType().GetProperty(nameof(ITerrain.TerrainModel))!.SetValue(terrain, model);
+            terrain.GetType().GetProperty(nameof(ITerrain.IsTerrainShown))!.SetValue(terrain, shown);
 
             // Act
             var result = landscape.IsParcelInsideTerrain(new Vector2Int(100, 100), true);

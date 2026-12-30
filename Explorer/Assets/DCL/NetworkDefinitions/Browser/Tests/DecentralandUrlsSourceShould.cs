@@ -305,12 +305,97 @@ namespace DCL.Browser.DecentralandUrls.Tests
             Assert.AreEqual("https://dcl.dev/notifications/notifications", urls.GetOriginalUrl("https://dcl.dev/notifications/notifications"));
         }
 
+        [TestCase("https://cdn.example.org", "https://cdn.example.org")]
+        [TestCase(" https://EXAMPLE.org/registry/ ", "https://example.org/registry")]
+        [TestCase("http://127.0.0.1:8080/", "http://127.0.0.1:8080")]
+        public void NormalizeAssetBaseUrls(string url, string expected)
+        {
+            Assert.IsTrue(GatewayUrlsSource.TryNormalizeAssetBaseUrl(url, out string result));
+            Assert.AreEqual(expected, result);
+        }
+
+        [TestCase("")]
+        [TestCase("example.org")]
+        [TestCase("ftp://example.org")]
+        [TestCase("https://user:pass@example.org")]
+        [TestCase("https://example.org?x=1")]
+        [TestCase("https://example.org#fragment")]
+        public void RejectInvalidAssetBaseUrls(string url)
+        {
+            Assert.IsFalse(GatewayUrlsSource.TryNormalizeAssetBaseUrl(url, out _));
+        }
+
+        [TestCase(DecentralandEnvironment.Zone, null, false)]
+        [TestCase(DecentralandEnvironment.Org, null, true)]
+        [TestCase(DecentralandEnvironment.Custom, "dcl2.dev", false)]
+        public void UseExplicitAssetUrlsRegardlessOfEnvironmentOrFlags(DecentralandEnvironment environment, string? domain, bool optimizedAssets)
+        {
+            InitializeFeatureFlags(optimizedAssets, customBaseUrl: "https://other.example.org", assetBundleFallback: true);
+            var args = new ApplicationParametersParser(false, "--asset-cdn-url", "https://abgen-cdn.dcl2.dev/",
+                "--asset-registry-url", "https://dcl2.dev/asset-bundle-registry/");
+            var urls = new GatewayUrlsSource(environment, RealmOfKind(RealmKind.GenesisCity), ILaunchMode.PLAY,
+                customBaseDomain: domain, cliGatewayPrefix: "https://dcl2.dev/",
+                cliAssetCdnUrl: args.Args()[AppArgsFlags.ASSET_CDN_URL], cliAssetRegistryUrl: args.Args()[AppArgsFlags.ASSET_REGISTRY_URL]);
+
+            Assert.AreEqual("https://abgen-cdn.dcl2.dev", urls.Url(DecentralandUrl.AssetBundlesCDN));
+            Assert.AreEqual("https://abgen-cdn.dcl2.dev", urls.Url(DecentralandUrl.LodAssetBundlesCDN));
+            Assert.AreEqual("https://abgen-cdn.dcl2.dev/LOD", urls.Url(DecentralandUrl.LodGeneratorCDN));
+            Assert.AreEqual("https://abgen-cdn.dcl2.dev/SatelliteMaps", urls.Url(DecentralandUrl.SatelliteMapTiles));
+            Assert.AreEqual("abgen-lods-https---abgen-cdn-dcl2-dev", urls.AbgenLodsCacheKey);
+            Assert.AreEqual("https://dcl2.dev/asset-bundle-registry", urls.Url(DecentralandUrl.AssetBundleRegistry));
+            Assert.AreEqual("https://dcl2.dev/asset-bundle-registry/entities/versions", urls.Url(DecentralandUrl.AssetBundleRegistryVersion));
+            Assert.AreEqual("https://dcl2.dev/asset-bundle-registry/entities/active", urls.Url(DecentralandUrl.EntitiesActive));
+            Assert.AreEqual("https://dcl2.dev/asset-bundle-registry/entities/active", urls.Url(DecentralandUrl.EntitiesActiveElements));
+            Assert.AreEqual("https://dcl2.dev/asset-bundle-registry/profiles", urls.Url(DecentralandUrl.Profiles));
+        }
+
         [Test]
-        public void PreferExplicitAssetSourcesForDclDev()
+        public void KeepTheDefaultCdnWhenOnlyTheRegistryIsOverridden()
+        {
+            InitializeFeatureFlags(optimizedAssets: false, useGateway: true, assetBundleFallback: true);
+            var urls = new GatewayUrlsSource(DecentralandEnvironment.Zone, RealmOfKind(RealmKind.GenesisCity), ILaunchMode.PLAY,
+                cliAssetRegistryUrl: "https://registry.decentraland.zone/custom");
+
+            Assert.AreEqual("https://registry.decentraland.zone/custom/entities/versions", urls.Url(DecentralandUrl.AssetBundleRegistryVersion));
+            Assert.AreEqual("https://registry.decentraland.zone/custom/entities/active", urls.Url(DecentralandUrl.EntitiesActive));
+            Assert.AreEqual("https://registry.decentraland.zone/custom/entities/active?world_name={0}", urls.Url(DecentralandUrl.WorldEntitiesActive));
+            Assert.AreEqual("https://gateway.decentraland.zone/abgen-cdn", urls.Url(DecentralandUrl.AssetBundlesCDN));
+            Assert.AreEqual("https://gateway.decentraland.zone/asset-bundle-registry/profiles", urls.Url(DecentralandUrl.Profiles));
+        }
+
+        [Test]
+        public void KeepTheFlagDrivenRegistryWhenOnlyTheCdnIsOverridden()
+        {
+            InitializeFeatureFlags(optimizedAssets: true, customBaseUrl: "https://optimized.example.org");
+            var urls = new GatewayUrlsSource(DecentralandEnvironment.Org, new IRealmData.Fake(), ILaunchMode.PLAY,
+                cliAssetCdnUrl: "https://cdn.example.org/build/");
+
+            Assert.AreEqual("https://cdn.example.org/build", urls.Url(DecentralandUrl.AssetBundlesCDN));
+            Assert.AreEqual("https://cdn.example.org/build/LOD", urls.Url(DecentralandUrl.LodGeneratorCDN));
+            Assert.AreEqual("https://cdn.example.org/build/SatelliteMaps", urls.Url(DecentralandUrl.SatelliteMapTiles));
+            Assert.AreEqual("https://optimized.example.org/entities/active", urls.Url(DecentralandUrl.EntitiesActiveElements));
+        }
+
+        [TestCase("https://dcl2.dev/")]
+        [TestCase("https://edge.example.org/other/")]
+        public void KeepOrdinaryAssetRoutesWithoutOverrides(string gatewayPrefix)
         {
             InitializeFeatureFlags(optimizedAssets: false);
-            var local = new GatewayUrlsSource(DecentralandEnvironment.Custom, new IRealmData.Fake(), ILaunchMode.PLAY, customBaseDomain: "dcl.dev", cliGatewayPrefix: "https://dcl.dev/",
-                localAbBaseUrl: "http://127.0.0.1:5147");
+            var urls = new GatewayUrlsSource(DecentralandEnvironment.Zone, new IRealmData.Fake(), ILaunchMode.PLAY, cliGatewayPrefix: gatewayPrefix);
+
+            Assert.AreEqual($"{gatewayPrefix}abgen-cdn", urls.Url(DecentralandUrl.AssetBundlesCDN));
+            Assert.AreEqual($"{gatewayPrefix}asset-bundle-registry-abgen", urls.Url(DecentralandUrl.AssetBundleRegistry));
+        }
+
+        [TestCase("https://dcl.dev/")]
+        [TestCase("https://dcl2.dev/")]
+        public void PreferLocalPreviewOverAssetOverrides(string gatewayPrefix)
+        {
+            InitializeFeatureFlags(optimizedAssets: false);
+            var local = new GatewayUrlsSource(DecentralandEnvironment.Custom, new IRealmData.Fake(), ILaunchMode.PLAY,
+                customBaseDomain: new Uri(gatewayPrefix).Host, cliGatewayPrefix: gatewayPrefix, localAbBaseUrl: "http://127.0.0.1:5147",
+                cliAssetCdnUrl: "https://cdn.example.org", cliAssetRegistryUrl: "https://registry.example.org");
+            Assert.AreEqual("https://cdn.example.org/SatelliteMaps", local.Url(DecentralandUrl.SatelliteMapTiles));
             Assert.AreEqual("http://127.0.0.1:5147", local.Url(DecentralandUrl.AssetBundlesCDN));
             Assert.AreEqual("http://127.0.0.1:5147", local.Url(DecentralandUrl.AssetBundleRegistry));
             Assert.AreEqual("http://127.0.0.1:5147", local.Url(DecentralandUrl.LodAssetBundlesCDN));

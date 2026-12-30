@@ -75,11 +75,17 @@ namespace Global.Dynamic.Landscapes
                 }
 
                 // A failed attempt can still own the height texture and native tree data until the next generation.
-                if (terrainMode == TerrainMode.DiscoveredLayoutsOnly
-                    && (!genesisTerrain.IsTerrainGenerated || genesisTerrain.GeneratedRevision != manifest.ActiveScenesRevision))
+                if (genesisTerrain.GeneratedRevision != manifest.ActiveScenesRevision
+                    || (manifest.ActiveScenesRevision != null && !genesisTerrain.IsTerrainGenerated))
                 {
                     HideGenesisTerrain();
                     genesisTerrain.ResetGeneratedTerrain();
+                }
+
+                if (manifest.IsEmpty)
+                {
+                    HideGenesisTerrain();
+                    return EnumResult<LandscapeError>.ErrorResult(LandscapeError.LandscapeDisabled);
                 }
 
                 if (!genesisTerrain.IsTerrainGenerated)
@@ -87,7 +93,7 @@ namespace Global.Dynamic.Landscapes
                 else
                     await genesisTerrain.ShowAsync(landscapeLoadReport, ct);
 
-                if (terrainMode == TerrainMode.DiscoveredLayoutsOnly && !genesisTerrain.IsTerrainShown)
+                if (!genesisTerrain.IsTerrainShown)
                     return EnumResult<LandscapeError>.ErrorResult(LandscapeError.TerrainDataUnavailable);
             }
             else
@@ -128,10 +134,10 @@ namespace Global.Dynamic.Landscapes
         public Result IsParcelInsideTerrain(Vector2Int parcel, bool isLocal)
         {
             bool useWorldsTerrain = isLocal && !realmController.RealmData.IsGenesis();
-            if (useWorldsTerrain && !worldsTerrain.IsTerrainShown)
-                return Result.SuccessResult();
-
             ITerrain terrain = useWorldsTerrain ? worldsTerrain : genesisTerrain;
+
+            if (!terrain.IsTerrainShown && (useWorldsTerrain || realmController.RealmData.IsGenesis()))
+                return Result.SuccessResult();
 
             return terrain.TerrainModel != null && !terrain.TerrainModel.IsInsideBounds(parcel)
                 ? Result.ErrorResult($"Parcel {parcel} is outside of the bounds.")

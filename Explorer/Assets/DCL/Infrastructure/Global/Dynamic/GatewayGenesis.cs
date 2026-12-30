@@ -1,6 +1,5 @@
 using CommunicationData.URLHelpers;
 using DCL.Multiplayer.Connections.DecentralandUrls;
-using Global.AppArgs;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -11,12 +10,17 @@ using Utility;
 // ReSharper disable InconsistentNaming
 namespace Global.Dynamic
 {
-    internal static class DclDevGenesis
+    internal static class GatewayGenesis
     {
-        // Launch defaults use the gateway root. Returning from a World uses the routed Genesis URL.
-        internal static bool IsGenesisRealm(IDecentralandUrlsSource urls, URLDomain realm) =>
-            urls.IsDclDevGateway && (DclDevGateway.IsOrigin(realm.Value)
-                                      || string.Equals(realm.Value.TrimEnd('/'), urls.Url(DecentralandUrl.Genesis).TrimEnd('/'), StringComparison.Ordinal));
+        // Direct launches can name the gateway itself. Returning from a World uses the routed Genesis URL.
+        internal static bool IsGenesisRealm(IDecentralandUrlsSource urls, URLDomain realm)
+        {
+            if (urls.GatewayOrigin is not { } gateway || !Uri.TryCreate(realm.Value, UriKind.Absolute, out Uri? uri))
+                return false;
+
+            string address = uri.AbsoluteUri.TrimEnd('/');
+            return address == gateway.TrimEnd('/') || address == urls.Url(DecentralandUrl.Genesis).TrimEnd('/');
+        }
 
         internal static int2[] ParseOccupiedParcels(string json, int2[]? previous, CancellationToken ct)
         {

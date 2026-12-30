@@ -77,8 +77,6 @@ namespace Global.Dynamic
 
         // Non-null only for DecentralandEnvironment.Custom; set from the command line by ApplyBaseDomainArg.
         private string? customBaseDomain;
-        private string? cliGatewayArg;
-        private string? cliGatewayPrefix;
 
         // The validated --eth-network value, or null when it was not passed on the command line. Captured by
         // CaptureEthNetworkArg and turned into a network by ResolveEthereumNetwork once the environment is settled.
@@ -301,7 +299,9 @@ namespace Global.Dynamic
             // Read while the deep link is still deferred, for the same reason as the two above: where a session's
             // supported-service traffic goes is not something a link may pick, not even through the denied-params
             // dialog.
-            if (!CaptureGatewayArg(applicationParametersParser))
+            if (!TryCaptureServiceUrl(applicationParametersParser, AppArgsFlags.GATEWAY, out var gateway)
+                || !TryCaptureServiceUrl(applicationParametersParser, AppArgsFlags.ASSET_CDN_URL, out var assetCdn)
+                || !TryCaptureServiceUrl(applicationParametersParser, AppArgsFlags.ASSET_REGISTRY_URL, out var assetRegistry))
             {
                 ExitUtils.Exit();
                 return;
@@ -345,7 +345,9 @@ namespace Global.Dynamic
 
             WarnIfCommandLineOnlyArgCameFromTheDeepLink(applicationParametersParser, AppArgsFlags.BASE_DOMAIN, customBaseDomain);
             WarnIfCommandLineOnlyArgCameFromTheDeepLink(applicationParametersParser, AppArgsFlags.ETH_NETWORK, ethNetworkArg);
-            WarnIfCommandLineOnlyArgCameFromTheDeepLink(applicationParametersParser, AppArgsFlags.GATEWAY, cliGatewayArg);
+            WarnIfCommandLineOnlyArgCameFromTheDeepLink(applicationParametersParser, AppArgsFlags.GATEWAY, gateway.Arg);
+            WarnIfCommandLineOnlyArgCameFromTheDeepLink(applicationParametersParser, AppArgsFlags.ASSET_CDN_URL, assetCdn.Arg);
+            WarnIfCommandLineOnlyArgCameFromTheDeepLink(applicationParametersParser, AppArgsFlags.ASSET_REGISTRY_URL, assetRegistry.Arg);
             WarnIfCommandLineOnlyArgCameFromTheDeepLink(applicationParametersParser, AppArgsFlags.PULSE_SERVER, pulseHost);
 
             if (applicationParametersParser.ResolveFeatureFlagArg(AppArgsFlags.REALM_SCENE_POINTERS, fallback: false, requireDebug: false) != useRealmScenePointers)
@@ -423,9 +425,11 @@ namespace Global.Dynamic
                 cliGatekeeperUrl,
                 localAbBaseUrl,
                 customBaseDomain,
-                cliGatewayPrefix,
+                gateway.Prefix,
                 pulseHost,
-                useRealmScenePointers);
+                useRealmScenePointers,
+                assetCdn.Prefix,
+                assetRegistry.Prefix);
             DiagnosticInfoUtils.LogEnvironment(decentralandUrlsSource);
 
             var web3AccountFactory = new Web3AccountFactory();
@@ -739,28 +743,24 @@ namespace Global.Dynamic
             return true;
         }
 
-        /// <summary>
-        ///     Captures <see cref="AppArgsFlags.GATEWAY" /> into <see cref="cliGatewayArg" /> and its normalized form
-        ///     into <see cref="cliGatewayPrefix" />. Returns false when the launch must be abandoned; the reason is
-        ///     already reported.
-        ///     <para>
-        ///         Rejecting rather than ignoring: naming a gateway forces routing on, so a value that cannot be read
-        ///         as an origin would otherwise send every supported service to a host nobody named.
-        ///     </para>
-        /// </summary>
-        private bool CaptureGatewayArg(IAppArgs appArgs)
+        private static bool TryCaptureServiceUrl(IAppArgs appArgs, string flag, out (string? Arg, string? Prefix) service)
         {
-            if (!appArgs.TryGetValue(AppArgsFlags.GATEWAY, out string? value) || string.IsNullOrWhiteSpace(value))
+            service = default;
+            if (!appArgs.TryGetValue(flag, out string? value) || (flag == AppArgsFlags.GATEWAY && string.IsNullOrWhiteSpace(value)))
                 return true;
 
-            if (!GatewayUrlsSource.TryNormalizeGatewayPrefix(value, out string prefix))
+            string arg = value?.Trim() ?? string.Empty;
+            bool valid = flag == AppArgsFlags.GATEWAY
+                ? GatewayUrlsSource.TryNormalizeGatewayPrefix(arg, out string prefix)
+                : GatewayUrlsSource.TryNormalizeAssetBaseUrl(arg, out prefix);
+
+            if (!valid)
             {
-                ReportHub.LogError(ReportCategory.STARTUP, $"--{AppArgsFlags.GATEWAY} '{value}' is not a gateway origin. Expected an absolute http or https url with a host and no query or fragment");
+                ReportHub.LogError(ReportCategory.STARTUP, $"--{flag} requires an absolute HTTP(S) URL with a host and no query or fragment.");
                 return false;
             }
 
-            cliGatewayArg = value.Trim();
-            cliGatewayPrefix = prefix;
+            service = (arg, prefix);
             return true;
         }
 

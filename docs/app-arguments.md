@@ -127,9 +127,31 @@ Not every host of this launch follows the base domain. See [what the dcl.dev lau
 
 ---
 
+### `asset-cdn-url`
+
+Sets the CDN root for asset bundles, manifests, LODs and satellite map tiles. Pass the root without the `/LOD` or `/SatelliteMaps` suffix.
+
+### `asset-registry-url`
+
+Sets the asset bundle registry root for entity and version lookups and world manifests. Profile requests and the choice of whether to resolve scene pointers through the realm are unchanged.
+
+Both arguments are optional and command-line only. Each overrides gateway routing and the `optimized-assets` flag for its own endpoint. Use a registry that describes the versions published on the selected CDN. Supply absolute HTTP(S) URLs without credentials, query strings or fragments. Paths are allowed. Empty or invalid values stop startup.
+
+In local preview, the [sidecar](abgen-sidecar.md) still handles bundles, LODs and registry requests when active. Satellite tiles use the CDN directly.
+
+To test the DEV scene with terrain enabled, pass both URLs and face north toward `20,4` from the starting parcel.
+
+```powershell
+.\Decentraland.exe --dclenv zone --gateway https://dcl2.dev --asset-cdn-url https://abgen-cdn.dcl2.dev --asset-registry-url https://dcl2.dev/asset-bundle-registry --position 20,-3
+```
+
+The gateway's routed Genesis URL and an explicit `--realm https://dcl2.dev` both support [terrain discovery](custom-base-domain.md#world-manifest-parcel-loading-and-roads). No extra terrain flag is needed.
+
+---
+
 ### `base-domain`
 **Type:** String (bare domain)
-**Description:** Targets a deployment served under a base domain other than `decentraland.{org,zone}` — every backend host resolves under it (`peer.<domain>`, `comms-gatekeeper.<domain>`, `feature-flags.<domain>`, …). It selects the `Custom` environment, whose chain is mainnet unless [`eth-network`](#eth-network) says otherwise, and whose community-message router identity is `message-router-dev-0`. See [Custom base domain](custom-base-domain.md).
+**Description:** Targets a deployment served under a base domain other than `decentraland.{org,zone}` — backend hosts resolve under it by default (`peer.<domain>`, `comms-gatekeeper.<domain>`, `feature-flags.<domain>`, …). It selects the `Custom` environment, whose chain is mainnet unless [`eth-network`](#eth-network) says otherwise, and whose community-message router identity is `message-router-dev-0`. See [Custom base domain](custom-base-domain.md).
 
 The value must be a bare domain — no scheme, port or path — and it takes precedence over `dclenv`. Hosts under it are trusted for deep-link realm switching, so it is **command-line only**: it is never accepted from a `decentraland://` link.
 

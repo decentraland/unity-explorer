@@ -346,7 +346,7 @@ namespace Global
             container.TerrainMode = TerrainContainer.ResolveMode(enableLandscape, decentralandUrlsSource.IsDclDevGateway,
                 appArgs.HasFlagWithValueFalse(AppArgsFlags.LANDSCAPE_TERRAIN_ENABLED));
             container.WorldManifestProvider = new WorldManifestProvider(container.WebRequestsContainer.WebRequestController, decentralandUrlsSource,
-                discoverGenesisLayout: container.TerrainMode == TerrainMode.DiscoveredLayoutsOnly);
+                discoverGenesisLayout: container.TerrainMode is TerrainMode.All or TerrainMode.DiscoveredLayoutsOnly);
 
             return (container, true);
         }

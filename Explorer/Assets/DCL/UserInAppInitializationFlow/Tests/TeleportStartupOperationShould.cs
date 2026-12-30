@@ -253,6 +253,25 @@ namespace DCL.UserInAppInitializationFlow.Tests
                 .TeleportToSceneSpawnPointAsync(new Vector2Int(-4, 1), Arg.Any<AsyncLoadProcessReport>(), Arg.Any<CancellationToken>(), true);
         }
 
+        [TestCase(StartParcelSource.Home, true)]
+        [TestCase(StartParcelSource.FeatureFlag, false)]
+        public void KeepsStartParcelWhenGenesisLayoutComesFromActiveScenes(StartParcelSource source, bool landOnParcel)
+        {
+            // Arrange
+            realmData.RealmType.Returns(new ReactiveProperty<RealmKind>(RealmKind.GenesisCity));
+            worldManifest = WorldManifest.CreateFromActiveScenes(new[] { new int2(10, 20) }, "revision");
+            realmData.WorldManifest.Returns(worldManifest);
+            appArgs.HasFlag(AppArgsFlags.POSITION).Returns(false);
+            var startParcel = new StartParcel(new Vector2Int(10, 20), source: source, landOnParcel: landOnParcel);
+
+            // Act
+            CreateOperation(startParcel).ExecuteAsync(MakeParams(), cts.Token).GetAwaiter().GetResult();
+
+            // Assert
+            teleportController.Received(1)
+                .TeleportToSceneSpawnPointAsync(new Vector2Int(10, 20), Arg.Any<AsyncLoadProcessReport>(), Arg.Any<CancellationToken>(), landOnParcel);
+        }
+
         [Test]
         public void LandsOnTheSpawnPointWhenTheManifestSpawnReplacesTheHomeParcel()
         {

@@ -289,6 +289,22 @@ namespace Global.AppArgs.Tests
             Assert.IsFalse(output.ContainsKey(AppArgsFlags.MULTIPLE_RUNNING_INSTANCES), "multi-instance must be dropped for a remote realm");
         }
 
+        [TestCase(AppArgsFlags.ASSET_CDN_URL)]
+        [TestCase(AppArgsFlags.ASSET_REGISTRY_URL)]
+        public void CaptureAssetUrlsOnlyFromTheCommandLine(string flag)
+        {
+            var args = ApplicationParametersParser.CreateDeferringDeepLinks(new[]
+            {
+                "--" + flag, "https://assets.example.org",
+                $"decentraland://?realm=http://127.0.0.1:8000&{flag}=https://other.example.org",
+            });
+
+            Assert.AreEqual("https://assets.example.org", args.Args()[flag]);
+            args.InitializeDeepLinks();
+            Assert.AreEqual("https://other.example.org", args.DeniedDeepLinkParams[flag]);
+            Assert.AreEqual("https://assets.example.org", args.Args()[flag]);
+        }
+
         [Test]
         public void DeepLinkDropsExecAndInfraParamsEvenForLoopbackRealm()
         {
