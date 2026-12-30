@@ -104,6 +104,22 @@ new DappWeb3Authenticator(..., whitelistMethods: new HashSet<string> { "eth_sign
 - `personal_sign`: the message can have up to 4096 characters, as plain text or hex-encoded UTF-8. Hex-encoded messages are decoded before they are signed. The popup shows the message text. For email and guest logins, `signMessage` signatures used to cover the hex string. They now cover the message text, so a backend has to verify them against the text.
 - `eth_signTypedData_v4`: the data has only `types`, `primaryType`, `domain` and `message`. Every field in `domain` and `message` must be declared in `types`, including `EIP712Domain`, and keys must not repeat. It can have up to 16384 characters, counted with the indentation the popup shows.
 
+### Approving a Request with the Embedded Wallet
+
+Browser and phone wallets show a request in their own app. The embedded wallet (email, social login) has no app, so the client shows it. Every request that is not read-only goes through `ThirdWebEthereumApi.SendAsync`, which calls the `TransactionConfirmationDelegate` before it signs. This covers scene requests as well as internal features such as tips, gifts, name claims and purchases. The delegate has to be set first: without it the call throws a `Web3Exception`.
+
+The delegate opens `Web3ConfirmationPopup`. Its confirm buttons are `ApprovalButton`s, which respond to a press and a release on a device:
+
+| Input | Confirms |
+|---|---|
+| Mouse, pen, touch, gamepad click at the mouse pointer | Yes |
+| Devices added in code (`InputSystem.AddDevice`), including the automation mouse | No |
+| Events sent in code (`ExecuteEvents`), submit events, `onClick.Invoke()` | No |
+
+In a new window that confirms a signature or a payment, use an `ApprovalButton` and await `WaitForApprovalAsync`. Cancel buttons are plain buttons.
+
+For an internal transfer that the client can decode (native currency or ERC-20, such as a tip), the popup names the amount and the recipient address.
+
 ### From the Explorer Client (C#)
 
 ```csharp

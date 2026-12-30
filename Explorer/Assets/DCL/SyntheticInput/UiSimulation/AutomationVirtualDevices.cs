@@ -21,6 +21,9 @@ namespace DCL.SyntheticInput.UiSimulation
     /// <summary>Virtual mouse and keyboard, registered for the automation session and removed on dispose.</summary>
     public class AutomationVirtualDevices : IDisposable
     {
+        /// <summary>Where nothing raycasts, so a mouse resting or releasing here touches no element.</summary>
+        public static readonly Vector2 OFF_SCREEN_POINT = new (-1f, -1f);
+
         private Vector2 lastMousePosition;
 
         public Mouse Mouse { get; }
@@ -36,9 +39,12 @@ namespace DCL.SyntheticInput.UiSimulation
             Keyboard = InputSystem.AddDevice<DclAutomationKeyboard>("DclAutomationKeyboard");
         }
 
-        /// <summary>Why a state queued now would not reach the game; false when it would.</summary>
+        /// <summary>Why a gesture must not start now, or why a state queued now would not reach the game; false when it can run.</summary>
         public bool TryGetDeliveryBlocker(UiDeviceGestureKind kind, [NotNullWhen(true)] out string? reason)
         {
+            if (UiApprovalGuard.TryGetRefusal(out reason))
+                return true;
+
             bool keyboard = kind == UiDeviceGestureKind.KeyPress;
             reason = DescribeDeliveryBlocker(keyboard ? Keyboard.enabled : Mouse.enabled, EditorWithholdsInput(), keyboard);
             return reason != null;

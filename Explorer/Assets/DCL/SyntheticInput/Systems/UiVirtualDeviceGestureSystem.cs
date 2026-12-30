@@ -51,6 +51,13 @@ namespace DCL.SyntheticInput.Systems
             if (!exists)
                 return;
 
+            if (UiApprovalGuard.TryGetRefusal(out string? refusal))
+            {
+                ReleaseHeld(in gesture);
+                EcsRequest.CompleteAndRemove(World, playerEntity, gesture, new UiGestureResult { Ok = false, FailureReason = refusal });
+                return;
+            }
+
             if (gesture.Kind != UiDeviceGestureKind.KeyPress && TryGetCapturedCursorState(out CursorState capturedState))
             {
                 EcsRequest.CompleteAndRemove(World, playerEntity, gesture,
@@ -75,6 +82,18 @@ namespace DCL.SyntheticInput.Systems
 
             if (done)
                 EcsRequest.CompleteAndRemove(World, playerEntity, gesture, new UiGestureResult { Ok = true });
+        }
+
+        /// <summary>Lets go of what the unfinished gesture holds, with the mouse off every element so the release clicks nothing.</summary>
+        private void ReleaseHeld(in UiDeviceGestureRequest gesture)
+        {
+            if (gesture.Phase == UiGesturePhase.NotStarted)
+                return;
+
+            if (gesture.Kind == UiDeviceGestureKind.KeyPress)
+                devices.QueueKeyState(null);
+            else
+                devices.QueueMouseState(AutomationVirtualDevices.OFF_SCREEN_POINT);
         }
 
         private bool TryGetCapturedCursorState(out CursorState capturedState)

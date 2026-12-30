@@ -45,7 +45,7 @@ namespace DCL.AuthenticationScreenFlow
             try
             {
                 (string? description, string? rawPayload) = await ReviewAsync(request, ct);
-                return await view.ShowForResultAsync(request, description, rawPayload, ct);
+                return await view.ShowForResultAsync(request, request.HideDetailsPanel ? SummarizeTransfer(request) : null, description, rawPayload, ct);
             }
             catch (OperationCanceledException) { return false; }
             catch (Exception e)
@@ -75,6 +75,15 @@ namespace DCL.AuthenticationScreenFlow
 
             return (await DescribeRecipientAsync(decoded, ct), null);
         }
+
+        /// <summary>
+        ///     The amount and the raw recipient address of a transfer, null for anything else. Nothing is looked up, so
+        ///     an internal request is neither delayed nor failed by it.
+        /// </summary>
+        private static string? SummarizeTransfer(TransactionConfirmationRequest request) =>
+            TryDecodeRecipient(request, out DecodedTransaction decoded)
+                ? TransactionRecipientUtils.TransferSummary(TransactionRecipientUtils.Amount(decoded), decoded.Recipient)
+                : null;
 
         private async UniTask<string> DescribeRecipientAsync(DecodedTransaction decoded, CancellationToken ct)
         {

@@ -2,12 +2,16 @@ using CRDT;
 using Cysharp.Threading.Tasks;
 using DCL.SDKComponents.SceneUI.Components;
 using DCL.SyntheticInput.UiSimulation;
+using DCL.UI.Buttons;
 using Newtonsoft.Json.Linq;
+using NSubstitute;
 using NUnit.Framework;
+using System.Collections.Generic;
 using System.Threading;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.UIElements;
 using Button = UnityEngine.UI.Button;
 using Image = UnityEngine.UI.Image;
 
@@ -29,7 +33,7 @@ namespace DCL.SyntheticInput.Tests
             canvasGo = new GameObject("TestCanvasRoot", typeof(RectTransform));
             canvasGo.AddComponent<Canvas>();
 
-            simulator = new UiInteractionSimulator(eventSystem, new SdkUiResolver(NSubstitute.Substitute.For<ECS.SceneLifeCycle.IScenesCache>()));
+            simulator = new UiInteractionSimulator(eventSystem, new SdkUiResolver(Substitute.For<ECS.SceneLifeCycle.IScenesCache>()));
         }
 
         [TearDown]
@@ -45,6 +49,19 @@ namespace DCL.SyntheticInput.Tests
             element.transform.SetParent(canvasGo.transform);
             element.AddComponent<Image>();
             return element;
+        }
+
+        private GameObject ShowApproval()
+        {
+            GameObject approval = AddElement("Approve");
+            approval.AddComponent<ApprovalButton>();
+            return approval;
+        }
+
+        private static void AssertPausedForApproval(UiActionResult result)
+        {
+            Assert.That(result.Ok, Is.False);
+            Assert.That(result.FailureReason, Does.Contain("approval"));
         }
 
         [Test]
@@ -103,6 +120,63 @@ namespace DCL.SyntheticInput.Tests
             Assert.That(result.Ok, Is.False);
             Assert.That(result.FailureReason, Does.Contain("not attached"));
             Assert.That(result.SdkDelivery, Is.Null, "no verdict is claimed for events that were never sent");
+        }
+
+        [Test]
+        public void PauseClientUiGesturesWhileAnApprovalIsShown()
+        {
+            // Arrange
+            GameObject target = AddElement("Target");
+            target.AddComponent<Button>();
+            GameObject input = AddElement("Input");
+            TMP_InputField field = input.AddComponent<TMP_InputField>();
+            var entered = new List<GameObject>();
+            ShowApproval();
+
+            // Assert
+            AssertPausedForApproval(simulator.ClickUgui(target, PointerEventData.InputButton.Left, force: true));
+            AssertPausedForApproval(simulator.ScrollUgui(target, Vector2.down, force: true));
+            AssertPausedForApproval(simulator.HoverUguiEnter(target, force: true, entered));
+            AssertPausedForApproval(simulator.SetTextUgui(input, "text", submit: false));
+            Assert.That(entered, Is.Empty);
+            Assert.That(field.text, Is.Empty);
+        }
+
+        [Test]
+        public void PauseSceneUiGesturesWhileAnApprovalIsShown()
+        {
+            // Arrange
+            var transform = new UITransformComponent();
+            transform.InitializeAsChild("Element", new CRDTEntity(600), new CRDTEntity(0));
+            var element = new SdkUiElement(transform, null, null);
+            ShowApproval();
+
+            // Assert
+            AssertPausedForApproval(simulator.ClickSdkAsync(element, force: true, CancellationToken.None).GetAwaiter().GetResult());
+            AssertPausedForApproval(simulator.HoverSdkEnterAsync(element, force: true, CancellationToken.None).GetAwaiter().GetResult().Result);
+            AssertPausedForApproval(simulator.DragSdkAsync(Substitute.For<IPanel>(), Vector2.zero, Vector2.one, 1, CancellationToken.None).GetAwaiter().GetResult());
+            AssertPausedForApproval(simulator.SetTextSdk(element, "text", submit: false));
+            AssertPausedForApproval(simulator.SelectDropdownSdk(element, 0));
+            AssertPausedForApproval(simulator.ScrollSdk(element, Vector2.down));
+        }
+
+        [Test]
+        public void ActAgainOnceTheApprovalIsClosed()
+        {
+            // Arrange
+            GameObject target = AddElement("Target");
+            Button button = target.AddComponent<Button>();
+            var clicks = 0;
+            button.onClick.AddListener(() => clicks++);
+            GameObject approval = ShowApproval();
+
+            // Act
+            approval.SetActive(false);
+            UiActionResult result = simulator.ClickUgui(target, PointerEventData.InputButton.Left, force: true);
+
+            // Assert
+            Assert.That(result.Ok, Is.True);
+            Assert.That(clicks, Is.EqualTo(1));
         }
 
         [Test]

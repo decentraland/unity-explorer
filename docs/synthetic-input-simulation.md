@@ -89,6 +89,8 @@ Two paths, both behind `UiAutomationServices` (one instance per automation sessi
 
 Coordinates in driver-facing payloads are **image pixels/fractions with the origin at the top-left** — the screenshot's origin — and are converted internally to Unity's bottom-left screen space. Absolute rects are in *screen* pixels, so every payload carrying one also carries the `screen` size and a normalized `center`: a screenshot is downscaled to its `maxWidth`, and normalizing a rect against the captured image instead of the screen was a standing source of misaimed drags.
 
+**Approval windows.** The web3 confirmation popup confirms through an `ApprovalButton` (`DCL.UI.Buttons`), which responds to device input (see [Web3 & Authentication](web3-authentication.md#approving-a-request-with-the-embedded-wallet)). While one is on screen, `UiApprovalGuard` pauses the UI gestures of this layer on both paths, with or without `force`: the call fails with a reason that says an approval window is open. A device gesture already running ends, with the mouse moved off every element and the key released. Gestures run again once the window is closed, so end an automated flow before the popup or answer it by hand.
+
 ## Enabling and gating
 
 | Build | Launch | Result |

@@ -1,0 +1,130 @@
+using Cysharp.Threading.Tasks;
+using DCL.Donations;
+using DCL.Profiles;
+using DCL.UI.Buttons;
+using DCL.Web3.Authenticators;
+using DCL.Web3.Identities;
+using NSubstitute;
+using NUnit.Framework;
+using System.Threading;
+using TMPro;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace DCL.AuthenticationScreenFlow.Tests
+{
+    /// <summary>Runs on the shipped popup prefab, including the types of its buttons.</summary>
+    [TestFixture]
+    public class Web3ConfirmationPopupShould
+    {
+        private const string PREFAB_PATH = "Assets/DCL/AuthenticationScreenFlow/Assets/Prefabs/Web3ConfirmationPopup.prefab";
+        private const string RECIPIENT = "0x2222222222222222222222222222222222222222";
+        private const string MANA_CONTRACT = "0xa1c57f48f0deb89f569dfbe6e2b7f46d33606fd4";
+
+        // transfer(RECIPIENT, 5 * 10^18)
+        private const string FIVE_MANA_TRANSFER =
+            "0xa9059cbb"
+            + "0000000000000000000000002222222222222222222222222222222222222222"
+            + "0000000000000000000000000000000000000000000000004563918244f40000";
+
+        private Web3ConfirmationPopupView view = null!;
+        private Web3ConfirmationPopupController controller = null!;
+        private CancellationTokenSource cts = null!;
+
+        [SetUp]
+        public void SetUp()
+        {
+            view = Object.Instantiate(AssetDatabase.LoadAssetAtPath<Web3ConfirmationPopupView>(PREFAB_PATH));
+            view.gameObject.SetActive(false);
+
+            controller = new Web3ConfirmationPopupController(view, Substitute.For<IProfileRepository>(), Substitute.For<IDonationsService>(), Substitute.For<IWeb3IdentityCache>());
+            cts = new CancellationTokenSource();
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            cts.Cancel();
+            cts.Dispose();
+            Object.DestroyImmediate(view.gameObject);
+        }
+
+        [Test]
+        public void ConfirmThroughApprovalButtons()
+        {
+            Assert.That(Reference(view, "continueButton"), Is.InstanceOf<ApprovalButton>());
+            Assert.That(Reference(Reference(view, "recipientPopup"), "confirmButton"), Is.InstanceOf<ApprovalButton>());
+        }
+
+        [Test]
+        public void KeepWaitingAfterOnClickIsInvoked()
+        {
+            // Arrange
+            UniTask<bool> result = controller.ShowForResultAsync(new TransactionConfirmationRequest { Method = "personal_sign" }, cts.Token);
+
+            // Act
+            ((Button)Reference(view, "continueButton")).onClick.Invoke();
+
+            // Assert
+            Assert.That(result.Status, Is.EqualTo(UniTaskStatus.Pending));
+        }
+
+        [Test]
+        public void RejectWhenCancelIsClicked()
+        {
+            // Arrange
+            UniTask<bool> result = controller.ShowForResultAsync(new TransactionConfirmationRequest { Method = "personal_sign" }, cts.Token);
+
+            // Act
+            ((Button)Reference(view, "cancelButton")).onClick.Invoke();
+
+            // Assert
+            Assert.That(result.Status, Is.EqualTo(UniTaskStatus.Succeeded));
+            Assert.That(result.GetAwaiter().GetResult(), Is.False);
+        }
+
+        [Test]
+        public void CountAsAnApprovalWhileOpen()
+        {
+            controller.ShowForResultAsync(new TransactionConfirmationRequest { Method = "personal_sign" }, cts.Token).Forget();
+            Assert.That(ApprovalButton.IsAnyShown, Is.True);
+
+            cts.Cancel();
+            Assert.That(ApprovalButton.IsAnyShown, Is.False);
+        }
+
+        [Test]
+        public void NameTheAmountAndRecipientOfAnInternalTransfer()
+        {
+            // Act
+            controller.ShowForResultAsync(InternalRequest(MANA_CONTRACT, FIVE_MANA_TRANSFER), cts.Token).Forget();
+
+            // Assert
+            var description = (TMP_Text)Reference(view, "description");
+            Assert.That(description.gameObject.activeInHierarchy, Is.True);
+            Assert.That(description.text, Does.Contain("5 <sprite name=\"Mana\">"));
+            Assert.That(description.text, Does.Contain(RECIPIENT));
+            Assert.That(description.spriteAsset, Is.Not.Null, "without a sprite asset the MANA symbol does not render");
+        }
+
+        [Test]
+        public void HideTheDescriptionOfAnInternalRequestItCannotSummarize()
+        {
+            // Act
+            controller.ShowForResultAsync(InternalRequest(MANA_CONTRACT, "0x23b872dd"), cts.Token).Forget();
+
+            // Assert
+            Assert.That(((TMP_Text)Reference(view, "description")).gameObject.activeInHierarchy, Is.False);
+        }
+
+        private static TransactionConfirmationRequest InternalRequest(string to, string data) =>
+            new () { Method = "eth_sendTransaction", To = to, Data = data, HideDescription = true, HideDetailsPanel = true };
+
+        private static Object Reference(Object owner, string field)
+        {
+            using var serialized = new SerializedObject(owner);
+            return serialized.FindProperty(field).objectReferenceValue;
+        }
+    }
+}

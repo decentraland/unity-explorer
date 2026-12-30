@@ -76,6 +76,9 @@ namespace DCL.SyntheticInput.UiSimulation
 
         public UiActionResult SetTextUgui(GameObject target, string text, bool submit)
         {
+            if (UiApprovalGuard.TryGetRefusal(out string? refusal))
+                return UiActionResult.Failure(refusal);
+
             var field = target.GetComponentInChildren<TMP_InputField>();
 
             if (field == null)
@@ -304,6 +307,12 @@ namespace DCL.SyntheticInput.UiSimulation
         {
             imageRect = default(Rect);
 
+            if (UiApprovalGuard.TryGetRefusal(out string? refusal))
+            {
+                blocked = UiActionResult.Failure(refusal);
+                return false;
+            }
+
             if (target.panel == null)
             {
                 blocked = UiActionResult.Failure("the element is not attached to a panel");
@@ -414,6 +423,9 @@ namespace DCL.SyntheticInput.UiSimulation
 
         public async UniTask<UiActionResult> DragSdkAsync(IPanel panel, Vector2 fromImagePoint, Vector2 toImagePoint, int steps, CancellationToken ct)
         {
+            if (UiApprovalGuard.TryGetRefusal(out string? refusal))
+                return UiActionResult.Failure(refusal);
+
             Vector2 fromPanelPoint = UiScreenGeometry.ImageToPanelPoint(panel, fromImagePoint);
             Vector2 toPanelPoint = UiScreenGeometry.ImageToPanelPoint(panel, toImagePoint);
 
@@ -480,6 +492,9 @@ namespace DCL.SyntheticInput.UiSimulation
 
         public UiActionResult SetTextSdk(SdkUiElement element, string text, bool submit)
         {
+            if (UiApprovalGuard.TryGetRefusal(out string? refusal))
+                return UiActionResult.Failure(refusal);
+
             if (element.Input == null)
                 return UiActionResult.Failure("the entity has no UiInput component");
 
@@ -511,6 +526,9 @@ namespace DCL.SyntheticInput.UiSimulation
 
         public UiActionResult SelectDropdownSdk(SdkUiElement element, int index)
         {
+            if (UiApprovalGuard.TryGetRefusal(out string? refusal))
+                return UiActionResult.Failure(refusal);
+
             if (element.Dropdown == null)
                 return UiActionResult.Failure("the entity has no UiDropdown component");
 
@@ -533,6 +551,9 @@ namespace DCL.SyntheticInput.UiSimulation
         /// <summary>Positive delta.y scrolls down, which matches UI Toolkit's scroll-offset direction.</summary>
         public UiActionResult ScrollSdk(SdkUiElement element, Vector2 delta)
         {
+            if (UiApprovalGuard.TryGetRefusal(out string? refusal))
+                return UiActionResult.Failure(refusal);
+
             ScrollView? scrollView = element.Transform.InnerScrollView;
 
             if (scrollView == null)
@@ -576,6 +597,12 @@ namespace DCL.SyntheticInput.UiSimulation
         private bool PrepareUguiPointer(GameObject target, Vector2 screenPoint, bool force, out UiActionResult blockedResult, bool requireInteractable = true)
         {
             blockedResult = default(UiActionResult);
+
+            if (UiApprovalGuard.TryGetRefusal(out string? refusal))
+            {
+                blockedResult = UiActionResult.Failure(refusal);
+                return false;
+            }
 
             // Not skipped by force: a disabled Selectable drops the events and the click would report success.
             var selectable = target.GetComponent<Selectable>();

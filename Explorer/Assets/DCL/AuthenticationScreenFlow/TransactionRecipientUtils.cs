@@ -51,6 +51,9 @@ namespace DCL.AuthenticationScreenFlow
         public static string OwnWalletDescription(string amount) =>
             $"Are you sure you want to send {amount} to your own wallet?";
 
+        public static string TransferSummary(string amount, string address) =>
+            $"You are sending {amount} to {Highlight(address)}.";
+
         /// <summary>
         ///     "5 &lt;MANA sprite&gt;", "5 ETH", or "assets" when the amount cannot be determined.
         /// </summary>

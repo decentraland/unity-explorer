@@ -6,6 +6,7 @@ using DCL.Web3.Chains;
 using NSubstitute;
 using NUnit.Framework;
 using System.Collections.Generic;
+using System.Net.Http;
 using System.Numerics;
 using System.Text;
 using System.Threading;
@@ -21,8 +22,10 @@ namespace DCL.EditModeTests
         private const string MESSAGE = "Vote for red";
         private const string MESSAGE_HEX = "0x566f746520666f7220726564";
         private const string SIGNATURE = "0x01";
+        private const string RECIPIENT = "0x2222222222222222222222222222222222222222";
 
         private IThirdwebWallet wallet = null!;
+        private IThirdwebHttpClient httpClient = null!;
         private ThirdWebEthereumApi api = null!;
         private TransactionConfirmationRequest? confirmation;
 
@@ -32,14 +35,23 @@ namespace DCL.EditModeTests
             wallet = Substitute.For<IThirdwebWallet>();
             wallet.PersonalSign(Arg.Any<byte[]>()).Returns(Task.FromResult(SIGNATURE));
             wallet.PersonalSign(Arg.Any<string>()).Returns(Task.FromResult(SIGNATURE));
+            wallet.SignTypedDataV4(Arg.Any<string>()).Returns(Task.FromResult(SIGNATURE));
+            wallet.GetAddress().Returns(Task.FromResult(ADDRESS));
+
+            httpClient = Substitute.For<IThirdwebHttpClient>();
 
             IDecentralandUrlsSource urls = Substitute.For<IDecentralandUrlsSource>();
             urls.Url(Arg.Any<DecentralandUrl>()).Returns("https://example.com");
 
             confirmation = null;
 
-            // Signing a message does not use the client.
-            api = new ThirdWebEthereumApi(null!, new HashSet<string> { "personal_sign" }, new HashSet<string>(), urls, EthereumNetwork.Sepolia, new Dictionary<BigInteger, string>())
+            api = new ThirdWebEthereumApi(
+                ThirdwebClient.Create("test-client", httpClient: httpClient),
+                new HashSet<string> { "personal_sign", "eth_signTypedData_v4", "eth_sendTransaction", "eth_call" },
+                new HashSet<string> { "eth_call" },
+                urls,
+                EthereumNetwork.Sepolia,
+                new Dictionary<BigInteger, string> { [ChainUtils.GetChainIdAsInt(EthereumNetwork.Sepolia)] = "https://example.com/rpc" })
             {
                 TransactionConfirmationCallback = (request, _) =>
                 {
@@ -76,7 +88,104 @@ namespace DCL.EditModeTests
             Assert.AreEqual(MESSAGE_HEX, confirmation?.Message);
         }
 
+        [TestCase("personal_sign", Web3RequestSource.SdkScene)]
+        [TestCase("personal_sign", Web3RequestSource.Internal)]
+        [TestCase("eth_signTypedData_v4", Web3RequestSource.SdkScene)]
+        [TestCase("eth_signTypedData_v4", Web3RequestSource.Internal)]
+        [TestCase("eth_sendTransaction", Web3RequestSource.SdkScene)]
+        [TestCase("eth_sendTransaction", Web3RequestSource.Internal)]
+        public async Task ThrowWhenNoConfirmationCallbackIsSet(string method, Web3RequestSource source)
+        {
+            // Arrange
+            api.TransactionConfirmationCallback = null;
+
+            // Act
+            Web3Exception? exception = await SendExpectingExceptionAsync(CreateRequest(method), source);
+
+            // Assert
+            Assert.That(exception, Is.Not.Null);
+            Assert.That(wallet.ReceivedCalls(), Is.Empty, "no call reaches the wallet");
+        }
+
+        [TestCase("personal_sign")]
+        [TestCase("eth_signTypedData_v4")]
+        [TestCase("eth_sendTransaction")]
+        public async Task ThrowWhenTheUserRejects(string method)
+        {
+            // Arrange
+            api.TransactionConfirmationCallback = (_, _) => UniTask.FromResult(false);
+
+            // Act
+            Web3Exception? exception = await SendExpectingExceptionAsync(CreateRequest(method), Web3RequestSource.Internal);
+
+            // Assert
+            Assert.That(exception, Is.Not.Null);
+            await wallet.DidNotReceive().PersonalSign(Arg.Any<string>());
+            await wallet.DidNotReceive().PersonalSign(Arg.Any<byte[]>());
+            await wallet.DidNotReceive().SignTypedDataV4(Arg.Any<string>());
+        }
+
+        [TestCase("personal_sign")]
+        [TestCase("eth_signTypedData_v4")]
+        public async Task SignWhenTheUserConfirms(string method)
+        {
+            // Arrange
+            var asked = 0;
+
+            api.TransactionConfirmationCallback = (_, _) =>
+            {
+                asked++;
+                return UniTask.FromResult(true);
+            };
+
+            // Act
+            EthApiResponse response = await api.SendAsync(wallet, CreateRequest(method), Web3RequestSource.SdkScene, CancellationToken.None);
+
+            // Assert
+            Assert.That(asked, Is.EqualTo(1));
+            Assert.That(response.result, Is.EqualTo(SIGNATURE));
+        }
+
+        [Test]
+        public async Task AnswerReadOnlyCallsWithoutAsking()
+        {
+            // Arrange
+            api.TransactionConfirmationCallback = null;
+
+            httpClient.PostAsync(Arg.Any<string>(), Arg.Any<HttpContent>(), Arg.Any<CancellationToken>())
+                      .Returns(Task.FromResult(new ThirdwebHttpResponseMessage(200, new ThirdwebHttpContent("{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x5\"}"), true)));
+
+            // Act
+            EthApiResponse response = await api.SendAsync(wallet, CreateRequest("eth_call"), Web3RequestSource.SdkScene, CancellationToken.None);
+
+            // Assert
+            Assert.That(response.result, Is.EqualTo("0x5"));
+        }
+
         private UniTask<EthApiResponse> SignAsync(string message) =>
             api.SendAsync(wallet, new EthApiRequest { id = 1, method = "personal_sign", @params = new object[] { message, ADDRESS } }, Web3RequestSource.SdkScene, CancellationToken.None);
+
+        private static EthApiRequest CreateRequest(string method) =>
+            new ()
+            {
+                id = 1,
+                method = method,
+                @params = method switch
+                          {
+                              "personal_sign" => new object[] { MESSAGE_HEX, ADDRESS },
+                              "eth_signTypedData_v4" => new object[] { ADDRESS, "{}" },
+                              _ => new object[] { $"{{\"from\":\"{ADDRESS}\",\"to\":\"{RECIPIENT}\",\"value\":\"0x1\",\"data\":\"0x\"}}" },
+                          },
+            };
+
+        private async Task<Web3Exception?> SendExpectingExceptionAsync(EthApiRequest request, Web3RequestSource source)
+        {
+            try
+            {
+                await api.SendAsync(wallet, request, source, CancellationToken.None);
+                return null;
+            }
+            catch (Web3Exception e) { return e; }
+        }
     }
 }

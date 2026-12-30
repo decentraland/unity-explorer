@@ -192,24 +192,20 @@ namespace DCL.Web3.Authenticators
         /// </summary>
         private async UniTask<EthApiResponse> SendWithConfirmationAsync(IThirdwebWallet wallet, EthApiRequest request, Web3RequestSource source, CancellationToken ct)
         {
-            // Request user confirmation before proceeding
-            if (TransactionConfirmationCallback != null)
+            TransactionConfirmationDelegate askUser = TransactionConfirmationCallback ?? throw new Web3Exception("The request needs a confirmation and no confirmation callback is set");
+
+            TransactionConfirmationRequest confirmationRequest = await CreateConfirmationRequestAsync(wallet, request, ct);
+
+            // For Internal requests (Gifting, Donations, etc.), hide description and details panel
+            // since they are already displayed in the feature-specific UI
+            if (source == Web3RequestSource.Internal)
             {
-                TransactionConfirmationRequest confirmationRequest = await CreateConfirmationRequestAsync(wallet, request, ct);
-
-                // For Internal requests (Gifting, Donations, etc.), hide description and details panel
-                // since they are already displayed in the feature-specific UI
-                if (source == Web3RequestSource.Internal)
-                {
-                    confirmationRequest.HideDescription = true;
-                    confirmationRequest.HideDetailsPanel = true;
-                }
-
-                bool confirmed = await TransactionConfirmationCallback(confirmationRequest, ct);
-
-                if (!confirmed)
-                    throw new Web3Exception("Transaction rejected by user");
+                confirmationRequest.HideDescription = true;
+                confirmationRequest.HideDetailsPanel = true;
             }
+
+            if (!await askUser(confirmationRequest, ct))
+                throw new Web3Exception("Transaction rejected by user");
 
             // Wallet signing methods
             if (string.Equals(request.method, "personal_sign"))

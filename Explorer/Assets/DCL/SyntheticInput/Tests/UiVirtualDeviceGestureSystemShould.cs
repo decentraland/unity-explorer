@@ -5,6 +5,7 @@ using DCL.CharacterCamera;
 using DCL.SyntheticInput.Core;
 using DCL.SyntheticInput.Systems;
 using DCL.SyntheticInput.UiSimulation;
+using DCL.UI.Buttons;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -18,6 +19,7 @@ namespace DCL.SyntheticInput.Tests
         private Entity playerEntity;
         private Entity cameraEntity;
         private GameObject cameraGo = null!;
+        private GameObject approvalGo = null!;
         private AutomationVirtualDevices devices = null!;
         private UiVirtualDeviceGestureSystem system = null!;
 
@@ -33,6 +35,10 @@ namespace DCL.SyntheticInput.Tests
             cameraEntity = world.Create(new CameraComponent(cameraGo.AddComponent<Camera>()), new CursorComponent { CursorState = CursorState.Free });
             playerEntity = world.Create();
 
+            approvalGo = new GameObject("approval", typeof(RectTransform));
+            approvalGo.SetActive(false);
+            approvalGo.AddComponent<ApprovalButton>();
+
             system = new UiVirtualDeviceGestureSystem(world, playerEntity, devices);
             system.Initialize();
         }
@@ -41,6 +47,7 @@ namespace DCL.SyntheticInput.Tests
         public void DisposeWorld()
         {
             devices.Dispose();
+            Object.DestroyImmediate(approvalGo);
             Object.DestroyImmediate(cameraGo);
             world.Dispose();
         }
@@ -52,6 +59,15 @@ namespace DCL.SyntheticInput.Tests
 
         /// <summary>Installed on the camera entity by the system's Initialize. The cursor system reads it instead of the hardware mouse.</summary>
         private SyntheticCursorOverride cursorOverride => world.Get<SyntheticCursorOverride>(cameraEntity);
+
+        private void AssertPausedForApproval(UniTask<UiGestureResult> gesture)
+        {
+            Assert.That(gesture.Status, Is.EqualTo(UniTaskStatus.Succeeded));
+            UiGestureResult result = gesture.GetAwaiter().GetResult();
+            Assert.That(result.Ok, Is.False);
+            Assert.That(result.FailureReason, Does.Contain("approval"));
+            Assert.That(world.Has<UiDeviceGestureRequest>(playerEntity), Is.False);
+        }
 
         [Test]
         public void DriveAClickThroughMovePressReleaseFrames()
@@ -76,6 +92,58 @@ namespace DCL.SyntheticInput.Tests
             Assert.That(gesture.Status, Is.EqualTo(UniTaskStatus.Succeeded));
             Assert.That(gesture.GetAwaiter().GetResult().Ok, Is.True);
             Assert.That(world.Has<UiDeviceGestureRequest>(playerEntity), Is.False);
+        }
+
+        [Test]
+        public void ReleaseTheButtonAndFailTheClickWhenAnApprovalAppears()
+        {
+            // Arrange
+            UniTask<UiGestureResult> gesture = Send(new UiDeviceGestureRequest { Kind = UiDeviceGestureKind.Click, To = new Vector2(100f, 200f), Button = MouseButton.Left });
+            system.Update(0); // move
+            system.Update(0); // press
+            InputSystem.Update();
+            Assert.That(devices.Mouse.leftButton.isPressed, Is.True);
+
+            // Act
+            approvalGo.SetActive(true);
+            system.Update(0);
+            InputSystem.Update();
+
+            // Assert
+            AssertPausedForApproval(gesture);
+            Assert.That(devices.Mouse.leftButton.isPressed, Is.False);
+            Assert.That(devices.Mouse.position.ReadValue(), Is.EqualTo(new Vector2(-1f, -1f)), "the button is released off every element");
+        }
+
+        [Test]
+        public void ReleaseTheKeyAndFailThePressWhenAnApprovalAppears()
+        {
+            // Arrange
+            UniTask<UiGestureResult> gesture = Send(new UiDeviceGestureRequest { Kind = UiDeviceGestureKind.KeyPress, Key = Key.Enter, DurationFrames = 10 });
+            system.Update(0);
+            InputSystem.Update();
+            Assert.That(devices.Keyboard.enterKey.isPressed, Is.True);
+
+            // Act
+            approvalGo.SetActive(true);
+            system.Update(0);
+            InputSystem.Update();
+
+            // Assert
+            AssertPausedForApproval(gesture);
+            Assert.That(devices.Keyboard.enterKey.isPressed, Is.False);
+        }
+
+        [TestCase(UiDeviceGestureKind.Click)]
+        [TestCase(UiDeviceGestureKind.Drag)]
+        [TestCase(UiDeviceGestureKind.Hover)]
+        [TestCase(UiDeviceGestureKind.KeyPress)]
+        public void ReportAShownApprovalAsADeliveryBlocker(UiDeviceGestureKind kind)
+        {
+            approvalGo.SetActive(true);
+
+            Assert.That(devices.TryGetDeliveryBlocker(kind, out string? reason), Is.True);
+            Assert.That(reason, Does.Contain("approval"));
         }
 
         [Test]
