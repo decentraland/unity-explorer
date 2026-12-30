@@ -142,7 +142,7 @@ namespace Global.AppArgs
 
         /// <summary>
         ///     Processes the deep link captured during construction (merging its allowlisted params), applying the
-        ///     current <c>DeepLinkAllowlist</c> whitelisted-realm gate, then logs the complete argument set.
+        ///     current <c>DeepLinkAllowlist</c> realm gates, then logs the complete argument set.
         ///     Idempotent, and safe to call when the launch carries no deep link.
         /// </summary>
         public void InitializeDeepLinks()
@@ -217,20 +217,21 @@ namespace Global.AppArgs
                 output[AppArgsFlags.REALM] = realmParamValue;
             }
 
-            // Tier 2 (SEC-019/020): the local-development params Creator Hub / sdk-commands attach to preview deep
-            // links (local-scene, hub, skip-auth-screen, landscape-terrain-enabled, multi-instance, local-ab, mcp,
-            // mcp-port), plus the loading-benchmark param (measure-loading-time), are permitted only when the
-            // target realm is whitelisted — loopback, or a world listed in
-            // the deeplink-whitelisted-worlds feature flag. A remote-realm deep link from a web page cannot enable
-            // them unless that exact world was explicitly whitelisted. Everything not in either tier is dropped.
-            bool realmIsWhitelisted = output.TryGetValue(AppArgsFlags.REALM, out string? whitelistRealm)
-                                      && DeepLinkAllowlist.IsRealmWhitelisted(whitelistRealm);
+            // Realm-gated tiers, see DeepLinkAllowlist for the keys of each.
+            // Tier 2: the local-development params, permitted when the target realm is whitelisted — loopback, or a world
+            // listed in the deeplink-whitelisted-worlds feature flag.
+            // Tier 3: local-scene, which needs a scene server on this machine, permitted only when the realm is loopback.
+            // Everything in no tier is dropped.
+            output.TryGetValue(AppArgsFlags.REALM, out string? targetRealm);
+            bool realmIsWhitelisted = DeepLinkAllowlist.IsRealmWhitelisted(targetRealm);
+            bool realmIsLoopback = DeepLinkAllowlist.IsLoopbackRealm(targetRealm);
 
             foreach (string uriQueryKey in uriQuery.AllKeys)
             {
                 if (uriQueryKey == null || output.ContainsKey(uriQueryKey)) continue;
 
-                if (realmIsWhitelisted && DeepLinkAllowlist.IsPermittedForWhitelistedRealm(uriQueryKey))
+                if ((realmIsWhitelisted && DeepLinkAllowlist.IsPermittedForWhitelistedRealm(uriQueryKey))
+                    || (realmIsLoopback && DeepLinkAllowlist.IsPermittedForLoopbackRealm(uriQueryKey)))
                     output[uriQueryKey] = uriQuery.Get(uriQueryKey);
                 else
                 {
