@@ -65,7 +65,10 @@ namespace DCL.AvatarRendering.Loading.Assets
             // Transform referenced by a SkinnedMeshRenderer.bones array (skinning would break otherwise).
             RemoveBonesGameObjects(instantiatedWearable.transform);
 
-            var springBones = BuildSpringBoneData(instantiatedWearable, springBoneParams);
+            using PoolExtensions.Scope<List<Renderer>> renderers = instantiatedWearable.GetComponentsInChildrenIntoPooledList<Renderer>(true);
+            originalAsset.EnsureJointSlots(renderers.Value);
+
+            var springBones = BuildSpringBoneData(instantiatedWearable, originalAsset, renderers.Value, springBoneParams);
             return new CachedAttachment(originalAsset, instantiatedWearable, outlineCompatible, springBones);
         }
 
@@ -122,12 +125,16 @@ namespace DCL.AvatarRendering.Loading.Assets
             return false;
         }
 
-        private static SpringBoneData[] BuildSpringBoneData(GameObject wearable, IReadOnlyDictionary<string, SpringBoneParamsDto>? springBoneParams)
+        private static SpringBoneData[] BuildSpringBoneData(GameObject wearable, AttachmentRegularAsset originalAsset, List<Renderer> renderers,
+            IReadOnlyDictionary<string, SpringBoneParamsDto>? springBoneParams)
         {
             var skeleton = wearable.GetComponentInChildren<SkinnedMeshRenderer>();
             if (skeleton == null) return Array.Empty<SpringBoneData>();
             Transform[] bones = skeleton.bones;
-            if (bones.Length <= AVATAR_SKELETON_BONE_COUNT) return Array.Empty<SpringBoneData>();
+            int[]? jointSlots = originalAsset.GetJointSlots(renderers.IndexOf(skeleton));
+
+            // Reordered joints can leave out skeleton bones and still have extra ones.
+            if (jointSlots == null && bones.Length <= AVATAR_SKELETON_BONE_COUNT) return Array.Empty<SpringBoneData>();
 
             bool hasParams = springBoneParams != null && springBoneParams.Count > 0;
 
@@ -141,10 +148,17 @@ namespace DCL.AvatarRendering.Loading.Assets
             {
                 Transform bone = bones[i];
 
-                if (i < AVATAR_SKELETON_BONE_COUNT && (!hasParams || !springBoneParams!.ContainsKey(bone.name)))
+                if (jointSlots != null)
+                {
+                    if (jointSlots[i] < AVATAR_SKELETON_BONE_COUNT) continue;
+                }
+                else if (i < AVATAR_SKELETON_BONE_COUNT && (!hasParams || !springBoneParams!.ContainsKey(bone.name)))
                     continue;
 
                 if (!boneIndexLookup.TryGetValue(bone.parent, out int parentIdx)) continue;
+
+                if (jointSlots != null)
+                    parentIdx = jointSlots[parentIdx];
 
                 // isRoot is derived purely from hierarchy: a chain root is a bone whose parent is
                 // in the base avatar skeleton. RegisterSprings indexes skeleton[parentIdx] against

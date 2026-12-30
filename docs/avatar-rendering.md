@@ -54,6 +54,10 @@ We already have the original state of the mesh renderer that had been put in dur
 
 We utilize a GVB due to constraints preventing the customization of buffer sizes for the AvatarCelShading material, as this would disrupt the SRP batching process. The GVB serves as a repository for VertexInfo pertaining to all instantiated avatars. When an avatar is removed, it is relocated from the buffer, creating available space for the next avatar. This procedure can result in buffer fragmentation, necessitating the use of the `FixedComputeBufferHandler` and `MakeVertsOutBufferDefragmentationSystem` to manage and optimize the buffer.
 
+#### Joint order of wearables
+
+glTF lets each file list its joints in any order, but the bones buffer always holds the `AvatarBase` skeleton first and the extra (spring) bones after it. `WearableJointSlots` matches the joints of each renderer to the skeleton by bone name, once per loaded asset, and `ComputeSkinningBufferContainer` moves the bind poses and bone weights accordingly while it fills the buffers. A renderer with no skeleton bone out of place keeps its joint indices untouched, including one whose bones have other names.
+
 ## Avatar Cel Shading and Draw Calls
 
 We have now all the Vertex Info necessary to render the avatars in the GVB. Using the indexes that were set during the setup stage, the material knows where to look for the vertex, normals and tangents needed for rendering.

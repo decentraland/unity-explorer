@@ -1,4 +1,5 @@
-﻿using DCL.Optimization.Pools;
+﻿using DCL.AvatarRendering.Loading.Assets;
+using DCL.Optimization.Pools;
 using System;
 using System.Collections.Generic;
 using Unity.Collections;
@@ -74,10 +75,13 @@ namespace DCL.AvatarRendering.AvatarShape.ComputeShader
             cs.SetBuffer(kernel, ComputeShaderConstants.BIND_POSES_INDEX_ID, bindPosesIndex);
         }
 
-        public void CopyAllBuffers(Mesh mesh, int currentMeshVertexCount, int vertexCounter, int skinnedMeshCounter, int boneCount, int springBoneOffset = 0)
+        public void CopyAllBuffers(Mesh mesh, int currentMeshVertexCount, int vertexCounter, int skinnedMeshCounter, int boneCount, int springBoneOffset = 0, int[]? jointSlots = null)
         {
             List<Matrix4x4> bindPosesList = MATRIX4X4_POOL.Get();
             mesh.GetBindposes(bindPosesList);
+
+            if (jointSlots != null)
+                MoveBindPosesToSlots(bindPosesList, jointSlots);
 
             int bindPoseCount = bindPosesList.Count;
             int destOffset = boneCount * skinnedMeshCounter;
@@ -117,6 +121,10 @@ namespace DCL.AvatarRendering.AvatarShape.ComputeShader
             NativeArray<BoneWeight>.Copy(UnsafeUtility.As<List<BoneWeight>, ListPrivateFieldAccess<BoneWeight>>(ref boneWeightPool)._items, 0, totalSkinIn, vertexCounter, currentMeshVertexCount);
             BONE_WEIGHT_POOL.Release(boneWeightPool);
 
+            // Has to run before the offset below, which tells spring bones apart by their slot.
+            if (jointSlots != null)
+                MoveBoneWeightsToSlots(jointSlots, vertexCounter, currentMeshVertexCount);
+
             // Offset spring bone indices so each wearable's spring bones map to the correct
             // slot in the global bone matrix buffer (g_mBones). Without this, multiple wearables
             // with spring bones would all reference the same bone indices (starting at BASE_BONE_COUNT).
@@ -154,6 +162,50 @@ namespace DCL.AvatarRendering.AvatarShape.ComputeShader
             for (var i = 0; i < mesh.vertexCount; i++)
                 bindPosesIndexList[vertexCounter + i] = boneCount * skinnedMeshCounter;
         }
+
+        private static void MoveBindPosesToSlots(List<Matrix4x4> bindPoses, int[] jointSlots)
+        {
+            List<Matrix4x4> bindPosesByJoint = MATRIX4X4_POOL.Get();
+            bindPosesByJoint.AddRange(bindPoses);
+
+            int slotCount = ComputeShaderConstants.BASE_BONE_COUNT;
+
+            for (var i = 0; i < jointSlots.Length; i++)
+                slotCount = Math.Max(slotCount, jointSlots[i] + 1);
+
+            bindPoses.Clear();
+
+            for (var i = 0; i < slotCount; i++)
+                bindPoses.Add(Matrix4x4.identity);
+
+            int jointCount = Math.Min(bindPosesByJoint.Count, jointSlots.Length);
+
+            for (var i = 0; i < jointCount; i++)
+                if (jointSlots[i] != WearableJointSlots.UNRESOLVED)
+                    bindPoses[jointSlots[i]] = bindPosesByJoint[i];
+
+            MATRIX4X4_POOL.Release(bindPosesByJoint);
+        }
+
+        private void MoveBoneWeightsToSlots(int[] jointSlots, int vertexCounter, int vertexCount)
+        {
+            for (int i = vertexCounter; i < vertexCounter + vertexCount; i++)
+            {
+                BoneWeight bw = totalSkinIn[i];
+
+                bw.boneIndex0 = GetSlot(jointSlots, bw.boneIndex0);
+                bw.boneIndex1 = GetSlot(jointSlots, bw.boneIndex1);
+                bw.boneIndex2 = GetSlot(jointSlots, bw.boneIndex2);
+                bw.boneIndex3 = GetSlot(jointSlots, bw.boneIndex3);
+
+                totalSkinIn[i] = bw;
+            }
+        }
+
+        // The mesh comes from user content, so its weights may point past the joints. Those, and the unresolved
+        // joints, follow the first bone of the skeleton.
+        private static int GetSlot(int[] jointSlots, int joint) =>
+            joint < jointSlots.Length ? Math.Max(jointSlots[joint], 0) : 0;
 
         //Helper class to access private fields of List<T>
         private class ListPrivateFieldAccess<T>
