@@ -59,13 +59,24 @@ namespace CrdtEcsBridge.JsModulesImplementation
 
             try
             {
-                if (!SceneUrlPolicy.AllowsWebRequest(url, allowedSchemes))
-                    throw new Exception("Can't make a request to this address, please use a public https one, or a local server while previewing the scene from this machine. url=" + url);
+                bool isLocalFile = SceneUrlPolicy.AllowsLocalFile(url, allowedSchemes);
+
+                if (!isLocalFile && !SceneUrlPolicy.AllowsWebRequest(url, allowedSchemes))
+                    throw new Exception("Can't make a request to this address, please use a public https one, or a local server or file while previewing the scene from this machine. url=" + url);
 
                 RequestMethod parsedRequestMethod = ParseRequestMethod(requestMethod);
 
                 if (parsedRequestMethod == RequestMethod.INVALID)
                     throw new ArgumentException("Invalid request method.");
+
+                if (isLocalFile)
+                {
+                    if (parsedRequestMethod != RequestMethod.GET)
+                        throw new ArgumentException("A local file can be requested only with GET.");
+
+                    // The address is already checked, and a file has no redirects to validate
+                    allowedSchemes = CommonArguments.SchemePolicy.Any;
+                }
 
                 var commonArguments = new CommonArguments(URLAddress.FromString(url), RetryPolicy.HEADER_REQUIRED, timeout: timeout, allowedSchemes: allowedSchemes);
                 WebRequestHeadersInfo webRequestHeaders = HeadersFromJsObject(headers);

@@ -60,6 +60,7 @@ An address that comes from a scene is limited by `CommonArguments.AllowedSchemes
 | `HttpOrHttps` | Also `http`/`ws` and hosts of the local network, except for the ports the client listens on itself |
 
 - `ISceneData.RequestPolicy` applies to the addresses picked by the scene code: `HttpOrHttps` in local scene development when the realm and the scene files are served from this machine, `HttpsOnly` otherwise.
+- `fetch` also accepts `file:///` addresses of this machine when `RequestPolicy` is `HttpOrHttps`, with `GET` only (`SceneUrlPolicy.AllowsLocalFile`). The other channels accept web addresses only.
 - `ISceneData.ContentPolicy` applies to the scene files: `HttpOrHttps` when the realm is served from this machine, `HttpsOnly` otherwise.
 - `WebRequestController` follows the redirects of a restricted request itself and validates every address before anything is sent to it. A refused address results in `InvalidOperationException`.
 - A new channel that opens an address on behalf of a scene must pass one of the two policies.

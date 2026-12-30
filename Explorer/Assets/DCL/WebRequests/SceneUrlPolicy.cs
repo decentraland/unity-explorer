@@ -22,6 +22,8 @@ namespace DCL.WebRequests
     /// </summary>
     public static class SceneUrlPolicy
     {
+        private const string LOCAL_FILE_PREFIX = "file:///";
+
         private static readonly object RESERVED_PORTS_GATE = new ();
 
         /// <summary>
@@ -59,6 +61,26 @@ namespace DCL.WebRequests
             IsAllowed(url, "wss://", IsLocal(policy) ? "ws://" : null, policy);
 
         /// <summary>
+        ///     Whether <paramref name="url" /> is a <c>file:///path</c> address of a file on this machine. It is available under the same
+        ///     rules as http. Network shares are not accepted.
+        /// </summary>
+        public static bool AllowsLocalFile(string? url, CommonArguments.SchemePolicy policy)
+        {
+            if (url == null
+                || !IsLocal(policy)
+                || !url.StartsWith(LOCAL_FILE_PREFIX, StringComparison.OrdinalIgnoreCase)
+                || !HasNameAt(url, LOCAL_FILE_PREFIX.Length)
+                || !Uri.TryCreate(url, UriKind.Absolute, out Uri? uri)
+                || uri.IsUnc
+                || uri.Host.Length > 0)
+                return false;
+
+            // The path is opened unescaped, with or without the leading slash depending on the platform
+            string path = Uri.UnescapeDataString(uri.AbsolutePath);
+            return HasNameAt(path, path.StartsWith('/') ? 1 : 0);
+        }
+
+        /// <summary>
         ///     Whether the files of a scene can be addressed from <paramref name="url" />. Its host must be followed by a path.
         /// </summary>
         public static bool AllowsContentBase(string? url, CommonArguments.SchemePolicy policy) =>
@@ -94,6 +116,9 @@ namespace DCL.WebRequests
 
         private static bool IsLocal(CommonArguments.SchemePolicy policy) =>
             policy == CommonArguments.SchemePolicy.HttpOrHttps;
+
+        private static bool HasNameAt(string path, int index) =>
+            path.Length > index && path[index] is not ('/' or '\\');
 
         private static bool IsAllowed([NotNullWhen(true)] string? url, string tlsScheme, string? plainScheme, CommonArguments.SchemePolicy policy)
         {

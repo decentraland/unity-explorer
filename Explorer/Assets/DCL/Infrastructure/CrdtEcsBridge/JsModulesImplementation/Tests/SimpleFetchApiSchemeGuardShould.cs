@@ -9,6 +9,7 @@ using SceneRuntime.Apis.Modules.FetchApi;
 using SceneRuntime.ScenePermissions;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
@@ -48,8 +49,8 @@ namespace CrdtEcsBridge.JsModulesImplementation.Tests
         }
 
         [Test]
-        public async Task RejectNonWebSchemesInEveryMode(
-            [Values("file:///C:/unused.txt", "FILE:///unused", "ftp://example.com", "relative", "")] string url,
+        public async Task RejectUnsupportedAddressesInEveryMode(
+            [Values("file://server/share/unused.txt", "file:////server/share/unused.txt", "ftp://example.com", "relative", "")] string url,
             [Values(CommonArguments.SchemePolicy.HttpsOnly, CommonArguments.SchemePolicy.HttpOrHttps)] CommonArguments.SchemePolicy policy)
         {
             // Arrange
@@ -63,6 +64,7 @@ namespace CrdtEcsBridge.JsModulesImplementation.Tests
             Assert.That(controller.ReceivedCalls(), Is.Empty);
         }
 
+        [TestCase("file:///C:/unused.txt")]
         [TestCase("http://example.com")]
         [TestCase("http://localhost:3000")]
         [TestCase("https://localhost:3000")]
@@ -111,6 +113,46 @@ namespace CrdtEcsBridge.JsModulesImplementation.Tests
             Assert.That(response.Ok, Is.True);
             Assert.That(response.Status, Is.EqualTo(200));
             Assert.That(response.Data, Is.EqualTo(expected));
+        }
+
+        [Test]
+        public async Task ReadLocalFileInLocalPreview()
+        {
+            // Arrange
+            string path = Path.GetTempFileName();
+
+            try
+            {
+                File.WriteAllText(path, BODY);
+
+                // Act
+                ISimpleFetchApi.Response response = await FetchAsync("GET", new Uri(path).AbsoluteUri, CommonArguments.SchemePolicy.HttpOrHttps, IWebRequestController.TEST);
+
+                // Assert
+                Assert.That(response.Ok, Is.True);
+                Assert.That(response.Status, Is.EqualTo(200));
+                Assert.That(response.Data, Is.EqualTo(BODY));
+            }
+            finally { File.Delete(path); }
+        }
+
+        [TestCase("POST")]
+        [TestCase("PUT")]
+        [TestCase("DELETE")]
+        [TestCase("PATCH")]
+        public async Task RequestLocalFileOnlyWithGet(string method)
+        {
+            // Arrange
+            IWebRequestController controller = Substitute.For<IWebRequestController>();
+            ArgumentException? rejection = null;
+
+            // Act
+            try { await FetchAsync(method, "file:///C:/unused.txt", CommonArguments.SchemePolicy.HttpOrHttps, controller); }
+            catch (ArgumentException e) { rejection = e; }
+
+            // Assert
+            Assert.That(rejection?.Message, Does.Contain("only with GET"));
+            Assert.That(controller.ReceivedCalls(), Is.Empty);
         }
 
         [Test]

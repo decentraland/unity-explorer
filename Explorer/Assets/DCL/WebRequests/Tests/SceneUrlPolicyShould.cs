@@ -145,6 +145,34 @@ namespace DCL.WebRequests.Tests
             Assert.That(SceneUrlPolicy.AllowsWebRequest(AFTER, CommonArguments.SchemePolicy.HttpOrHttps), Is.True);
         }
 
+        [TestCase("file:///C:/folder/data.json")]
+        [TestCase("FILE:///C:/folder/with%20space/data.json")]
+        [TestCase("file:///Users/name/data.json")]
+        public void AcceptLocalFilesOnlyInLocalPreview(string url)
+        {
+            Assert.That(SceneUrlPolicy.AllowsLocalFile(url, CommonArguments.SchemePolicy.HttpOrHttps), Is.True);
+            Assert.That(SceneUrlPolicy.AllowsLocalFile(url, CommonArguments.SchemePolicy.HttpsOnly), Is.False);
+            Assert.That(SceneUrlPolicy.AllowsLocalFile(url, CommonArguments.SchemePolicy.Any), Is.False);
+        }
+
+        [TestCase(null)]
+        [TestCase("")]
+        [TestCase("file:")]
+        [TestCase("file:///")]
+        [TestCase("file://C:/folder/data.json")]
+        [TestCase("file://server/share/data.json")]
+        [TestCase("file:////server/share/data.json")]
+        [TestCase("file://///server/share/data.json")]
+        [TestCase("file:///\\\\server\\share\\data.json")]
+        [TestCase("file:///%5C%5Cserver/share/data.json")]
+        [TestCase("file:///%2F/server/share/data.json")]
+        [TestCase("C:/folder/data.json")]
+        [TestCase("http://localhost:3000/data.json")]
+        public void RefuseAddressesThatAreNotLocalFiles(string? url)
+        {
+            Assert.That(SceneUrlPolicy.AllowsLocalFile(url, CommonArguments.SchemePolicy.HttpOrHttps), Is.False);
+        }
+
         [Test]
         public void RefuseUserInfoEscapesAndSpacesInHost(
             [Values("example.com@localhost", "user:pass@example.com", "example.com\\@localhost", "example.com\\path", "localhost%2eexample.com", "exam ple.com", "example.com\t", "example.com\n.org")]

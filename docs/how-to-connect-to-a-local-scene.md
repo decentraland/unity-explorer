@@ -113,7 +113,7 @@ Decentraland.exe --realm http://127.0.0.1:8000 --position 0,0 --local-scene true
 
 ## Using your own local backend
 
-While the realm is a loopback address (`localhost`, `127.0.0.1`), the scene can use `http://` and `ws://` addresses of your machine and local network, e.g. `http://localhost:3000`. With any other realm only public `https://` and `wss://` addresses are available, as in production.
+While the realm is a loopback address (`localhost`, `127.0.0.1`), the scene can use `http://` and `ws://` addresses of your machine and local network, e.g. `http://localhost:3000`. `fetch` can also read files of your machine by a `file:///` address, e.g. `file:///C:/data/config.json`, with `GET` only. With any other realm only public `https://` and `wss://` addresses are available, as in production.
 
 Pick a port that the client and its tools don't use: `1473`, `5147`, `8123`-`8132`, `13000` and, when `--mcp-port` is set, that port and the 9 following ones are refused.
 
