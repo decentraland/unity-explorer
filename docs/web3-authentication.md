@@ -118,7 +118,7 @@ The delegate opens `Web3ConfirmationPopup`. Its confirm buttons are `ApprovalBut
 
 A state that code queues on a native device counts as input of that device, so automation uses devices it adds itself.
 
-The button responds after it has been on screen for 0.6 seconds (`ApprovalButton.RESPONSE_DELAY`), and an earlier press starts that time again. A click that was meant for something else, or the second half of a double click, does not confirm.
+The button responds after it has been on screen for 0.6 seconds (`ApprovalButton.RESPONSE_DELAY`), and an earlier press starts that time again. A frame longer than 0.1 seconds counts as 0.1 seconds. A click that was meant for something else, or the second half of a double click, does not confirm.
 
 In a new window that confirms a signature or a payment, use an `ApprovalButton` and await `WaitForApprovalAsync`. Cancel buttons are plain buttons.
 

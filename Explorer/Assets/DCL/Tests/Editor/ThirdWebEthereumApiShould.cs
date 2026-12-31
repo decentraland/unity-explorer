@@ -154,8 +154,9 @@ namespace DCL.EditModeTests
             Assert.That(nextWallet.ReceivedCalls(), Is.Empty);
         }
 
-        [Test]
-        public async Task StopWhenCancelledBeforeSigning()
+        [TestCase(true)]
+        [TestCase(false)]
+        public async Task StopWhenCancelledBeforeSigning(bool answer)
         {
             // Arrange
             using var cts = new CancellationTokenSource();
@@ -163,7 +164,7 @@ namespace DCL.EditModeTests
             api.TransactionConfirmationCallback = (_, _) =>
             {
                 cts.Cancel();
-                return UniTask.FromResult(true);
+                return UniTask.FromResult(answer);
             };
 
             // Act

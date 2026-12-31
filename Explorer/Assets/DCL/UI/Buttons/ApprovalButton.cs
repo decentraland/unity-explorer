@@ -1,5 +1,6 @@
 using Cysharp.Threading.Tasks;
 using DCL.Diagnostics;
+using System;
 using System.Threading;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -26,6 +27,9 @@ namespace DCL.UI.Buttons
         /// </summary>
         public const double RESPONSE_DELAY = 0.6;
 
+        // In seconds. A longer frame counts as this much, because nothing new was drawn while it lasted.
+        private const double MAX_COUNTED_FRAME = 0.1;
+
         // In pixels. The two positions are the same reading unless another device moved the shared pointer.
         private const float POSITION_TOLERANCE = 1f;
 
@@ -33,7 +37,8 @@ namespace DCL.UI.Buttons
 
         private UniTaskCompletionSource? approval;
         private bool isPressedOnDevice;
-        private double respondsFrom;
+        private double shownFor;
+        private double lastFrameTime;
 
         /// <summary>Whether an approval is being asked for on screen.</summary>
         public static bool IsAnyShown => shownCount > 0;
@@ -52,7 +57,7 @@ namespace DCL.UI.Buttons
 
             isPressedOnDevice = IsMadeOnDevice(eventData, pressed: true);
 
-            if (isPressedOnDevice && InputState.currentTime < respondsFrom)
+            if (isPressedOnDevice && shownFor < RESPONSE_DELAY)
             {
                 isPressedOnDevice = false;
                 RestartResponseDelay();
@@ -72,7 +77,7 @@ namespace DCL.UI.Buttons
 
             if (!isClickedOnDevice)
             {
-                ReportHub.LogWarning(ReportCategory.UI, $"A click on '{name}' was ignored: the button responds to device input once it was shown for {RESPONSE_DELAY} s");
+                ReportHub.Log(ReportCategory.UI, $"A click on '{name}' was ignored: the button responds to device input once it was shown for {RESPONSE_DELAY} s");
                 return;
             }
 
@@ -84,7 +89,7 @@ namespace DCL.UI.Buttons
         }
 
         public override void OnSubmit(BaseEventData eventData) =>
-            ReportHub.LogWarning(ReportCategory.UI, $"A submit on '{name}' was ignored: the button responds to a pointer");
+            ReportHub.Log(ReportCategory.UI, $"A submit on '{name}' was ignored: the button responds to a pointer");
 
         protected override void OnEnable()
         {
@@ -104,8 +109,18 @@ namespace DCL.UI.Buttons
             base.OnDisable();
         }
 
-        private void RestartResponseDelay() =>
-            respondsFrom = InputState.currentTime + RESPONSE_DELAY;
+        private void Update()
+        {
+            double now = InputState.currentTime;
+            shownFor += Math.Min(now - lastFrameTime, MAX_COUNTED_FRAME);
+            lastFrameTime = now;
+        }
+
+        private void RestartResponseDelay()
+        {
+            shownFor = 0;
+            lastFrameTime = InputState.currentTime;
+        }
 
         private static bool IsMadeOnDevice(PointerEventData eventData, bool pressed)
         {

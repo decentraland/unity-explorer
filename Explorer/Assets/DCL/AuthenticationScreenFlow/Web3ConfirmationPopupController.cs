@@ -77,8 +77,8 @@ namespace DCL.AuthenticationScreenFlow
         }
 
         /// <summary>
-        ///     The amount and the raw recipient address of a transfer, null for anything else. Nothing is looked up, so
-        ///     an internal request is neither delayed nor failed by it.
+        ///     The amount and the raw recipient address of a transfer, decoded from the request alone. Null for anything
+        ///     else.
         /// </summary>
         private static string? SummarizeTransfer(TransactionConfirmationRequest request) =>
             TryDecodeRecipient(request, out DecodedTransaction decoded)

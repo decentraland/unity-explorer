@@ -210,10 +210,13 @@ namespace DCL.Web3.Authenticators
                 confirmationRequest.HideDetailsPanel = true;
             }
 
-            if (!await askUser(confirmationRequest, ct))
-                throw new Web3Exception("Transaction rejected by user");
+            bool isConfirmed = await askUser(confirmationRequest, ct);
 
+            // Checked first: a cancelled confirmation can answer false too.
             ct.ThrowIfCancellationRequested();
+
+            if (!isConfirmed)
+                throw new Web3Exception("Transaction rejected by user");
 
             if (!ReferenceEquals(walletOwner.ActiveWallet, wallet))
                 throw new Web3Exception("The active wallet changed while the request was waiting for a confirmation");

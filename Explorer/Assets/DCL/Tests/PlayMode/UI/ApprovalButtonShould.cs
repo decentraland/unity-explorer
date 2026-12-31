@@ -409,6 +409,22 @@ namespace DCL.Tests.PlayMode.UI
         }
 
         [Test]
+        public void KeepWaitingAfterAClickInTheFrameThatFollowsALongOne()
+        {
+            // Arrange
+            PointAt(physicalMouse, ON_BUTTON);
+            ShowAgain();
+            UniTask approval = button.WaitForApprovalAsync(cts.Token);
+
+            // Act
+            currentTime += ApprovalButton.RESPONSE_DELAY * 2;
+            Click(physicalMouse, ON_BUTTON);
+
+            // Assert
+            Assert.That(approval.Status, Is.EqualTo(UniTaskStatus.Pending));
+        }
+
+        [Test]
         public void IgnoreAPhysicalClickWhileDisabled()
         {
             // Arrange
@@ -452,9 +468,17 @@ namespace DCL.Tests.PlayMode.UI
             buttonGo.SetActive(true);
         }
 
-        /// <summary>Moves the clock of the Input System, with a margin for rounding.</summary>
-        private void Wait(double seconds) =>
-            currentTime += seconds + 0.001;
+        /// <summary>Moves the clock of the Input System frame by frame, with one more frame as a margin for rounding.</summary>
+        private void Wait(double seconds)
+        {
+            const double FRAME = 0.02;
+
+            for (double waited = 0; waited < seconds + FRAME; waited += FRAME)
+            {
+                currentTime += FRAME;
+                Step();
+            }
+        }
 
         private void PointAt(Mouse mouse, Vector2 position)
         {
@@ -473,6 +497,11 @@ namespace DCL.Tests.PlayMode.UI
         private void Step()
         {
             InputSystem.Update();
+
+            // Unity leaves the order of the two open, so the button counts the frame before it gets the click.
+            if (buttonGo.activeInHierarchy)
+                button.SendMessage("Update");
+
             eventSystem.SendMessage("Update");
         }
 
