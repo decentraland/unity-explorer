@@ -31,6 +31,7 @@ using SceneRuntime.Apis.Modules.SceneApi;
 using SceneRuntime.Apis.Modules.SignedFetch;
 using SceneRuntime.Apis.Modules.UserActions;
 using SceneRuntime.Apis.Modules.UserIdentityApi;
+using SceneRuntime.ScenePermissions;
 using System;
 using System.Threading;
 
@@ -82,6 +83,7 @@ namespace SceneRuntime
             ICommunicationsControllerAPI communicationsControllerAPI,
             IInstancePoolsProvider instancePoolsProvider,
             ISimpleFetchApi simpleFetchApi,
+            IJsApiPermissionsProvider permissionsProvider,
             ISceneData sceneData,
             IRealmData realmData,
             IPortableExperiencesController portableExperiencesController,
@@ -94,7 +96,7 @@ namespace SceneRuntime
             sceneRuntime.RegisterPlayers(roomHub, profileRepository, remoteMetadata);
             sceneRuntime.RegisterSceneApi(sceneApi);
             sceneRuntime.RegisterCommsApi(roomHub, sceneCommunicationPipe, sceneData, exceptionsHandler);
-            sceneRuntime.RegisterSignedFetch(webRequestController, dclEnvironment, sceneData, realmData, web3IdentityCache);
+            sceneRuntime.RegisterSignedFetch(webRequestController, dclEnvironment, sceneData, realmData, web3IdentityCache, permissionsProvider);
             sceneRuntime.RegisterRestrictedActionsApi(restrictedActionsAPI);
             sceneRuntime.RegisterUserActions(restrictedActionsAPI);
             sceneRuntime.RegisterRuntime(runtime, exceptionsHandler);
@@ -124,6 +126,7 @@ namespace SceneRuntime
             ICommunicationsControllerAPI communicationsControllerAPI,
             IInstancePoolsProvider instancePoolsProvider,
             ISimpleFetchApi simpleFetchApi,
+            IJsApiPermissionsProvider permissionsProvider,
             ISceneData sceneData,
             IRealmData realmData,
             IPortableExperiencesController portableExperiencesController,
@@ -136,7 +139,7 @@ namespace SceneRuntime
             sceneRuntime.RegisterPlayers(roomHub, profileRepository, remoteMetadata);
             sceneRuntime.RegisterSceneApi(sceneApi);
             sceneRuntime.RegisterCommsApi(roomHub, sceneCommunicationPipe, sceneData, exceptionsHandler);
-            sceneRuntime.RegisterSignedFetch(webRequestController, dclEnvironment, sceneData, realmData, web3IdentityCache);
+            sceneRuntime.RegisterSignedFetch(webRequestController, dclEnvironment, sceneData, realmData, web3IdentityCache, permissionsProvider);
             sceneRuntime.RegisterRestrictedActionsApi(restrictedActionsAPI);
             sceneRuntime.RegisterUserActions(restrictedActionsAPI);
             sceneRuntime.RegisterRuntime(runtime, exceptionsHandler);
@@ -189,10 +192,12 @@ namespace SceneRuntime
             DecentralandEnvironment dclEnvironment,
             ISceneData sceneData,
             IRealmData realmData,
-            IWeb3IdentityCache web3IdentityCache
+            IWeb3IdentityCache web3IdentityCache,
+            IJsApiPermissionsProvider permissionsProvider
         )
         {
-            sceneRuntime.Register("UnitySignedFetch", new SignedFetchWrap(webRequestController, dclEnvironment, sceneData, realmData, web3IdentityCache, sceneRuntime.isDisposingTokenSource));
+            sceneRuntime.Register("UnitySignedFetch", new SignedFetchWrap(
+                webRequestController, dclEnvironment, sceneData, realmData, web3IdentityCache, permissionsProvider, sceneRuntime.isDisposingTokenSource));
         }
 
         private static void RegisterRestrictedActionsApi(this ISceneRuntime sceneRuntime, IRestrictedActionsAPI api)

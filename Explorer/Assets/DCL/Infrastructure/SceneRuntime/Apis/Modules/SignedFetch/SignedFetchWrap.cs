@@ -10,6 +10,7 @@ using JetBrains.Annotations;
 using Newtonsoft.Json;
 using SceneRunner.Scene;
 using SceneRuntime.Apis.Modules.SignedFetch.Messages;
+using SceneRuntime.ScenePermissions;
 using System;
 using System.Text;
 using System.Collections.Generic;
@@ -27,6 +28,7 @@ namespace SceneRuntime.Apis.Modules.SignedFetch
         private readonly ISceneData sceneData;
         private readonly IRealmData realmData;
         private readonly IWeb3IdentityCache identityCache;
+        private readonly IJsApiPermissionsProvider permissionsProvider;
 
         public SignedFetchWrap(
             IWebRequestController webController,
@@ -34,6 +36,7 @@ namespace SceneRuntime.Apis.Modules.SignedFetch
             ISceneData sceneData,
             IRealmData realmData,
             IWeb3IdentityCache identityCache,
+            IJsApiPermissionsProvider permissionsProvider,
             CancellationTokenSource disposeCts)
             : base(disposeCts)
         {
@@ -42,11 +45,14 @@ namespace SceneRuntime.Apis.Modules.SignedFetch
             this.sceneData = sceneData;
             this.realmData = realmData;
             this.identityCache = identityCache;
+            this.permissionsProvider = permissionsProvider;
         }
 
         [UsedImplicitly]
         public object GetSignedHeaders(string url, string body, string headers, string method)
         {
+            EnsureFetchPermission();
+
             Dictionary<string, string>? deserializedHeaders = JsonConvert.DeserializeObject<Dictionary<string, string>>(headers);
 
             string response = GetSignedHeaders(new SignedFetchRequest
@@ -111,6 +117,8 @@ namespace SceneRuntime.Apis.Modules.SignedFetch
         [UsedImplicitly]
         public object SignedFetch(string url, string body, string headers, string method)
         {
+            EnsureFetchPermission();
+
             Dictionary<string, string>? deserializedHeaders = JsonConvert.DeserializeObject<Dictionary<string, string>>(headers);
 
             return SignedFetch(new SignedFetchRequest
@@ -123,6 +131,12 @@ namespace SceneRuntime.Apis.Modules.SignedFetch
                     method = string.IsNullOrEmpty(method) ? "get" : method,
                 },
             });
+        }
+
+        private void EnsureFetchPermission()
+        {
+            if (!permissionsProvider.CanInvokeFetchAPI())
+                throw new InvalidOperationException("Signed fetch requires the USE_FETCH permission.");
         }
 
         private static string sha256_hash(string value)
