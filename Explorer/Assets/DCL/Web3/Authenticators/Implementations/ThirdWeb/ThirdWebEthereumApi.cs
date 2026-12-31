@@ -21,6 +21,7 @@ namespace DCL.Web3.Authenticators
         private const string MINIMAL_ABI = @"[{""name"":""execute"",""type"":""function"",""inputs"":[],""outputs"":[]}]";
 
         private readonly ThirdwebClient client;
+        private readonly Func<IThirdwebWallet?> getActiveWallet;
 
         private readonly HashSet<string> whitelistMethods;
         private readonly HashSet<string> readOnlyMethods;
@@ -34,6 +35,7 @@ namespace DCL.Web3.Authenticators
 
         public ThirdWebEthereumApi(
             ThirdwebClient client,
+            Func<IThirdwebWallet?> getActiveWallet,
             HashSet<string> whitelistMethods,
             HashSet<string> readOnlyMethods,
             IDecentralandUrlsSource decentralandUrlsSource,
@@ -41,6 +43,7 @@ namespace DCL.Web3.Authenticators
             Dictionary<BigInteger, string> rpcOverrides)
         {
             this.client = client;
+            this.getActiveWallet = getActiveWallet;
             this.whitelistMethods = whitelistMethods;
             this.readOnlyMethods = readOnlyMethods;
             this.rpcOverrides = rpcOverrides;
@@ -58,8 +61,11 @@ namespace DCL.Web3.Authenticators
             throw new Web3Exception($"No RPC endpoint configured for chain {targetChainId}. Add it to ChainRpcOverrides in ThirdWebAuthenticator.");
         }
 
-        public async UniTask<EthApiResponse> SendAsync(IThirdwebWallet? wallet, EthApiRequest request, Web3RequestSource source, CancellationToken ct)
+        public async UniTask<EthApiResponse> SendAsync(EthApiRequest request, Web3RequestSource source, CancellationToken ct)
         {
+            // Read before the wait: the request belongs to the wallet that was active when it was made.
+            IThirdwebWallet? wallet = getActiveWallet();
+
             await mutex.WaitAsync(ct);
 #if !UNITY_WEBGL
             SynchronizationContext originalSyncContext = SynchronizationContext.Current; // IGNORE_LINE_WEBGL_THREAD_SAFETY_FLAG
@@ -206,6 +212,11 @@ namespace DCL.Web3.Authenticators
 
             if (!await askUser(confirmationRequest, ct))
                 throw new Web3Exception("Transaction rejected by user");
+
+            ct.ThrowIfCancellationRequested();
+
+            if (!ReferenceEquals(getActiveWallet(), wallet))
+                throw new Web3Exception("The active wallet changed while the request was waiting for a confirmation");
 
             // Wallet signing methods
             if (string.Equals(request.method, "personal_sign"))

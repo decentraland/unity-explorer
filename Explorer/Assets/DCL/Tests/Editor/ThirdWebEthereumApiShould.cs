@@ -5,6 +5,7 @@ using DCL.Web3.Authenticators;
 using DCL.Web3.Chains;
 using NSubstitute;
 using NUnit.Framework;
+using System;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Numerics;
@@ -25,6 +26,7 @@ namespace DCL.EditModeTests
         private const string RECIPIENT = "0x2222222222222222222222222222222222222222";
 
         private IThirdwebWallet wallet = null!;
+        private IThirdwebWallet? activeWallet;
         private IThirdwebHttpClient httpClient = null!;
         private ThirdWebEthereumApi api = null!;
         private TransactionConfirmationRequest? confirmation;
@@ -38,6 +40,7 @@ namespace DCL.EditModeTests
             wallet.SignTypedDataV4(Arg.Any<string>()).Returns(Task.FromResult(SIGNATURE));
             wallet.GetAddress().Returns(Task.FromResult(ADDRESS));
 
+            activeWallet = wallet;
             httpClient = Substitute.For<IThirdwebHttpClient>();
 
             IDecentralandUrlsSource urls = Substitute.For<IDecentralandUrlsSource>();
@@ -47,6 +50,7 @@ namespace DCL.EditModeTests
 
             api = new ThirdWebEthereumApi(
                 ThirdwebClient.Create("test-client", httpClient: httpClient),
+                () => activeWallet,
                 new HashSet<string> { "personal_sign", "eth_signTypedData_v4", "eth_sendTransaction", "eth_call" },
                 new HashSet<string> { "eth_call" },
                 urls,
@@ -103,7 +107,7 @@ namespace DCL.EditModeTests
             Web3Exception? exception = await SendExpectingExceptionAsync(CreateRequest(method), source);
 
             // Assert
-            Assert.That(exception, Is.Not.Null);
+            Assert.That(exception?.Message, Does.Contain("no confirmation callback"));
             Assert.That(wallet.ReceivedCalls(), Is.Empty, "no call reaches the wallet");
         }
 
@@ -119,10 +123,57 @@ namespace DCL.EditModeTests
             Web3Exception? exception = await SendExpectingExceptionAsync(CreateRequest(method), Web3RequestSource.Internal);
 
             // Assert
-            Assert.That(exception, Is.Not.Null);
+            Assert.That(exception?.Message, Does.Contain("rejected by user"));
             await wallet.DidNotReceive().PersonalSign(Arg.Any<string>());
             await wallet.DidNotReceive().PersonalSign(Arg.Any<byte[]>());
             await wallet.DidNotReceive().SignTypedDataV4(Arg.Any<string>());
+        }
+
+        [TestCase("personal_sign")]
+        [TestCase("eth_signTypedData_v4")]
+        [TestCase("eth_sendTransaction")]
+        public async Task ThrowWhenTheWalletChangesBeforeTheUserConfirms(string method)
+        {
+            // Arrange
+            IThirdwebWallet nextWallet = Substitute.For<IThirdwebWallet>();
+
+            api.TransactionConfirmationCallback = (_, _) =>
+            {
+                activeWallet = nextWallet;
+                return UniTask.FromResult(true);
+            };
+
+            // Act
+            Web3Exception? exception = await SendExpectingExceptionAsync(CreateRequest(method), Web3RequestSource.SdkScene);
+
+            // Assert
+            Assert.That(exception?.Message, Does.Contain("active wallet changed"));
+            await wallet.DidNotReceive().PersonalSign(Arg.Any<byte[]>());
+            await wallet.DidNotReceive().SignTypedDataV4(Arg.Any<string>());
+            Assert.That(nextWallet.ReceivedCalls(), Is.Empty);
+        }
+
+        [Test]
+        public async Task StopWhenCancelledBeforeSigning()
+        {
+            // Arrange
+            using var cts = new CancellationTokenSource();
+
+            api.TransactionConfirmationCallback = (_, _) =>
+            {
+                cts.Cancel();
+                return UniTask.FromResult(true);
+            };
+
+            // Act
+            var isCancelled = false;
+
+            try { await api.SendAsync(CreateRequest("personal_sign"), Web3RequestSource.SdkScene, cts.Token); }
+            catch (OperationCanceledException) { isCancelled = true; }
+
+            // Assert
+            Assert.That(isCancelled, Is.True);
+            await wallet.DidNotReceive().PersonalSign(Arg.Any<byte[]>());
         }
 
         [TestCase("personal_sign")]
@@ -139,7 +190,7 @@ namespace DCL.EditModeTests
             };
 
             // Act
-            EthApiResponse response = await api.SendAsync(wallet, CreateRequest(method), Web3RequestSource.SdkScene, CancellationToken.None);
+            EthApiResponse response = await api.SendAsync(CreateRequest(method), Web3RequestSource.SdkScene, CancellationToken.None);
 
             // Assert
             Assert.That(asked, Is.EqualTo(1));
@@ -156,14 +207,14 @@ namespace DCL.EditModeTests
                       .Returns(Task.FromResult(new ThirdwebHttpResponseMessage(200, new ThirdwebHttpContent("{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x5\"}"), true)));
 
             // Act
-            EthApiResponse response = await api.SendAsync(wallet, CreateRequest("eth_call"), Web3RequestSource.SdkScene, CancellationToken.None);
+            EthApiResponse response = await api.SendAsync(CreateRequest("eth_call"), Web3RequestSource.SdkScene, CancellationToken.None);
 
             // Assert
             Assert.That(response.result, Is.EqualTo("0x5"));
         }
 
         private UniTask<EthApiResponse> SignAsync(string message) =>
-            api.SendAsync(wallet, new EthApiRequest { id = 1, method = "personal_sign", @params = new object[] { message, ADDRESS } }, Web3RequestSource.SdkScene, CancellationToken.None);
+            api.SendAsync(new EthApiRequest { id = 1, method = "personal_sign", @params = new object[] { message, ADDRESS } }, Web3RequestSource.SdkScene, CancellationToken.None);
 
         private static EthApiRequest CreateRequest(string method) =>
             new ()
@@ -182,7 +233,7 @@ namespace DCL.EditModeTests
         {
             try
             {
-                await api.SendAsync(wallet, request, source, CancellationToken.None);
+                await api.SendAsync(request, source, CancellationToken.None);
                 return null;
             }
             catch (Web3Exception e) { return e; }

@@ -28,8 +28,6 @@ namespace DCL.Web3.Authenticators
             remove => loginService.OTPSendSucceeded -= value;
         }
 
-        private IThirdwebWallet? activeWallet => loginService.ActiveWallet;
-
         internal ThirdWebAuthenticator(
             IDecentralandUrlsSource decentralandUrlsSource,
             EthereumNetwork ethereumNetwork,
@@ -53,7 +51,7 @@ namespace DCL.Web3.Authenticators
             );
 
             loginService = new ThirdWebLoginService(thirdwebClient, web3AccountFactory, identityExpirationDuration);
-            ethereumApi = new ThirdWebEthereumApi(thirdwebClient, whitelistMethods, readOnlyMethods, decentralandUrlsSource, ethereumNetwork, rpcOverrides);
+            ethereumApi = new ThirdWebEthereumApi(thirdwebClient, () => loginService.ActiveWallet, whitelistMethods, readOnlyMethods, decentralandUrlsSource, ethereumNetwork, rpcOverrides);
         }
 
         /// <summary>
@@ -118,7 +116,7 @@ namespace DCL.Web3.Authenticators
 
         // Ethereum API
         public UniTask<EthApiResponse> SendAsync(EthApiRequest request, Web3RequestSource source, CancellationToken ct) =>
-            ethereumApi.SendAsync(activeWallet, request, source, ct);
+            ethereumApi.SendAsync(request, source, ct);
 
         public void SetTransactionConfirmationCallback(TransactionConfirmationDelegate? callback) =>
             ethereumApi.TransactionConfirmationCallback = callback;

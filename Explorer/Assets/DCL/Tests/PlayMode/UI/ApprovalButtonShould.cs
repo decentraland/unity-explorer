@@ -63,8 +63,8 @@ namespace DCL.Tests.PlayMode.UI
             Step();
 
             // Shown again now that the module runs, as a popup is in the client.
-            buttonGo.SetActive(false);
-            buttonGo.SetActive(true);
+            ShowAgain();
+            Wait(ApprovalButton.RESPONSE_DELAY);
         }
 
         [TearDown]
@@ -285,6 +285,130 @@ namespace DCL.Tests.PlayMode.UI
         }
 
         [Test]
+        public void ApproveAPhysicalClickAfterAVirtualMouseTookOverThePointer()
+        {
+            // Arrange: the module keeps the pointer it made for the first device and names the device that joined last.
+            UniTask approval = button.WaitForApprovalAsync(cts.Token);
+            PointAt(physicalMouse, ELSEWHERE);
+            PointAt(virtualMouse, ON_BUTTON);
+
+            // Act
+            PointAt(physicalMouse, ON_BUTTON);
+            Click(physicalMouse, ON_BUTTON);
+
+            // Assert
+            Assert.That(approval.Status, Is.EqualTo(UniTaskStatus.Succeeded));
+        }
+
+        [Test]
+        public void ApproveAMouseClickAfterAPenWasUsed()
+        {
+            // Arrange
+            UniTask approval = button.WaitForApprovalAsync(cts.Token);
+            Pen pen = AddPhysicalDevice<Pen>();
+            PointAt(physicalMouse, ELSEWHERE);
+            InputSystem.QueueStateEvent(pen, new PenState { position = ELSEWHERE + Vector2.up });
+            Step();
+
+            // Act
+            PointAt(physicalMouse, ON_BUTTON);
+            Click(physicalMouse, ON_BUTTON);
+
+            // Assert
+            Assert.That(approval.Status, Is.EqualTo(UniTaskStatus.Succeeded));
+        }
+
+        [Test]
+        public void ApproveAGamepadClickAfterAVirtualMouseTookOverThePointer()
+        {
+            // Arrange
+            Gamepad gamepad = AddPhysicalDevice<Gamepad>();
+            UniTask approval = button.WaitForApprovalAsync(cts.Token);
+            PointAt(physicalMouse, ELSEWHERE);
+            PointAt(virtualMouse, ELSEWHERE);
+            PointAt(physicalMouse, ON_BUTTON);
+
+            // Act
+            InputSystem.QueueStateEvent(gamepad, new GamepadState(GamepadButton.West));
+            Step();
+            InputSystem.QueueStateEvent(gamepad, new GamepadState());
+            Step();
+
+            // Assert
+            Assert.That(approval.Status, Is.EqualTo(UniTaskStatus.Succeeded));
+        }
+
+        [Test]
+        public void KeepWaitingAfterAClickRightAfterItWasShown()
+        {
+            // Arrange
+            PointAt(physicalMouse, ON_BUTTON);
+            ShowAgain();
+            UniTask approval = button.WaitForApprovalAsync(cts.Token);
+
+            // Act
+            Click(physicalMouse, ON_BUTTON);
+
+            // Assert
+            Assert.That(approval.Status, Is.EqualTo(UniTaskStatus.Pending));
+        }
+
+        [Test]
+        public void KeepWaitingWhenThePressCameTooEarlyAndTheReleaseDidNot()
+        {
+            // Arrange
+            PointAt(physicalMouse, ON_BUTTON);
+            ShowAgain();
+            UniTask approval = button.WaitForApprovalAsync(cts.Token);
+
+            // Act
+            QueueMouse(physicalMouse, ON_BUTTON, pressed: true);
+            Step();
+            Wait(ApprovalButton.RESPONSE_DELAY);
+            QueueMouse(physicalMouse, ON_BUTTON, pressed: false);
+            Step();
+
+            // Assert
+            Assert.That(approval.Status, Is.EqualTo(UniTaskStatus.Pending));
+        }
+
+        [Test]
+        public void KeepWaitingWhileClicksFollowEachOtherQuickly()
+        {
+            // Arrange
+            PointAt(physicalMouse, ON_BUTTON);
+            ShowAgain();
+            UniTask approval = button.WaitForApprovalAsync(cts.Token);
+
+            // Act
+            for (var i = 0; i < 10; i++)
+            {
+                Click(physicalMouse, ON_BUTTON);
+                Wait(ApprovalButton.RESPONSE_DELAY / 2);
+            }
+
+            // Assert
+            Assert.That(approval.Status, Is.EqualTo(UniTaskStatus.Pending));
+        }
+
+        [Test]
+        public void ApproveAClickAfterAPauseThatFollowsAnEarlyOne()
+        {
+            // Arrange
+            PointAt(physicalMouse, ON_BUTTON);
+            ShowAgain();
+            UniTask approval = button.WaitForApprovalAsync(cts.Token);
+            Click(physicalMouse, ON_BUTTON);
+
+            // Act
+            Wait(ApprovalButton.RESPONSE_DELAY);
+            Click(physicalMouse, ON_BUTTON);
+
+            // Assert
+            Assert.That(approval.Status, Is.EqualTo(UniTaskStatus.Succeeded));
+        }
+
+        [Test]
         public void IgnoreAPhysicalClickWhileDisabled()
         {
             // Arrange
@@ -321,6 +445,16 @@ namespace DCL.Tests.PlayMode.UI
 
             Assert.That(ApprovalButton.IsAnyShown, Is.False);
         }
+
+        private void ShowAgain()
+        {
+            buttonGo.SetActive(false);
+            buttonGo.SetActive(true);
+        }
+
+        /// <summary>Moves the clock of the Input System, with a margin for rounding.</summary>
+        private void Wait(double seconds) =>
+            currentTime += seconds + 0.001;
 
         private void PointAt(Mouse mouse, Vector2 position)
         {

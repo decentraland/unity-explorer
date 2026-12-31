@@ -1,9 +1,11 @@
 using Cysharp.Threading.Tasks;
 using DCL.Diagnostics;
 using System.Threading;
+using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
@@ -11,21 +13,28 @@ namespace DCL.UI.Buttons
 {
     /// <summary>
     ///     A button that responds to device input: an approval is a press and a release on a pointer device the operating
-    ///     system reported. Events built in code, devices added in code, submits and direct <see cref="Button.onClick" />
-    ///     calls do not complete it.
+    ///     system reported, made after the button has been on screen for a moment. Events built in code, devices added in
+    ///     code, submits and direct <see cref="Button.onClick" /> calls do not complete it.
     /// </summary>
     public class ApprovalButton : Button
     {
+        /// <summary>
+        ///     In seconds, longer than the pause inside a double click. The button responds once it was shown for this long
+        ///     and was not pressed for this long.
+        /// </summary>
+        public const double RESPONSE_DELAY = 0.6;
+
         // In pixels. The two positions are the same reading unless another device moved the shared pointer.
         private const float POSITION_TOLERANCE = 1f;
 
         private static int shownCount;
 
+        private UniTaskCompletionSource? approval;
+        private bool isPressedOnDevice;
+        private double respondsFrom;
+
         /// <summary>Whether an approval is being asked for on screen.</summary>
         public static bool IsAnyShown => shownCount > 0;
-
-        private UniTaskCompletionSource? approval;
-        private bool isPressedByPerson;
 
         /// <summary>Completes on the next press and release made on a device.</summary>
         public async UniTask WaitForApprovalAsync(CancellationToken ct)
@@ -39,9 +48,15 @@ namespace DCL.UI.Buttons
             if (eventData.button != PointerEventData.InputButton.Left)
                 return;
 
-            isPressedByPerson = IsMadeByPerson(eventData, pressed: true);
+            isPressedOnDevice = IsMadeOnDevice(eventData, pressed: true);
 
-            if (isPressedByPerson)
+            if (isPressedOnDevice && InputState.currentTime < respondsFrom)
+            {
+                isPressedOnDevice = false;
+                RestartResponseDelay();
+            }
+
+            if (isPressedOnDevice)
                 base.OnPointerDown(eventData);
         }
 
@@ -50,12 +65,12 @@ namespace DCL.UI.Buttons
             if (eventData.button != PointerEventData.InputButton.Left)
                 return;
 
-            bool isClickedByPerson = isPressedByPerson && IsMadeByPerson(eventData, pressed: false);
-            isPressedByPerson = false;
+            bool isClickedOnDevice = isPressedOnDevice && IsMadeOnDevice(eventData, pressed: false);
+            isPressedOnDevice = false;
 
-            if (!isClickedByPerson)
+            if (!isClickedOnDevice)
             {
-                ReportHub.LogWarning(ReportCategory.UI, $"A click on '{name}' was ignored: the button responds to device input");
+                ReportHub.LogWarning(ReportCategory.UI, $"A click on '{name}' was ignored: the button responds to device input once it was shown for {RESPONSE_DELAY} s");
                 return;
             }
 
@@ -73,11 +88,12 @@ namespace DCL.UI.Buttons
         {
             base.OnEnable();
             shownCount++;
-            isPressedByPerson = false;
+            isPressedOnDevice = false;
+            RestartResponseDelay();
 
             // The Input System notices a press shorter than a frame only on a control it was asked about before.
             if (EventSystem.current != null && EventSystem.current.currentInputModule is InputSystemUIInputModule module)
-                HasPhysicalEdge(module, pressed: true);
+                HasNativeEdge(module, Vector2.zero, pressed: true);
         }
 
         protected override void OnDisable()
@@ -86,24 +102,26 @@ namespace DCL.UI.Buttons
             base.OnDisable();
         }
 
-        private static bool IsMadeByPerson(PointerEventData eventData, bool pressed)
+        private void RestartResponseDelay() =>
+            respondsFrom = InputState.currentTime + RESPONSE_DELAY;
+
+        private static bool IsMadeOnDevice(PointerEventData eventData, bool pressed)
         {
-            if (eventData is not ExtendedPointerEventData { device: Pointer pointer } extendedData || !IsPhysical(pointer))
+            if (eventData is not ExtendedPointerEventData extendedData)
                 return false;
 
-            // A touch has a pointer of its own. Every mouse and pen shares one, named after whichever device sent the last
-            // event, so the position and the press are read from the device itself.
+            // A touch has a pointer of its own. Every mouse and pen shares one, and the device the event names can be any
+            // of them, so the press and the position are read from the devices themselves.
             return extendedData.pointerType == UIPointerType.Touch
-                   || ((pointer.position.ReadValue() - eventData.position).sqrMagnitude < POSITION_TOLERANCE * POSITION_TOLERANCE
-                       && eventData.currentInputModule is InputSystemUIInputModule module
-                       && HasPhysicalEdge(module, pressed));
+                ? IsNative(extendedData.device)
+                : eventData.currentInputModule is InputSystemUIInputModule module && HasNativeEdge(module, eventData.position, pressed);
         }
 
         /// <summary>
-        ///     Whether a physical control bound to the click was pressed (or released) this frame. Not only the pointer's own
-        ///     button: a gamepad button clicks at the mouse pointer.
+        ///     Whether a native control bound to the click was pressed (or released) this frame at the position. A control
+        ///     without a position of its own, such as a gamepad button, clicks where a native pointer is.
         /// </summary>
-        private static bool HasPhysicalEdge(InputSystemUIInputModule module, bool pressed)
+        private static bool HasNativeEdge(InputSystemUIInputModule module, Vector2 position, bool pressed)
         {
             if (module.leftClick == null)
                 return false;
@@ -112,13 +130,26 @@ namespace DCL.UI.Buttons
 
             // No early exit, so that every control is asked about.
             foreach (InputControl control in module.leftClick.action.controls)
-                if (control is ButtonControl button && IsPhysical(button.device))
-                    found |= pressed ? button.wasPressedThisFrame : button.wasReleasedThisFrame;
+                if (control is ButtonControl button && IsNative(button.device)
+                                                    && (pressed ? button.wasPressedThisFrame : button.wasReleasedThisFrame))
+                    found |= button.device is Pointer pointer ? IsAt(pointer, position) : IsAnyNativePointerAt(position);
 
             return found;
         }
 
-        private static bool IsPhysical(InputDevice device) =>
-            device.native && !device.remote;
+        private static bool IsAnyNativePointerAt(Vector2 position)
+        {
+            foreach (InputDevice device in InputSystem.devices)
+                if (device is Pointer pointer && IsNative(pointer) && IsAt(pointer, position))
+                    return true;
+
+            return false;
+        }
+
+        private static bool IsAt(Pointer pointer, Vector2 position) =>
+            (pointer.position.ReadValue() - position).sqrMagnitude < POSITION_TOLERANCE * POSITION_TOLERANCE;
+
+        private static bool IsNative(InputDevice? device) =>
+            device is { native: true, remote: false };
     }
 }
