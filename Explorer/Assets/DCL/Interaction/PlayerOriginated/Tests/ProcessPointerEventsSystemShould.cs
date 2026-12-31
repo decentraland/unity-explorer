@@ -34,6 +34,7 @@ namespace DCL.Interaction.PlayerOriginated.Tests
         private ProcessPointerEventsSystem system = null!;
         private Keyboard keyboard = null!;
         private UnityEngine.InputSystem.InputAction primaryAction = null!;
+        private UnityEngine.InputSystem.InputAction secondaryAction = null!;
 
         [SetUp]
         public void SetUp()
@@ -49,10 +50,13 @@ namespace DCL.Interaction.PlayerOriginated.Tests
             keyboard = InputSystem.AddDevice<Keyboard>();
             primaryAction = new UnityEngine.InputSystem.InputAction(binding: "<Keyboard>/e");
             primaryAction.Enable();
+            secondaryAction = new UnityEngine.InputSystem.InputAction(binding: "<Keyboard>/f");
+            secondaryAction.Enable();
 
             var actionsMap = new Dictionary<InputAction, UnityEngine.InputSystem.InputAction>
             {
                 { InputAction.IaPrimary, primaryAction },
+                { InputAction.IaSecondary, secondaryAction },
             };
 
             pipelineEntity = world.Create(
@@ -102,6 +106,7 @@ namespace DCL.Interaction.PlayerOriginated.Tests
         public void DisposeWorlds()
         {
             primaryAction.Disable();
+            secondaryAction.Disable();
             Object.DestroyImmediate(cameraGo);
             Object.DestroyImmediate(targetGo);
             world.Dispose();
@@ -350,6 +355,90 @@ namespace DCL.Interaction.PlayerOriginated.Tests
             system.Update(0);
 
             Assert.That(TargetIntent().ValidIndicesCount(), Is.EqualTo(0), "a press entry in range opens no hover, so no leave may follow");
+        }
+
+        [Test]
+        public void ShowTheHintOfEveryButton()
+        {
+            DeclarePointerEvents(
+                HintEntry(PointerEventType.PetDown, InputAction.IaPrimary, "Buy"),
+                HintEntry(PointerEventType.PetDown, InputAction.IaSecondary, "Sell"));
+
+            HoverTarget();
+            system.Update(0);
+
+            Assert.That(HintTexts(), Is.EqualTo(new[] { "Buy", "Sell" }));
+        }
+
+        [Test]
+        public void ShowAReleaseHintWhoseButtonHasNoPressHint()
+        {
+            DeclarePointerEvents(
+                HintEntry(PointerEventType.PetDown, InputAction.IaPrimary, "Buy"),
+                HintEntry(PointerEventType.PetUp, InputAction.IaSecondary, "Sell"));
+
+            HoverTarget();
+            system.Update(0);
+            Assert.That(HintTexts(), Is.EqualTo(new[] { "Buy", "Sell" }));
+
+            Press(keyboard.fKey);
+            system.Update(0);
+            Assert.That(HintTexts(), Is.EqualTo(new[] { "Buy", "Sell" }), "holding the button must keep its release hint");
+        }
+
+        [Test]
+        public void SwapThePressHintForTheReleaseHintOfTheSameButtonWhileHeld([Values] bool releaseDeclaredFirst)
+        {
+            PBPointerEvents.Types.Entry press = HintEntry(PointerEventType.PetDown, InputAction.IaPrimary, "Grab");
+            PBPointerEvents.Types.Entry release = HintEntry(PointerEventType.PetUp, InputAction.IaPrimary, "Drop");
+
+            if (releaseDeclaredFirst)
+                DeclarePointerEvents(release, press);
+            else
+                DeclarePointerEvents(press, release);
+
+            HoverTarget();
+            system.Update(0);
+            Assert.That(HintTexts(), Is.EqualTo(new[] { "Grab" }));
+
+            Press(keyboard.eKey);
+            system.Update(0);
+            Assert.That(HintTexts(), Is.EqualTo(new[] { "Drop" }));
+        }
+
+        [Test]
+        public void ShowAReleaseHintWhenThePressEntryOfItsButtonShowsNone([Values] bool pressIsOutOfRange)
+        {
+            PBPointerEvents.Types.Entry press = HintEntry(PointerEventType.PetDown, InputAction.IaPrimary, "Grab");
+
+            if (pressIsOutOfRange)
+                press.EventInfo.MaxDistance = 1f;
+            else
+                press.EventInfo.ShowFeedback = false;
+
+            DeclarePointerEvents(press, HintEntry(PointerEventType.PetUp, InputAction.IaPrimary, "Drop"));
+
+            HoverTarget();
+            system.Update(0);
+
+            Assert.That(HintTexts(), Is.EqualTo(new[] { "Drop" }));
+        }
+
+        private static PBPointerEvents.Types.Entry HintEntry(PointerEventType eventType, InputAction button, string hoverText)
+        {
+            PBPointerEvents.Types.Entry entry = Entry(eventType, button, 10f);
+            entry.EventInfo.HoverText = hoverText;
+            return entry;
+        }
+
+        private List<string> HintTexts()
+        {
+            var texts = new List<string>();
+
+            foreach (HoverFeedbackComponent.Tooltip tooltip in world.Get<HoverFeedbackComponent>(pipelineEntity).Tooltips)
+                texts.Add(tooltip.Text);
+
+            return texts;
         }
     }
 }

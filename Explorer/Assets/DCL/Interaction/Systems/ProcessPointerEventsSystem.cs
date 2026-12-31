@@ -313,9 +313,7 @@ namespace DCL.Interaction.Systems
 
                 info.PrepareDefaultValues();
 
-                isAtDistance = isCursor
-                    ? InteractionInputUtils.IsQualifiedByDistance(raycastResultForSceneEntities, info)
-                    : InteractionInputUtils.IsQualifiedByDistance(proximityResultForSceneEntities, info);
+                isAtDistance = IsQualifiedByDistance(in raycastResultForSceneEntities, in proximityResultForSceneEntities, pointerEvent);
 
                 if (!isAtDistance) continue;
 
@@ -334,7 +332,9 @@ namespace DCL.Interaction.Systems
                         sdkInputActionsMap,
                         pointerEvent,
                         ref hoverFeedbackComponent,
-                        anyInputInfo.AnyButtonIsPressed);
+                        anyInputInfo.AnyButtonIsPressed,
+                        pointerEvent.EventType == PointerEventType.PetUp
+                        && HasPressHint(pbPointerEvents, info.Button, in raycastResultForSceneEntities, in proximityResultForSceneEntities));
             }
 
             hoverFeedbackComponent.ScreenPositionOverride = screenPositionOverride;
@@ -357,6 +357,45 @@ namespace DCL.Interaction.Systems
                 if (syntheticRelease is { } released)
                     pbPointerEvents.AppendPointerEventResultsIntent.AddInputAction(released, PointerEventType.PetUp);
             }
+        }
+
+        private static bool IsQualifiedByDistance(
+            in PlayerOriginRaycastResultForSceneEntities raycastResultForSceneEntities,
+            in ProximityResultForSceneEntities proximityResultForSceneEntities,
+            PBPointerEvents.Types.Entry pointerEvent
+        ) =>
+            pointerEvent.InteractionType == InteractionType.Cursor
+                ? InteractionInputUtils.IsQualifiedByDistance(raycastResultForSceneEntities, pointerEvent.EventInfo)
+                : InteractionInputUtils.IsQualifiedByDistance(proximityResultForSceneEntities, pointerEvent.EventInfo);
+
+        /// <summary>
+        ///     Whether an entry in range describes what pressing the button does
+        /// </summary>
+        private static bool HasPressHint(
+            PBPointerEvents pbPointerEvents,
+            InputAction button,
+            in PlayerOriginRaycastResultForSceneEntities raycastResultForSceneEntities,
+            in ProximityResultForSceneEntities proximityResultForSceneEntities
+        )
+        {
+            for (var i = 0; i < pbPointerEvents.PointerEvents.Count; i++)
+            {
+                PBPointerEvents.Types.Entry pointerEvent = pbPointerEvents.PointerEvents[i];
+
+                if (pointerEvent.EventType != PointerEventType.PetDown)
+                    continue;
+
+                PBPointerEvents.Types.Info info = pointerEvent.EventInfo;
+                info.PrepareDefaultValues();
+
+                if (info.Button == button
+                    && info.ShowFeedback
+                    && !string.IsNullOrEmpty(info.HoverText)
+                    && IsQualifiedByDistance(in raycastResultForSceneEntities, in proximityResultForSceneEntities, pointerEvent))
+                    return true;
+            }
+
+            return false;
         }
 
         private Vector2 GetColliderCenterScreenPosition(Collider collider)

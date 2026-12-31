@@ -39,31 +39,27 @@ namespace DCL.Interaction.PlayerOriginated.Utility
         /// </summary>
         public static bool TryAppendHoverFeedback(IReadOnlyDictionary<InputAction, UnityEngine.InputSystem.InputAction> sdkInputActionsMap,
             in PBPointerEvents.Types.Entry pointerEventEntry, ref HoverFeedbackComponent hoverFeedbackComponent,
-            bool anyButtonIsDown)
+            bool anyButtonIsDown, bool buttonHasPressHint)
         {
             if (!pointerEventEntry.EventInfo.ShowFeedback)
                 return false;
 
-            // Down tooltips should be shown only if a key of interest is not down yet
-            // Up tooltips should be shown only if a key of interest is down
-
             if (!sdkInputActionsMap.TryGetValue(pointerEventEntry.EventInfo.Button, out UnityEngine.InputSystem.InputAction unityInputAction))
                 return false;
 
-            if (pointerEventEntry.EventInfo.Button == InputAction.IaAny)
-                switch (anyButtonIsDown)
-                {
-                    case false when pointerEventEntry.EventType != PointerEventType.PetDown:
-                    case true when pointerEventEntry.EventType != PointerEventType.PetUp:
-                        return false;
-                }
-            else
-                switch (unityInputAction.IsPressed())
-                {
-                    case true when pointerEventEntry.EventType != PointerEventType.PetUp:
-                    case false when pointerEventEntry.EventType != PointerEventType.PetDown:
-                        return false;
-                }
+            bool isPressed = pointerEventEntry.EventInfo.Button == InputAction.IaAny ? anyButtonIsDown : unityInputAction.IsPressed();
+
+            // A button with both hints swaps from the press one to the release one while it is held.
+            // A button with a release hint only has nothing to swap with, so the hint is always shown.
+            bool isShown = pointerEventEntry.EventType switch
+                           {
+                               PointerEventType.PetDown => !isPressed,
+                               PointerEventType.PetUp => isPressed || !buttonHasPressHint,
+                               _ => false,
+                           };
+
+            if (!isShown)
+                return false;
 
             hoverFeedbackComponent.Add(new HoverFeedbackComponent.Tooltip(pointerEventEntry.EventInfo.HoverText, unityInputAction));
             return true;
