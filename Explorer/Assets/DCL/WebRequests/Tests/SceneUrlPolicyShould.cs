@@ -220,12 +220,15 @@ namespace DCL.WebRequests.Tests
         }
 
         [TestCase("https://converter.example.com/convert?url={0}", CommonArguments.SchemePolicy.HttpOrHttps, CommonArguments.SchemePolicy.HttpsOnly)]
+        [TestCase("https://converter.example.com/convert?url={0}", CommonArguments.SchemePolicy.Any, CommonArguments.SchemePolicy.Any)]
+        [TestCase(REMOTE_CONTENT + "hash", CommonArguments.SchemePolicy.HttpsOnly, CommonArguments.SchemePolicy.HttpsOnly)]
+        [TestCase(LOCAL_CONTENT + "hash", CommonArguments.SchemePolicy.HttpOrHttps, CommonArguments.SchemePolicy.HttpOrHttps)]
         [TestCase("https://gateway.localhost/convert?url={0}", CommonArguments.SchemePolicy.HttpOrHttps, CommonArguments.SchemePolicy.HttpOrHttps)]
         [TestCase("https://localhost:5000/convert?url={0}", CommonArguments.SchemePolicy.HttpOrHttps, CommonArguments.SchemePolicy.HttpOrHttps)]
         [TestCase("https://localhost:5000/convert?url={0}", CommonArguments.SchemePolicy.HttpsOnly, CommonArguments.SchemePolicy.HttpsOnly)]
-        public void UseContentRulesOnlyForClientServicesOfThisMachine(string serviceUrl, CommonArguments.SchemePolicy contentPolicy, CommonArguments.SchemePolicy expected)
+        public void LimitPublicAddressesToPublicHosts(string url, CommonArguments.SchemePolicy policy, CommonArguments.SchemePolicy expected)
         {
-            Assert.That(SceneUrlPolicy.ForClientService(serviceUrl, contentPolicy), Is.EqualTo(expected));
+            Assert.That(SceneUrlPolicy.Narrow(url, policy), Is.EqualTo(expected));
         }
 
         [TestCase(REMOTE_CONTENT, CommonArguments.SchemePolicy.HttpsOnly, true)]

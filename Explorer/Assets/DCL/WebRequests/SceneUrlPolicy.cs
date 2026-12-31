@@ -59,13 +59,13 @@ namespace DCL.WebRequests
                 : CommonArguments.SchemePolicy.HttpsOnly;
 
         /// <summary>
-        ///     Rules for a service of the client that fetches a public address on behalf of a scene. The service can be served by this machine
-        ///     only when the scene files can.
+        ///     The part of <paramref name="policy" /> that <paramref name="url" /> needs: an address with a public https host is limited to
+        ///     such hosts, redirects included, even where the local network is available.
         /// </summary>
-        public static CommonArguments.SchemePolicy ForClientService(string serviceUrl, CommonArguments.SchemePolicy contentPolicy) =>
-            AllowsWebRequest(serviceUrl, CommonArguments.SchemePolicy.HttpsOnly)
+        public static CommonArguments.SchemePolicy Narrow(string url, CommonArguments.SchemePolicy policy) =>
+            IsLocal(policy) && AllowsWebRequest(url, CommonArguments.SchemePolicy.HttpsOnly)
                 ? CommonArguments.SchemePolicy.HttpsOnly
-                : contentPolicy;
+                : policy;
 
         public static bool AllowsWebRequest([NotNullWhen(true)] string? url, CommonArguments.SchemePolicy policy) =>
             IsAllowed(url, "https://", IsLocal(policy) ? "http://" : null, policy);

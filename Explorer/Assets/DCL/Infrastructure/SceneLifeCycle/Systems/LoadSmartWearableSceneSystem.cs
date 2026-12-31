@@ -126,7 +126,7 @@ namespace ECS.SceneLifeCycle.Systems
                 return ReadOnlyMemory<byte>.Empty;
             }
 
-            return await webRequestController.GetAsync(new CommonArguments(url, allowedSchemes: contentPolicy), ct, GetReportData()).GetDataCopyAsync();
+            return await webRequestController.GetAsync(new CommonArguments(url, allowedSchemes: SceneUrlPolicy.Narrow(url, contentPolicy)), ct, GetReportData()).GetDataCopyAsync();
         }
     }
 }

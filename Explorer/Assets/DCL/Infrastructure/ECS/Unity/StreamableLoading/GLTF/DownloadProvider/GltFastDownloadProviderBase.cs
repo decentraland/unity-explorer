@@ -76,7 +76,8 @@ namespace ECS.StreamableLoading.GLTF.DownloadProvider
 
             try
             {
-                var commonArguments = new CommonArguments(URLAddress.FromString(GetUrl(downloadUri)), allowedSchemes: allowedSchemes);
+                string url = GetUrl(downloadUri);
+                var commonArguments = new CommonArguments(URLAddress.FromString(url), allowedSchemes: SceneUrlPolicy.Narrow(url, allowedSchemes));
                 downloadHandler = await webRequestController.GetAsync(commonArguments, new CancellationToken(), reportData).ExposeDownloadHandlerAsync();
                 data = downloadHandler.data;
 

@@ -38,6 +38,17 @@ namespace SceneRunner.Tests
             Assert.That(result.Value, Is.EqualTo(expected ? url : URLAddress.EMPTY.Value));
         }
 
+        [TestCase(CONTENT_BASE, CommonArguments.SchemePolicy.HttpOrHttps)]
+        [TestCase("https://example.com/contents/", CommonArguments.SchemePolicy.HttpsOnly)]
+        public void LimitSceneFilesToTheRulesTheirAddressNeeds(string contentBase, CommonArguments.SchemePolicy expected)
+        {
+            // Arrange
+            SceneData sceneData = CreateSceneData(CommonArguments.SchemePolicy.HttpsOnly, contentBase);
+
+            // Act & Assert
+            Assert.That(sceneData.PolicyFor($"{contentBase}hash"), Is.EqualTo(expected));
+        }
+
         [Test]
         public void ResolveMediaFromSceneContentUnderAnyRules([Values] CommonArguments.SchemePolicy policy)
         {
@@ -65,9 +76,9 @@ namespace SceneRunner.Tests
             Assert.That(sceneData.PolicyFor(url), Is.EqualTo(expected));
         }
 
-        private static SceneData CreateSceneData(CommonArguments.SchemePolicy requestPolicy)
+        private static SceneData CreateSceneData(CommonArguments.SchemePolicy requestPolicy, string contentBase = CONTENT_BASE)
         {
-            var content = new SceneHashedContent(new[] { new ContentDefinition { file = "images/icon.png", hash = "hash" } }, URLDomain.FromString(CONTENT_BASE));
+            var content = new SceneHashedContent(new[] { new ContentDefinition { file = "images/icon.png", hash = "hash" } }, URLDomain.FromString(contentBase));
             var definition = new SceneEntityDefinition("test-scene", new SceneMetadata { allowedMediaHostnames = new List<string>() });
 
             return new SceneData(content, definition, Vector2Int.zero, default(ParcelMathHelper.SceneGeometry), Array.Empty<Vector2Int>(), StaticSceneMessages.EMPTY,

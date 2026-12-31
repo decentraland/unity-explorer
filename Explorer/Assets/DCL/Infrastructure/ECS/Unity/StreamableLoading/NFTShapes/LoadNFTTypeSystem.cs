@@ -49,7 +49,7 @@ namespace ECS.StreamableLoading.NFTShapes
             string convertUrl = ktxEnabled ? string.Format(urlsSource.Url(DecentralandUrl.MediaConverter), Uri.EscapeDataString(imageUrl)) : imageUrl;
 
             WebContentInfo contentInfo = await webRequestController.HeadAsync<ContentInfoOp, WebContentInfo>(
-                new CommonArguments(URLAddress.FromString(convertUrl), RetryPolicy.NONE, allowedSchemes: SceneUrlPolicy.ForClientService(convertUrl, contentPolicy)),
+                new CommonArguments(URLAddress.FromString(convertUrl), RetryPolicy.NONE, allowedSchemes: SceneUrlPolicy.Narrow(convertUrl, contentPolicy)),
                 new ContentInfoOp(), default(GenericHeadArguments), ct, GetReportData());
 
             if (!ktxEnabled && contentInfo is { Type: WebContentInfo.ContentType.Image, SizeInBytes: > MAX_PREVIEW_SIZE })

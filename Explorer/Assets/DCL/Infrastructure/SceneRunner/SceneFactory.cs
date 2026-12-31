@@ -189,7 +189,7 @@ namespace SceneRunner
             SceneRuntimeImpl sceneRuntime;
 
             // The adapter of SDK6 scenes is embedded into the client
-            CommonArguments.SchemePolicy sceneCodePolicy = sceneData.IsSdk7() ? sceneData.ContentPolicy : CommonArguments.SchemePolicy.Any;
+            CommonArguments.SchemePolicy sceneCodePolicy = sceneData.IsSdk7() ? SceneUrlPolicy.Narrow(deps.SceneCodeUrl, sceneData.ContentPolicy) : CommonArguments.SchemePolicy.Any;
 
             try { sceneRuntime = await sceneRuntimeFactory.CreateByPathAsync(new CommonArguments(deps.SceneCodeUrl, allowedSchemes: sceneCodePolicy), deps.PoolsProvider, sceneData.SceneShortInfo, ct, SceneRuntimeFactory.InstantiationBehavior.SwitchToThreadPool); }
             catch (Exception e)

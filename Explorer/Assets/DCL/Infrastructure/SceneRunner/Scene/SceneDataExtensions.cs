@@ -14,7 +14,7 @@ namespace SceneRunner.Scene
             string contentBase = sceneData.SceneContent.ContentBaseUrl.Value;
 
             return !string.IsNullOrEmpty(contentBase) && url.StartsWith(contentBase, StringComparison.Ordinal)
-                ? sceneData.ContentPolicy
+                ? SceneUrlPolicy.Narrow(url, sceneData.ContentPolicy)
                 : sceneData.RequestPolicy;
         }
     }

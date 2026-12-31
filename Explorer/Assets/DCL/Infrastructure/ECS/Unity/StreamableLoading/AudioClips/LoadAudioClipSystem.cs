@@ -30,7 +30,7 @@ namespace ECS.StreamableLoading.AudioClips
         {
             // Attempts should be always 1 as there is a repeat loop in `LoadSystemBase`
             AudioClip? result = await webRequestController.GetAudioClipAsync(
-                ((CommonArguments)intention.CommonArguments).RestrictedTo(allowedSchemes),
+                ((CommonArguments)intention.CommonArguments).RestrictedTo(SceneUrlPolicy.Narrow(intention.CommonArguments.URL, allowedSchemes)),
                 new GetAudioClipArguments(intention.AudioType),
                 new GetAudioClipWebRequest.CreateAudioClipOp(),
                 ct,

@@ -121,7 +121,7 @@ namespace ECS.SceneLifeCycle.Systems
             if (!sceneContent.TryGetContentUrl(MAIN_CRDT, out URLAddress url))
                 return ReadOnlyMemory<byte>.Empty;
 
-            return await webRequestController.GetAsync(new CommonArguments(url, allowedSchemes: contentPolicy), ct, reportCategory).GetDataCopyAsync();
+            return await webRequestController.GetAsync(new CommonArguments(url, allowedSchemes: SceneUrlPolicy.Narrow(url, contentPolicy)), ct, reportCategory).GetDataCopyAsync();
         }
 
         /// <summary>
@@ -142,7 +142,7 @@ namespace ECS.SceneLifeCycle.Systems
 
             try
             {
-                await webRequestController.GetAsync(new CommonArguments(sceneJsonUrl, allowedSchemes: contentPolicy), ct, reportCategory)
+                await webRequestController.GetAsync(new CommonArguments(sceneJsonUrl, allowedSchemes: SceneUrlPolicy.Narrow(sceneJsonUrl, contentPolicy)), ct, reportCategory)
                                           .OverwriteFromJsonAsync(target, WRJsonParser.Unity, WRThreadFlags.SwitchToThreadPool);
             }
             catch (UnityWebRequestException ex)
