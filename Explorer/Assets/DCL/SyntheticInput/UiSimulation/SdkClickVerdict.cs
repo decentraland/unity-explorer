@@ -80,21 +80,6 @@ namespace DCL.SyntheticInput.UiSimulation
             return false;
         }
 
-        /// <summary>The delivery of a click before anything is sent: a declared press or release starts as not drained.</summary>
-        public static SdkClickDelivery StartDelivery(PBPointerEvents? events)
-        {
-            bool declaresDown = Declares(events, PointerEventType.PetDown);
-            bool declaresUp = Declares(events, PointerEventType.PetUp);
-
-            return new SdkClickDelivery
-            {
-                Down = Judge(declaresDown, SdkDrainObservation.NotDrained),
-                Up = Judge(declaresUp, SdkDrainObservation.NotDrained),
-                DeclaresDown = declaresDown,
-                DeclaresUp = declaresUp,
-            };
-        }
-
         public static SdkEventVerdict Judge(bool declared, in SdkDrainObservation observed)
         {
             if (!declared)
@@ -137,12 +122,13 @@ namespace DCL.SyntheticInput.UiSimulation
         }
 
         /// <summary>
-        ///     The result of a click that ended before its release was sent. Judged as a whole click is, so it is ok when
-        ///     every declared event had been consumed; otherwise it fails with <paramref name="reason" />.
+        ///     The result of a click whose release was not sent. Judged as a whole click is, so it is ok when the press was
+        ///     consumed and the element declares no release; otherwise it fails with <paramref name="reason" />.
         /// </summary>
-        public static UiActionResult BuildInterrupted(in SdkClickDelivery delivery, Rect imageRect, string reason)
+        public static UiActionResult BuildWithoutRelease(SdkClickDelivery delivery, Rect imageRect, in SdkDrainObservation downObserved, string reason)
         {
-            UiActionResult result = Build(in delivery, imageRect, SdkDrainObservation.NotDrained, SdkDrainObservation.NotDrained);
+            delivery.Up = Judge(delivery.DeclaresUp, SdkDrainObservation.NotDrained);
+            UiActionResult result = Build(in delivery, imageRect, in downObserved, SdkDrainObservation.NotDrained);
 
             if (!result.Ok)
                 result.FailureReason = reason;

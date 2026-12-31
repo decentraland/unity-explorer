@@ -51,7 +51,7 @@ namespace DCL.Web3.Authenticators
             );
 
             loginService = new ThirdWebLoginService(thirdwebClient, web3AccountFactory, identityExpirationDuration);
-            ethereumApi = new ThirdWebEthereumApi(thirdwebClient, () => loginService.ActiveWallet, whitelistMethods, readOnlyMethods, decentralandUrlsSource, ethereumNetwork, rpcOverrides);
+            ethereumApi = new ThirdWebEthereumApi(thirdwebClient, loginService, whitelistMethods, readOnlyMethods, decentralandUrlsSource, ethereumNetwork, rpcOverrides);
         }
 
         /// <summary>

@@ -13,16 +13,6 @@ namespace DCL.SyntheticInput.Tests
         private static readonly SdkDrainObservation CONSUMED = new (true, true, true);
         private static readonly SdkDrainObservation APPENDED_BUT_UNREAD = new (true, true, false);
 
-        private static PBPointerEvents EventsOf(params PointerEventType[] types)
-        {
-            var events = new PBPointerEvents();
-
-            foreach (PointerEventType type in types)
-                events.PointerEvents.Add(new PBPointerEvents.Types.Entry { EventType = type, EventInfo = new PBPointerEvents.Types.Info() });
-
-            return events;
-        }
-
         [Test]
         public void JudgeAnUndeclaredEventAsNotDeclaredWhateverWasObserved()
         {
@@ -84,37 +74,24 @@ namespace DCL.SyntheticInput.Tests
         }
 
         [Test]
-        public void StartADeliveryWithEveryDeclaredEventNotDrained()
+        public void FailWithTheReasonWhenADeclaredReleaseWasNotSent()
         {
-            SdkClickDelivery delivery = SdkClickVerdict.StartDelivery(EventsOf(PointerEventType.PetDown));
+            var delivery = new SdkClickDelivery { DeclaresDown = true, DeclaresUp = true, Down = SdkEventVerdict.Consumed };
 
-            Assert.That(delivery.DeclaresDown, Is.True);
-            Assert.That(delivery.DeclaresUp, Is.False);
-            Assert.That(delivery.Down, Is.EqualTo(SdkEventVerdict.NotDrained));
-            Assert.That(delivery.Up, Is.EqualTo(SdkEventVerdict.NotDeclared));
-        }
-
-        [Test]
-        public void FailAnInterruptedClickWithTheReasonAndWhatWasDelivered()
-        {
-            SdkClickDelivery delivery = SdkClickVerdict.StartDelivery(EventsOf(PointerEventType.PetDown, PointerEventType.PetUp));
-            delivery.Down = SdkEventVerdict.Consumed;
-
-            UiActionResult result = SdkClickVerdict.BuildInterrupted(in delivery, RECT, "interrupted");
+            UiActionResult result = SdkClickVerdict.BuildWithoutRelease(delivery, RECT, in CONSUMED, "not sent");
 
             Assert.That(result.Ok, Is.False);
-            Assert.That(result.FailureReason, Is.EqualTo("interrupted"));
+            Assert.That(result.FailureReason, Is.EqualTo("not sent"));
             Assert.That(result.SdkDelivery?.Down, Is.EqualTo(SdkEventVerdict.Consumed));
             Assert.That(result.SdkDelivery?.Up, Is.EqualTo(SdkEventVerdict.NotDrained));
         }
 
         [Test]
-        public void SucceedForAnInterruptedClickWhenEveryDeclaredEventWasConsumed()
+        public void SucceedWithoutAReleaseWhenTheElementDeclaresOnlyThePress()
         {
-            SdkClickDelivery delivery = SdkClickVerdict.StartDelivery(EventsOf(PointerEventType.PetDown));
-            delivery.Down = SdkEventVerdict.Consumed;
+            var delivery = new SdkClickDelivery { DeclaresDown = true, DeclaresUp = false, Down = SdkEventVerdict.Consumed };
 
-            UiActionResult result = SdkClickVerdict.BuildInterrupted(in delivery, RECT, "interrupted");
+            UiActionResult result = SdkClickVerdict.BuildWithoutRelease(delivery, RECT, in CONSUMED, "not sent");
 
             Assert.That(result.Ok, Is.True);
             Assert.That(result.FailureReason, Is.Null);

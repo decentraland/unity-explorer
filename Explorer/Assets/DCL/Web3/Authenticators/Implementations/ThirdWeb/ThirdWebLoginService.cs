@@ -14,7 +14,7 @@ using Utility.Multithreading;
 
 namespace DCL.Web3.Authenticators
 {
-    public class ThirdWebLoginService
+    public class ThirdWebLoginService : IActiveWalletOwner
     {
         /// <summary>
         ///     Maximum time allowed for auto-login to complete.

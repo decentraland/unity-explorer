@@ -20,8 +20,8 @@ using Image = UnityEngine.UI.Image;
 namespace DCL.SyntheticInput.Tests
 {
     /// <summary>
-    ///     Covers the checks that refuse an action or end a running one. The event synthesis is verified end-to-end
-    ///     against a running client.
+    ///     Covers the checks that refuse an action, and what a running one still sends once an approval is shown. The
+    ///     event synthesis is verified end-to-end against a running client.
     /// </summary>
     public class UiInteractionSimulatorShould
     {
@@ -91,7 +91,6 @@ namespace DCL.SyntheticInput.Tests
 
             element.RegisterCallback<PointerEnterEvent>(_ => received.Add("enter"));
             element.RegisterCallback<PointerDownEvent>(_ => received.Add("down"));
-            element.RegisterCallback<PointerMoveEvent>(_ => received.Add("move"));
             element.RegisterCallback<PointerUpEvent>(_ => received.Add("up"));
             element.RegisterCallback<PointerLeaveEvent>(_ => received.Add("leave"));
 
@@ -202,12 +201,38 @@ namespace DCL.SyntheticInput.Tests
         }
 
         [UnityTest]
-        public IEnumerator SendTheWholeSceneUiClickWhileNoApprovalIsShown() =>
+        public IEnumerator SendNothingWhenAnApprovalAppearsWhileAnEarlierEventSettles() =>
+            UniTask.ToCoroutine(async () =>
+            {
+                var received = new List<string>();
+                SdkUiElement element = AddSceneElement(received);
+
+                await AssertPausedDuringTheWaitAsync(() => simulator.ClickSdkAsync(element, force: true, CancellationToken.None));
+                await AssertPausedDuringTheWaitAsync(async () => (await simulator.HoverSdkEnterAsync(element, force: true, CancellationToken.None)).Result);
+                await AssertPausedDuringTheWaitAsync(() => simulator.DragSdkAsync(panelRoot.panel, new Vector2(10f, 10f), new Vector2(50f, 50f), steps: 1, CancellationToken.None));
+
+                return;
+
+                async UniTask AssertPausedDuringTheWaitAsync(System.Func<UniTask<UiActionResult>> startGesture)
+                {
+                    simulator.NoteUnsettledLeave(element.Transform);
+                    UniTask<UiActionResult> gesture = startGesture();
+                    GameObject approval = ShowApproval();
+
+                    AssertPausedForApproval(await gesture);
+                    Assert.That(received, Is.Empty);
+                    Object.DestroyImmediate(approval);
+                }
+            });
+
+        [UnityTest]
+        public IEnumerator FinishASceneUiClickThatShowsAnApproval() =>
             UniTask.ToCoroutine(async () =>
             {
                 // Arrange
                 var received = new List<string>();
                 SdkUiElement element = AddSceneElement(received);
+                element.Transform.Transform.RegisterCallback<PointerDownEvent>(_ => ShowApproval());
 
                 // Act
                 await simulator.ClickSdkAsync(element, force: true, CancellationToken.None);
@@ -219,7 +244,7 @@ namespace DCL.SyntheticInput.Tests
             });
 
         [UnityTest]
-        public IEnumerator EndTheSceneUiClickWithALeaveWhenThePressShowsAnApproval() =>
+        public IEnumerator FinishASceneUiDragThatShowsAnApproval() =>
             UniTask.ToCoroutine(async () =>
             {
                 // Arrange
@@ -228,69 +253,11 @@ namespace DCL.SyntheticInput.Tests
                 element.Transform.Transform.RegisterCallback<PointerDownEvent>(_ => ShowApproval());
 
                 // Act
-                UiActionResult result = await simulator.ClickSdkAsync(element, force: true, CancellationToken.None);
-
-                // Assert
-                AssertPausedForApproval(result);
-                Assert.That(received, Does.Contain("down"));
-                Assert.That(received, Does.Not.Contain("up"));
-                Assert.That(received[^1], Is.EqualTo("leave"));
-            });
-
-        [UnityTest]
-        public IEnumerator EndTheSceneUiClickBeforeThePressWhenTheEnterShowsAnApproval() =>
-            UniTask.ToCoroutine(async () =>
-            {
-                // Arrange
-                var received = new List<string>();
-                SdkUiElement element = AddSceneElement(received);
-                element.Transform.Transform.RegisterCallback<PointerEnterEvent>(_ => ShowApproval());
-
-                // Act
-                UiActionResult result = await simulator.ClickSdkAsync(element, force: true, CancellationToken.None);
-
-                // Assert
-                AssertPausedForApproval(result);
-                Assert.That(received, Does.Not.Contain("down"));
-                Assert.That(received[^1], Is.EqualTo("leave"));
-            });
-
-        [UnityTest]
-        public IEnumerator SendNothingWhenAnApprovalAppearsWhileAnEarlierEventSettles() =>
-            UniTask.ToCoroutine(async () =>
-            {
-                // Arrange
-                var received = new List<string>();
-                SdkUiElement element = AddSceneElement(received);
-                simulator.NoteUnsettledLeave(element.Transform);
-
-                // Act
-                UniTask<(UiActionResult Result, bool EnterSent)> hover = simulator.HoverSdkEnterAsync(element, force: true, CancellationToken.None);
-                ShowApproval();
-                (UiActionResult result, bool enterSent) = await hover;
-
-                // Assert
-                AssertPausedForApproval(result);
-                Assert.That(enterSent, Is.False);
-                Assert.That(received, Is.Empty);
-            });
-
-        [UnityTest]
-        public IEnumerator EndTheSceneUiDragWithALeaveWhenAMoveShowsAnApproval() =>
-            UniTask.ToCoroutine(async () =>
-            {
-                // Arrange
-                var received = new List<string>();
-                SdkUiElement element = AddSceneElement(received);
-                element.Transform.Transform.RegisterCallback<PointerMoveEvent>(_ => ShowApproval());
-
-                // Act
                 UiActionResult result = await simulator.DragSdkAsync(panelRoot.panel, new Vector2(10f, 10f), new Vector2(50f, 50f), steps: 3, CancellationToken.None);
 
                 // Assert
-                AssertPausedForApproval(result);
-                Assert.That(received.FindAll(static name => name == "move"), Has.Count.EqualTo(1));
-                Assert.That(received, Does.Not.Contain("up"));
+                Assert.That(result.Ok, Is.True, result.FailureReason);
+                Assert.That(received, Does.Contain("up"));
                 Assert.That(received[^1], Is.EqualTo("leave"));
             });
 

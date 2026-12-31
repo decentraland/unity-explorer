@@ -346,7 +346,12 @@ namespace DCL.SyntheticInput.UiSimulation
 
             Vector2 center = UiScreenGeometry.ImageToScreenPoint(imageRect.center);
 
-            SdkClickDelivery delivery = SdkClickVerdict.StartDelivery(element.PointerEvents);
+            var delivery = new SdkClickDelivery
+            {
+                DeclaresDown = SdkClickVerdict.Declares(element.PointerEvents, PointerEventType.PetDown),
+                DeclaresUp = SdkClickVerdict.Declares(element.PointerEvents, PointerEventType.PetUp),
+            };
+
             bool declaresEnter = SdkClickVerdict.Declares(element.PointerEvents, PointerEventType.PetHoverEnter);
 
             // Off the element first, so the pointer's arrival produces the enter even when the mouse already rests there.
@@ -378,7 +383,7 @@ namespace DCL.SyntheticInput.UiSimulation
                 pressed = pressed && !upEdge.Ok;
 
                 if (!upEdge.Ok && UiApprovalGuard.TryGetRefusal(out string? refusal))
-                    return SdkClickVerdict.BuildInterrupted(in delivery, imageRect, refusal);
+                    return SdkClickVerdict.BuildWithoutRelease(delivery, imageRect, in down, refusal);
 
                 if (!upEdge.Ok)
                     return UiActionResult.Failure(upEdge.FailureReason ?? "the device click failed", null, imageRect);

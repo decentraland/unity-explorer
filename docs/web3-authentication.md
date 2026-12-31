@@ -108,13 +108,15 @@ new DappWeb3Authenticator(..., whitelistMethods: new HashSet<string> { "eth_sign
 
 Browser and phone wallets show a request in their own app. The embedded wallet (email, social login) has no app, so the client shows it. Every request that is not read-only goes through `ThirdWebEthereumApi.SendAsync`, which calls the `TransactionConfirmationDelegate` before it signs. This covers scene requests as well as internal features such as tips, gifts, name claims and purchases. The delegate has to be set first: without it the call throws a `Web3Exception`. It also throws when the active wallet is a different one by the time the request is confirmed.
 
-The delegate opens `Web3ConfirmationPopup`. Its confirm buttons are `ApprovalButton`s, which respond to a press and a release on a device:
+The delegate opens `Web3ConfirmationPopup`. Its confirm buttons are `ApprovalButton`s, which respond to a press and a release on a native, non-remote device:
 
 | Input | Confirms |
 |---|---|
 | Mouse, pen, touch, gamepad click at the mouse pointer | Yes |
 | Devices added in code (`InputSystem.AddDevice`), including the automation mouse | No |
-| Events sent in code (`ExecuteEvents`), submit events, `onClick.Invoke()` | No |
+| Events sent to the UI in code (`ExecuteEvents`), submit events, `onClick.Invoke()` | No |
+
+A state that code queues on a native device counts as input of that device, so automation uses devices it adds itself.
 
 The button responds after it has been on screen for 0.6 seconds (`ApprovalButton.RESPONSE_DELAY`), and an earlier press starts that time again. A click that was meant for something else, or the second half of a double click, does not confirm.
 

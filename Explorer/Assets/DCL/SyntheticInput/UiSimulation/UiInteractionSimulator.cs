@@ -127,24 +127,23 @@ namespace DCL.SyntheticInput.UiSimulation
             if (!await SettlePendingSdkEventsAsync(element.Transform, ct))
                 return UiActionResult.Failure("the scene did not consume an earlier pointer event on the element (is the scene paused?); the click was not delivered", null, imageRect);
 
-            // An approval can open during any wait, so each event is sent only after another check.
+            // An approval can open during the wait; once the first event is sent, the gesture runs to its end.
             if (UiApprovalGuard.TryGetRefusal(out string? refusal))
                 return UiActionResult.Failure(refusal, null, imageRect);
 
-            SdkClickDelivery delivery = SdkClickVerdict.StartDelivery(element.PointerEvents);
+            var delivery = new SdkClickDelivery
+            {
+                DeclaresDown = SdkClickVerdict.Declares(element.PointerEvents, PointerEventType.PetDown),
+                DeclaresUp = SdkClickVerdict.Declares(element.PointerEvents, PointerEventType.PetUp),
+            };
+
             bool declaresEnter = SdkClickVerdict.Declares(element.PointerEvents, PointerEventType.PetHoverEnter);
 
             SdkDrainObservation enter = await SendAndObserveAsync<PointerEnterEvent>(target, element.Transform, PointerEventType.PetHoverEnter, declaresEnter, ct);
             delivery.Enter = SdkClickVerdict.Judge(declaresEnter, in enter);
 
-            if (UiApprovalGuard.TryGetRefusal(out refusal))
-                return EndInterruptedClick(target, element.Transform, in delivery, imageRect, refusal);
-
             SdkDrainObservation down = await SendAndObserveAsync<PointerDownEvent>(target, element.Transform, PointerEventType.PetDown, delivery.DeclaresDown, ct);
             delivery.Down = SdkClickVerdict.Judge(delivery.DeclaresDown, in down);
-
-            if (UiApprovalGuard.TryGetRefusal(out refusal))
-                return EndInterruptedClick(target, element.Transform, in delivery, imageRect, refusal);
 
             SdkDrainObservation up = await SendAndObserveAsync<PointerUpEvent>(target, element.Transform, PointerEventType.PetUp, delivery.DeclaresUp, ct);
             delivery.Up = SdkClickVerdict.Judge(delivery.DeclaresUp, in up);
@@ -152,12 +151,6 @@ namespace DCL.SyntheticInput.UiSimulation
             SendSdkLeave(target, element.Transform);
 
             return SdkClickVerdict.Build(in delivery, imageRect, in down, in up);
-        }
-
-        private UiActionResult EndInterruptedClick(VisualElement target, UITransformComponent slot, in SdkClickDelivery delivery, Rect imageRect, string reason)
-        {
-            SendSdkLeave(target, slot);
-            return SdkClickVerdict.BuildInterrupted(in delivery, imageRect, reason);
         }
 
         /// <summary>
@@ -459,10 +452,6 @@ namespace DCL.SyntheticInput.UiSimulation
 
             SendPooled<PointerEnterEvent>(pressTarget);
             await DrainSdkQueueAsync(pressQueue, ct);
-
-            if (UiApprovalGuard.TryGetRefusal(out refusal))
-                return EndInterruptedDrag(pressTarget, pressQueue, imageRect, refusal);
-
             SendPooled<PointerDownEvent>(pressTarget);
 
             if (!await DrainSdkQueueAsync(pressQueue, ct))
@@ -471,9 +460,6 @@ namespace DCL.SyntheticInput.UiSimulation
             // One move per frame, so the scene sees the drag progress.
             for (var step = 1; step <= steps; step++)
             {
-                if (UiApprovalGuard.TryGetRefusal(out refusal))
-                    return EndInterruptedDrag(pressTarget, pressQueue, imageRect, refusal);
-
                 Vector2 pointOnPath = Vector2.Lerp(fromPanelPoint, toPanelPoint, step / (float)steps);
                 VisualElement moveTarget = panel.Pick(pointOnPath) ?? pressTarget;
 
@@ -482,19 +468,14 @@ namespace DCL.SyntheticInput.UiSimulation
             }
 
             VisualElement? releaseTarget = panel.Pick(toPanelPoint);
-            UITransformComponent? releaseQueue = releaseTarget == null ? pressQueue : sdkResolver.ResolveComponent(releaseTarget);
-
-            await DrainSdkQueueAsync(releaseQueue, ct);
-
-            if (UiApprovalGuard.TryGetRefusal(out refusal))
-                return EndInterruptedDrag(pressTarget, pressQueue, imageRect, refusal);
-
-            bool released = await ReleaseSdkAsync(releaseTarget ?? pressTarget, releaseQueue, ct);
 
             if (releaseTarget == null)
+            {
+                await ReleaseSdkAsync(pressTarget, pressQueue, ct);
                 return UiActionResult.Failure($"no scene UI element at the drag end point; the release was delivered back to '{pressTarget.name}'", null, imageRect);
+            }
 
-            if (!released)
+            if (!await ReleaseSdkAsync(releaseTarget, sdkResolver.ResolveComponent(releaseTarget), ct))
                 return UiActionResult.Failure("the scene did not consume the release (is the scene paused?)", null, imageRect);
 
             UiActionResult result = UiActionResult.Success(imageRect);
@@ -502,16 +483,10 @@ namespace DCL.SyntheticInput.UiSimulation
             return result;
         }
 
-        /// <summary>Leaves the pressed element without a release.</summary>
-        private UiActionResult EndInterruptedDrag(VisualElement pressTarget, UITransformComponent? pressQueue, Rect imageRect, string reason)
-        {
-            SendSdkLeave(pressTarget, pressQueue);
-            return UiActionResult.Failure(reason, null, imageRect);
-        }
-
         /// <summary>Drained after the up, so the leave lands in a later batch than a release the scene has not read yet.</summary>
         private async UniTask<bool> ReleaseSdkAsync(VisualElement target, UITransformComponent? queue, CancellationToken ct)
         {
+            await DrainSdkQueueAsync(queue, ct);
             SendPooled<PointerUpEvent>(target);
 
             bool consumed = await DrainSdkQueueAsync(queue, ct);

@@ -12,9 +12,11 @@ using UnityEngine.UI;
 namespace DCL.UI.Buttons
 {
     /// <summary>
-    ///     A button that responds to device input: an approval is a press and a release on a pointer device the operating
-    ///     system reported, made after the button has been on screen for a moment. Events built in code, devices added in
-    ///     code, submits and direct <see cref="Button.onClick" /> calls do not complete it.
+    ///     A button that responds to device input: an approval is a press and a release on a native, non-remote device,
+    ///     made after the button has been on screen for a moment. Events sent to the UI in code, devices added in code,
+    ///     submits and direct <see cref="Button.onClick" /> calls do not complete it. A state that code queues on a native
+    ///     device is input of that device. Main thread only: the approval, the press and the count behind
+    ///     <see cref="IsAnyShown" /> are kept without synchronization.
     /// </summary>
     public class ApprovalButton : Button
     {

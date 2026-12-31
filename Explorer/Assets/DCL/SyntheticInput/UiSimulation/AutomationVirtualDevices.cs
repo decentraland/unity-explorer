@@ -18,7 +18,7 @@ namespace DCL.SyntheticInput.UiSimulation
     [InputControlLayout(canRunInBackground = true, hideInUI = true)]
     public class DclAutomationKeyboard : Keyboard { }
 
-    /// <summary>Virtual mouse and keyboard, registered for the automation session and removed on dispose.</summary>
+    /// <summary>Virtual mouse and keyboard, registered for the automation session and removed on dispose. Main thread only.</summary>
     public class AutomationVirtualDevices : IDisposable
     {
         /// <summary>Where nothing raycasts, so a mouse resting or releasing here touches no element.</summary>

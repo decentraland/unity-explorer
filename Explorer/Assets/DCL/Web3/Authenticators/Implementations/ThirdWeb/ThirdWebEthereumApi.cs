@@ -21,7 +21,7 @@ namespace DCL.Web3.Authenticators
         private const string MINIMAL_ABI = @"[{""name"":""execute"",""type"":""function"",""inputs"":[],""outputs"":[]}]";
 
         private readonly ThirdwebClient client;
-        private readonly Func<IThirdwebWallet?> getActiveWallet;
+        private readonly IActiveWalletOwner walletOwner;
 
         private readonly HashSet<string> whitelistMethods;
         private readonly HashSet<string> readOnlyMethods;
@@ -35,7 +35,7 @@ namespace DCL.Web3.Authenticators
 
         public ThirdWebEthereumApi(
             ThirdwebClient client,
-            Func<IThirdwebWallet?> getActiveWallet,
+            IActiveWalletOwner walletOwner,
             HashSet<string> whitelistMethods,
             HashSet<string> readOnlyMethods,
             IDecentralandUrlsSource decentralandUrlsSource,
@@ -43,7 +43,7 @@ namespace DCL.Web3.Authenticators
             Dictionary<BigInteger, string> rpcOverrides)
         {
             this.client = client;
-            this.getActiveWallet = getActiveWallet;
+            this.walletOwner = walletOwner;
             this.whitelistMethods = whitelistMethods;
             this.readOnlyMethods = readOnlyMethods;
             this.rpcOverrides = rpcOverrides;
@@ -64,7 +64,7 @@ namespace DCL.Web3.Authenticators
         public async UniTask<EthApiResponse> SendAsync(EthApiRequest request, Web3RequestSource source, CancellationToken ct)
         {
             // Read before the wait: the request belongs to the wallet that was active when it was made.
-            IThirdwebWallet? wallet = getActiveWallet();
+            IThirdwebWallet? wallet = walletOwner.ActiveWallet;
 
             await mutex.WaitAsync(ct);
 #if !UNITY_WEBGL
@@ -215,7 +215,7 @@ namespace DCL.Web3.Authenticators
 
             ct.ThrowIfCancellationRequested();
 
-            if (!ReferenceEquals(getActiveWallet(), wallet))
+            if (!ReferenceEquals(walletOwner.ActiveWallet, wallet))
                 throw new Web3Exception("The active wallet changed while the request was waiting for a confirmation");
 
             // Wallet signing methods

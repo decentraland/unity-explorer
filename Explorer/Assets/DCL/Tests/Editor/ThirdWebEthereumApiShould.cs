@@ -26,7 +26,7 @@ namespace DCL.EditModeTests
         private const string RECIPIENT = "0x2222222222222222222222222222222222222222";
 
         private IThirdwebWallet wallet = null!;
-        private IThirdwebWallet? activeWallet;
+        private IActiveWalletOwner walletOwner = null!;
         private IThirdwebHttpClient httpClient = null!;
         private ThirdWebEthereumApi api = null!;
         private TransactionConfirmationRequest? confirmation;
@@ -40,7 +40,8 @@ namespace DCL.EditModeTests
             wallet.SignTypedDataV4(Arg.Any<string>()).Returns(Task.FromResult(SIGNATURE));
             wallet.GetAddress().Returns(Task.FromResult(ADDRESS));
 
-            activeWallet = wallet;
+            walletOwner = Substitute.For<IActiveWalletOwner>();
+            walletOwner.ActiveWallet.Returns(wallet);
             httpClient = Substitute.For<IThirdwebHttpClient>();
 
             IDecentralandUrlsSource urls = Substitute.For<IDecentralandUrlsSource>();
@@ -50,7 +51,7 @@ namespace DCL.EditModeTests
 
             api = new ThirdWebEthereumApi(
                 ThirdwebClient.Create("test-client", httpClient: httpClient),
-                () => activeWallet,
+                walletOwner,
                 new HashSet<string> { "personal_sign", "eth_signTypedData_v4", "eth_sendTransaction", "eth_call" },
                 new HashSet<string> { "eth_call" },
                 urls,
@@ -139,7 +140,7 @@ namespace DCL.EditModeTests
 
             api.TransactionConfirmationCallback = (_, _) =>
             {
-                activeWallet = nextWallet;
+                walletOwner.ActiveWallet.Returns(nextWallet);
                 return UniTask.FromResult(true);
             };
 
