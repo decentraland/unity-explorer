@@ -62,7 +62,7 @@ namespace ECS.StreamableLoading.Textures.Tests
 
         protected override LoadTextureSystem CreateSystem() =>
             new (world, cache, TestWebRequestController.INSTANCE, IDiskCache<TextureData>.Null.INSTANCE,
-                Substitute.For<IProfileRepository>(), CommonArguments.SchemePolicy.Any);
+                Substitute.For<IProfileRepository>(), null, false);
 
         protected override void AssertSuccess(TextureData data)
         {

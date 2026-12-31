@@ -64,7 +64,8 @@ namespace DCL.SDKComponents.NFTShape.Demo
                     new NoCache<NftTypeResult, GetNFTTypeIntention>(false, false),
                     webRequestController,
                     true,
-                    DecentralandUrlsSource.CreateForTest(DecentralandEnvironment.Zone, ILaunchMode.PLAY)
+                    DecentralandUrlsSource.CreateForTest(DecentralandEnvironment.Zone, ILaunchMode.PLAY),
+                    CommonArguments.SchemePolicy.HttpsOnly
                 ).InitializeAndReturnSelf(),
                 w => new LoadCycleNftShapeSystem(w, new BasedURNSource(DecentralandUrlsSource.CreateForTest(DecentralandEnvironment.Org, ILaunchMode.PLAY)), new MockMediaFactory()),
                 w => new InstantiateNftShapeSystem(w, new PoolNFTShapeRendererFactory(new ComponentPoolsRegistry(), framesPool), new FrameTimeCapBudget.Default(), framePrefabs, buffer),

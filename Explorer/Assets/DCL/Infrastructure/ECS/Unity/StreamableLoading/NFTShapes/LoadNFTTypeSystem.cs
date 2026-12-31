@@ -24,14 +24,17 @@ namespace ECS.StreamableLoading.NFTShapes
         private readonly IWebRequestController webRequestController;
         private readonly IDecentralandUrlsSource urlsSource;
         private readonly bool ktxEnabled;
+        private readonly CommonArguments.SchemePolicy contentPolicy;
 
         public LoadNFTTypeSystem(World world, IStreamableCache<NftTypeResult, GetNFTTypeIntention> cache,
-            IWebRequestController webRequestController, bool ktxEnabled, IDecentralandUrlsSource urlsSource)
+            IWebRequestController webRequestController, bool ktxEnabled, IDecentralandUrlsSource urlsSource,
+            CommonArguments.SchemePolicy contentPolicy)
             : base(world, cache)
         {
             this.webRequestController = webRequestController;
             this.urlsSource = urlsSource;
             this.ktxEnabled = ktxEnabled;
+            this.contentPolicy = contentPolicy;
         }
 
         protected override async UniTask<StreamableLoadingResult<NftTypeResult>> FlowInternalAsync(GetNFTTypeIntention intention,
@@ -46,7 +49,7 @@ namespace ECS.StreamableLoading.NFTShapes
             string convertUrl = ktxEnabled ? string.Format(urlsSource.Url(DecentralandUrl.MediaConverter), Uri.EscapeDataString(imageUrl)) : imageUrl;
 
             WebContentInfo contentInfo = await webRequestController.HeadAsync<ContentInfoOp, WebContentInfo>(
-                new CommonArguments(URLAddress.FromString(convertUrl), RetryPolicy.NONE, allowedSchemes: CommonArguments.SchemePolicy.HttpsOnly),
+                new CommonArguments(URLAddress.FromString(convertUrl), RetryPolicy.NONE, allowedSchemes: SceneUrlPolicy.ForClientService(convertUrl, contentPolicy)),
                 new ContentInfoOp(), default(GenericHeadArguments), ct, GetReportData());
 
             if (!ktxEnabled && contentInfo is { Type: WebContentInfo.ContentType.Image, SizeInBytes: > MAX_PREVIEW_SIZE })

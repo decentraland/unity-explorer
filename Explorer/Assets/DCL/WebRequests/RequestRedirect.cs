@@ -15,16 +15,16 @@ namespace DCL.WebRequests
 
         public readonly string Url;
 
-        /// <summary>
-        ///     Whether the method and the body are repeated at the new address
-        /// </summary>
-        private readonly bool repeatsBody;
+        private readonly long code;
 
-        private RequestRedirect(string url, bool repeatsBody)
+        private RequestRedirect(string url, long code)
         {
             Url = url;
-            this.repeatsBody = repeatsBody;
+            this.code = code;
         }
+
+        public static bool IsRedirectCode(long code) =>
+            code is 300 or 301 or 302 or 303 or 307 or 308;
 
         /// <summary>
         ///     Reads the redirect from a request that finished with <see cref="UnityWebRequest.redirectLimit" /> set to 0.
@@ -34,7 +34,7 @@ namespace DCL.WebRequests
             redirect = default(RequestRedirect);
             long code = webRequest.responseCode;
 
-            if (code is not (300 or 301 or 302 or 303 or 307 or 308))
+            if (!IsRedirectCode(code))
                 return false;
 
             string? location = webRequest.GetResponseHeader("Location");
@@ -42,7 +42,7 @@ namespace DCL.WebRequests
             if (string.IsNullOrEmpty(location) || !Uri.TryCreate(new Uri(webRequest.url), location, out Uri? target))
                 return false;
 
-            redirect = new RequestRedirect(target.AbsoluteUri, code is 300 or 307 or 308);
+            redirect = new RequestRedirect(target.AbsoluteUri, code);
             return true;
         }
 
@@ -53,7 +53,7 @@ namespace DCL.WebRequests
         {
             webRequest.url = Url;
 
-            if (repeatsBody || webRequest.method == UnityWebRequest.kHttpVerbHEAD)
+            if (!TurnsIntoGet(webRequest.method))
                 return;
 
             UploadHandler? body = webRequest.uploadHandler;
@@ -61,5 +61,16 @@ namespace DCL.WebRequests
             body?.Dispose();
             webRequest.method = UnityWebRequest.kHttpVerbGET;
         }
+
+        /// <summary>
+        ///     The rules of the fetch standard: in other cases the method and the body are repeated at the new address.
+        /// </summary>
+        private bool TurnsIntoGet(string method) =>
+            code switch
+            {
+                301 or 302 => method == UnityWebRequest.kHttpVerbPOST,
+                303 => method != UnityWebRequest.kHttpVerbHEAD,
+                _ => false,
+            };
     }
 }

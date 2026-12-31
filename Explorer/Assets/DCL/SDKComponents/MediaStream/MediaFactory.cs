@@ -72,7 +72,7 @@ namespace DCL.SDKComponents.MediaStream
             this.mediaVolume = mediaVolume;
             this.assetPreLoadCache = assetPreLoadCache;
 
-            presentationUrlResolver = new UrlResolverService(webRequestController, sceneData.ContentPolicy);
+            presentationUrlResolver = new UrlResolverService(webRequestController, sceneData);
             urlResolverService = new UrlResolverServiceAnalyticsDecorator(presentationUrlResolver, analyticsController);
         }
 

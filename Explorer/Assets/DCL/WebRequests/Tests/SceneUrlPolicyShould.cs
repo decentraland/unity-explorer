@@ -189,6 +189,7 @@ namespace DCL.WebRequests.Tests
         [TestCase(true, LOCAL_REALM, REMOTE_CONTENT, CommonArguments.SchemePolicy.HttpsOnly)]
         [TestCase(true, REMOTE_REALM, LOCAL_CONTENT, CommonArguments.SchemePolicy.HttpsOnly)]
         [TestCase(true, REMOTE_REALM, REMOTE_CONTENT, CommonArguments.SchemePolicy.HttpsOnly)]
+        [TestCase(true, "https://gateway.localhost/main", "https://gateway.localhost/content/contents/", CommonArguments.SchemePolicy.HttpsOnly)]
         [TestCase(true, "", "", CommonArguments.SchemePolicy.HttpsOnly)]
         [TestCase(false, LOCAL_REALM, LOCAL_CONTENT, CommonArguments.SchemePolicy.HttpsOnly)]
         [TestCase(false, REMOTE_REALM, REMOTE_CONTENT, CommonArguments.SchemePolicy.HttpsOnly)]
@@ -205,6 +206,10 @@ namespace DCL.WebRequests.Tests
         }
 
         [TestCase(LOCAL_REALM, CommonArguments.SchemePolicy.HttpOrHttps)]
+        [TestCase("https://gateway.localhost/main", CommonArguments.SchemePolicy.HttpOrHttps)]
+        [TestCase("https://gateway.localhost:5000", CommonArguments.SchemePolicy.HttpOrHttps)]
+        [TestCase("https://gateway.localhost.example.com", CommonArguments.SchemePolicy.HttpsOnly)]
+        [TestCase("ftp://gateway.localhost", CommonArguments.SchemePolicy.HttpsOnly)]
         [TestCase(REMOTE_REALM, CommonArguments.SchemePolicy.HttpsOnly)]
         [TestCase("http://192.168.1.10:8000", CommonArguments.SchemePolicy.HttpsOnly)]
         [TestCase("file:///unused/", CommonArguments.SchemePolicy.HttpsOnly)]
@@ -214,7 +219,17 @@ namespace DCL.WebRequests.Tests
             Assert.That(SceneUrlPolicy.ForContent(CreateRealm(realm, true)), Is.EqualTo(expected));
         }
 
+        [TestCase("https://converter.example.com/convert?url={0}", CommonArguments.SchemePolicy.HttpOrHttps, CommonArguments.SchemePolicy.HttpsOnly)]
+        [TestCase("https://gateway.localhost/convert?url={0}", CommonArguments.SchemePolicy.HttpOrHttps, CommonArguments.SchemePolicy.HttpOrHttps)]
+        [TestCase("https://localhost:5000/convert?url={0}", CommonArguments.SchemePolicy.HttpOrHttps, CommonArguments.SchemePolicy.HttpOrHttps)]
+        [TestCase("https://localhost:5000/convert?url={0}", CommonArguments.SchemePolicy.HttpsOnly, CommonArguments.SchemePolicy.HttpsOnly)]
+        public void UseContentRulesOnlyForClientServicesOfThisMachine(string serviceUrl, CommonArguments.SchemePolicy contentPolicy, CommonArguments.SchemePolicy expected)
+        {
+            Assert.That(SceneUrlPolicy.ForClientService(serviceUrl, contentPolicy), Is.EqualTo(expected));
+        }
+
         [TestCase(REMOTE_CONTENT, CommonArguments.SchemePolicy.HttpsOnly, true)]
+        [TestCase("https://gateway.localhost/content/contents/", CommonArguments.SchemePolicy.HttpOrHttps, true)]
         [TestCase(REMOTE_CONTENT, CommonArguments.SchemePolicy.HttpOrHttps, true)]
         [TestCase(LOCAL_CONTENT, CommonArguments.SchemePolicy.HttpsOnly, false)]
         [TestCase(LOCAL_CONTENT, CommonArguments.SchemePolicy.HttpOrHttps, true)]

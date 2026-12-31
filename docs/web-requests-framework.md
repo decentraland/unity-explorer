@@ -61,8 +61,11 @@ An address that comes from a scene is limited by `CommonArguments.AllowedSchemes
 
 - `ISceneData.RequestPolicy` applies to the addresses picked by the scene code: `HttpOrHttps` in local scene development when the realm and the scene files are served from this machine, `HttpsOnly` otherwise.
 - `fetch` also accepts `file:///` addresses of this machine when `RequestPolicy` is `HttpOrHttps`, with `GET` only (`SceneUrlPolicy.AllowsLocalFile`). The other channels accept web addresses only.
-- `ISceneData.ContentPolicy` applies to the scene files: `HttpOrHttps` when the realm is served from this machine, `HttpsOnly` otherwise.
+- `ISceneData.ContentPolicy` applies to the scene files: `HttpOrHttps` when the realm is served from this machine (a `*.localhost` gateway included), `HttpsOnly` otherwise.
+- An address resolved with `TryGetMediaUrl` can be either of the two: `ISceneData.PolicyFor(url)` returns `ContentPolicy` for the addresses under the content base of the scene and `RequestPolicy` for the others.
+- `SceneUrlPolicy.ForClientService` covers a service of the client, such as the media converter, that can be served through a local gateway.
 - `WebRequestController` follows the redirects of a restricted request itself and validates every address before anything is sent to it. A refused address results in `InvalidOperationException`.
+- A redirect repeats the method and the body, except that `POST` becomes `GET` on 301 and 302, and every method but `HEAD` becomes `GET` on 303. `Authorization` and `Cookie` headers are not repeated at another origin.
 - A new channel that opens an address on behalf of a scene must pass one of the two policies.
 - A port the client starts listening on must be added to `SceneUrlPolicy` (`ReservePorts` when it is known only at runtime).
 

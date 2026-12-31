@@ -2,6 +2,7 @@ using CommunicationData.URLHelpers;
 using Cysharp.Threading.Tasks;
 using DCL.Diagnostics;
 using DCL.WebRequests;
+using SceneRunner.Scene;
 using System;
 using System.Threading;
 using UnityEngine.Networking;
@@ -14,16 +15,16 @@ namespace DCL.SDKComponents.MediaStream
 
         private readonly IWebRequestController webRequestController;
         private readonly IYouTubeUrlResolver youTubeResolver;
-        private readonly CommonArguments.SchemePolicy allowedSchemes;
+        private readonly ISceneData sceneData;
 
-        public UrlResolverService(IWebRequestController webRequestController, CommonArguments.SchemePolicy allowedSchemes)
-            : this(webRequestController, new YouTubeUrlResolver(webRequestController), allowedSchemes) { }
+        public UrlResolverService(IWebRequestController webRequestController, ISceneData sceneData)
+            : this(webRequestController, new YouTubeUrlResolver(webRequestController), sceneData) { }
 
-        internal UrlResolverService(IWebRequestController webRequestController, IYouTubeUrlResolver youTubeResolver, CommonArguments.SchemePolicy allowedSchemes)
+        internal UrlResolverService(IWebRequestController webRequestController, IYouTubeUrlResolver youTubeResolver, ISceneData sceneData)
         {
             this.webRequestController = webRequestController;
             this.youTubeResolver = youTubeResolver;
-            this.allowedSchemes = allowedSchemes;
+            this.sceneData = sceneData;
         }
 
         public async UniTask<ResolvedMediaUrl> ResolveAsync(string url, ReportData reportData, CancellationToken ct)
@@ -84,7 +85,7 @@ namespace DCL.SDKComponents.MediaStream
         {
             int queryStart = url.IndexOf('?');
             bool hasSignedQuery = queryStart >= 0 && url.StartsWith(VIMEO_EXTERNAL_PREFIX, StringComparison.Ordinal);
-            bool isReachable = !hasSignedQuery && await webRequestController.IsHeadReachableAsync(reportData, URLAddress.FromString(url), ct, 5, true, allowedSchemes);
+            bool isReachable = !hasSignedQuery && await webRequestController.IsHeadReachableAsync(reportData, URLAddress.FromString(url), ct, 5, true, sceneData.PolicyFor(url));
 
             // Fallback: some servers don't handle HEAD requests correctly
             if (!isReachable)
@@ -97,6 +98,7 @@ namespace DCL.SDKComponents.MediaStream
 
         private async UniTask<bool> IsGetReachableAsync(string url, CancellationToken ct)
         {
+            CommonArguments.SchemePolicy allowedSchemes = sceneData.PolicyFor(url);
             string? address = url;
 
             for (var i = 0; i <= RequestRedirect.MAX_COUNT && SceneUrlPolicy.AllowsWebRequest(address, allowedSchemes); i++)
@@ -130,18 +132,19 @@ namespace DCL.SDKComponents.MediaStream
                     return (false, null);
                 }
 
-                while (request.downloadedBytes == 0)
+                while (request.downloadedBytes == 0 && !request.isDone)
                 {
                     if (ct.IsCancellationRequested)
                         return (false, null);
 
-                    if (!string.IsNullOrEmpty(request.error))
-                        return (false, RequestRedirect.TryRead(request, out RequestRedirect redirect) ? redirect.Url : null);
-
                     await UniTask.Yield();
                 }
 
-                return (true, null);
+                // A redirect can have a body too, which is not the requested resource
+                if (RequestRedirect.IsRedirectCode(request.responseCode))
+                    return (false, RequestRedirect.TryRead(request, out RequestRedirect redirect) ? redirect.Url : null);
+
+                return (request.downloadedBytes > 0, null);
             }
             finally
             {

@@ -69,6 +69,72 @@ namespace DCL.WebRequests.Tests
         }
 
         [Test]
+        public async Task RepeatOtherMethodsWithTheirBody([Values("PUT", "PATCH", "DELETE")] string method, [Values(301, 302, 307, 308)] int code)
+        {
+            // Arrange
+            using LocalHttpServer origin = RedirectTo($"{target.Url}/next", code);
+
+            // Act
+            await SendAsync(method, $"{origin.Url}/start");
+
+            // Assert
+            Assert.That(origin.Requests, Has.Length.EqualTo(1));
+            Assert.That(origin.Requests[0], Does.StartWith($"{method} /start"));
+            Assert.That(target.Requests, Is.EqualTo(new[] { origin.Requests[0].Replace("/start", "/next") }));
+        }
+
+        [Test]
+        public async Task TurnOtherMethodsIntoGetOnSeeOther([Values("PUT", "PATCH", "DELETE")] string method)
+        {
+            // Arrange
+            using LocalHttpServer origin = RedirectTo($"{target.Url}/next", 303);
+
+            // Act
+            await SendAsync(method, $"{origin.Url}/start");
+
+            // Assert
+            Assert.That(target.Requests, Is.EqualTo(new[] { "GET /next" }));
+        }
+
+        [TestCase("Authorization", false)]
+        [TestCase("authorization", false)]
+        [TestCase("Cookie", false)]
+        [TestCase("X-Test", true)]
+        public async Task RepeatHeaderAtAnotherOriginUnlessItIsBoundToTheFirst(string header, bool expected)
+        {
+            // Arrange
+            const string VALUE = "name=value";
+            using var other = new LocalHttpServer((request, response) => LocalHttpServer.Respond(response, $"[{request.Headers[header]}]"));
+            using LocalHttpServer origin = RedirectTo($"{other.Url}/next", 302);
+
+            // Act
+            string text = await GetWithHeaderAsync($"{origin.Url}/start", header, VALUE);
+
+            // Assert
+            Assert.That(text, Is.EqualTo(expected ? $"[{VALUE}]" : "[]"));
+        }
+
+        [TestCase("Authorization")]
+        [TestCase("Cookie")]
+        public async Task RepeatEveryHeaderAtTheSameOrigin(string header)
+        {
+            // Arrange
+            const string VALUE = "name=value";
+
+            using var origin = new LocalHttpServer((request, response) =>
+            {
+                if (request.Path == "/start") LocalHttpServer.Redirect(response, 302, "/next");
+                else LocalHttpServer.Respond(response, $"[{request.Headers[header]}]");
+            });
+
+            // Act
+            string text = await GetWithHeaderAsync($"{origin.Url}/start", header, VALUE);
+
+            // Assert
+            Assert.That(text, Is.EqualTo($"[{VALUE}]"));
+        }
+
+        [Test]
         public async Task ResolveRelativeLocation()
         {
             // Arrange
@@ -194,6 +260,34 @@ namespace DCL.WebRequests.Tests
 
         private static async Task<string> GetAsync(string url, CommonArguments.SchemePolicy policy = CommonArguments.SchemePolicy.HttpOrHttps) =>
             await CONTROLLER.GetAsync(Arguments(url, policy), CancellationToken.None, ReportCategory.GENERIC_WEB_REQUEST, suppressErrors: true).StoreTextAsync();
+
+        private static async Task<string> GetWithHeaderAsync(string url, string header, string value) =>
+            await CONTROLLER.GetAsync(Arguments(url, CommonArguments.SchemePolicy.HttpOrHttps), CancellationToken.None, ReportCategory.GENERIC_WEB_REQUEST,
+                                 new WebRequestHeadersInfo().Add(header, value))
+                            .StoreTextAsync();
+
+        private static async Task SendAsync(string method, string url)
+        {
+            CommonArguments arguments = Arguments(url, CommonArguments.SchemePolicy.HttpOrHttps);
+            GenericPostArguments body = GenericPostArguments.CreateJson(BODY);
+
+            switch (method)
+            {
+                case "PUT":
+                    await CONTROLLER.PutAsync<WebRequestUtils.NoOp<GenericPutRequest>, WebRequestUtils.NoResult>(arguments, new WebRequestUtils.NoOp<GenericPutRequest>(), body,
+                        CancellationToken.None, ReportCategory.GENERIC_WEB_REQUEST);
+                    break;
+                case "PATCH":
+                    await CONTROLLER.PatchAsync<WebRequestUtils.NoOp<GenericPatchRequest>, WebRequestUtils.NoResult>(arguments, new WebRequestUtils.NoOp<GenericPatchRequest>(), body,
+                        CancellationToken.None, ReportCategory.GENERIC_WEB_REQUEST);
+                    break;
+                case "DELETE":
+                    await CONTROLLER.DeleteAsync<WebRequestUtils.NoOp<GenericDeleteRequest>, WebRequestUtils.NoResult>(arguments, new WebRequestUtils.NoOp<GenericDeleteRequest>(), body,
+                        CancellationToken.None, ReportCategory.GENERIC_WEB_REQUEST);
+                    break;
+                default: throw new ArgumentOutOfRangeException(nameof(method), method, null);
+            }
+        }
 
         private static async Task<string> PostAsync(string url) =>
             await CONTROLLER.PostAsync(Arguments(url, CommonArguments.SchemePolicy.HttpOrHttps), GenericPostArguments.CreateJson(BODY), CancellationToken.None, ReportCategory.GENERIC_WEB_REQUEST)

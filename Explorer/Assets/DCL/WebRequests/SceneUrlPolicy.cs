@@ -23,6 +23,7 @@ namespace DCL.WebRequests
     public static class SceneUrlPolicy
     {
         private const string LOCAL_FILE_PREFIX = "file:///";
+        private const string LOCALHOST_SUFFIX = ".localhost";
 
         private static readonly object RESERVED_PORTS_GATE = new ();
 
@@ -39,9 +40,10 @@ namespace DCL.WebRequests
 
         /// <summary>
         ///     Rules for the files of a scene: they can be served by this machine only when the realm is.
+        ///     A realm behind a local gateway can be addressed by a subdomain of localhost.
         /// </summary>
         public static CommonArguments.SchemePolicy ForContent(IRealmData realmData) =>
-            LoopbackUrls.IsLoopbackWebUrl(realmData.Ipfs.CatalystBaseUrl.Value)
+            LoopbackUrls.IsLoopbackWebUrl(realmData.Ipfs.CatalystBaseUrl.Value) || IsLocalhostSubdomain(realmData.Ipfs.CatalystBaseUrl.Value)
                 ? CommonArguments.SchemePolicy.HttpOrHttps
                 : CommonArguments.SchemePolicy.HttpsOnly;
 
@@ -50,9 +52,20 @@ namespace DCL.WebRequests
         ///     from this machine, i.e. in local scene development when both the realm and the scene files are served by it.
         /// </summary>
         public static CommonArguments.SchemePolicy ForSceneCode(IRealmData realmData, URLDomain contentBaseUrl) =>
-            realmData.IsLocalSceneDevelopment && LoopbackUrls.IsLoopbackWebUrl(contentBaseUrl.Value)
-                ? ForContent(realmData)
+            realmData.IsLocalSceneDevelopment
+            && LoopbackUrls.IsLoopbackWebUrl(realmData.Ipfs.CatalystBaseUrl.Value)
+            && LoopbackUrls.IsLoopbackWebUrl(contentBaseUrl.Value)
+                ? CommonArguments.SchemePolicy.HttpOrHttps
                 : CommonArguments.SchemePolicy.HttpsOnly;
+
+        /// <summary>
+        ///     Rules for a service of the client that fetches a public address on behalf of a scene. The service can be served by this machine
+        ///     only when the scene files can.
+        /// </summary>
+        public static CommonArguments.SchemePolicy ForClientService(string serviceUrl, CommonArguments.SchemePolicy contentPolicy) =>
+            AllowsWebRequest(serviceUrl, CommonArguments.SchemePolicy.HttpsOnly)
+                ? CommonArguments.SchemePolicy.HttpsOnly
+                : contentPolicy;
 
         public static bool AllowsWebRequest([NotNullWhen(true)] string? url, CommonArguments.SchemePolicy policy) =>
             IsAllowed(url, "https://", IsLocal(policy) ? "http://" : null, policy);
@@ -116,6 +129,11 @@ namespace DCL.WebRequests
 
         private static bool IsLocal(CommonArguments.SchemePolicy policy) =>
             policy == CommonArguments.SchemePolicy.HttpOrHttps;
+
+        private static bool IsLocalhostSubdomain(string url) =>
+            Uri.TryCreate(url, UriKind.Absolute, out Uri? uri)
+            && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps)
+            && uri.Host.EndsWith(LOCALHOST_SUFFIX, StringComparison.OrdinalIgnoreCase);
 
         private static bool HasNameAt(string path, int index) =>
             path.Length > index && path[index] is not ('/' or '\\');
@@ -182,7 +200,7 @@ namespace DCL.WebRequests
 
         private static bool IsLocalNetworkHost(string host) =>
             host.Equals("localhost", StringComparison.OrdinalIgnoreCase)
-            || host.EndsWith(".localhost", StringComparison.OrdinalIgnoreCase)
+            || host.EndsWith(LOCALHOST_SUFFIX, StringComparison.OrdinalIgnoreCase)
             || (IPAddress.TryParse(host, out IPAddress? address) && IsLocalNetworkAddress(address));
 
         /// <summary>

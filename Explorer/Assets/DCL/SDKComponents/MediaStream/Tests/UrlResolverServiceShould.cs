@@ -1,9 +1,11 @@
+using CommunicationData.URLHelpers;
 using Cysharp.Threading.Tasks;
 using DCL.Diagnostics;
 using DCL.WebRequests;
 using DCL.WebRequests.Tests;
 using NSubstitute;
 using NUnit.Framework;
+using SceneRunner.Scene;
 using System;
 using System.Text.RegularExpressions;
 using System.Threading;
@@ -19,6 +21,7 @@ namespace DCL.SDKComponents.MediaStream.Tests
 
         private IWebRequestController webRequestController = null!;
         private IYouTubeUrlResolver youTubeResolver = null!;
+        private ISceneData sceneData = null!;
         private UrlResolverService service = null!;
 
         [SetUp]
@@ -26,7 +29,10 @@ namespace DCL.SDKComponents.MediaStream.Tests
         {
             webRequestController = Substitute.For<IWebRequestController>();
             youTubeResolver = Substitute.For<IYouTubeUrlResolver>();
-            service = new UrlResolverService(webRequestController, youTubeResolver, CommonArguments.SchemePolicy.HttpsOnly);
+            sceneData = Substitute.For<ISceneData>();
+            sceneData.RequestPolicy.Returns(CommonArguments.SchemePolicy.HttpsOnly);
+            sceneData.ContentPolicy.Returns(CommonArguments.SchemePolicy.HttpsOnly);
+            service = new UrlResolverService(webRequestController, youTubeResolver, sceneData);
         }
 
         // --- YouTube routing ---
@@ -118,7 +124,7 @@ namespace DCL.SDKComponents.MediaStream.Tests
             // A non-loopback http host: with the project's "insecure http not allowed" setting the GET fallback's
             // SendWebRequest throws InvalidOperationException synchronously, which must be answered as unreachable
             const string URL = "http://media.invalid/stream.mp4";
-            service = new UrlResolverService(webRequestController, youTubeResolver, CommonArguments.SchemePolicy.HttpOrHttps);
+            sceneData.RequestPolicy.Returns(CommonArguments.SchemePolicy.HttpOrHttps);
 
             webRequestController
                .SendAsync<GenericHeadRequest, GenericHeadArguments, WebRequestUtils.NoOp<GenericHeadRequest>, WebRequestUtils.NoResult>(
@@ -175,7 +181,7 @@ namespace DCL.SDKComponents.MediaStream.Tests
         public async Task ResolveAsync_WhenAddressIsNotAvailableToScene_ReturnsUnreachableWithoutRequest(string url, CommonArguments.SchemePolicy policy)
         {
             // Arrange
-            service = new UrlResolverService(webRequestController, youTubeResolver, policy);
+            sceneData.RequestPolicy.Returns(policy);
 
             // Act
             ResolvedMediaUrl result = await service.ResolveAsync(url, default, CancellationToken.None).AsTask();
@@ -208,7 +214,8 @@ namespace DCL.SDKComponents.MediaStream.Tests
                 else LocalHttpServer.Redirect(response, 302, $"{target.Url}/stream.mp4");
             });
 
-            service = new UrlResolverService(IWebRequestController.TEST, youTubeResolver, CommonArguments.SchemePolicy.HttpOrHttps);
+            sceneData.RequestPolicy.Returns(CommonArguments.SchemePolicy.HttpOrHttps);
+            service = new UrlResolverService(IWebRequestController.TEST, youTubeResolver, sceneData);
 
             // Act
             ResolvedMediaUrl result = await service.ResolveAsync($"{origin.Url}/stream.mp4", ReportCategory.MEDIA_STREAM, CancellationToken.None).AsTask();
@@ -216,6 +223,58 @@ namespace DCL.SDKComponents.MediaStream.Tests
             // Assert
             Assert.That(result.IsReachable, Is.EqualTo(!toReservedPort));
             Assert.That(target.Requests, Is.EqualTo(toReservedPort ? Array.Empty<string>() : new[] { "GET /stream.mp4" }));
+        }
+
+        [TestCase(200, false)]
+        [TestCase(302, false)]
+        [TestCase(200, true)]
+        public async Task ResolveAsync_WhenHeadIsRefused_IsReachableOnlyWithBodyOfTheResource(int code, bool hasBody)
+        {
+            // Arrange
+            using var origin = new LocalHttpServer((request, response) =>
+            {
+                if (request.Method == "HEAD")
+                    response.StatusCode = 404;
+                else
+                {
+                    response.StatusCode = code;
+                    if (hasBody || code == 302) LocalHttpServer.Respond(response, "body");
+                }
+            });
+
+            sceneData.RequestPolicy.Returns(CommonArguments.SchemePolicy.HttpOrHttps);
+            service = new UrlResolverService(IWebRequestController.TEST, youTubeResolver, sceneData);
+
+            // Act
+            ResolvedMediaUrl result = await service.ResolveAsync($"{origin.Url}/stream.mp4", ReportCategory.MEDIA_STREAM, CancellationToken.None).AsTask();
+
+            // Assert
+            Assert.That(result.IsReachable, Is.EqualTo(hasBody));
+        }
+
+        [TestCase("/files/stream.mp4", true)]
+        [TestCase("/other/stream.mp4", false)]
+        public async Task ResolveAsync_AppliesContentRulesOnlyToSceneFiles(string path, bool expected)
+        {
+            // Arrange
+            using var origin = new LocalHttpServer(static (request, response) =>
+            {
+                if (request.Method == "HEAD") response.StatusCode = 404;
+                else LocalHttpServer.Respond(response, "stream");
+            });
+
+            sceneData.ContentPolicy.Returns(CommonArguments.SchemePolicy.HttpOrHttps);
+            ISceneContent content = Substitute.For<ISceneContent>();
+            content.ContentBaseUrl.Returns(URLDomain.FromString($"{origin.Url}/files/"));
+            sceneData.SceneContent.Returns(content);
+            service = new UrlResolverService(IWebRequestController.TEST, youTubeResolver, sceneData);
+
+            // Act
+            ResolvedMediaUrl result = await service.ResolveAsync($"{origin.Url}{path}", ReportCategory.MEDIA_STREAM, CancellationToken.None).AsTask();
+
+            // Assert
+            Assert.That(result.IsReachable, Is.EqualTo(expected));
+            Assert.That(origin.Requests.Length > 0, Is.EqualTo(expected));
         }
 
         // --- Cancellation ---

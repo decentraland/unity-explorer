@@ -52,6 +52,19 @@ namespace SceneRunner.Tests
             Assert.That(result.Value, Is.EqualTo($"{CONTENT_BASE}hash"));
         }
 
+        [TestCase(CONTENT_BASE + "hash", CommonArguments.SchemePolicy.HttpOrHttps)]
+        [TestCase("http://127.0.0.1:8000/other", CommonArguments.SchemePolicy.HttpsOnly)]
+        [TestCase("https://example.com/icon.png", CommonArguments.SchemePolicy.HttpsOnly)]
+        [TestCase("https://example.com/?a=" + CONTENT_BASE, CommonArguments.SchemePolicy.HttpsOnly)]
+        public void ApplyContentRulesOnlyToSceneFiles(string url, CommonArguments.SchemePolicy expected)
+        {
+            // Arrange
+            SceneData sceneData = CreateSceneData(CommonArguments.SchemePolicy.HttpsOnly);
+
+            // Act & Assert
+            Assert.That(sceneData.PolicyFor(url), Is.EqualTo(expected));
+        }
+
         private static SceneData CreateSceneData(CommonArguments.SchemePolicy requestPolicy)
         {
             var content = new SceneHashedContent(new[] { new ContentDefinition { file = "images/icon.png", hash = "hash" } }, URLDomain.FromString(CONTENT_BASE));

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.Specialized;
 using System.IO;
 using System.Net;
 using System.Net.Sockets;
@@ -18,12 +19,14 @@ namespace DCL.WebRequests.Tests
             public readonly string Method;
             public readonly string Path;
             public readonly string Body;
+            public readonly NameValueCollection Headers;
 
-            public Request(string method, string path, string body)
+            public Request(string method, string path, string body, NameValueCollection headers)
             {
                 Method = method;
                 Path = path;
                 Body = body;
+                Headers = headers;
             }
 
             public override string ToString() =>
@@ -95,7 +98,7 @@ namespace DCL.WebRequests.Tests
                 try
                 {
                     using var reader = new StreamReader(context.Request.InputStream, Encoding.UTF8);
-                    var request = new Request(context.Request.HttpMethod, context.Request.Url.PathAndQuery, await reader.ReadToEndAsync().ConfigureAwait(false));
+                    var request = new Request(context.Request.HttpMethod, context.Request.Url.PathAndQuery, await reader.ReadToEndAsync().ConfigureAwait(false), context.Request.Headers);
 
                     lock (requests) { requests.Add(request); }
 

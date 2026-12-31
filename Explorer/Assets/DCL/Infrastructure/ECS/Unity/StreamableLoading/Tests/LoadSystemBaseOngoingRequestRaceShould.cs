@@ -60,7 +60,7 @@ namespace ECS.StreamableLoading.Tests
                 world, cache, mockWebRequestController,
                 IDiskCache<TextureData>.Null.INSTANCE,
                 Substitute.For<IProfileRepository>(),
-                CommonArguments.SchemePolicy.Any);
+                null, false);
 
             system.Initialize();
 
