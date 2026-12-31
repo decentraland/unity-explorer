@@ -10,7 +10,7 @@ namespace Global.AppArgs
     ///     <see cref="ApplicationParametersParser.ProcessDeepLinkParameters(string,System.Collections.Generic.Dictionary{string,string})" />).
     ///     <para>
     ///     A deep link is fully attacker-controllable — anyone can craft one and get a victim to open it — so
-    ///     params fall into three tiers:
+    ///     params fall into four tiers:
     ///     </para>
     ///     <list type="bullet">
     ///         <item>
@@ -22,11 +22,12 @@ namespace Global.AppArgs
     ///         </item>
     ///         <item>
     ///             <b>Permitted only for a whitelisted realm</b> — the local-development params Creator Hub and the
-    ///             SDK (<c>sdk-commands</c>) attach to their preview deep links: local-scene, hub, skip-auth-screen,
-    ///             landscape-terrain-enabled, multi-instance, local-ab, mcp, mcp-port — plus the loading-benchmark
-    ///             param measure-loading-time. A realm is "whitelisted" when
-    ///             it is loopback (127.0.0.1 / localhost / [::1]) OR its world matches the
-    ///             <c>deeplink-whitelisted-worlds</c> feature flag (see <see cref="IsRealmWhitelisted" /> and
+    ///             SDK (<c>sdk-commands</c>) attach to their preview deep links: hub, skip-auth-screen,
+    ///             landscape-terrain-enabled, multi-instance, local-ab, lsd-raw-gltf, mcp, mcp-port — plus the
+    ///             loading-benchmark param measure-loading-time. A realm is "whitelisted" when
+    ///             it is loopback (127.0.0.1 / localhost / [::1]) OR it names a world of the
+    ///             <c>deeplink-whitelisted-worlds</c> feature flag, bare or by its exact World server address (see
+    ///             <see cref="IsRealmWhitelisted" /> and
     ///             <see cref="SetWhitelistedWorlds" />). A remote-realm deep link from a web page can never enable
     ///             them unless that exact world was explicitly whitelisted. All but the MCP pair are individually
     ///             low-harm — an analytics tag, a cosmetic toggle, an instance count, a screen skip that still forces
@@ -38,6 +39,10 @@ namespace Global.AppArgs
     ///             Origin check — see the per-key comment for what the gate does and does not cover.
     ///         </item>
     ///         <item>
+    ///             <b>Permitted only for a loopback realm</b> (see <see cref="IsLoopbackRealm" />) — local-scene, which
+    ///             needs a scene server on this machine. A whitelisted world does not unlock it.
+    ///         </item>
+    ///         <item>
     ///             <b>Never permitted</b> — everything else, in particular params that launch code
     ///             (<c>creator-hub-bin-path</c>, <c>launch-cdp-monitor-on-start</c> — SEC-005); point the client at
     ///             attacker infrastructure (<c>comms-adapter</c>, <c>gatekeeper-url</c>, <c>friends-api-url</c> —
@@ -46,15 +51,21 @@ namespace Global.AppArgs
     ///             onto another chain (<c>base-domain</c>, <c>eth-network</c>); bypass a version/specs screen
     ///             (<c>skip-version-check</c>, <c>skip-minimum-specs-screen</c>); or enable the remaining dev/test
     ///             modes (<c>debug</c>, <c>autopilot</c>, <c>alttester</c>, <c>simulate*</c>). A whitelisted realm
-    ///             does not unlock these: unlike the tier above, a key that is in neither set is dropped for every
+    ///             does not unlock these: unlike the tiers above, a key that is in no set is dropped for every
     ///             realm.
     ///         </item>
     ///     </list>
-    ///     Both permitted sets and the world whitelist are a product decision (SEC-019/020 "Design affected") —
+    ///     The permitted sets and the world whitelist are a product decision —
     ///     changing them requires sign-off.
     /// </summary>
     public static class DeepLinkAllowlist
     {
+        // The World server address (DecentralandUrl.WorldServer) around the base domain:
+        // https://worlds-content-server.{BaseDomain}/world/{name}
+        private const string WORLD_SERVER_PREFIX = "https://worlds-content-server.";
+        private const string WORLD_PATH = "/world/";
+        private const string HTTPS_DEFAULT_PORT = ":443";
+
         private static readonly HashSet<string> PERMITTED_KEYS = new()
         {
             // Which world/realm to enter. Attacker-controllable, but never applied silently: the switch is routed
@@ -116,10 +127,6 @@ namespace Global.AppArgs
         // NOT here; they stay dropped for every realm.
         private static readonly HashSet<string> WHITELISTED_REALM_PERMITTED_KEYS = new()
         {
-            // Enables local-scene-development mode (opens an LSD websocket to the realm). Only meaningful against a
-            // local/dev server; whitelisted-realm-gated so an attacker can't point LSD at an arbitrary remote realm (SEC-020).
-            AppArgsFlags.LOCAL_SCENE,
-
             // Marks the session as launched from the Creator Hub (analytics trait only — no capability unlock).
             AppArgsFlags.DCL_EDITOR,
 
@@ -135,11 +142,9 @@ namespace Global.AppArgs
 
             // Starts the embedded MCP automation server so a coding agent can drive the client (#9339). The odd one
             // out in this set: the listener binds 127.0.0.1 with no auth token, so any local process can screenshot
-            // the viewport, run chat commands as the signed-in user, and move the player. Loopback-gated because the
-            // only launch that needs it is the local dev loop — sdk-commands forwards --mcp into a deep link whose
-            // realm is the scene server it just started on 127.0.0.1. The gate drops the drive-by link that would
-            // enable it against a production realm; it does not make the flag unreachable, since a crafted link can
-            // supply a loopback realm of its own.
+            // the viewport, run chat commands as the signed-in user, and move the player. sdk-commands forwards --mcp
+            // into a deep link whose realm is the scene server it just started on 127.0.0.1; a listed world accepts it
+            // too. The gate looks only at the realm the link names, and any link can name a loopback one.
             AppArgsFlags.MCP,
 
             // Port the server above listens on. Presence alone also starts it (MCP_PORT implies MCP), so it carries
@@ -163,11 +168,23 @@ namespace Global.AppArgs
             AppArgsFlags.MEASURE_LOADING_TIME,
         };
 
-        // Canonical (lowercased world-name) whitelist, set from the deeplink-whitelisted-worlds feature flag. Empty
-        // means loopback-only — the safe default when feature flags are unavailable (e.g. before they are fetched).
-        private static HashSet<string> whitelistedWorlds = new();
+        // Params that need a scene server on this machine. Permitted ONLY when the target realm is loopback (see
+        // IsLoopbackRealm); the deeplink-whitelisted-worlds feature flag does not extend to them.
+        private static readonly HashSet<string> LOOPBACK_REALM_PERMITTED_KEYS = new()
+        {
+            // Enables local-scene-development mode (opens an LSD websocket to the realm). Only meaningful against a
+            // local dev server.
+            AppArgsFlags.LOCAL_SCENE,
+        };
 
-        // The one base domain a realm has to sit under to carry trust, or null for the decentraland family. Set from
+        // None of these can be part of a world name, so a value holding one is an address or a path.
+        private static readonly char[] ADDRESS_CHARACTERS = { ':', '/', '\\', '?', '#', '@', '%' };
+
+        // World names without their address, set from the deeplink-whitelisted-worlds feature flag. Empty
+        // means loopback-only — the safe default when feature flags are unavailable (e.g. before they are fetched).
+        private static HashSet<string> whitelistedWorlds = new(StringComparer.OrdinalIgnoreCase);
+
+        // The one base domain whose World server is accepted, or null for the decentraland family. Set from
         // IDecentralandUrlsSource.BaseDomain; see SetTrustedBaseDomain.
         private static string? trustedBaseDomain;
 
@@ -190,73 +207,84 @@ namespace Global.AppArgs
         public static bool IsPermittedForWhitelistedRealm(string key) =>
             WHITELISTED_REALM_PERMITTED_KEYS.Contains(key);
 
+        public static bool IsPermittedForLoopbackRealm(string key) =>
+            LOOPBACK_REALM_PERMITTED_KEYS.Contains(key);
+
         /// <summary>
         ///     Sets the trusted worlds from the <c>deeplink-whitelisted-worlds</c> feature flag. Entries are accepted
-        ///     in full form (a worlds-content-server URL) or short form (a bare ENS name); both are normalized to the
-        ///     world name. Passing null / empty resets to loopback-only.
+        ///     in full form (the exact World server address) or short form (a bare ENS name); both are normalized to
+        ///     the world name, and an entry in any other form is ignored. Passing null / empty resets to loopback-only.
         /// </summary>
         public static void SetWhitelistedWorlds(IEnumerable<string>? worlds)
         {
-            var set = new HashSet<string>();
+            var set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
             if (worlds != null)
                 foreach (string world in worlds)
-                    if (!string.IsNullOrWhiteSpace(world))
-                        set.Add(ExtractWorldName(world));
+                    if (!string.IsNullOrWhiteSpace(world) && TryGetWorldName(world, out string name))
+                        set.Add(name);
 
             whitelistedWorlds = set;
         }
 
         /// <summary>
-        ///     Whether the realm a deep link targets is trusted enough to accept the whitelisted-realm dev params:
-        ///     loopback, or a world listed in the <c>deeplink-whitelisted-worlds</c> feature flag.
+        ///     Whether the realm a deep link targets is an http(s) server on this machine.
+        /// </summary>
+        public static bool IsLoopbackRealm(string? realm) =>
+
+            // The scheme is checked because Uri.IsLoopback is true for any file:/// URI (its host is empty).
+            Uri.TryCreate(realm, UriKind.Absolute, out Uri? uri)
+            && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps)
+            && uri.IsLoopback;
+
+        /// <summary>
+        ///     Whether a deep link to this realm accepts the whitelisted-realm dev params and enters it without a
+        ///     prompt: loopback, or a world listed in the <c>deeplink-whitelisted-worlds</c> feature flag, given as a
+        ///     bare name or as its exact World server address.
         /// </summary>
         public static bool IsRealmWhitelisted(string? realm)
         {
             if (string.IsNullOrEmpty(realm))
                 return false;
 
-            // Only a web-scheme realm can be trusted here: Uri.IsLoopback is true for any file:/// URI (its host is
-            // empty), which would otherwise skip both the host check and the consent prompt.
-            if (Uri.TryCreate(realm, UriKind.Absolute, out Uri? uri)
-                && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps))
-            {
-                if (uri.IsLoopback)
-                    return true;
-
-                // A world name only carries trust when a Decentraland-owned server hosts it. Without this check
-                // https://evil.example/world/<whitelisted-world>.dcl.eth would inherit that world's trust, because the
-                // name is read from the path — handing an attacker the dev params and (worse) a consent-free realm
-                // switch. Uri.Host is the parsed host, so userinfo ("https://x.decentraland.org@evil.example") and port
-                // tricks cannot spoof it.
-                if (!IsTrustedBaseDomainHost(uri.Host))
-                    return false;
-            }
-
-            return whitelistedWorlds.Count > 0 && whitelistedWorlds.Contains(ExtractWorldName(realm));
+            return IsLoopbackRealm(realm)
+                   || (TryGetWorldName(realm, out string name) && whitelistedWorlds.Contains(name));
         }
 
-        // A subdomain of the base domain this client is deployed under (worlds-content-server.decentraland.org,
-        // worlds-content-server.{custom-base-domain}, ...). The '.' boundary check is what rejects lookalikes such as
-        // "decentraland.org.attacker.com" and "evil-decentraland.org".
-        private static bool IsTrustedBaseDomainHost(string host)
+        // Reads the name out of the exact World server address, or takes a bare name as it is. The address is matched
+        // as written, without the normalization Uri applies.
+        private static bool TryGetWorldName(string value, out string name)
         {
-            // Deliberately subdomains only: the registrable domain itself does not host realms, so it carries no
-            // trust here even though it sits under itself.
-            if (trustedBaseDomain != null)
-                return IDecentralandUrlsSource.IsSubdomainOf(host, trustedBaseDomain);
+            name = value;
 
-            // Indexed loop, not foreach: enumerating the IReadOnlyList would allocate an enumerator.
-            IReadOnlyList<string> domains = IDecentralandUrlsSource.ALL_DOMAINS;
-
-            for (var i = 0; i < domains.Count; i++)
+            if (value.StartsWith(WORLD_SERVER_PREFIX, StringComparison.OrdinalIgnoreCase))
             {
-                if (IDecentralandUrlsSource.IsSubdomainOf(host, domains[i]))
-                    return true;
+                int pathStart = value.IndexOf(WORLD_PATH, WORLD_SERVER_PREFIX.Length, StringComparison.Ordinal);
+
+                if (pathStart < 0)
+                    return false;
+
+                string domain = value.Substring(WORLD_SERVER_PREFIX.Length, pathStart - WORLD_SERVER_PREFIX.Length);
+
+                if (domain.EndsWith(HTTPS_DEFAULT_PORT, StringComparison.Ordinal))
+                    domain = domain.Remove(domain.Length - HTTPS_DEFAULT_PORT.Length);
+
+                if (!IsTrustedBaseDomain(domain))
+                    return false;
+
+                name = value.Substring(pathStart + WORLD_PATH.Length);
+
+                if (name.EndsWith('/'))
+                    name = name.Remove(name.Length - 1);
             }
 
-            return false;
+            return name.Length > 0 && name.IndexOfAny(ADDRESS_CHARACTERS) < 0;
         }
+
+        private static bool IsTrustedBaseDomain(string domain) =>
+            trustedBaseDomain != null
+                ? string.Equals(domain, trustedBaseDomain, StringComparison.OrdinalIgnoreCase)
+                : IsDecentralandDomain(domain);
 
         private static bool IsDecentralandDomain(string domain)
         {
@@ -270,24 +298,6 @@ namespace Global.AppArgs
             }
 
             return false;
-        }
-
-        // A world realm is either the bare ENS name (e.g. "myworld.dcl.eth") or a worlds-content-server URL whose
-        // last path segment is that ENS. We reduce both the configured entries and the realm to that name and match
-        // exactly (case-insensitive) — the exact-membership check, not the shape of the name, is the trust boundary.
-        private static string ExtractWorldName(string value)
-        {
-            if (Uri.TryCreate(value, UriKind.Absolute, out Uri? uri)
-                && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps))
-            {
-                string path = uri.AbsolutePath.Trim('/');
-                int lastSlash = path.LastIndexOf('/');
-                string segment = lastSlash >= 0 ? path.Substring(lastSlash + 1) : path;
-                return segment.ToLowerInvariant();
-            }
-
-            // Not an http(s) URL — treat the whole value as a bare world name.
-            return value.ToLowerInvariant();
         }
     }
 }

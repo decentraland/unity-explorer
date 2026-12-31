@@ -1,4 +1,7 @@
+using DCL.Browser.DecentralandUrls;
 using DCL.Multiplayer.Connections.DecentralandUrls;
+using DCL.Utility;
+using ECS;
 using NUnit.Framework;
 using System.Collections.Generic;
 
@@ -301,16 +304,6 @@ namespace Global.AppArgs.Tests
             Assert.IsFalse(output.ContainsKey(AppArgsFlags.GATEWAY), "gateway must never be permitted, even for a loopback realm — it aims every supported backend url at a host of the link's choosing for the whole session");
         }
 
-        [Test]
-        public void DeepLinkKeepsMcpForLoopbackRealm()
-        {
-            Dictionary<string, string> output = ApplicationParametersParser.ProcessDeepLinkParameters(
-                "decentraland://?realm=http://127.0.0.1:8000&local-scene=true&mcp=true&mcp-port=8124");
-
-            Assert.AreEqual("true", output.GetValueOrDefault(AppArgsFlags.MCP), "mcp must survive for a loopback (local dev) realm — sdk-commands forwards it into the preview deep link");
-            Assert.AreEqual("8124", output.GetValueOrDefault(AppArgsFlags.MCP_PORT), "mcp-port must survive for a loopback (local dev) realm");
-        }
-
         [TestCase("decentraland://realm=http://127.0.0.1:8000&local-scene=true&mcp=true&mcp-port=8124/")]
         [TestCase("decentraland://?realm=http://127.0.0.1:8000&local-scene=true&mcp=true&mcp-port=8124/")]
         public void DeepLinkIgnoresTrailingSlashAfterTheLastParam(string deepLink)
@@ -362,35 +355,64 @@ namespace Global.AppArgs.Tests
             Assert.AreEqual("true", output.GetValueOrDefault(AppArgsFlags.SCENE_CONSOLE), "scene-console must survive for every realm");
         }
 
-        [Test]
-        public void DeepLinkKeepsDevParamsForWhitelistedWorldRealm()
+        [TestCase("test-world.dcl.eth", TestName = "listed world, short form")]
+        [TestCase("https://worlds-content-server.decentraland.org/world/test-world.dcl.eth", TestName = "listed world, full form")]
+        public void DeepLinkKeepsOnlyWhitelistedRealmParamsForListedWorld(string realm)
         {
             // Arrange
             DeepLinkAllowlist.SetWhitelistedWorlds(new[] { "test-world.dcl.eth" });
+            var denied = new Dictionary<string, string>();
 
             // Act
             Dictionary<string, string> output = ApplicationParametersParser.ProcessDeepLinkParameters(
-                "decentraland://?realm=test-world.dcl.eth&local-scene=true&dclenv=zone&mcp=true&measure-loading-time=true");
+                $"decentraland://?realm={realm}&dclenv=zone&hub=true&skip-auth-screen=true&landscape-terrain-enabled=true&multi-instance=true&local-ab=true&lsd-raw-gltf=true&measure-loading-time=true&local-scene=true&mcp=true&mcp-port=8124",
+                denied);
 
             // Assert
-            Assert.AreEqual("true", output.GetValueOrDefault(AppArgsFlags.LOCAL_SCENE), "local-scene must survive for a whitelisted world realm");
-            Assert.AreEqual("zone", output.GetValueOrDefault(AppArgsFlags.ENVIRONMENT), "dclenv must survive for a whitelisted world realm");
-            Assert.AreEqual("true", output.GetValueOrDefault(AppArgsFlags.MCP), "mcp must survive for a whitelisted world realm");
-            Assert.AreEqual("true", output.GetValueOrDefault(AppArgsFlags.MEASURE_LOADING_TIME), "measure-loading-time must survive for a whitelisted world realm — the QA loading-benchmark flow targets a whitelisted world");
+            CollectionAssert.AreEquivalent(new[]
+            {
+                AppArgsFlags.REALM, AppArgsFlags.ENVIRONMENT, AppArgsFlags.DCL_EDITOR, AppArgsFlags.SKIP_AUTH_SCREEN, AppArgsFlags.LANDSCAPE_TERRAIN_ENABLED,
+                AppArgsFlags.MULTIPLE_RUNNING_INSTANCES, AppArgsFlags.LOCAL_AB, AppArgsFlags.LSD_RAW_GLTF, AppArgsFlags.MEASURE_LOADING_TIME,
+                AppArgsFlags.MCP, AppArgsFlags.MCP_PORT,
+            }, output.Keys);
+
+            CollectionAssert.AreEquivalent(new Dictionary<string, string> { [AppArgsFlags.LOCAL_SCENE] = "true" }, denied,
+                "local-scene must be reported as denied for a listed world");
+        }
+
+        [TestCase("http://127.0.0.1:8000")]
+        [TestCase("http://localhost:8000")]
+        [TestCase("http://[::1]:8000")]
+        [TestCase("https://127.0.0.1:8000")]
+        public void DeepLinkKeepsLocalSceneAndMcpForLoopbackRealm(string realm)
+        {
+            // Arrange
+            var denied = new Dictionary<string, string>();
+
+            // Act
+            Dictionary<string, string> output = ApplicationParametersParser.ProcessDeepLinkParameters(
+                $"decentraland://?realm={realm}&local-scene=true&mcp=true&mcp-port=8124", denied);
+
+            // Assert
+            Assert.AreEqual("true", output.GetValueOrDefault(AppArgsFlags.LOCAL_SCENE));
+            Assert.AreEqual("true", output.GetValueOrDefault(AppArgsFlags.MCP));
+            Assert.AreEqual("8124", output.GetValueOrDefault(AppArgsFlags.MCP_PORT));
+            Assert.IsEmpty(denied);
         }
 
         [Test]
-        public void DeepLinkKeepsDevParamsForWhitelistedWorldContentServerUrlRealm()
+        public void DeepLinkDropsLocalSceneAndMcpForFileRealm()
         {
             // Arrange
-            DeepLinkAllowlist.SetWhitelistedWorlds(new[] { "test-world.dcl.eth" });
+            var denied = new Dictionary<string, string>();
 
             // Act
             Dictionary<string, string> output = ApplicationParametersParser.ProcessDeepLinkParameters(
-                "decentraland://?realm=https://worlds-content-server.decentraland.org/world/test-world.dcl.eth&local-scene=true");
+                "decentraland://?realm=file:///scene&local-scene=true&mcp=true&mcp-port=8124", denied);
 
             // Assert
-            Assert.AreEqual("true", output.GetValueOrDefault(AppArgsFlags.LOCAL_SCENE), "local-scene must survive when the realm URL resolves to a whitelisted world");
+            CollectionAssert.AreEquivalent(new[] { AppArgsFlags.REALM }, output.Keys);
+            CollectionAssert.AreEquivalent(new[] { AppArgsFlags.LOCAL_SCENE, AppArgsFlags.MCP, AppArgsFlags.MCP_PORT }, denied.Keys);
         }
 
         [Test]
@@ -421,6 +443,32 @@ namespace Global.AppArgs.Tests
         [TestCase("https://worlds-content-server.decentraland.org@evil.example/world/test-world.dcl.eth", false, TestName = "userinfo cannot spoof the host")]
         [TestCase("https://decentraland.org.attacker.com/world/test-world.dcl.eth", false, TestName = "suffix-lookalike host is rejected")]
         [TestCase("https://worlds-content-server.decentraland.zone/world/test-world.dcl.eth", true, TestName = "zone worlds server")]
+        [TestCase("https://WORLDS-content-server.decentraland.org/world/TEST-world.dcl.eth", true, TestName = "host and name are case insensitive")]
+        [TestCase("https://worlds-content-server.decentraland.org/world/test-world.dcl.eth/", true, TestName = "one trailing slash")]
+        [TestCase("https://worlds-content-server.decentraland.org:443/world/test-world.dcl.eth", true, TestName = "default port spelled out")]
+        [TestCase("https://worlds-content-server.decentraland.org/world/test-world.dcl.eth//", false, TestName = "two trailing slashes")]
+        [TestCase("https://worlds-content-server.decentraland.org/world/other-world.dcl.eth", false, TestName = "world not listed, full form")]
+        [TestCase("https://peer.decentraland.org/world/test-world.dcl.eth", false, TestName = "another host of the base domain")]
+        [TestCase("https://sub.worlds-content-server.decentraland.org/world/test-world.dcl.eth", false, TestName = "subdomain of the worlds server")]
+        [TestCase("https://decentraland.org/world/test-world.dcl.eth", false, TestName = "base domain itself")]
+        [TestCase("https://worlds-content-server-decentraland.org/world/test-world.dcl.eth", false, TestName = "hyphen instead of the dot before the base domain")]
+        [TestCase("https://worlds-content-server.decentraland.org.example.com/world/test-world.dcl.eth", false, TestName = "base domain with a longer suffix")]
+        [TestCase("https://worlds-content-server.other-decentraland.org/world/test-world.dcl.eth", false, TestName = "base domain with a prefix")]
+        [TestCase("http://worlds-content-server.decentraland.org/world/test-world.dcl.eth", false, TestName = "http instead of https")]
+        [TestCase("https://worlds-content-server.decentraland.org:8443/world/test-world.dcl.eth", false, TestName = "non-default port")]
+        [TestCase("https://user@worlds-content-server.decentraland.org/world/test-world.dcl.eth", false, TestName = "user name in the address")]
+        [TestCase("https://worlds-content-server.decentraland.org/world/test-world.dcl.eth?a=b", false, TestName = "query")]
+        [TestCase("https://worlds-content-server.decentraland.org/world/test-world.dcl.eth#a", false, TestName = "fragment")]
+        [TestCase("https://worlds-content-server.decentraland.org/test-world.dcl.eth", false, TestName = "missing world segment")]
+        [TestCase("https://worlds-content-server.decentraland.org/World/test-world.dcl.eth", false, TestName = "world segment is case sensitive")]
+        [TestCase("https://worlds-content-server.decentraland.org/a/world/test-world.dcl.eth", false, TestName = "extra segment before the world segment")]
+        [TestCase("https://worlds-content-server.decentraland.org/world/a/test-world.dcl.eth", false, TestName = "extra segment before the name")]
+        [TestCase("https://worlds-content-server.decentraland.org/world/test-world.dcl.eth/a", false, TestName = "extra segment after the name")]
+        [TestCase("https://worlds-content-server.decentraland.org/world/other-world.dcl.eth/world/test-world.dcl.eth", false, TestName = "repeated world path")]
+        [TestCase("https://worlds-content-server.decentraland.org/a/../world/test-world.dcl.eth", false, TestName = "dot segments")]
+        [TestCase("https://worlds-content-server.decentraland.org\\world\\test-world.dcl.eth", false, TestName = "backslashes")]
+        [TestCase("https://worlds-content-server.decentraland.org/world/test%2Dworld.dcl.eth", false, TestName = "percent-encoded name")]
+        [TestCase("https://worlds-content-server.decentraland.org/world/", false, TestName = "missing name")]
         [TestCase("file:///test-world.dcl.eth", false, TestName = "file:// reports IsLoopback but must not be trusted")]
         [TestCase("", false, TestName = "empty")]
         public void ClassifyRealmAsWhitelisted(string realm, bool expected)
@@ -432,7 +480,10 @@ namespace Global.AppArgs.Tests
             Assert.AreEqual(expected, DeepLinkAllowlist.IsRealmWhitelisted(realm));
         }
 
-        [TestCase("https://worlds-content-server.interconnected.online/world/test-world.dcl.eth", true, TestName = "a host under the custom base domain is trusted like decentraland's")]
+        [TestCase("https://worlds-content-server.interconnected.online/world/test-world.dcl.eth", true, TestName = "worlds server of the custom base domain")]
+        [TestCase("https://peer.interconnected.online/world/test-world.dcl.eth", false, TestName = "another host under the custom base domain")]
+        [TestCase("http://worlds-content-server.interconnected.online/world/test-world.dcl.eth", false, TestName = "http under the custom base domain")]
+        [TestCase("test-world.dcl.eth", true, TestName = "short form under a custom base domain")]
         [TestCase("https://interconnected.online.attacker.com/world/test-world.dcl.eth", false, TestName = "suffix-lookalike of the custom base domain is rejected")]
         [TestCase("https://worlds-content-server.decentraland.org/world/test-world.dcl.eth", false, TestName = "a custom deployment does not inherit trust in decentraland hosts")]
         [TestCase("http://127.0.0.1:8000", true, TestName = "loopback stays trusted")]
@@ -456,6 +507,43 @@ namespace Global.AppArgs.Tests
             // Act & Assert
             Assert.IsTrue(DeepLinkAllowlist.IsRealmWhitelisted("https://worlds-content-server.decentraland.org/world/test-world.dcl.eth"));
             Assert.IsTrue(DeepLinkAllowlist.IsRealmWhitelisted("https://worlds-content-server.decentraland.zone/world/test-world.dcl.eth"));
+        }
+
+        // The allowlist restates the World server address, so it is checked against the url the client itself uses.
+        [TestCase(DecentralandEnvironment.Org, null)]
+        [TestCase(DecentralandEnvironment.Zone, null)]
+        [TestCase(DecentralandEnvironment.Custom, "interconnected.online")]
+        public void MatchTheWorldServerUrlOfTheClient(DecentralandEnvironment environment, string? customBaseDomain)
+        {
+            // Arrange
+            var urls = new DecentralandUrlsSource(environment, new IRealmData.Fake(), ILaunchMode.PLAY, customBaseDomain: customBaseDomain);
+            DeepLinkAllowlist.SetTrustedBaseDomain(urls.BaseDomain);
+            DeepLinkAllowlist.SetWhitelistedWorlds(new[] { "test-world.dcl.eth" });
+
+            // Act & Assert
+            Assert.IsTrue(DeepLinkAllowlist.IsRealmWhitelisted($"{urls.Url(DecentralandUrl.WorldServer)}/test-world.dcl.eth"));
+        }
+
+        [TestCase("test-world.dcl.eth", true)]
+        [TestCase("TEST-world.dcl.eth", true)]
+        [TestCase("https://worlds-content-server.decentraland.org/world/test-world.dcl.eth", true)]
+        [TestCase("https://worlds-content-server.decentraland.org/world/test-world.dcl.eth/", true)]
+        [TestCase("http://worlds-content-server.decentraland.org/world/test-world.dcl.eth", false)]
+        [TestCase("https://peer.decentraland.org/world/test-world.dcl.eth", false)]
+        [TestCase("https://worlds-content-server.decentraland.org/world/a/test-world.dcl.eth", false)]
+        [TestCase("world/test-world.dcl.eth", false)]
+        [TestCase("  ", false)]
+        public void NormalizeConfiguredWorldEntries(string entry, bool listsTheWorld)
+        {
+            // Arrange: the second entry shows that an ignored one does not discard the rest of the list.
+            DeepLinkAllowlist.SetWhitelistedWorlds(new[] { entry, "second-world.dcl.eth" });
+
+            // Act & Assert
+            Assert.AreEqual(listsTheWorld, DeepLinkAllowlist.IsRealmWhitelisted("test-world.dcl.eth"));
+            Assert.IsTrue(DeepLinkAllowlist.IsRealmWhitelisted("second-world.dcl.eth"));
+
+            if (!listsTheWorld)
+                Assert.IsFalse(DeepLinkAllowlist.IsRealmWhitelisted(entry), "an ignored entry must not match itself");
         }
 
         /// <summary>

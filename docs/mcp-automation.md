@@ -13,7 +13,7 @@ The server is compiled into all builds but stays dormant unless explicitly enabl
 | `--mcp` | Starts the MCP server on the default port **8123**, or the next free port up to 8132 if it is taken |
 | `--mcp-port <port>` | Starts the MCP server on a specific port, or the next free one among the following 9 (implies `--mcp`) |
 
-The flag is accepted from the command line, or from a deep link whose target realm is loopback (`decentraland://?realm=http://127.0.0.1:8000&mcp=true`) — a deep link pointing at a remote realm drops it, see [`DeepLinkAllowlist`](../Explorer/Assets/DCL/Infrastructure/Global/AppArgs/DeepLinkAllowlist.cs). The endpoint is `http://127.0.0.1:<port>/unity-explorer-mcp`.
+The flag is accepted from the command line, or from a deep link whose target realm is loopback (`decentraland://?realm=http://127.0.0.1:8000&mcp=true`) or a World listed in the `deeplink-whitelisted-worlds` feature flag — for any other realm it is denied, see [Security model](#security-model) and [`DeepLinkAllowlist`](../Explorer/Assets/DCL/Infrastructure/Global/AppArgs/DeepLinkAllowlist.cs). The endpoint is `http://127.0.0.1:<port>/unity-explorer-mcp`.
 
 ```bash
 # macOS
@@ -32,7 +32,7 @@ From a scene folder, `@dcl/sdk-commands` can enable it at launch: `npm run start
 - The listener binds to **127.0.0.1 only** — it is never reachable from the network.
 - Browser-originated requests are rejected unless their `Origin` is localhost (defense against drive-by pages and DNS rebinding). Requests without an `Origin` header (CLI clients) are allowed.
 - The server only exists while the process runs with the flag; there is no persistence and no authentication token in v1.
-- A deep link can only turn it on when the link's `realm` is loopback (deep-link allowlist tier 2, SEC-019/020), so a link aimed at a production realm cannot start the server. That gate narrows the drive-by surface rather than closing it: a crafted link can supply a loopback realm of its own. Because there is no token, treat an open port as full local control of the client — screenshots, reading the chat history including direct messages, sending chat messages, direct messages and reactions as the signed-in user, chat commands, movement — and only enable it on a machine where every local process is trusted.
+- A launch deep link turns it on when the link's `realm` is loopback or a World listed in the `deeplink-whitelisted-worlds` feature flag. The check looks only at the realm the link names, and any link can name a loopback one. For any other realm the server starts only if the user continues past the startup warning. A link opened in a running client never starts it. There is no token, so every program on the machine can use the open port: screenshots, reading the chat history including direct messages, sending chat messages, direct messages and reactions as the signed-in user, chat commands, movement. Enable it only on a machine where every local process is trusted.
 
 ## Connecting a coding agent
 

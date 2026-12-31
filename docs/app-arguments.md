@@ -131,7 +131,7 @@ Not every host of this launch follows the base domain. See [what the dcl.dev lau
 **Type:** String (bare domain)
 **Description:** Targets a deployment served under a base domain other than `decentraland.{org,zone}` — every backend host resolves under it (`peer.<domain>`, `comms-gatekeeper.<domain>`, `feature-flags.<domain>`, …). It selects the `Custom` environment, whose chain is mainnet unless [`eth-network`](#eth-network) says otherwise, and whose community-message router identity is `message-router-dev-0`. See [Custom base domain](custom-base-domain.md).
 
-The value must be a bare domain — no scheme, port or path — and it takes precedence over `dclenv`. Hosts under it are trusted for deep-link realm switching, so it is **command-line only**: it is never accepted from a `decentraland://` link.
+The value must be a bare domain — no scheme, port or path — and it takes precedence over `dclenv`. It also sets the one address, `https://worlds-content-server.<domain>/world/<name>`, by which a deep link can name a World listed in the `deeplink-whitelisted-worlds` feature flag, so `base-domain` is **command-line only**: it is never accepted from a `decentraland://` link.
 
 **Usage:**
 ```bash

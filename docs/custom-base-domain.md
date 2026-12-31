@@ -46,9 +46,10 @@ newly added url with a hand-written domain is caught.
 - **Teleport validation** (`ChatEnvironmentValidator`): realms must sit under the base
   domain — a custom deployment neither rejects its own realms nor accepts decentraland
   ones.
-- **Deep-link realm trust** (`DeepLinkAllowlist.SetTrustedBaseDomain`): hosts under the
-  custom base domain are trusted for realm switching exactly like `decentraland.*` hosts,
-  and *instead of* them.
+- **Deep-link realm trust** (`DeepLinkAllowlist.SetTrustedBaseDomain`): a World listed in the
+  `deeplink-whitelisted-worlds` feature flag is entered without a prompt at
+  `https://worlds-content-server.<base-domain>/world/<name>`, *instead of* at the
+  `decentraland.*` addresses.
 - **The startup trusted-realm gate** (`MainSceneLoader.IsTrustedRealmAsync`): every host
   under the custom base domain is trusted, so a `--realm` on that deployment — catalyst or
   world — connects without the untrusted-realm confirmation. See below for why.
@@ -230,7 +231,7 @@ domain the way they treat `decentraland.*`:
 | Gate | Rule |
 | --- | --- |
 | `MainSceneLoader.IsTrustedRealmAsync` (startup `--realm`) | any host under `BaseDomain` |
-| `DeepLinkAllowlist.IsRealmWhitelisted` (deep-link dev params) | any *subdomain* of `BaseDomain`, and the world must also be flag-whitelisted |
+| `DeepLinkAllowlist.IsRealmWhitelisted` (deep-link dev params, realm switch without a prompt) | exactly `https://worlds-content-server.<BaseDomain>/world/<name>`, or the bare name, and the world must be flag-whitelisted |
 | `ChatEnvironmentValidator` (in-session teleport) | any host under `BaseDomain` |
 
 The startup gate needs the domain rule rather than a host list because the fallback it would
@@ -241,7 +242,7 @@ domain rule a custom deployment's worlds would prompt for confirmation on every 
 Widening trust this way costs nothing, because whoever sets the base domain has already
 redirected *every* backend host — profiles, content, comms, feature flags. Trusting realms under
 that same domain adds no capability on top of that. The deep-link gate stays deliberately
-stricter — subdomains only, and still flag-gated on the world name — because the realm *it* sees
+stricter — one exact address, and still flag-gated on the world name — because the realm *it* sees
 is attacker-supplied while the base domain is not.
 
 `--base-domain` itself is applied from the command line only. That is an ordering constraint
@@ -252,9 +253,11 @@ need gating against a domain it has not supplied yet. The allowlist denies `base
 the other infrastructure-pointing params, so a link carrying it still reaches the consent
 dialog; accepting it changes nothing, and the client logs a warning saying so.
 
-`IDecentralandUrlsSource.IsSubdomainOf` / `IsHostWithinDomain` hold the `.`-boundary check
-these gates share, so the rule that rejects `interconnected.online.attacker.com` and
-`evil-interconnected.online` lives in one place.
+`local-scene` does not follow the base domain at all: a deep link carries it only for a loopback
+realm (`DeepLinkAllowlist.IsLoopbackRealm`).
+
+The startup gate checks the host with `IDecentralandUrlsSource.IsHostWithinDomain`: the base domain
+itself, or any subdomain of it.
 
 ## Stays on decentraland
 
