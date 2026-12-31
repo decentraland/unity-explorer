@@ -155,6 +155,31 @@ namespace DCL.EditModeTests
         }
 
         [Test]
+        public async Task ReportTheWalletChangeWhenTheAnswerIsFalse()
+        {
+            // Arrange
+            IThirdwebWallet nextWallet = Substitute.For<IThirdwebWallet>();
+            bool? isActiveBefore = null;
+            bool? isActiveAfter = null;
+
+            api.TransactionConfirmationCallback = (request, _) =>
+            {
+                isActiveBefore = request.IsWalletActive();
+                walletOwner.ActiveWallet.Returns(nextWallet);
+                isActiveAfter = request.IsWalletActive();
+                return UniTask.FromResult(false);
+            };
+
+            // Act
+            Web3Exception? exception = await SendExpectingExceptionAsync(CreateRequest("personal_sign"), Web3RequestSource.SdkScene);
+
+            // Assert
+            Assert.That(isActiveBefore, Is.True);
+            Assert.That(isActiveAfter, Is.False);
+            Assert.That(exception?.Message, Does.Contain("active wallet changed"));
+        }
+
+        [Test]
         public async Task NotAskAboutAQueuedRequestOnceTheWalletChanged()
         {
             // Arrange

@@ -45,6 +45,11 @@ namespace DCL.AuthenticationScreenFlow
             try
             {
                 (string? description, string? rawPayload) = await ReviewAsync(request, ct);
+
+                // The review can wait for a name to load.
+                if (!request.IsWalletActive())
+                    return false;
+
                 return await view.ShowForResultAsync(request, request.HideDetailsPanel ? SummarizeTransfer(request) : null, description, rawPayload, ct);
             }
             catch (OperationCanceledException) { return false; }

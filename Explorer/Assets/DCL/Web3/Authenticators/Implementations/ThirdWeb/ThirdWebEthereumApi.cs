@@ -214,13 +214,12 @@ namespace DCL.Web3.Authenticators
 
             bool isConfirmed = await askUser(confirmationRequest, ct);
 
-            // Checked first: a cancelled confirmation can answer false too.
+            // Both checked before the answer: a confirmation that is cancelled or no longer applies can answer false too.
             ct.ThrowIfCancellationRequested();
+            ThrowIfWalletChanged(wallet);
 
             if (!isConfirmed)
                 throw new Web3Exception("Transaction rejected by user");
-
-            ThrowIfWalletChanged(wallet);
 
             // Wallet signing methods
             if (string.Equals(request.method, "personal_sign"))
@@ -266,9 +265,12 @@ namespace DCL.Web3.Authenticators
 
         private void ThrowIfWalletChanged(IThirdwebWallet wallet)
         {
-            if (!ReferenceEquals(walletOwner.ActiveWallet, wallet))
+            if (!IsActive(wallet))
                 throw new Web3Exception("The active wallet changed while the request was waiting");
         }
+
+        private bool IsActive(IThirdwebWallet wallet) =>
+            ReferenceEquals(walletOwner.ActiveWallet, wallet);
 
         /// <summary>
         ///     Creates a confirmation request object with transaction details for the UI
@@ -280,6 +282,7 @@ namespace DCL.Web3.Authenticators
                 Method = request.method,
                 ChainId = (int)chainId,
                 NetworkName = ChainUtils.GetNetworkNameById((int)chainId),
+                IsWalletActive = () => IsActive(wallet),
             };
 
             // personal_sign params: [message, address]

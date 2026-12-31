@@ -108,7 +108,7 @@ new DappWeb3Authenticator(..., whitelistMethods: new HashSet<string> { "eth_sign
 
 Browser and phone wallets show a request in their own app. The embedded wallet (email, social login) has no app, so the client shows it. Every request that is not read-only goes through `ThirdWebEthereumApi.SendAsync`, which calls the `TransactionConfirmationDelegate` before it signs. This covers scene requests as well as internal features such as tips, gifts, name claims and purchases. The delegate has to be set first: without it the call throws a `Web3Exception`. It also throws when the active wallet is a different one by the time the popup would open or the request is confirmed.
 
-The delegate opens `Web3ConfirmationPopup`. Its confirm buttons are `ApprovalButton`s, which respond to a press and a release on a native, non-remote device:
+The delegate opens `Web3ConfirmationPopup`, unless `TransactionConfirmationRequest.IsWalletActive` says that the wallet changed while a recipient or scene name was loading. Its confirm buttons are `ApprovalButton`s, which respond to a press and a release on a native, non-remote device:
 
 | Input | Confirms |
 |---|---|
