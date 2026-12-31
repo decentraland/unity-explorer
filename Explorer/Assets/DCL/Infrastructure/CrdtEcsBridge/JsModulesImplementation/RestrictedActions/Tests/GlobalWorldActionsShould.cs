@@ -25,10 +25,10 @@ namespace CrdtEcsBridge.RestrictedActions.Tests
     [TestFixture]
     public class GlobalWorldActionsShould
     {
-        private World world;
+        private World world = null!;
         private Entity playerEntity;
-        private GlobalWorldActions globalWorldActions;
-        private GameObject playerGameObject;
+        private GlobalWorldActions globalWorldActions = null!;
+        private GameObject playerGameObject = null!;
 
         [SetUp]
         public void SetUp()

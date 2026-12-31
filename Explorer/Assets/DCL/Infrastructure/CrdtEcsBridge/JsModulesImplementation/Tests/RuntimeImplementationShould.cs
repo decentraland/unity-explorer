@@ -76,7 +76,8 @@ namespace CrdtEcsBridge.JsModulesImplementation.Tests
             // Arrange
             using var mockedReportScope = new MockedReportScope();
             using var reserved = new LocalHttpServer(static (_, response) => LocalHttpServer.Respond(response, "reserved"));
-            using var content = new LocalHttpServer((_, response) => LocalHttpServer.Redirect(response, 302, $"{reserved.Url}/next"));
+            var redirectUrl = $"{reserved.Url}/next";
+            using var content = new LocalHttpServer((_, response) => LocalHttpServer.Redirect(response, 302, redirectUrl));
             SceneUrlPolicy.ReservePorts(reserved.Port, 1);
 
             // Act

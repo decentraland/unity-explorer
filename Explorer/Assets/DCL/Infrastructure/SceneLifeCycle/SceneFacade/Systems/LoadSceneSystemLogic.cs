@@ -3,13 +3,11 @@ using CommunicationData.URLHelpers;
 using Cysharp.Threading.Tasks;
 using DCL.Diagnostics;
 using DCL.Ipfs;
-using DCL.SceneRunner.Scene;
 using DCL.Utilities.Extensions;
 using DCL.Utility.Exceptions;
 using DCL.WebRequests;
 using ECS.Prioritization.Components;
 using ECS.SceneLifeCycle.Components;
-using ECS.StreamableLoading.AssetBundles.InitialSceneState;
 using SceneRunner;
 using SceneRunner.Scene;
 using SceneRuntime.ScenePermissions;
@@ -25,14 +23,14 @@ namespace ECS.SceneLifeCycle.Systems
 
         private readonly IWebRequestController webRequestController;
         private readonly IRealmData realmData;
-        private readonly URLDomain assetBundleURL;
+        private readonly URLDomain assetBundleUrl;
         private readonly bool localSceneDevelopment;
 
-        public LoadSceneSystemLogic(IWebRequestController webRequestController, IRealmData realmData, URLDomain assetBundleURL, bool localSceneDevelopment = false)
+        public LoadSceneSystemLogic(IWebRequestController webRequestController, IRealmData realmData, URLDomain assetBundleUrl, bool localSceneDevelopment = false)
         {
             this.webRequestController = webRequestController;
             this.realmData = realmData;
-            this.assetBundleURL = assetBundleURL;
+            this.assetBundleUrl = assetBundleUrl;
             this.localSceneDevelopment = localSceneDevelopment;
         }
 
@@ -42,7 +40,7 @@ namespace ECS.SceneLifeCycle.Systems
             var ipfsPath = definitionComponent.IpfsPath;
             var definition = definitionComponent.Definition;
 
-            ReportHub.LogProductionInfo( $"Loading scene '{definition?.GetLogSceneName()}' began");
+            ReportHub.LogProductionInfo( $"Loading scene '{definition.GetLogSceneName()}' began");
 
             CommonArguments.SchemePolicy contentPolicy = SceneUrlPolicy.ForContent(realmData);
 
@@ -97,9 +95,9 @@ namespace ECS.SceneLifeCycle.Systems
             string mainFileName = definition.metadata.main;
             var cdnBasePath = $"{abVersion}/{definition.id}/";
 
-            URLAddress mainUrl = assetBundleURL.Append(URLPath.FromString($"{cdnBasePath}{mainFileName}"));
-            URLAddress sceneJsonUrl = assetBundleURL.Append(URLPath.FromString($"{cdnBasePath}{SCENE_JSON}"));
-            URLAddress mainCrdtUrl = assetBundleURL.Append(URLPath.FromString($"{cdnBasePath}{MAIN_CRDT}"));
+            URLAddress mainUrl = assetBundleUrl.Append(URLPath.FromString($"{cdnBasePath}{mainFileName}"));
+            URLAddress sceneJsonUrl = assetBundleUrl.Append(URLPath.FromString($"{cdnBasePath}{SCENE_JSON}"));
+            URLAddress mainCrdtUrl = assetBundleUrl.Append(URLPath.FromString($"{cdnBasePath}{MAIN_CRDT}"));
 
             // Check main script + fixed CDN files in parallel with HEAD requests
             (bool mainReachable, bool sceneJsonReachable, bool mainCrdtReachable) = await UniTask.WhenAll(

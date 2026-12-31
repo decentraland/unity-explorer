@@ -207,11 +207,13 @@ namespace DCL.SDKComponents.MediaStream.Tests
             if (toReservedPort)
                 SceneUrlPolicy.ReservePorts(target.Port, 1);
 
+            var redirectUrl = $"{target.Url}/stream.mp4";
+
             // HEAD is refused, so the reachability is defined by the GET fallback
             using var origin = new LocalHttpServer((request, response) =>
             {
                 if (request.Method == "HEAD") response.StatusCode = 404;
-                else LocalHttpServer.Redirect(response, 302, $"{target.Url}/stream.mp4");
+                else LocalHttpServer.Redirect(response, 302, redirectUrl);
             });
 
             sceneData.RequestPolicy.Returns(CommonArguments.SchemePolicy.HttpOrHttps);
