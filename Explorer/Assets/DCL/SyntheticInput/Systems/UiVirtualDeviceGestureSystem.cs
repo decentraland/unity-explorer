@@ -46,13 +46,28 @@ namespace DCL.SyntheticInput.Systems
 
         protected override void Update(float t)
         {
+            bool isPaused = UiApprovalGuard.TryGetRefusal(out string? refusal);
+
+            // Checked without a gesture too: a single button-down edge completes at once and leaves the button held.
+            if (isPaused && devices.IsMouseButtonHeld)
+                devices.MoveMouseOffScreen();
+
             ref UiDeviceGestureRequest gesture = ref World.TryGetRef<UiDeviceGestureRequest>(playerEntity, out bool exists);
 
             if (!exists)
                 return;
 
+            if (isPaused)
+            {
+                ReleaseHeld(in gesture);
+                EcsRequest.CompleteAndRemove(World, playerEntity, gesture, new UiGestureResult { Ok = false, FailureReason = refusal });
+                return;
+            }
+
             if (gesture.Kind != UiDeviceGestureKind.KeyPress && TryGetCapturedCursorState(out CursorState capturedState))
             {
+                ReleaseHeld(in gesture);
+
                 EcsRequest.CompleteAndRemove(World, playerEntity, gesture,
                     new UiGestureResult { Ok = false, FailureReason = CaptureFailureReason(in gesture, capturedState) });
 
@@ -75,6 +90,18 @@ namespace DCL.SyntheticInput.Systems
 
             if (done)
                 EcsRequest.CompleteAndRemove(World, playerEntity, gesture, new UiGestureResult { Ok = true });
+        }
+
+        /// <summary>Lets go of what the unfinished gesture holds, with the mouse off every element so the release clicks nothing.</summary>
+        private void ReleaseHeld(in UiDeviceGestureRequest gesture)
+        {
+            if (gesture.Phase == UiGesturePhase.NotStarted)
+                return;
+
+            if (gesture.Kind == UiDeviceGestureKind.KeyPress)
+                devices.QueueKeyState(null);
+            else
+                devices.MoveMouseOffScreen();
         }
 
         private bool TryGetCapturedCursorState(out CursorState capturedState)

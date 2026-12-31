@@ -104,6 +104,26 @@ new DappWeb3Authenticator(..., whitelistMethods: new HashSet<string> { "eth_sign
 - `personal_sign`: the message can have up to 4096 characters, as plain text or hex-encoded UTF-8. Hex-encoded messages are decoded before they are signed. The popup shows the message text. For email and guest logins, `signMessage` signatures used to cover the hex string. They now cover the message text, so a backend has to verify them against the text.
 - `eth_signTypedData_v4`: the data has only `types`, `primaryType`, `domain` and `message`. Every field in `domain` and `message` must be declared in `types`, including `EIP712Domain`, and keys must not repeat. It can have up to 16384 characters, counted with the indentation the popup shows.
 
+### Approving a Request with the Embedded Wallet
+
+Browser and phone wallets show a request in their own app. The embedded wallet (email, social login) has no app, so the client shows it. Every request that is not read-only goes through `ThirdWebEthereumApi.SendAsync`, which calls the `TransactionConfirmationDelegate` before it signs. This covers scene requests as well as internal features such as tips, gifts, name claims and purchases. The delegate has to be set first: without it the call throws a `Web3Exception`. It also throws when the active wallet is a different one by the time the popup would open or the request is confirmed.
+
+The delegate opens `Web3ConfirmationPopup`, unless `TransactionConfirmationRequest.IsWalletActive` says that the wallet changed while a recipient or scene name was loading. Its confirm buttons are `ApprovalButton`s, which respond to a press and a release on a native, non-remote device:
+
+| Input | Confirms |
+|---|---|
+| Mouse, pen, touch, gamepad click at the mouse pointer | Yes |
+| Devices added in code (`InputSystem.AddDevice`), including the automation mouse | No |
+| Events sent to the UI in code (`ExecuteEvents`), submit events, `onClick.Invoke()` | No |
+
+A state that code queues on a native device counts as input of that device, so automation uses devices it adds itself.
+
+The button responds after it has been on screen for 0.6 seconds (`ApprovalButton.RESPONSE_DELAY`), and an earlier press starts that time again. A frame longer than 0.1 seconds counts as 0.1 seconds. A click that was meant for something else, or the second half of a double click, does not confirm.
+
+In a new window that confirms a signature or a payment, use an `ApprovalButton` and await `WaitForApprovalAsync`. Cancel buttons are plain buttons.
+
+For an internal transfer that the client can decode, such as a tip, the popup names the recipient address and, for the native currency and MANA, the amount. The amount of any other ERC-20 token is shown as "assets". An amount with more than four decimals is shortened: 1.99999 reads "over 1.9999".
+
 ### From the Explorer Client (C#)
 
 ```csharp

@@ -121,6 +121,21 @@ namespace DCL.SyntheticInput.UiSimulation
             return result;
         }
 
+        /// <summary>
+        ///     The result of a click whose release was not sent. Judged as a whole click is, so it is ok when the press was
+        ///     consumed and the element declares no release; otherwise it fails with <paramref name="reason" />.
+        /// </summary>
+        public static UiActionResult BuildWithoutRelease(SdkClickDelivery delivery, Rect imageRect, in SdkDrainObservation downObserved, string reason)
+        {
+            delivery.Up = Judge(delivery.DeclaresUp, SdkDrainObservation.NotDrained);
+            UiActionResult result = Build(in delivery, imageRect, in downObserved, SdkDrainObservation.NotDrained);
+
+            if (!result.Ok)
+                result.FailureReason = reason;
+
+            return result;
+        }
+
         public static string ToWire(SdkEventVerdict verdict) =>
             verdict switch
             {

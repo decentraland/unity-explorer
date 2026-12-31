@@ -55,5 +55,10 @@ namespace DCL.Web3.Authenticators
         ///     Used for internal features (like Gifting) that display this info in their own UI.
         /// </summary>
         public bool HideDetailsPanel { get; set; }
+
+        /// <summary>
+        ///     Whether the wallet the request was made for is still the active one.
+        /// </summary>
+        public Func<bool> IsWalletActive { get; set; } = static () => true;
     }
 }

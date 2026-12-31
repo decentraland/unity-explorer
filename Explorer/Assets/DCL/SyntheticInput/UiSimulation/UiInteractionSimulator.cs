@@ -76,6 +76,9 @@ namespace DCL.SyntheticInput.UiSimulation
 
         public UiActionResult SetTextUgui(GameObject target, string text, bool submit)
         {
+            if (UiApprovalGuard.TryGetRefusal(out string? refusal))
+                return UiActionResult.Failure(refusal);
+
             var field = target.GetComponentInChildren<TMP_InputField>();
 
             if (field == null)
@@ -123,6 +126,10 @@ namespace DCL.SyntheticInput.UiSimulation
 
             if (!await SettlePendingSdkEventsAsync(element.Transform, ct))
                 return UiActionResult.Failure("the scene did not consume an earlier pointer event on the element (is the scene paused?); the click was not delivered", null, imageRect);
+
+            // An approval can open during the wait; once the first event is sent, the gesture runs to its end.
+            if (UiApprovalGuard.TryGetRefusal(out string? refusal))
+                return UiActionResult.Failure(refusal, null, imageRect);
 
             var delivery = new SdkClickDelivery
             {
@@ -208,6 +215,9 @@ namespace DCL.SyntheticInput.UiSimulation
 
             if (!await SettlePendingSdkEventsAsync(element.Transform, ct))
                 return (UiActionResult.Failure("the scene did not consume an earlier pointer event on the element (is the scene paused?); the hover was not delivered", null, imageRect), false);
+
+            if (UiApprovalGuard.TryGetRefusal(out string? refusal))
+                return (UiActionResult.Failure(refusal, null, imageRect), false);
 
             bool declaresEnter = SdkClickVerdict.Declares(element.PointerEvents, PointerEventType.PetHoverEnter);
 
@@ -303,6 +313,12 @@ namespace DCL.SyntheticInput.UiSimulation
         public bool TryCheckSdkPointer(VisualElement target, bool force, string gesture, out UiActionResult blocked, out Rect imageRect)
         {
             imageRect = default(Rect);
+
+            if (UiApprovalGuard.TryGetRefusal(out string? refusal))
+            {
+                blocked = UiActionResult.Failure(refusal);
+                return false;
+            }
 
             if (target.panel == null)
             {
@@ -414,6 +430,9 @@ namespace DCL.SyntheticInput.UiSimulation
 
         public async UniTask<UiActionResult> DragSdkAsync(IPanel panel, Vector2 fromImagePoint, Vector2 toImagePoint, int steps, CancellationToken ct)
         {
+            if (UiApprovalGuard.TryGetRefusal(out string? refusal))
+                return UiActionResult.Failure(refusal);
+
             Vector2 fromPanelPoint = UiScreenGeometry.ImageToPanelPoint(panel, fromImagePoint);
             Vector2 toPanelPoint = UiScreenGeometry.ImageToPanelPoint(panel, toImagePoint);
 
@@ -427,6 +446,9 @@ namespace DCL.SyntheticInput.UiSimulation
 
             if (!await SettlePendingSdkEventsAsync(pressQueue, ct))
                 return UiActionResult.Failure("the scene did not consume an earlier pointer event on the start element (is the scene paused?); the drag was not delivered", null, imageRect);
+
+            if (UiApprovalGuard.TryGetRefusal(out refusal))
+                return UiActionResult.Failure(refusal, null, imageRect);
 
             SendPooled<PointerEnterEvent>(pressTarget);
             await DrainSdkQueueAsync(pressQueue, ct);
@@ -480,6 +502,9 @@ namespace DCL.SyntheticInput.UiSimulation
 
         public UiActionResult SetTextSdk(SdkUiElement element, string text, bool submit)
         {
+            if (UiApprovalGuard.TryGetRefusal(out string? refusal))
+                return UiActionResult.Failure(refusal);
+
             if (element.Input == null)
                 return UiActionResult.Failure("the entity has no UiInput component");
 
@@ -511,6 +536,9 @@ namespace DCL.SyntheticInput.UiSimulation
 
         public UiActionResult SelectDropdownSdk(SdkUiElement element, int index)
         {
+            if (UiApprovalGuard.TryGetRefusal(out string? refusal))
+                return UiActionResult.Failure(refusal);
+
             if (element.Dropdown == null)
                 return UiActionResult.Failure("the entity has no UiDropdown component");
 
@@ -533,6 +561,9 @@ namespace DCL.SyntheticInput.UiSimulation
         /// <summary>Positive delta.y scrolls down, which matches UI Toolkit's scroll-offset direction.</summary>
         public UiActionResult ScrollSdk(SdkUiElement element, Vector2 delta)
         {
+            if (UiApprovalGuard.TryGetRefusal(out string? refusal))
+                return UiActionResult.Failure(refusal);
+
             ScrollView? scrollView = element.Transform.InnerScrollView;
 
             if (scrollView == null)
@@ -576,6 +607,12 @@ namespace DCL.SyntheticInput.UiSimulation
         private bool PrepareUguiPointer(GameObject target, Vector2 screenPoint, bool force, out UiActionResult blockedResult, bool requireInteractable = true)
         {
             blockedResult = default(UiActionResult);
+
+            if (UiApprovalGuard.TryGetRefusal(out string? refusal))
+            {
+                blockedResult = UiActionResult.Failure(refusal);
+                return false;
+            }
 
             // Not skipped by force: a disabled Selectable drops the events and the click would report success.
             var selectable = target.GetComponent<Selectable>();

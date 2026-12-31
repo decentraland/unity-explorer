@@ -1,4 +1,6 @@
 using Cysharp.Threading.Tasks;
+using DCL.UI.Buttons;
+using DCL.Web3;
 using DCL.Web3.Authenticators;
 using MVC;
 using System;
@@ -26,7 +28,7 @@ namespace DCL.AuthenticationScreenFlow
 
         [Space]
         [SerializeField] private Button cancelButton = null!;
-        [SerializeField] private Button continueButton = null!;
+        [SerializeField] private ApprovalButton continueButton = null!;
         [SerializeField] private TMP_Text continueButtonText = null!;
 
         [Header("TRANSACTION")]
@@ -54,16 +56,17 @@ namespace DCL.AuthenticationScreenFlow
 
         /// <summary>
         ///     Confirms the transaction or signature, then the recipient when
-        ///     <paramref name="recipientDescription" /> is given. <paramref name="rawPayload" /> is the
+        ///     <paramref name="recipientDescription" /> is given. <paramref name="summary" /> replaces the generic
+        ///     description, also for a request that hides it. <paramref name="rawPayload" /> is the
         ///     text of the request, shown when it is given.
         /// </summary>
-        public async UniTask<bool> ShowForResultAsync(TransactionConfirmationRequest request, string? recipientDescription, string? rawPayload, CancellationToken ct)
+        public async UniTask<bool> ShowForResultAsync(TransactionConfirmationRequest request, string? summary, string? recipientDescription, string? rawPayload, CancellationToken ct)
         {
             gameObject.SetActive(true);
 
             try
             {
-                if (!await ShowDefaultAsync(request, rawPayload, recipientDescription != null, ct))
+                if (!await ShowDefaultAsync(request, summary, rawPayload, recipientDescription != null, ct))
                     return false;
 
                 if (recipientDescription == null)
@@ -74,16 +77,19 @@ namespace DCL.AuthenticationScreenFlow
             finally { gameObject.SetActive(false); }
         }
 
-        private async UniTask<bool> ShowDefaultAsync(TransactionConfirmationRequest request, string? rawPayload, bool hasNextStep, CancellationToken ct)
+        private async UniTask<bool> ShowDefaultAsync(TransactionConfirmationRequest request, string? summary, string? rawPayload, bool hasNextStep, CancellationToken ct)
         {
             UseConfig(request.IsTransaction ? transactionConfig : signingConfig);
 
             if (hasNextStep)
                 continueButtonText.text = nextStepButtonText;
 
-            // Hide description and details panel for internal features (Gifting, Donations)
+            // Hide the generic description and details panel for internal features (Gifting, Donations)
             // since they already display this information in their own UI
-            description.gameObject.SetActive(!request.HideDescription);
+            description.gameObject.SetActive(summary != null || !request.HideDescription);
+
+            if (summary != null)
+                description.text = summary;
 
             bool showDetails = request.IsTransaction && !request.HideDetailsPanel;
             transactionInfoPanel.SetActive(showDetails);
@@ -95,6 +101,7 @@ namespace DCL.AuthenticationScreenFlow
 
                 estimatedGasFeeValue.text = $"{feeEth} ETH";
                 balanceValue.text = $"{balanceEth} ETH";
+                costValue.text = TransactionRecipientUtils.NativeAmount(DecodedTransaction.ParseHex(request.Value));
             }
 
             if (rawPayload == null)
@@ -107,7 +114,7 @@ namespace DCL.AuthenticationScreenFlow
 
             try
             {
-                int clickedIndex = await UniTask.WhenAny(continueButton.OnClickAsync(clickCts.Token), cancelButton.OnClickAsync(clickCts.Token));
+                int clickedIndex = await UniTask.WhenAny(continueButton.WaitForApprovalAsync(clickCts.Token), cancelButton.OnClickAsync(clickCts.Token));
                 return clickedIndex == 0;
             }
             finally { clickCts.Cancel(); }

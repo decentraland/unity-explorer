@@ -74,6 +74,31 @@ namespace DCL.SyntheticInput.Tests
         }
 
         [Test]
+        public void FailWithTheReasonWhenADeclaredReleaseWasNotSent()
+        {
+            var delivery = new SdkClickDelivery { DeclaresDown = true, DeclaresUp = true, Down = SdkEventVerdict.Consumed };
+
+            UiActionResult result = SdkClickVerdict.BuildWithoutRelease(delivery, RECT, in CONSUMED, "not sent");
+
+            Assert.That(result.Ok, Is.False);
+            Assert.That(result.FailureReason, Is.EqualTo("not sent"));
+            Assert.That(result.SdkDelivery?.Down, Is.EqualTo(SdkEventVerdict.Consumed));
+            Assert.That(result.SdkDelivery?.Up, Is.EqualTo(SdkEventVerdict.NotDrained));
+        }
+
+        [Test]
+        public void SucceedWithoutAReleaseWhenTheElementDeclaresOnlyThePress()
+        {
+            var delivery = new SdkClickDelivery { DeclaresDown = true, DeclaresUp = false, Down = SdkEventVerdict.Consumed };
+
+            UiActionResult result = SdkClickVerdict.BuildWithoutRelease(delivery, RECT, in CONSUMED, "not sent");
+
+            Assert.That(result.Ok, Is.True);
+            Assert.That(result.FailureReason, Is.Null);
+            Assert.That(result.Info, Does.Contain("PET_UP"));
+        }
+
+        [Test]
         public void FailWhenTheDeclaredPressWasNotDrainedAndSaySo()
         {
             var delivery = new SdkClickDelivery { DeclaresDown = true, DeclaresUp = true, Down = SdkEventVerdict.NotDrained, Up = SdkEventVerdict.Consumed };

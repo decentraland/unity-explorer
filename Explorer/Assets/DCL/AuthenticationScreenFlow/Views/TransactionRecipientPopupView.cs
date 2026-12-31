@@ -1,4 +1,5 @@
 using Cysharp.Threading.Tasks;
+using DCL.UI.Buttons;
 using System.Threading;
 using TMPro;
 using UnityEngine;
@@ -13,7 +14,7 @@ namespace DCL.AuthenticationScreenFlow
     {
         [SerializeField] private TMP_Text description = null!;
         [SerializeField] private Button cancelButton = null!;
-        [SerializeField] private Button confirmButton = null!;
+        [SerializeField] private ApprovalButton confirmButton = null!;
 
         public async UniTask<bool> ShowForResultAsync(string descriptionText, CancellationToken ct)
         {
@@ -25,7 +26,7 @@ namespace DCL.AuthenticationScreenFlow
 
             try
             {
-                int clickedIndex = await UniTask.WhenAny(confirmButton.OnClickAsync(clickCts.Token), cancelButton.OnClickAsync(clickCts.Token));
+                int clickedIndex = await UniTask.WhenAny(confirmButton.WaitForApprovalAsync(clickCts.Token), cancelButton.OnClickAsync(clickCts.Token));
                 return clickedIndex == 0;
             }
             finally

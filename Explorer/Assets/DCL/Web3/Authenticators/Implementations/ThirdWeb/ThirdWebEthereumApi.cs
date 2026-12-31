@@ -21,6 +21,7 @@ namespace DCL.Web3.Authenticators
         private const string MINIMAL_ABI = @"[{""name"":""execute"",""type"":""function"",""inputs"":[],""outputs"":[]}]";
 
         private readonly ThirdwebClient client;
+        private readonly IActiveWalletOwner walletOwner;
 
         private readonly HashSet<string> whitelistMethods;
         private readonly HashSet<string> readOnlyMethods;
@@ -34,6 +35,7 @@ namespace DCL.Web3.Authenticators
 
         public ThirdWebEthereumApi(
             ThirdwebClient client,
+            IActiveWalletOwner walletOwner,
             HashSet<string> whitelistMethods,
             HashSet<string> readOnlyMethods,
             IDecentralandUrlsSource decentralandUrlsSource,
@@ -41,6 +43,7 @@ namespace DCL.Web3.Authenticators
             Dictionary<BigInteger, string> rpcOverrides)
         {
             this.client = client;
+            this.walletOwner = walletOwner;
             this.whitelistMethods = whitelistMethods;
             this.readOnlyMethods = readOnlyMethods;
             this.rpcOverrides = rpcOverrides;
@@ -58,8 +61,11 @@ namespace DCL.Web3.Authenticators
             throw new Web3Exception($"No RPC endpoint configured for chain {targetChainId}. Add it to ChainRpcOverrides in ThirdWebAuthenticator.");
         }
 
-        public async UniTask<EthApiResponse> SendAsync(IThirdwebWallet? wallet, EthApiRequest request, Web3RequestSource source, CancellationToken ct)
+        public async UniTask<EthApiResponse> SendAsync(EthApiRequest request, Web3RequestSource source, CancellationToken ct)
         {
+            // Read before the wait: the request belongs to the wallet that was active when it was made.
+            IThirdwebWallet? wallet = walletOwner.ActiveWallet;
+
             await mutex.WaitAsync(ct);
 #if !UNITY_WEBGL
             SynchronizationContext originalSyncContext = SynchronizationContext.Current; // IGNORE_LINE_WEBGL_THREAD_SAFETY_FLAG
@@ -192,24 +198,28 @@ namespace DCL.Web3.Authenticators
         /// </summary>
         private async UniTask<EthApiResponse> SendWithConfirmationAsync(IThirdwebWallet wallet, EthApiRequest request, Web3RequestSource source, CancellationToken ct)
         {
-            // Request user confirmation before proceeding
-            if (TransactionConfirmationCallback != null)
+            TransactionConfirmationDelegate askUser = TransactionConfirmationCallback ?? throw new Web3Exception("The request needs a confirmation and no confirmation callback is set");
+
+            TransactionConfirmationRequest confirmationRequest = await CreateConfirmationRequestAsync(wallet, request, ct);
+
+            // For Internal requests (Gifting, Donations, etc.), hide description and details panel
+            // since they are already displayed in the feature-specific UI
+            if (source == Web3RequestSource.Internal)
             {
-                TransactionConfirmationRequest confirmationRequest = await CreateConfirmationRequestAsync(wallet, request, ct);
-
-                // For Internal requests (Gifting, Donations, etc.), hide description and details panel
-                // since they are already displayed in the feature-specific UI
-                if (source == Web3RequestSource.Internal)
-                {
-                    confirmationRequest.HideDescription = true;
-                    confirmationRequest.HideDetailsPanel = true;
-                }
-
-                bool confirmed = await TransactionConfirmationCallback(confirmationRequest, ct);
-
-                if (!confirmed)
-                    throw new Web3Exception("Transaction rejected by user");
+                confirmationRequest.HideDescription = true;
+                confirmationRequest.HideDetailsPanel = true;
             }
+
+            ThrowIfWalletChanged(wallet);
+
+            bool isConfirmed = await askUser(confirmationRequest, ct);
+
+            // Both checked before the answer: a confirmation that is cancelled or no longer applies can answer false too.
+            ct.ThrowIfCancellationRequested();
+            ThrowIfWalletChanged(wallet);
+
+            if (!isConfirmed)
+                throw new Web3Exception("Transaction rejected by user");
 
             // Wallet signing methods
             if (string.Equals(request.method, "personal_sign"))
@@ -253,6 +263,15 @@ namespace DCL.Web3.Authenticators
             throw new Web3Exception($"Unsupported method requiring confirmation: {request.method}");
         }
 
+        private void ThrowIfWalletChanged(IThirdwebWallet wallet)
+        {
+            if (!IsActive(wallet))
+                throw new Web3Exception("The active wallet changed while the request was waiting");
+        }
+
+        private bool IsActive(IThirdwebWallet wallet) =>
+            ReferenceEquals(walletOwner.ActiveWallet, wallet);
+
         /// <summary>
         ///     Creates a confirmation request object with transaction details for the UI
         /// </summary>
@@ -263,6 +282,7 @@ namespace DCL.Web3.Authenticators
                 Method = request.method,
                 ChainId = (int)chainId,
                 NetworkName = ChainUtils.GetNetworkNameById((int)chainId),
+                IsWalletActive = () => IsActive(wallet),
             };
 
             // personal_sign params: [message, address]
@@ -342,7 +362,7 @@ namespace DCL.Web3.Authenticators
             if (string.IsNullOrEmpty(to))
                 throw new Web3Exception("eth_sendTransaction requires 'to' address");
 
-            BigInteger weiValue = Web3Utils.ParseHexToBigInteger(value);
+            BigInteger weiValue = DecodedTransaction.ParseHex(value);
 
             // For meta-transactions (internal ops like gifting), use Decentraland relay
             // The user signs an EIP-712 message, and the relay pays for gas

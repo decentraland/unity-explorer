@@ -18,14 +18,20 @@ namespace DCL.SyntheticInput.UiSimulation
     [InputControlLayout(canRunInBackground = true, hideInUI = true)]
     public class DclAutomationKeyboard : Keyboard { }
 
-    /// <summary>Virtual mouse and keyboard, registered for the automation session and removed on dispose.</summary>
+    /// <summary>Virtual mouse and keyboard, registered for the automation session and removed on dispose. Main thread only.</summary>
     public class AutomationVirtualDevices : IDisposable
     {
+        // Nothing raycasts here, so a mouse resting or releasing here touches no element.
+        private static readonly Vector2 OFF_SCREEN_POINT = new (-1f, -1f);
+
         private Vector2 lastMousePosition;
 
         public Mouse Mouse { get; }
 
         public Keyboard Keyboard { get; }
+
+        /// <summary>Whether the last queued mouse state holds a button.</summary>
+        public bool IsMouseButtonHeld { get; private set; }
 
         public AutomationVirtualDevices()
         {
@@ -36,9 +42,12 @@ namespace DCL.SyntheticInput.UiSimulation
             Keyboard = InputSystem.AddDevice<DclAutomationKeyboard>("DclAutomationKeyboard");
         }
 
-        /// <summary>Why a state queued now would not reach the game; false when it would.</summary>
+        /// <summary>Why a gesture must not start now, or why a state queued now would not reach the game; false when it can run.</summary>
         public bool TryGetDeliveryBlocker(UiDeviceGestureKind kind, [NotNullWhen(true)] out string? reason)
         {
+            if (UiApprovalGuard.TryGetRefusal(out reason))
+                return true;
+
             bool keyboard = kind == UiDeviceGestureKind.KeyPress;
             reason = DescribeDeliveryBlocker(keyboard ? Keyboard.enabled : Mouse.enabled, EditorWithholdsInput(), keyboard);
             return reason != null;
@@ -100,6 +109,17 @@ namespace DCL.SyntheticInput.UiSimulation
 
             InputSystem.QueueStateEvent(Mouse, state);
             lastMousePosition = position;
+            IsMouseButtonHeld = leftPressed || rightPressed;
+        }
+
+        /// <summary>
+        ///     Moves the mouse off every element with no button held, so a release here clicks nothing. The jump is not
+        ///     reported as movement, so a camera that follows the mouse stays still.
+        /// </summary>
+        public void MoveMouseOffScreen()
+        {
+            lastMousePosition = OFF_SCREEN_POINT;
+            QueueMouseState(OFF_SCREEN_POINT);
         }
 
         /// <summary>Holds only <paramref name="pressedKey" />, so any key pressed before is released.</summary>

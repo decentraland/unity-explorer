@@ -95,6 +95,7 @@
         "CodeLess.Attributes.dll",
         "Collections.Pooled.dll",
         "Thirdweb.dll",
+        "Nethereum.Hex.dll",
         "Nethereum.Signer.dll",
         "Arch.SystemGroups.dll",
         "Sentry.dll"

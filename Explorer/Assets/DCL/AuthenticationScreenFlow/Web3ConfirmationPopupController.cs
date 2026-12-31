@@ -45,7 +45,12 @@ namespace DCL.AuthenticationScreenFlow
             try
             {
                 (string? description, string? rawPayload) = await ReviewAsync(request, ct);
-                return await view.ShowForResultAsync(request, description, rawPayload, ct);
+
+                // The review can wait for a name to load.
+                if (!request.IsWalletActive())
+                    return false;
+
+                return await view.ShowForResultAsync(request, request.HideDetailsPanel ? SummarizeTransfer(request) : null, description, rawPayload, ct);
             }
             catch (OperationCanceledException) { return false; }
             catch (Exception e)
@@ -75,6 +80,15 @@ namespace DCL.AuthenticationScreenFlow
 
             return (await DescribeRecipientAsync(decoded, ct), null);
         }
+
+        /// <summary>
+        ///     The amount and the raw recipient address of a transfer, decoded from the request alone. Null for anything
+        ///     else.
+        /// </summary>
+        private static string? SummarizeTransfer(TransactionConfirmationRequest request) =>
+            TryDecodeRecipient(request, out DecodedTransaction decoded)
+                ? TransactionRecipientUtils.TransferSummary(TransactionRecipientUtils.Amount(decoded), decoded.Recipient)
+                : null;
 
         private async UniTask<string> DescribeRecipientAsync(DecodedTransaction decoded, CancellationToken ct)
         {

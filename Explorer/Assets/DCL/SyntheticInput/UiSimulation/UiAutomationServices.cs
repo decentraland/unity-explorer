@@ -38,9 +38,6 @@ namespace DCL.SyntheticInput.UiSimulation
         /// <summary>What a payload names under the pointer when no UI covers the pixel.</summary>
         public const string WORLD_COVER = "world";
 
-        // A device hover ends by moving the virtual mouse here, where nothing raycasts.
-        private static readonly Vector2 OFF_SCREEN_POINT = new (-1f, -1f);
-
         private readonly World world;
         private readonly Entity playerEntity;
 
@@ -141,7 +138,7 @@ namespace DCL.SyntheticInput.UiSimulation
             catch (OperationCanceledException)
             {
                 // The first hover frame may already have rested the pointer on the element.
-                Devices.QueueMouseState(OFF_SCREEN_POINT);
+                Devices.MoveMouseOffScreen();
                 throw;
             }
 
@@ -156,7 +153,7 @@ namespace DCL.SyntheticInput.UiSimulation
             if (!gesture.Ok)
             {
                 // The gesture may have moved the pointer before it failed, so it is moved where nothing stays hovered.
-                Devices.QueueMouseState(OFF_SCREEN_POINT);
+                Devices.MoveMouseOffScreen();
                 return new UiHoverOutcome { Result = result, PointerOver = cover, ReportsPointerOver = true };
             }
 
@@ -195,7 +192,7 @@ namespace DCL.SyntheticInput.UiSimulation
                     Simulator.HoverUguiLeave(parkedChain);
                     break;
                 case ParkedHoverKind.UguiDevice:
-                    Devices.QueueMouseState(OFF_SCREEN_POINT);
+                    Devices.MoveMouseOffScreen();
                     break;
             }
 
@@ -317,7 +314,7 @@ namespace DCL.SyntheticInput.UiSimulation
             if (kind == UiDeviceGestureKind.KeyPress)
                 Devices.QueueKeyState(null);
             else if (kind is UiDeviceGestureKind.Click or UiDeviceGestureKind.Drag)
-                Devices.QueueMouseState(OFF_SCREEN_POINT);
+                Devices.MoveMouseOffScreen();
         }
 
         /// <summary>
@@ -358,7 +355,7 @@ namespace DCL.SyntheticInput.UiSimulation
             bool declaresEnter = SdkClickVerdict.Declares(element.PointerEvents, PointerEventType.PetHoverEnter);
 
             // Off the element first, so the pointer's arrival produces the enter even when the mouse already rests there.
-            Devices.QueueMouseState(OFF_SCREEN_POINT);
+            Devices.MoveMouseOffScreen();
             await UniTask.Yield(PlayerLoopTiming.Update, ct);
 
             var pressed = false;
@@ -385,6 +382,9 @@ namespace DCL.SyntheticInput.UiSimulation
                 (UiGestureResult upEdge, SdkDrainObservation up) = await RunPacedEdgeAsync(UiDeviceGestureKind.ButtonUp, center, button, slot, PointerEventType.PetUp, delivery.DeclaresUp, timeoutSec, ct);
                 pressed = pressed && !upEdge.Ok;
 
+                if (!upEdge.Ok && UiApprovalGuard.TryGetRefusal(out string? refusal))
+                    return SdkClickVerdict.BuildWithoutRelease(delivery, imageRect, in down, refusal);
+
                 if (!upEdge.Ok)
                     return UiActionResult.Failure(upEdge.FailureReason ?? "the device click failed", null, imageRect);
 
@@ -395,11 +395,12 @@ namespace DCL.SyntheticInput.UiSimulation
             finally
             {
                 // A held button must never outlive the click; the move off the element is what produces its leave. A
-                // release queued for a press that never landed is only a move.
-                if (pressed)
+                // release queued for a press that never landed is only a move. While an approval is open, that move is
+                // also the release, so the element gets no click.
+                if (pressed && !UiApprovalGuard.TryGetRefusal(out _))
                     Devices.QueueMouseState(center);
 
-                Devices.QueueMouseState(OFF_SCREEN_POINT);
+                Devices.MoveMouseOffScreen();
                 Simulator.NoteUnsettledLeave(slot);
             }
         }

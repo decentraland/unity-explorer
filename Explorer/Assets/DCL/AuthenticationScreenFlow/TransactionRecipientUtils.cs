@@ -51,21 +51,28 @@ namespace DCL.AuthenticationScreenFlow
         public static string OwnWalletDescription(string amount) =>
             $"Are you sure you want to send {amount} to your own wallet?";
 
+        public static string TransferSummary(string amount, string address) =>
+            $"You are sending {amount} to {Highlight(address)}.";
+
         /// <summary>
-        ///     "5 &lt;MANA sprite&gt;", "5 ETH", or "assets" when the amount cannot be determined.
+        ///     "5 &lt;MANA sprite&gt;", "5 ETH", "over 1.9999 ETH" when digits are left out, or "assets" when the amount
+        ///     cannot be determined.
         /// </summary>
         public static string Amount(DecodedTransaction decoded)
         {
             switch (decoded.Kind)
             {
                 case TransactionKind.NativeTransfer:
-                    return $"{FormatUnits(decoded.Amount)} {NATIVE_SYMBOL}";
+                    return NativeAmount(decoded.Amount);
                 case TransactionKind.Erc20Transfer when IsMana(decoded.TokenContract):
                     return $"{FormatUnits(decoded.Amount)} {MANA_SPRITE}";
                 default:
                     return "assets";
             }
         }
+
+        public static string NativeAmount(BigInteger wei) =>
+            $"{FormatUnits(wei)} {NATIVE_SYMBOL}";
 
         private static bool IsMana(string? tokenContract) =>
             !string.IsNullOrEmpty(tokenContract) && MANA_CONTRACTS.Contains(tokenContract);
@@ -84,7 +91,10 @@ namespace DCL.AuthenticationScreenFlow
             if (whole.IsZero && fraction.Length == 0)
                 return "under 0.0001";
 
-            return fraction.Length == 0 ? whole.ToString() : $"{whole}.{fraction}";
+            string shown = fraction.Length == 0 ? whole.ToString() : $"{whole}.{fraction}";
+            bool isExact = (amount % BigInteger.Pow(10, TOKEN_DECIMALS - MAX_FRACTION_DIGITS)).IsZero;
+
+            return isExact ? shown : $"over {shown}";
         }
 
         private static string Highlight(string value) =>
