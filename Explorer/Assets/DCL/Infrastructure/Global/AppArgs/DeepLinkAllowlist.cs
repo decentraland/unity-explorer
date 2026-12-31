@@ -23,8 +23,8 @@ namespace Global.AppArgs
     ///         <item>
     ///             <b>Permitted only for a whitelisted realm</b> — the local-development params Creator Hub and the
     ///             SDK (<c>sdk-commands</c>) attach to their preview deep links: hub, skip-auth-screen,
-    ///             landscape-terrain-enabled, multi-instance, local-ab, mcp, mcp-port — plus the loading-benchmark
-    ///             param measure-loading-time. A realm is "whitelisted" when
+    ///             landscape-terrain-enabled, multi-instance, local-ab, lsd-raw-gltf, mcp, mcp-port — plus the
+    ///             loading-benchmark param measure-loading-time. A realm is "whitelisted" when
     ///             it is loopback (127.0.0.1 / localhost / [::1]) OR it names a world of the
     ///             <c>deeplink-whitelisted-worlds</c> feature flag, bare or by its exact World server address (see
     ///             <see cref="IsRealmWhitelisted" /> and
@@ -60,6 +60,12 @@ namespace Global.AppArgs
     /// </summary>
     public static class DeepLinkAllowlist
     {
+        // The World server address (DecentralandUrl.WorldServer) around the base domain:
+        // https://worlds-content-server.{BaseDomain}/world/{name}
+        private const string WORLD_SERVER_PREFIX = "https://worlds-content-server.";
+        private const string WORLD_PATH = "/world/";
+        private const string HTTPS_DEFAULT_PORT = ":443";
+
         private static readonly HashSet<string> PERMITTED_KEYS = new()
         {
             // Which world/realm to enter. Attacker-controllable, but never applied silently: the switch is routed
@@ -136,11 +142,9 @@ namespace Global.AppArgs
 
             // Starts the embedded MCP automation server so a coding agent can drive the client (#9339). The odd one
             // out in this set: the listener binds 127.0.0.1 with no auth token, so any local process can screenshot
-            // the viewport, run chat commands as the signed-in user, and move the player. Loopback-gated because the
-            // only launch that needs it is the local dev loop — sdk-commands forwards --mcp into a deep link whose
-            // realm is the scene server it just started on 127.0.0.1. The gate drops the drive-by link that would
-            // enable it against a production realm; it does not make the flag unreachable, since a crafted link can
-            // supply a loopback realm of its own.
+            // the viewport, run chat commands as the signed-in user, and move the player. sdk-commands forwards --mcp
+            // into a deep link whose realm is the scene server it just started on 127.0.0.1; a listed world accepts it
+            // too. The gate looks only at the realm the link names, and any link can name a loopback one.
             AppArgsFlags.MCP,
 
             // Port the server above listens on. Presence alone also starts it (MCP_PORT implies MCP), so it carries
@@ -172,12 +176,6 @@ namespace Global.AppArgs
             // local dev server.
             AppArgsFlags.LOCAL_SCENE,
         };
-
-        // The World server address (DecentralandUrl.WorldServer) around the base domain:
-        // https://worlds-content-server.{BaseDomain}/world/{name}
-        private const string WORLD_SERVER_PREFIX = "https://worlds-content-server.";
-        private const string WORLD_PATH = "/world/";
-        private const string HTTPS_DEFAULT_PORT = ":443";
 
         // None of these can be part of a world name, so a value holding one is an address or a path.
         private static readonly char[] ADDRESS_CHARACTERS = { ':', '/', '\\', '?', '#', '@', '%' };

@@ -304,16 +304,6 @@ namespace Global.AppArgs.Tests
             Assert.IsFalse(output.ContainsKey(AppArgsFlags.GATEWAY), "gateway must never be permitted, even for a loopback realm — it aims every supported backend url at a host of the link's choosing for the whole session");
         }
 
-        [Test]
-        public void DeepLinkKeepsMcpForLoopbackRealm()
-        {
-            Dictionary<string, string> output = ApplicationParametersParser.ProcessDeepLinkParameters(
-                "decentraland://?realm=http://127.0.0.1:8000&local-scene=true&mcp=true&mcp-port=8124");
-
-            Assert.AreEqual("true", output.GetValueOrDefault(AppArgsFlags.MCP), "mcp must survive for a loopback (local dev) realm — sdk-commands forwards it into the preview deep link");
-            Assert.AreEqual("8124", output.GetValueOrDefault(AppArgsFlags.MCP_PORT), "mcp-port must survive for a loopback (local dev) realm");
-        }
-
         [TestCase("decentraland://realm=http://127.0.0.1:8000&local-scene=true&mcp=true&mcp-port=8124/")]
         [TestCase("decentraland://?realm=http://127.0.0.1:8000&local-scene=true&mcp=true&mcp-port=8124/")]
         public void DeepLinkIgnoresTrailingSlashAfterTheLastParam(string deepLink)
