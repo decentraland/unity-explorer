@@ -138,7 +138,7 @@ namespace DCL.SyntheticInput.UiSimulation
             catch (OperationCanceledException)
             {
                 // The first hover frame may already have rested the pointer on the element.
-                Devices.QueueMouseState(AutomationVirtualDevices.OFF_SCREEN_POINT);
+                Devices.MoveMouseOffScreen();
                 throw;
             }
 
@@ -153,7 +153,7 @@ namespace DCL.SyntheticInput.UiSimulation
             if (!gesture.Ok)
             {
                 // The gesture may have moved the pointer before it failed, so it is moved where nothing stays hovered.
-                Devices.QueueMouseState(AutomationVirtualDevices.OFF_SCREEN_POINT);
+                Devices.MoveMouseOffScreen();
                 return new UiHoverOutcome { Result = result, PointerOver = cover, ReportsPointerOver = true };
             }
 
@@ -192,7 +192,7 @@ namespace DCL.SyntheticInput.UiSimulation
                     Simulator.HoverUguiLeave(parkedChain);
                     break;
                 case ParkedHoverKind.UguiDevice:
-                    Devices.QueueMouseState(AutomationVirtualDevices.OFF_SCREEN_POINT);
+                    Devices.MoveMouseOffScreen();
                     break;
             }
 
@@ -314,7 +314,7 @@ namespace DCL.SyntheticInput.UiSimulation
             if (kind == UiDeviceGestureKind.KeyPress)
                 Devices.QueueKeyState(null);
             else if (kind is UiDeviceGestureKind.Click or UiDeviceGestureKind.Drag)
-                Devices.QueueMouseState(AutomationVirtualDevices.OFF_SCREEN_POINT);
+                Devices.MoveMouseOffScreen();
         }
 
         /// <summary>
@@ -355,7 +355,7 @@ namespace DCL.SyntheticInput.UiSimulation
             bool declaresEnter = SdkClickVerdict.Declares(element.PointerEvents, PointerEventType.PetHoverEnter);
 
             // Off the element first, so the pointer's arrival produces the enter even when the mouse already rests there.
-            Devices.QueueMouseState(AutomationVirtualDevices.OFF_SCREEN_POINT);
+            Devices.MoveMouseOffScreen();
             await UniTask.Yield(PlayerLoopTiming.Update, ct);
 
             var pressed = false;
@@ -400,7 +400,7 @@ namespace DCL.SyntheticInput.UiSimulation
                 if (pressed && !UiApprovalGuard.TryGetRefusal(out _))
                     Devices.QueueMouseState(center);
 
-                Devices.QueueMouseState(AutomationVirtualDevices.OFF_SCREEN_POINT);
+                Devices.MoveMouseOffScreen();
                 Simulator.NoteUnsettledLeave(slot);
             }
         }

@@ -211,6 +211,41 @@ namespace DCL.SyntheticInput.Tests
             });
 
         [Test]
+        public void ReleaseAnAbandonedDragWithoutMovement()
+        {
+            // Arrange
+            var eventSystemGo = new GameObject("test-event-system");
+            using var cts = new CancellationTokenSource();
+            using var services = new UiAutomationServices(world, playerEntity, eventSystemGo.AddComponent<EventSystem>(), Substitute.For<IScenesCache>());
+            var dragSystem = new UiVirtualDeviceGestureSystem(world, playerEntity, services.Devices);
+            dragSystem.Initialize();
+            Mouse mouse = services.Devices.Mouse;
+
+            try
+            {
+                UniTask<UiGestureResult> gesture = services.RunGestureAsync(new UiDeviceGestureRequest
+                {
+                    Kind = UiDeviceGestureKind.Drag, From = new Vector2(10f, 10f), To = new Vector2(90f, 10f), DurationFrames = 4, Button = MouseButton.Left,
+                }, timeoutSec: 5f, cts.Token);
+
+                dragSystem.Update(0); // move
+                dragSystem.Update(0); // press
+                InputSystem.Update();
+                Assert.That(mouse.leftButton.isPressed, Is.True);
+
+                // Act
+                cts.Cancel();
+                InputSystem.Update();
+
+                // Assert
+                Assert.That(gesture.Status, Is.EqualTo(UniTaskStatus.Canceled));
+                Assert.That(mouse.leftButton.isPressed, Is.False);
+                Assert.That(mouse.delta.ReadValue(), Is.EqualTo(Vector2.zero));
+            }
+            finally { Object.DestroyImmediate(eventSystemGo); }
+        }
+
+        [Test]
         public void KeepTheMouseInPlaceWhenAnApprovalAppearsAndNoButtonIsHeld()
         {
             // Arrange

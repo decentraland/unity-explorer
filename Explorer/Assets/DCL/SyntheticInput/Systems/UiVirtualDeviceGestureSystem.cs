@@ -50,7 +50,7 @@ namespace DCL.SyntheticInput.Systems
 
             // Checked without a gesture too: a single button-down edge completes at once and leaves the button held.
             if (isPaused && devices.IsMouseButtonHeld)
-                devices.ReleaseMouse();
+                devices.MoveMouseOffScreen();
 
             ref UiDeviceGestureRequest gesture = ref World.TryGetRef<UiDeviceGestureRequest>(playerEntity, out bool exists);
 
@@ -101,7 +101,7 @@ namespace DCL.SyntheticInput.Systems
             if (gesture.Kind == UiDeviceGestureKind.KeyPress)
                 devices.QueueKeyState(null);
             else
-                devices.ReleaseMouse();
+                devices.MoveMouseOffScreen();
         }
 
         private bool TryGetCapturedCursorState(out CursorState capturedState)

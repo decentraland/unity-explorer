@@ -21,8 +21,8 @@ namespace DCL.SyntheticInput.UiSimulation
     /// <summary>Virtual mouse and keyboard, registered for the automation session and removed on dispose. Main thread only.</summary>
     public class AutomationVirtualDevices : IDisposable
     {
-        /// <summary>Where nothing raycasts, so a mouse resting or releasing here touches no element.</summary>
-        public static readonly Vector2 OFF_SCREEN_POINT = new (-1f, -1f);
+        // Nothing raycasts here, so a mouse resting or releasing here touches no element.
+        private static readonly Vector2 OFF_SCREEN_POINT = new (-1f, -1f);
 
         private Vector2 lastMousePosition;
 
@@ -112,8 +112,11 @@ namespace DCL.SyntheticInput.UiSimulation
             IsMouseButtonHeld = leftPressed || rightPressed;
         }
 
-        /// <summary>Releases every mouse button off screen. The jump is not reported as movement, so a camera that follows the mouse stays still.</summary>
-        public void ReleaseMouse()
+        /// <summary>
+        ///     Moves the mouse off every element with no button held, so a release here clicks nothing. The jump is not
+        ///     reported as movement, so a camera that follows the mouse stays still.
+        /// </summary>
+        public void MoveMouseOffScreen()
         {
             lastMousePosition = OFF_SCREEN_POINT;
             QueueMouseState(OFF_SCREEN_POINT);
