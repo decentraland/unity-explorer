@@ -185,7 +185,7 @@ namespace DCL.Web3.Authenticators
             };
 
             EthApiResponse response = await sendRpcRequest(request, targetChainId);
-            return Web3Utils.ParseHexToBigInteger(response.result?.ToString() ?? "0x0");
+            return DecodedTransaction.ParseHex(response.result?.ToString());
         }
 
         /// <summary>

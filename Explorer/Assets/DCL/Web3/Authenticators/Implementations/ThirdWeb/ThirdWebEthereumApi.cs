@@ -362,7 +362,7 @@ namespace DCL.Web3.Authenticators
             if (string.IsNullOrEmpty(to))
                 throw new Web3Exception("eth_sendTransaction requires 'to' address");
 
-            BigInteger weiValue = Web3Utils.ParseHexToBigInteger(value);
+            BigInteger weiValue = DecodedTransaction.ParseHex(value);
 
             // For meta-transactions (internal ops like gifting), use Decentraland relay
             // The user signs an EIP-712 message, and the relay pays for gas
