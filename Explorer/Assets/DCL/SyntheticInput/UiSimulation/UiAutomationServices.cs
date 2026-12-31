@@ -346,12 +346,7 @@ namespace DCL.SyntheticInput.UiSimulation
 
             Vector2 center = UiScreenGeometry.ImageToScreenPoint(imageRect.center);
 
-            var delivery = new SdkClickDelivery
-            {
-                DeclaresDown = SdkClickVerdict.Declares(element.PointerEvents, PointerEventType.PetDown),
-                DeclaresUp = SdkClickVerdict.Declares(element.PointerEvents, PointerEventType.PetUp),
-            };
-
+            SdkClickDelivery delivery = SdkClickVerdict.StartDelivery(element.PointerEvents);
             bool declaresEnter = SdkClickVerdict.Declares(element.PointerEvents, PointerEventType.PetHoverEnter);
 
             // Off the element first, so the pointer's arrival produces the enter even when the mouse already rests there.
@@ -382,6 +377,9 @@ namespace DCL.SyntheticInput.UiSimulation
                 (UiGestureResult upEdge, SdkDrainObservation up) = await RunPacedEdgeAsync(UiDeviceGestureKind.ButtonUp, center, button, slot, PointerEventType.PetUp, delivery.DeclaresUp, timeoutSec, ct);
                 pressed = pressed && !upEdge.Ok;
 
+                if (!upEdge.Ok && UiApprovalGuard.TryGetRefusal(out string? refusal))
+                    return SdkClickVerdict.BuildInterrupted(in delivery, imageRect, refusal);
+
                 if (!upEdge.Ok)
                     return UiActionResult.Failure(upEdge.FailureReason ?? "the device click failed", null, imageRect);
 
@@ -392,8 +390,9 @@ namespace DCL.SyntheticInput.UiSimulation
             finally
             {
                 // A held button must never outlive the click; the move off the element is what produces its leave. A
-                // release queued for a press that never landed is only a move.
-                if (pressed)
+                // release queued for a press that never landed is only a move. While an approval is open, that move is
+                // also the release, so the element gets no click.
+                if (pressed && !UiApprovalGuard.TryGetRefusal(out _))
                     Devices.QueueMouseState(center);
 
                 Devices.QueueMouseState(AutomationVirtualDevices.OFF_SCREEN_POINT);

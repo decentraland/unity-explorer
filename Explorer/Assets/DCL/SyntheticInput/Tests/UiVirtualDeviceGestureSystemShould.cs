@@ -1,15 +1,25 @@
 using Arch.Core;
+using CRDT;
 using Cysharp.Threading.Tasks;
 using DCL.Character.CharacterCamera.Components;
 using DCL.CharacterCamera;
+using DCL.SDKComponents.SceneUI.Components;
 using DCL.SyntheticInput.Core;
 using DCL.SyntheticInput.Systems;
 using DCL.SyntheticInput.UiSimulation;
 using DCL.UI.Buttons;
+using ECS.SceneLifeCycle;
+using NSubstitute;
 using NUnit.Framework;
+using System.Collections;
+using System.Threading;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.TestTools;
+using UnityEngine.UIElements;
+using MouseButton = UnityEngine.InputSystem.LowLevel.MouseButton;
 
 namespace DCL.SyntheticInput.Tests
 {
@@ -113,6 +123,109 @@ namespace DCL.SyntheticInput.Tests
             AssertPausedForApproval(gesture);
             Assert.That(devices.Mouse.leftButton.isPressed, Is.False);
             Assert.That(devices.Mouse.position.ReadValue(), Is.EqualTo(new Vector2(-1f, -1f)), "the button is released off every element");
+        }
+
+        [Test]
+        public void ReleaseAButtonHeldBetweenGesturesWhenAnApprovalAppears()
+        {
+            // Arrange
+            var target = new Vector2(100f, 200f);
+            UniTask<UiGestureResult> press = Send(new UiDeviceGestureRequest { Kind = UiDeviceGestureKind.ButtonDown, To = target, Button = MouseButton.Left });
+            system.Update(0);
+            InputSystem.Update();
+            Assert.That(press.GetAwaiter().GetResult().Ok, Is.True);
+            Assert.That(devices.Mouse.leftButton.isPressed, Is.True);
+
+            // Act
+            approvalGo.SetActive(true);
+            system.Update(0);
+            InputSystem.Update();
+
+            // Assert
+            Assert.That(devices.Mouse.leftButton.isPressed, Is.False);
+            Assert.That(devices.Mouse.position.ReadValue(), Is.EqualTo(new Vector2(-1f, -1f)), "the button is released off every element");
+        }
+
+        [UnityTest]
+        public IEnumerator ReleaseASceneUiClickOffTheElementWhenAnApprovalAppearsDuringThePress() =>
+            UniTask.ToCoroutine(async () =>
+            {
+                // Arrange
+                var eventSystemGo = new GameObject("test-event-system");
+                var documentGo = new GameObject("test-document");
+                PanelSettings panelSettings = ScriptableObject.CreateInstance<PanelSettings>();
+                using var services = new UiAutomationServices(world, playerEntity, eventSystemGo.AddComponent<EventSystem>(), Substitute.For<IScenesCache>());
+                var clickSystem = new UiVirtualDeviceGestureSystem(world, playerEntity, services.Devices);
+                clickSystem.Initialize();
+
+                var document = documentGo.AddComponent<UIDocument>();
+                document.panelSettings = panelSettings;
+
+                var transform = new UITransformComponent();
+                transform.InitializeAsChild("Element", new CRDTEntity(600), new CRDTEntity(0));
+                VisualElement element = transform.Transform;
+                element.style.position = Position.Absolute;
+                element.style.width = 100f;
+                element.style.height = 100f;
+                document.rootVisualElement.Add(element);
+
+                // Picking computes the layout, which the click reads the element's center from.
+                element.panel.Pick(Vector2.zero);
+
+                Mouse mouse = services.Devices.Mouse;
+                Vector2? releasedAt = null;
+                using var button = new InputAction(binding: mouse.leftButton.path);
+                button.canceled += _ => releasedAt = mouse.position.ReadValue();
+                button.Enable();
+
+                try
+                {
+                    // Act
+                    UniTask<UiActionResult> click = services.ClickSdkWithDevicesAsync(new SdkUiElement(transform, null, null), MouseButton.Left, force: true, timeoutSec: 5f, CancellationToken.None);
+
+                    while (click.Status == UniTaskStatus.Pending)
+                    {
+                        clickSystem.Update(0);
+                        InputSystem.Update();
+
+                        if (mouse.leftButton.isPressed)
+                            approvalGo.SetActive(true);
+
+                        await UniTask.Yield();
+                    }
+
+                    UiActionResult result = await click;
+                    InputSystem.Update();
+
+                    // Assert
+                    Assert.That(result.Ok, Is.False);
+                    Assert.That(result.FailureReason, Does.Contain("approval"));
+                    Assert.That(releasedAt, Is.EqualTo(new Vector2(-1f, -1f)), "the button is released off every element");
+                }
+                finally
+                {
+                    Object.DestroyImmediate(documentGo);
+                    Object.DestroyImmediate(panelSettings);
+                    Object.DestroyImmediate(eventSystemGo);
+                }
+            });
+
+        [Test]
+        public void KeepTheMouseInPlaceWhenAnApprovalAppearsAndNoButtonIsHeld()
+        {
+            // Arrange
+            var target = new Vector2(100f, 200f);
+            Send(new UiDeviceGestureRequest { Kind = UiDeviceGestureKind.ButtonUp, To = target, Button = MouseButton.Left }).Forget();
+            system.Update(0);
+            InputSystem.Update();
+
+            // Act
+            approvalGo.SetActive(true);
+            system.Update(0);
+            InputSystem.Update();
+
+            // Assert
+            Assert.That(devices.Mouse.position.ReadValue(), Is.EqualTo(target));
         }
 
         [Test]

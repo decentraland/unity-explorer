@@ -46,12 +46,18 @@ namespace DCL.SyntheticInput.Systems
 
         protected override void Update(float t)
         {
+            bool isPaused = UiApprovalGuard.TryGetRefusal(out string? refusal);
+
+            // Checked without a gesture too: a single button-down edge completes at once and leaves the button held.
+            if (isPaused && devices.IsMouseButtonHeld)
+                devices.QueueMouseState(AutomationVirtualDevices.OFF_SCREEN_POINT);
+
             ref UiDeviceGestureRequest gesture = ref World.TryGetRef<UiDeviceGestureRequest>(playerEntity, out bool exists);
 
             if (!exists)
                 return;
 
-            if (UiApprovalGuard.TryGetRefusal(out string? refusal))
+            if (isPaused)
             {
                 ReleaseHeld(in gesture);
                 EcsRequest.CompleteAndRemove(World, playerEntity, gesture, new UiGestureResult { Ok = false, FailureReason = refusal });

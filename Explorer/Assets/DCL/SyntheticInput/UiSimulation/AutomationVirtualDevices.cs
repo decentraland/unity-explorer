@@ -30,6 +30,9 @@ namespace DCL.SyntheticInput.UiSimulation
 
         public Keyboard Keyboard { get; }
 
+        /// <summary>Whether the last queued mouse state holds a button.</summary>
+        public bool IsMouseButtonHeld { get; private set; }
+
         public AutomationVirtualDevices()
         {
             InputSystem.RegisterLayout<DclAutomationMouse>();
@@ -106,6 +109,7 @@ namespace DCL.SyntheticInput.UiSimulation
 
             InputSystem.QueueStateEvent(Mouse, state);
             lastMousePosition = position;
+            IsMouseButtonHeld = leftPressed || rightPressed;
         }
 
         /// <summary>Holds only <paramref name="pressedKey" />, so any key pressed before is released.</summary>
