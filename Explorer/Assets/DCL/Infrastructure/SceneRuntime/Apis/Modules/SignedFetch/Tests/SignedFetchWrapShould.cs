@@ -10,6 +10,7 @@ using Newtonsoft.Json;
 using NSubstitute;
 using NUnit.Framework;
 using SceneRuntime.Apis.Modules.SignedFetch.Messages;
+using SceneRuntime.ScenePermissions;
 using SceneRunner.Scene;
 using System;
 using System.Collections;
@@ -86,15 +87,11 @@ namespace SceneRuntime.Apis.Modules.SignedFetch.Tests
             identityCache.Identity.Returns(mockIdentity);
             identityCache.ClearReceivedCalls();
 
-            signedFetchWrap = new SignedFetchWrap(
-                webController,
-                DecentralandEnvironment.Org,
-                sceneData,
-                realmData,
-                identityCache,
-                disposeCts
-            );
+            signedFetchWrap = CreateWrapper(new RestrictedJsApiPermissionsProvider(new[] { ScenePermissionNames.USE_FETCH }));
         }
+
+        private SignedFetchWrap CreateWrapper(IJsApiPermissionsProvider permissionsProvider) =>
+            new (webController, DecentralandEnvironment.Org, sceneData, realmData, identityCache, permissionsProvider, disposeCts);
 
         [TearDown]
         public void TearDown()
@@ -108,6 +105,38 @@ namespace SceneRuntime.Apis.Modules.SignedFetch.Tests
             var response = new FlatFetchResponse(false, 0, "0", string.Empty, headers: null);
 
             Assert.That(response.headers, Is.Empty);
+        }
+
+        [Test]
+        public void RejectSignedFetchWithoutFetchPermission()
+        {
+            // Arrange
+            SignedFetchWrap restricted = CreateWrapper(new RestrictedJsApiPermissionsProvider(Array.Empty<string>()));
+            LogAssert.Expect(LogType.Error, "Fetch API: permission denied");
+
+            // Act
+            Assert.Throws<InvalidOperationException>(() => restricted.SignedFetch("https://example.invalid", "", "{}", "get"));
+
+            // Assert
+            Assert.That(identityCache.ReceivedCalls(), Is.Empty);
+            Assert.That(webController.ReceivedCalls(), Is.Empty);
+        }
+
+        [TestCase("https://example.invalid", ScenePermissionNames.USE_WEBSOCKET)]
+        [TestCase("wss://example.invalid", ScenePermissionNames.USE_WEBSOCKET)]
+        [TestCase("https://example.invalid", "use_fetch")]
+        public void RejectSignedHeadersWithoutFetchPermission(string url, string permission)
+        {
+            // Arrange
+            SignedFetchWrap restricted = CreateWrapper(new RestrictedJsApiPermissionsProvider(new[] { permission }));
+            LogAssert.Expect(LogType.Error, "Fetch API: permission denied");
+
+            // Act
+            Assert.Throws<InvalidOperationException>(() => restricted.GetSignedHeaders(url, "", "{}", "get"));
+
+            // Assert
+            Assert.That(identityCache.ReceivedCalls(), Is.Empty);
+            Assert.That(webController.ReceivedCalls(), Is.Empty);
         }
 
         [TestCase("http://example.invalid", "get")]
@@ -172,6 +201,7 @@ namespace SceneRuntime.Apis.Modules.SignedFetch.Tests
 
             // Extract the signature metadata from headers
             Assert.IsTrue(headersDict!.ContainsKey("x-identity-metadata"), "Headers should contain x-identity-metadata");
+            Assert.That(headersDict, Does.ContainKey("x-identity-auth-chain-0"));
             string signatureMetadataJson = headersDict["x-identity-metadata"];
 
             // Parse the signature metadata JSON
@@ -212,7 +242,9 @@ namespace SceneRuntime.Apis.Modules.SignedFetch.Tests
             void AssertDispatched<TRequest, TArgs>() where TRequest: struct, ITypedWebRequest where TArgs: struct
             {
                 _ = webController.Received(1).SendAsync<TRequest, TArgs, FlatFetchResponse<TRequest>, FlatFetchResponse>(
-                    Arg.Is<RequestEnvelope<TRequest, TArgs>>(e => e.CommonArguments.AllowedSchemes == expected && e.CommonArguments.URL.Value == url),
+                    Arg.Is<RequestEnvelope<TRequest, TArgs>>(e => e.signInfo.HasValue
+                                                               && e.CommonArguments.AllowedSchemes == expected
+                                                               && e.CommonArguments.URL.Value == url),
                     Arg.Any<FlatFetchResponse<TRequest>>());
             }
         }
@@ -285,6 +317,7 @@ namespace SceneRuntime.Apis.Modules.SignedFetch.Tests
         [UnityTest]
         public IEnumerator DispatchRequestWithTokenCapturedBeforeMainThreadHop()
         {
+            SignedFetchWrap scene = CreateWrapper(new AllowEverythingJsApiPermissionsProvider());
             string url = "https://example.com/api";
             string body = "";
             string headers = "{}";
@@ -313,7 +346,7 @@ namespace SceneRuntime.Apis.Modules.SignedFetch.Tests
             // Join() parks the main thread for the whole dispatch, so disposal always lands before the hop resumes
             var sceneThread = new Thread(() =>
             {
-                try { signedFetchWrap.SignedFetch(url, body, headers, method); }
+                try { scene.SignedFetch(url, body, headers, method); }
                 catch (ArgumentNullException)
                 {
                     // No script engine in EditMode to build the returned promise; the request is already dispatched by then

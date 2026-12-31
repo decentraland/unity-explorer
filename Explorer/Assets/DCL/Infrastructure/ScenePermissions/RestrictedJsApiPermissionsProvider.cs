@@ -6,7 +6,7 @@ namespace SceneRuntime.ScenePermissions
 {
     public class RestrictedJsApiPermissionsProvider : IJsApiPermissionsProvider
     {
-        protected readonly HashSet<string> cachedPermissions = new (StringComparer.OrdinalIgnoreCase);
+        protected readonly HashSet<string> cachedPermissions = new (StringComparer.Ordinal);
 
         public RestrictedJsApiPermissionsProvider(IEnumerable<string> permissions)
         {
