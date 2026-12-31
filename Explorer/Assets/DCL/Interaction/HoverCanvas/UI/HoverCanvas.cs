@@ -25,7 +25,7 @@ namespace DCL.Interaction.HoverCanvas.UI
         private static readonly int[] LAYOUT_3 = { 2, 4, 6 };
         private static readonly int[] LAYOUT_4 = { 2, 4, 6, 8 };
         private static readonly int[] LAYOUT_5 = { 2, 4, 7, 6, 9 };
-        private static readonly int[] LAYOUT_6 = { 1, 4, 6, 3, 6, 9 };
+        private static readonly int[] LAYOUT_6 = { 1, 4, 7, 3, 6, 9 };
         private static readonly int[] LAYOUT_7 = { 0, 1, 4, 7, 3, 6, 9 };
 
         /// <summary>
@@ -102,8 +102,8 @@ namespace DCL.Interaction.HoverCanvas.UI
             // Select the layout set
             int[][] layouts = isProximity ? PROXIMITY_LAYOUTS : CURSOR_LAYOUTS;
 
-            // Select the specific layout based on tooltip count
-            selectedLayoutIndices = layouts[count - 1];
+            // Select the specific layout based on tooltip count, the largest one caps how many are shown
+            selectedLayoutIndices = layouts[Mathf.Min(count, layouts.Length) - 1];
 
             ResetAllTooltips();
 
