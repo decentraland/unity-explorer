@@ -118,6 +118,7 @@ namespace DCL.SDKComponents.MediaStream.Tests
             // A non-loopback http host: with the project's "insecure http not allowed" setting the GET fallback's
             // SendWebRequest throws InvalidOperationException synchronously, which must be answered as unreachable
             const string URL = "http://media.invalid/stream.mp4";
+            service = new UrlResolverService(webRequestController, youTubeResolver, CommonArguments.SchemePolicy.HttpOrHttps);
 
             webRequestController
                .SendAsync<GenericHeadRequest, GenericHeadArguments, WebRequestUtils.NoOp<GenericHeadRequest>, WebRequestUtils.NoResult>(
@@ -133,6 +134,10 @@ namespace DCL.SDKComponents.MediaStream.Tests
             // Assert
             Assert.That(result.DirectUrl, Is.EqualTo(URL));
             Assert.That(result.IsReachable, Is.False);
+
+            _ = webRequestController.ReceivedWithAnyArgs(1)
+                                    .SendAsync<GenericHeadRequest, GenericHeadArguments, WebRequestUtils.NoOp<GenericHeadRequest>, WebRequestUtils.NoResult>(
+                                         default, default, default);
         }
 
         [Test]
