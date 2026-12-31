@@ -7,13 +7,11 @@ using DCL.Web3.Authenticators;
 using DCL.Web3.Identities;
 using NSubstitute;
 using NUnit.Framework;
-using System;
 using System.Threading;
 using TMPro;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
-using Object = UnityEngine.Object;
 
 namespace DCL.AuthenticationScreenFlow.Tests
 {
@@ -36,6 +34,7 @@ namespace DCL.AuthenticationScreenFlow.Tests
         private IDonationsService donationsService = null!;
         private Web3ConfirmationPopupController controller = null!;
         private CancellationTokenSource cts = null!;
+        private bool isWalletActive;
 
         [SetUp]
         public void SetUp()
@@ -47,6 +46,7 @@ namespace DCL.AuthenticationScreenFlow.Tests
             donationsService = Substitute.For<IDonationsService>();
             controller = new Web3ConfirmationPopupController(view, profileRepository, donationsService, Substitute.For<IWeb3IdentityCache>());
             cts = new CancellationTokenSource();
+            isWalletActive = true;
         }
 
         [TearDown]
@@ -125,6 +125,20 @@ namespace DCL.AuthenticationScreenFlow.Tests
             Assert.That(((TMP_Text)Reference(view, "description")).gameObject.activeInHierarchy, Is.False);
         }
 
+        [TestCase(null, "0 ETH")]
+        [TestCase("0xde0b6b3a7640000", "1 ETH")]
+        [TestCase("0x1bc16d674ec80000", "2 ETH")]
+        public void ShowTheNativeAmountOfAContractCallAsItsCost(string? value, string expected)
+        {
+            // Act
+            controller.ShowForResultAsync(new TransactionConfirmationRequest { Method = "eth_sendTransaction", To = MANA_CONTRACT, Value = value, Data = "0x23b872dd" }, cts.Token).Forget();
+
+            // Assert
+            var cost = (TMP_Text)Reference(view, "costValue");
+            Assert.That(cost.gameObject.activeInHierarchy, Is.True);
+            Assert.That(cost.text, Is.EqualTo(expected));
+        }
+
         [TestCase(true)]
         [TestCase(false)]
         public void OpenAfterTheProfileLookupOnlyForTheActiveWallet(bool isStillActive)
@@ -133,13 +147,12 @@ namespace DCL.AuthenticationScreenFlow.Tests
             var lookup = new UniTaskCompletionSource<ProfileTier?>();
             profileRepository.GetAsync(string.Empty, 0, null, default, false, default, default).ReturnsForAnyArgs(lookup.Task);
 
-            var isActive = true;
-            UniTask<bool> result = controller.ShowForResultAsync(SceneTransfer(() => isActive), cts.Token);
+            UniTask<bool> result = controller.ShowForResultAsync(SceneTransfer(), cts.Token);
             Assert.That(result.Status, Is.EqualTo(UniTaskStatus.Pending));
             Assert.That(view.gameObject.activeSelf, Is.False);
 
             // Act
-            isActive = isStillActive;
+            isWalletActive = isStillActive;
             lookup.TrySetResult(null);
 
             // Assert
@@ -155,13 +168,12 @@ namespace DCL.AuthenticationScreenFlow.Tests
             donationsService.DonationsEnabledCurrentScene.Returns(new ReactiveProperty<(bool, string?, Vector2Int?)>((true, RECIPIENT, Vector2Int.zero)));
             donationsService.GetSceneNameAsync(default, default).ReturnsForAnyArgs(lookup.Task);
 
-            var isActive = true;
-            UniTask<bool> result = controller.ShowForResultAsync(SceneTransfer(() => isActive), cts.Token);
+            UniTask<bool> result = controller.ShowForResultAsync(SceneTransfer(), cts.Token);
             Assert.That(result.Status, Is.EqualTo(UniTaskStatus.Pending));
             Assert.That(view.gameObject.activeSelf, Is.False);
 
             // Act
-            isActive = isStillActive;
+            isWalletActive = isStillActive;
             lookup.TrySetResult("Test Scene");
 
             // Assert
@@ -177,8 +189,8 @@ namespace DCL.AuthenticationScreenFlow.Tests
                 Assert.That(result.GetAwaiter().GetResult(), Is.False);
         }
 
-        private static TransactionConfirmationRequest SceneTransfer(Func<bool> isWalletActive) =>
-            new () { Method = "eth_sendTransaction", To = MANA_CONTRACT, Data = FIVE_MANA_TRANSFER, IsWalletActive = isWalletActive };
+        private TransactionConfirmationRequest SceneTransfer() =>
+            new () { Method = "eth_sendTransaction", To = MANA_CONTRACT, Data = FIVE_MANA_TRANSFER, IsWalletActive = () => isWalletActive };
 
         private static TransactionConfirmationRequest InternalRequest(string to, string data) =>
             new () { Method = "eth_sendTransaction", To = to, Data = data, HideDescription = true, HideDetailsPanel = true };

@@ -1,5 +1,6 @@
 using Cysharp.Threading.Tasks;
 using DCL.UI.Buttons;
+using DCL.Web3;
 using DCL.Web3.Authenticators;
 using MVC;
 using System;
@@ -100,6 +101,7 @@ namespace DCL.AuthenticationScreenFlow
 
                 estimatedGasFeeValue.text = $"{feeEth} ETH";
                 balanceValue.text = $"{balanceEth} ETH";
+                costValue.text = TransactionRecipientUtils.NativeAmount(DecodedTransaction.ParseHex(request.Value));
             }
 
             if (rawPayload == null)

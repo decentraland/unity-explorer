@@ -146,6 +146,20 @@ namespace DCL.Web3
             catch (FormatException) { return false; }
         }
 
+        /// <summary>
+        ///     An unsigned hex quantity, with or without the 0x prefix. Zero when it is absent.
+        /// </summary>
+        public static BigInteger ParseHex(string? hexValue)
+        {
+            string clean = StripHexPrefix(hexValue);
+
+            if (clean.Length == 0)
+                return BigInteger.Zero;
+
+            // Prefix '0' so the leading bit is never interpreted as a sign.
+            return BigInteger.Parse("0" + clean, NumberStyles.HexNumber);
+        }
+
         private static bool MatchesFields(JToken? declaration, JObject value, (string name, string type)[] fields)
         {
             if (declaration is not JArray declared || declared.Count != fields.Length || value.Count != fields.Length)
@@ -169,17 +183,6 @@ namespace DCL.Web3
                 return string.Empty;
 
             return hex.StartsWith("0x", StringComparison.OrdinalIgnoreCase) ? hex[2..] : hex;
-        }
-
-        private static BigInteger ParseHex(string? hexValue)
-        {
-            string clean = StripHexPrefix(hexValue);
-
-            if (clean.Length == 0)
-                return BigInteger.Zero;
-
-            // Prefix '0' so the leading bit is never interpreted as a sign.
-            return BigInteger.Parse("0" + clean, NumberStyles.HexNumber);
         }
     }
 }

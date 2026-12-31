@@ -63,13 +63,16 @@ namespace DCL.AuthenticationScreenFlow
             switch (decoded.Kind)
             {
                 case TransactionKind.NativeTransfer:
-                    return $"{FormatUnits(decoded.Amount)} {NATIVE_SYMBOL}";
+                    return NativeAmount(decoded.Amount);
                 case TransactionKind.Erc20Transfer when IsMana(decoded.TokenContract):
                     return $"{FormatUnits(decoded.Amount)} {MANA_SPRITE}";
                 default:
                     return "assets";
             }
         }
+
+        public static string NativeAmount(BigInteger wei) =>
+            $"{FormatUnits(wei)} {NATIVE_SYMBOL}";
 
         private static bool IsMana(string? tokenContract) =>
             !string.IsNullOrEmpty(tokenContract) && MANA_CONTRACTS.Contains(tokenContract);
