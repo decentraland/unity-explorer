@@ -122,12 +122,13 @@ namespace SceneRuntime.Apis.Modules.SignedFetch.Tests
             Assert.That(webController.ReceivedCalls(), Is.Empty);
         }
 
-        [TestCase("https://example.invalid")]
-        [TestCase("wss://example.invalid")]
-        public void RejectSignedHeadersWithoutFetchPermission(string url)
+        [TestCase("https://example.invalid", ScenePermissionNames.USE_WEBSOCKET)]
+        [TestCase("wss://example.invalid", ScenePermissionNames.USE_WEBSOCKET)]
+        [TestCase("https://example.invalid", "use_fetch")]
+        public void RejectSignedHeadersWithoutFetchPermission(string url, string permission)
         {
             // Arrange
-            SignedFetchWrap restricted = CreateWrapper(new RestrictedJsApiPermissionsProvider(new[] { ScenePermissionNames.USE_WEBSOCKET }));
+            SignedFetchWrap restricted = CreateWrapper(new RestrictedJsApiPermissionsProvider(new[] { permission }));
             LogAssert.Expect(LogType.Error, "Fetch API: permission denied");
 
             // Act
