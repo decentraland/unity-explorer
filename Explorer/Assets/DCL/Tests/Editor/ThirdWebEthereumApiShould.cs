@@ -29,6 +29,7 @@ namespace DCL.EditModeTests
         private IActiveWalletOwner walletOwner = null!;
         private IThirdwebHttpClient httpClient = null!;
         private ThirdWebEthereumApi api = null!;
+        private CancellationTokenSource cts = null!;
         private TransactionConfirmationRequest? confirmation;
 
         [SetUp]
@@ -47,6 +48,7 @@ namespace DCL.EditModeTests
             IDecentralandUrlsSource urls = Substitute.For<IDecentralandUrlsSource>();
             urls.Url(Arg.Any<DecentralandUrl>()).Returns("https://example.com");
 
+            cts = new CancellationTokenSource();
             confirmation = null;
 
             api = new ThirdWebEthereumApi(
@@ -65,6 +67,10 @@ namespace DCL.EditModeTests
                 },
             };
         }
+
+        [TearDown]
+        public void TearDown() =>
+            cts.Dispose();
 
         [Test]
         public async Task SignTheBytesOfAHexMessage()
@@ -210,8 +216,6 @@ namespace DCL.EditModeTests
         public async Task StopWhenCancelledBeforeSigning(bool answer)
         {
             // Arrange
-            using var cts = new CancellationTokenSource();
-
             api.TransactionConfirmationCallback = (_, _) =>
             {
                 cts.Cancel();

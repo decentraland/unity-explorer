@@ -1,5 +1,6 @@
 using Cysharp.Threading.Tasks;
 using DCL.Diagnostics;
+using JetBrains.Annotations;
 using System;
 using System.Threading;
 using UnityEngine;
@@ -109,6 +110,7 @@ namespace DCL.UI.Buttons
             base.OnDisable();
         }
 
+        [UsedImplicitly] // Unity event function.
         private void Update()
         {
             double now = InputState.currentTime;
