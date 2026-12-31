@@ -210,6 +210,8 @@ namespace DCL.Web3.Authenticators
                 confirmationRequest.HideDetailsPanel = true;
             }
 
+            ThrowIfWalletChanged(wallet);
+
             bool isConfirmed = await askUser(confirmationRequest, ct);
 
             // Checked first: a cancelled confirmation can answer false too.
@@ -218,8 +220,7 @@ namespace DCL.Web3.Authenticators
             if (!isConfirmed)
                 throw new Web3Exception("Transaction rejected by user");
 
-            if (!ReferenceEquals(walletOwner.ActiveWallet, wallet))
-                throw new Web3Exception("The active wallet changed while the request was waiting for a confirmation");
+            ThrowIfWalletChanged(wallet);
 
             // Wallet signing methods
             if (string.Equals(request.method, "personal_sign"))
@@ -261,6 +262,12 @@ namespace DCL.Web3.Authenticators
 
             // Fallback for any other non-read-only methods
             throw new Web3Exception($"Unsupported method requiring confirmation: {request.method}");
+        }
+
+        private void ThrowIfWalletChanged(IThirdwebWallet wallet)
+        {
+            if (!ReferenceEquals(walletOwner.ActiveWallet, wallet))
+                throw new Web3Exception("The active wallet changed while the request was waiting");
         }
 
         /// <summary>

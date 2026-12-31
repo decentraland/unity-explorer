@@ -127,6 +127,25 @@ namespace DCL.Tests.PlayMode.UI
         }
 
         [Test]
+        public void ApproveAPhysicalPenTap()
+        {
+            // Arrange
+            Pen pen = AddPhysicalDevice<Pen>();
+            UniTask approval = button.WaitForApprovalAsync(cts.Token);
+            InputSystem.QueueStateEvent(pen, new PenState { position = ON_BUTTON });
+            Step();
+
+            // Act
+            InputSystem.QueueStateEvent(pen, new PenState { position = ON_BUTTON }.WithButton(PenButton.Tip));
+            Step();
+            InputSystem.QueueStateEvent(pen, new PenState { position = ON_BUTTON });
+            Step();
+
+            // Assert
+            Assert.That(approval.Status, Is.EqualTo(UniTaskStatus.Succeeded));
+        }
+
+        [Test]
         public void ApproveAPhysicalGamepadClickAtThePhysicalPointer()
         {
             // Arrange
@@ -153,6 +172,23 @@ namespace DCL.Tests.PlayMode.UI
             // Act
             PointAt(virtualMouse, ON_BUTTON);
             Click(virtualMouse, ON_BUTTON);
+
+            // Assert
+            Assert.That(approval.Status, Is.EqualTo(UniTaskStatus.Pending));
+        }
+
+        [Test]
+        public void KeepWaitingAfterARemoteMouseClick()
+        {
+            // Arrange
+            Mouse remoteMouse = AddPhysicalDevice<Mouse>();
+            AddFlag(remoteMouse, "Remote");
+            Assert.That(remoteMouse.remote, Is.True);
+            UniTask approval = button.WaitForApprovalAsync(cts.Token);
+
+            // Act
+            PointAt(remoteMouse, ON_BUTTON);
+            Click(remoteMouse, ON_BUTTON);
 
             // Assert
             Assert.That(approval.Status, Is.EqualTo(UniTaskStatus.Pending));
@@ -515,12 +551,17 @@ namespace DCL.Tests.PlayMode.UI
         private static TDevice AddPhysicalDevice<TDevice>() where TDevice: InputDevice
         {
             var device = InputSystem.AddDevice<TDevice>();
-            FieldInfo flags = typeof(InputDevice).GetField("m_DeviceFlags", BindingFlags.Instance | BindingFlags.NonPublic)!;
-            int native = (int)Enum.Parse(flags.FieldType, "Native");
-            flags.SetValue(device, Enum.ToObject(flags.FieldType, (int)flags.GetValue(device) | native));
+            AddFlag(device, "Native");
 
             Assert.That(device.native, Is.True);
             return device;
+        }
+
+        private static void AddFlag(InputDevice device, string name)
+        {
+            FieldInfo flags = typeof(InputDevice).GetField("m_DeviceFlags", BindingFlags.Instance | BindingFlags.NonPublic)!;
+            var flag = (int)Enum.Parse(flags.FieldType, name);
+            flags.SetValue(device, Enum.ToObject(flags.FieldType, (int)flags.GetValue(device) | flag));
         }
 
         /// <summary>Hits one object inside a screen area, so the tests need no rendered canvas.</summary>

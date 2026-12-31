@@ -55,7 +55,8 @@ namespace DCL.AuthenticationScreenFlow
             $"You are sending {amount} to {Highlight(address)}.";
 
         /// <summary>
-        ///     "5 &lt;MANA sprite&gt;", "5 ETH", or "assets" when the amount cannot be determined.
+        ///     "5 &lt;MANA sprite&gt;", "5 ETH", "over 1.9999 ETH" when digits are left out, or "assets" when the amount
+        ///     cannot be determined.
         /// </summary>
         public static string Amount(DecodedTransaction decoded)
         {
@@ -87,7 +88,10 @@ namespace DCL.AuthenticationScreenFlow
             if (whole.IsZero && fraction.Length == 0)
                 return "under 0.0001";
 
-            return fraction.Length == 0 ? whole.ToString() : $"{whole}.{fraction}";
+            string shown = fraction.Length == 0 ? whole.ToString() : $"{whole}.{fraction}";
+            bool isExact = (amount % BigInteger.Pow(10, TOKEN_DECIMALS - MAX_FRACTION_DIGITS)).IsZero;
+
+            return isExact ? shown : $"over {shown}";
         }
 
         private static string Highlight(string value) =>

@@ -452,16 +452,41 @@ namespace DCL.SyntheticInput.Tests
 
             system.Update(0); // move
             system.Update(0); // press
+            InputSystem.Update();
+            Assert.That(devices.Mouse.leftButton.isPressed, Is.True);
 
             // Emulates the camera-pan gesture: holding TemporalLock over the world flips the cursor to panning.
             cursor.CursorState = CursorState.Panning;
             system.Update(0);
+            InputSystem.Update();
 
             Assert.That(gesture.Status, Is.EqualTo(UniTaskStatus.Succeeded));
             UiGestureResult result = gesture.GetAwaiter().GetResult();
             Assert.That(result.Ok, Is.False, "a gesture that panned the camera instead of dragging must not report a delivery");
             Assert.That(result.FailureReason, Does.Contain("panned the camera"));
             Assert.That(world.Has<UiDeviceGestureRequest>(playerEntity), Is.False);
+            Assert.That(devices.Mouse.leftButton.isPressed, Is.False);
+        }
+
+        [Test]
+        public void ReleaseTheButtonWithoutMovementWhenTheCursorLocksMidGesture()
+        {
+            // Arrange
+            UniTask<UiGestureResult> gesture = Send(new UiDeviceGestureRequest { Kind = UiDeviceGestureKind.Click, To = new Vector2(100f, 200f), Button = MouseButton.Right });
+            system.Update(0); // move
+            system.Update(0); // press
+            InputSystem.Update();
+            Assert.That(devices.Mouse.rightButton.isPressed, Is.True);
+
+            // Act
+            cursor.CursorState = CursorState.Locked;
+            system.Update(0);
+            InputSystem.Update();
+
+            // Assert
+            Assert.That(gesture.GetAwaiter().GetResult().FailureReason, Does.Contain("locked mid-gesture"));
+            Assert.That(devices.Mouse.rightButton.isPressed, Is.False);
+            Assert.That(devices.Mouse.delta.ReadValue(), Is.EqualTo(Vector2.zero));
         }
     }
 }

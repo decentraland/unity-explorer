@@ -154,6 +154,32 @@ namespace DCL.EditModeTests
             Assert.That(nextWallet.ReceivedCalls(), Is.Empty);
         }
 
+        [Test]
+        public async Task NotAskAboutAQueuedRequestOnceTheWalletChanged()
+        {
+            // Arrange
+            IThirdwebWallet nextWallet = Substitute.For<IThirdwebWallet>();
+            Task<Web3Exception?> queued = Task.FromResult<Web3Exception?>(null);
+            var asked = 0;
+
+            api.TransactionConfirmationCallback = (_, _) =>
+            {
+                if (++asked == 1)
+                    queued = SendExpectingExceptionAsync(CreateRequest("personal_sign"), Web3RequestSource.SdkScene);
+
+                walletOwner.ActiveWallet.Returns(nextWallet);
+                return UniTask.FromResult(true);
+            };
+
+            // Act
+            await SendExpectingExceptionAsync(CreateRequest("personal_sign"), Web3RequestSource.SdkScene);
+            Web3Exception? exception = await queued;
+
+            // Assert
+            Assert.That(asked, Is.EqualTo(1));
+            Assert.That(exception?.Message, Does.Contain("active wallet changed"));
+        }
+
         [TestCase(true)]
         [TestCase(false)]
         public async Task StopWhenCancelledBeforeSigning(bool answer)

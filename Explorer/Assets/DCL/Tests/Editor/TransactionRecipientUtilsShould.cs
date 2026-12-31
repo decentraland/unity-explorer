@@ -106,6 +106,16 @@ namespace DCL.EditModeTests
             Assert.AreEqual("0.0001 ETH", TransactionRecipientUtils.Amount(decoded));
         }
 
+        [TestCase("1999990000000000000", "over 1.9999 ETH")]
+        [TestCase("5000000000000000001", "over 5 ETH")]
+        [TestCase("1999900000000000000", "1.9999 ETH")]
+        public void SayWhenDigitsAreLeftOut(string wei, string expected)
+        {
+            var decoded = new DecodedTransaction(TransactionKind.NativeTransfer, RECIPIENT, BigInteger.Parse(wei), null);
+
+            Assert.AreEqual(expected, TransactionRecipientUtils.Amount(decoded));
+        }
+
         [Test]
         public void LeaveOrdinaryNamesUnchanged()
         {

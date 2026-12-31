@@ -112,6 +112,13 @@ namespace DCL.SyntheticInput.UiSimulation
             IsMouseButtonHeld = leftPressed || rightPressed;
         }
 
+        /// <summary>Releases every mouse button off screen. The jump is not reported as movement, so a camera that follows the mouse stays still.</summary>
+        public void ReleaseMouse()
+        {
+            lastMousePosition = OFF_SCREEN_POINT;
+            QueueMouseState(OFF_SCREEN_POINT);
+        }
+
         /// <summary>Holds only <paramref name="pressedKey" />, so any key pressed before is released.</summary>
         public void QueueKeyState(Key? pressedKey)
         {
