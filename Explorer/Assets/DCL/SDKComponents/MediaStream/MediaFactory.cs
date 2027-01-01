@@ -6,7 +6,6 @@ using DCL.Diagnostics;
 using DCL.PerformanceAndDiagnostics.Analytics;
 using DCL.ECSComponents;
 using DCL.Optimization.PerformanceBudgeting;
-using DCL.Utilities.Extensions;
 using DCL.WebRequests;
 using ECS.StreamableLoading.Textures;
 using ECS.Unity.AssetLoad.Cache;
@@ -73,7 +72,7 @@ namespace DCL.SDKComponents.MediaStream
             this.mediaVolume = mediaVolume;
             this.assetPreLoadCache = assetPreLoadCache;
 
-            presentationUrlResolver = new UrlResolverService(webRequestController);
+            presentationUrlResolver = new UrlResolverService(webRequestController, sceneData);
             urlResolverService = new UrlResolverServiceAnalyticsDecorator(presentationUrlResolver, analyticsController);
         }
 
@@ -164,7 +163,7 @@ namespace DCL.SDKComponents.MediaStream
 
                 // if it is not valid, we try get it as a scene local video
             {
-                isValidStreamUrl = url.IsValidUrl();
+                isValidStreamUrl = SceneUrlPolicy.AllowsWebRequest(url, sceneData.RequestPolicy);
 
                 if (!isValidStreamUrl)
                 {

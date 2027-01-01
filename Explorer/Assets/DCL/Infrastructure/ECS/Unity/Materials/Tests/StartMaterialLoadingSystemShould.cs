@@ -48,7 +48,7 @@ namespace ECS.Unity.Materials.Tests
                 destroyMaterial = Substitute.For<DestroyMaterial>(),
                 sceneData = Substitute.For<ISceneData>(), ATTEMPTS_COUNT, releasablePerformanceBudget, new MockMediaFactory());
 
-            sceneData.TryGetMediaUrl(Arg.Any<string>(), out Arg.Any<URLAddress>())
+            sceneData.TryGetImageUrl(Arg.Any<string>(), out Arg.Any<URLAddress>())
                      .Returns(c =>
                       {
                           c[1] = URLAddress.FromString(c.ArgAt<string>(0));

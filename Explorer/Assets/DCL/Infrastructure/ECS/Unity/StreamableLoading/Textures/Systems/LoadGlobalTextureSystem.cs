@@ -17,7 +17,7 @@ namespace ECS.StreamableLoading.Textures
     public partial class LoadGlobalTextureSystem : LoadTextureSystem
     {
         internal LoadGlobalTextureSystem(World world, IStreamableCache<TextureData, GetTextureIntention> cache, IWebRequestController webRequestController, IDiskCache<TextureData> diskCache, IProfileRepository avatarTextureUrlProvider) : base(
-            world, cache, webRequestController, diskCache, avatarTextureUrlProvider
+            world, cache, webRequestController, diskCache, avatarTextureUrlProvider, null, false
         ) { }
     }
 }

@@ -12,6 +12,7 @@ using DCL.NotificationsBus.NotificationTypes;
 using DCL.SceneRuntime.Apis.RestrictedActionsApi;
 using DCL.TeleportPrompt;
 using DCL.UI;
+using DCL.WebRequests;
 using Decentraland.Kernel.Apis;
 using ECS.TestSuite;
 using MVC;
@@ -19,6 +20,7 @@ using NSubstitute;
 using NUnit.Framework;
 using SceneRunner.Scene;
 using SceneRuntime.ScenePermissions;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
@@ -103,6 +105,52 @@ namespace CrdtEcsBridge.RestrictedActions.Tests
 
             // Assert
             mvcManager.Received(1).ShowAsync(ExternalUrlPromptController.IssueCommand(new ExternalUrlPromptController.Params(testUrl)));
+        }
+
+        [TestCase("https://example.com/page", CommonArguments.SchemePolicy.HttpsOnly, true)]
+        [TestCase("http://example.com/page", CommonArguments.SchemePolicy.HttpsOnly, true)]
+        [TestCase("http://localhost:3000/page", CommonArguments.SchemePolicy.HttpsOnly, false)]
+        [TestCase("http://192.168.1.1", CommonArguments.SchemePolicy.HttpsOnly, false)]
+        [TestCase("http://localhost:3000/page", CommonArguments.SchemePolicy.HttpOrHttps, true)]
+        [TestCase("http://localhost:8123/page", CommonArguments.SchemePolicy.HttpOrHttps, false)]
+        public void OpenOnlyExternalUrlsAvailableToScene(string url, CommonArguments.SchemePolicy policy, bool expected)
+        {
+            // Arrange
+            sceneData.RequestPolicy.Returns(policy);
+
+            // Act
+            if (!expected) LogAssert.Expect(LogType.Error, new Regex("is not available to the scene"));
+            bool isOpened = restrictedActionsAPIImplementation.TryOpenExternalUrl(url);
+
+            // Assert
+            Assert.That(isOpened, Is.EqualTo(expected));
+            mvcManager.Received(expected ? 1 : 0).ShowAsync(ExternalUrlPromptController.IssueCommand(new ExternalUrlPromptController.Params(url)));
+        }
+
+        [TestCase("https://realm.example.com", CommonArguments.SchemePolicy.HttpsOnly, true)]
+        [TestCase("name.dcl.eth", CommonArguments.SchemePolicy.HttpsOnly, true)]
+        [TestCase("https://localhost:8000", CommonArguments.SchemePolicy.HttpsOnly, false)]
+        [TestCase("http://127.0.0.1:8000", CommonArguments.SchemePolicy.HttpsOnly, false)]
+        [TestCase("http://127.0.0.1:8000", CommonArguments.SchemePolicy.HttpOrHttps, true)]
+        [TestCase("file:///unused", CommonArguments.SchemePolicy.HttpOrHttps, false)]
+        public void ChangeOnlyToRealmsAvailableToScene(string realm, CommonArguments.SchemePolicy policy, bool expected)
+        {
+            // Arrange
+            sceneData.RequestPolicy.Returns(policy);
+
+            // Act
+            if (!expected)
+            {
+                LogAssert.Expect(LogType.Error, new Regex("is not available to the scene"));
+                LogAssert.Expect(LogType.Error, new Regex("is not available to the scene"));
+            }
+
+            bool isChanged = restrictedActionsAPIImplementation.TryChangeRealm(string.Empty, realm);
+            restrictedActionsAPIImplementation.TryTeleportTo(TeleportDestination.FromRealm(new RealmDestination(realm, null)));
+
+            // Assert
+            Assert.That(isChanged, Is.EqualTo(expected));
+            mvcManager.Received(expected ? 2 : 0).ShowAsync(ChangeRealmPromptController.IssueCommand(new ChangeRealmPromptController.Params(string.Empty, realm)));
         }
 
         [Test]

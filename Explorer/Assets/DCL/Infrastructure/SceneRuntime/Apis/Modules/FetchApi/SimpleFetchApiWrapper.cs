@@ -11,12 +11,12 @@ namespace SceneRuntime.Apis.Modules.FetchApi
     public class SimpleFetchApiWrapper : JsApiWrapper<ISimpleFetchApi>
     {
         private readonly IWebRequestController webController;
-        private readonly bool isLocalSceneDevelopment;
+        private readonly CommonArguments.SchemePolicy allowedSchemes;
 
-        public SimpleFetchApiWrapper(ISimpleFetchApi api, IWebRequestController webController, CancellationTokenSource disposeCts, bool isLocalSceneDevelopment) : base(api, disposeCts)
+        public SimpleFetchApiWrapper(ISimpleFetchApi api, IWebRequestController webController, CancellationTokenSource disposeCts, CommonArguments.SchemePolicy allowedSchemes) : base(api, disposeCts)
         {
             this.webController = webController;
-            this.isLocalSceneDevelopment = isLocalSceneDevelopment;
+            this.allowedSchemes = allowedSchemes;
         }
 
         [PublicAPI("Used by StreamingAssets/Js/Modules/SimpleFetchApi.js")]
@@ -27,7 +27,7 @@ namespace SceneRuntime.Apis.Modules.FetchApi
 
             async UniTask<ResponseToJs> FetchAsync(CancellationToken ct)
             {
-                ISimpleFetchApi.Response response = await api.FetchAsync(requestMethod, url, headers, hasBody, body, redirect, timeout, webController, ct, isLocalSceneDevelopment);
+                ISimpleFetchApi.Response response = await api.FetchAsync(requestMethod, url, headers, hasBody, body, redirect, timeout, webController, ct, allowedSchemes);
 
                 var headersToJs = new PropertyBag();
 

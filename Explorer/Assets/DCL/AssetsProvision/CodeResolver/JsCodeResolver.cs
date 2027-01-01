@@ -1,5 +1,4 @@
 using AssetManagement;
-using CommunicationData.URLHelpers;
 using Cysharp.Threading.Tasks;
 using DCL.WebRequests;
 using System.Collections.Generic;
@@ -19,7 +18,7 @@ namespace DCL.AssetsProvision.CodeResolver
             };
         }
 
-        public UniTask<string> GetCodeContent(URLAddress contentUrl, CancellationToken ct) =>
-            providers[AssetSource.Web].GetJsCodeAsync(contentUrl, ct);
+        public UniTask<string> GetCodeContent(CommonArguments commonArguments, CancellationToken ct) =>
+            providers[AssetSource.Web].GetJsCodeAsync(commonArguments, ct);
     }
 }

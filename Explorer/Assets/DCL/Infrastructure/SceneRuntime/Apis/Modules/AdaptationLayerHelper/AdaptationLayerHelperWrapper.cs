@@ -36,7 +36,7 @@ namespace SceneRuntime.Apis.Modules.AdaptationLayerHelper
 
                 // Fetch the original file rather than the KTX variant: converted textures may not keep the source dimensions.
                 Texture2D texture = await webRequestController.GetTextureAsync(
-                    new CommonArguments(url),
+                    new CommonArguments(url, allowedSchemes: sceneData.PolicyFor(url)),
                     new GetTextureArguments(TextureType.Albedo, useKtx: false),
                     GetTextureWebRequest.CreateTexture(TextureWrapMode.Clamp),
                     ct,

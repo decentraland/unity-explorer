@@ -34,13 +34,17 @@ namespace ECS.StreamableLoading.GLTF.DownloadProvider
         protected readonly IWebRequestController webRequestController;
         protected readonly ReportData reportData;
 
-        protected GltFastDownloadProviderBase(World world, IPartitionComponent partitionComponent, ReportData reportData, IWebRequestController webRequestController, IAcquiredBudget? acquiredBudget)
+        private readonly CommonArguments.SchemePolicy allowedSchemes;
+
+        protected GltFastDownloadProviderBase(World world, IPartitionComponent partitionComponent, ReportData reportData, IWebRequestController webRequestController, IAcquiredBudget? acquiredBudget,
+            CommonArguments.SchemePolicy allowedSchemes)
         {
             this.world = world;
             this.partitionComponent = partitionComponent;
             this.reportData = reportData;
             this.webRequestController = webRequestController;
             this.acquiredBudget = acquiredBudget;
+            this.allowedSchemes = allowedSchemes;
         }
 
         public virtual IReadOnlyList<GltfExternalDependency>? ExternalDependencies => null;
@@ -62,7 +66,6 @@ namespace ECS.StreamableLoading.GLTF.DownloadProvider
         public async Task<IDownload> RequestAsync(Uri uri)
         {
             var downloadUri = GetDownloadUri(uri);
-            var commonArguments = new CommonArguments(URLAddress.FromString(GetUrl(downloadUri)));
 
             byte[] data = Array.Empty<byte>();
             string error = string.Empty;
@@ -73,6 +76,8 @@ namespace ECS.StreamableLoading.GLTF.DownloadProvider
 
             try
             {
+                string url = GetUrl(downloadUri);
+                var commonArguments = new CommonArguments(URLAddress.FromString(url), allowedSchemes: SceneUrlPolicy.Narrow(url, allowedSchemes));
                 downloadHandler = await webRequestController.GetAsync(commonArguments, new CancellationToken(), reportData).ExposeDownloadHandlerAsync();
                 data = downloadHandler.data;
 

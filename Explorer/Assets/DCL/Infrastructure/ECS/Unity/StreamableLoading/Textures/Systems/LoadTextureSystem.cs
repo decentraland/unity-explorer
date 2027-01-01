@@ -12,6 +12,7 @@ using ECS.StreamableLoading.Cache;
 using ECS.StreamableLoading.Cache.Disk;
 using ECS.StreamableLoading.Common.Components;
 using ECS.StreamableLoading.Common.Systems;
+using SceneRunner.Scene;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -25,15 +26,19 @@ namespace ECS.StreamableLoading.Textures
     {
         private const int AVATAR_TEXTURE_MAX_ATTEMPTS = 6;
         private const int AVATAR_TEXTURE_REQUEST_DELAY_MS = 5000;
-        private static readonly HashSet<long> RecoverableCodes = new () {
+        private static readonly HashSet<long> RECOVERABLE_CODES = new () {
             404
         };
 
         private readonly IWebRequestController webRequestController;
         private readonly IProfileRepository profileRepository;
+        private readonly ISceneData? sceneData;
+        private readonly bool isConverterLocal;
 
+        /// <param name="sceneData">The scene that requests the textures, or null when the client does</param>
+        /// <param name="isConverterLocal">Whether the textures are requested from a media converter served by this machine</param>
         internal LoadTextureSystem(World world, IStreamableCache<TextureData, GetTextureIntention> cache, IWebRequestController webRequestController, IDiskCache<TextureData> diskCache,
-            IProfileRepository profileRepository)
+            IProfileRepository profileRepository, ISceneData? sceneData, bool isConverterLocal)
             : base(
                 world, cache,
                 new DiskCacheOptions<TextureData, GetTextureIntention>(diskCache, GetTextureIntention.DiskHashCompute.INSTANCE, "tex")
@@ -41,6 +46,8 @@ namespace ECS.StreamableLoading.Textures
         {
             this.webRequestController = webRequestController;
             this.profileRepository = profileRepository;
+            this.sceneData = sceneData;
+            this.isConverterLocal = isConverterLocal;
         }
 
         protected override async UniTask<StreamableLoadingResult<TextureData>> FlowInternalAsync(GetTextureIntention intention, StreamableLoadingState state, IPartitionComponent partition, CancellationToken ct)
@@ -64,7 +71,7 @@ namespace ECS.StreamableLoading.Textures
 
                 // Attempts should be always 1 as there is a repeat loop in `LoadSystemBase`
                 result = await webRequestController.GetTextureAsync(
-                    intention.CommonArguments,
+                    ((CommonArguments)intention.CommonArguments).RestrictedTo(PolicyFor(intention.CommonArguments.URL)),
                     new GetTextureArguments(intention.TextureType),
                     GetTextureWebRequest.CreateTexture(intention.WrapMode, intention.FilterMode),
                     ct,
@@ -75,9 +82,21 @@ namespace ECS.StreamableLoading.Textures
             return new StreamableLoadingResult<TextureData>(new TextureData(AnyTexture.FromTexture2D(result.EnsureNotNull())));
         }
 
+        private CommonArguments.SchemePolicy PolicyFor(string url)
+        {
+            if (sceneData == null) return CommonArguments.SchemePolicy.Any;
+
+            // The converter takes the place of the original address until KTX turns out to be unsupported
+            CommonArguments.SchemePolicy policy = isConverterLocal && KtxNativeSupport.IsSupported ? sceneData.ContentPolicy : sceneData.PolicyFor(url);
+
+            return policy == CommonArguments.SchemePolicy.HttpsOnly ? CommonArguments.SchemePolicy.HttpsOrConverted : policy;
+        }
+
         private async UniTask<Texture2D?> TryResolveAvatarTextureAsync(URLAddress url, GetTextureIntention intention, CancellationToken ct)
         {
-            var newCommonArgs = new CommonArguments(url, RetryPolicy.WithRetries(AVATAR_TEXTURE_MAX_ATTEMPTS, AVATAR_TEXTURE_REQUEST_DELAY_MS, forceRecoverableCodes: RecoverableCodes));
+            // Snapshots are served by the realm
+            CommonArguments.SchemePolicy allowedSchemes = sceneData?.ContentPolicy ?? CommonArguments.SchemePolicy.Any;
+            var newCommonArgs = new CommonArguments(url, RetryPolicy.WithRetries(AVATAR_TEXTURE_MAX_ATTEMPTS, AVATAR_TEXTURE_REQUEST_DELAY_MS, forceRecoverableCodes: RECOVERABLE_CODES), allowedSchemes: allowedSchemes);
 
             GetTextureWebRequest.CreateTextureOp textureOp = GetTextureWebRequest.CreateTexture(intention.WrapMode, intention.FilterMode);
             GetTextureArguments textureArguments = new GetTextureArguments(intention.TextureType, false);
@@ -98,7 +117,7 @@ namespace ECS.StreamableLoading.Textures
             intention.CommonArguments = newArgs;
 
             result = await webRequestController.GetTextureAsync(
-                intention.CommonArguments,
+                ((CommonArguments)intention.CommonArguments).RestrictedTo(allowedSchemes),
                 textureArguments,
                 textureOp,
                 ct,

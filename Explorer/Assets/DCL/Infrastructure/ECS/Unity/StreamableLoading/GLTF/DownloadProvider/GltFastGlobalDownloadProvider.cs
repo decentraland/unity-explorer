@@ -23,7 +23,7 @@ namespace ECS.StreamableLoading.GLTF.DownloadProvider
             ReportData reportData,
             IWebRequestController webRequestController,
             IAcquiredBudget? acquiredBudget)
-            : base(world, partitionComponent, reportData, webRequestController, acquiredBudget)
+            : base(world, partitionComponent, reportData, webRequestController, acquiredBudget, CommonArguments.SchemePolicy.Any)
         {
             this.contentSourceUrl = contentSourceUrl;
         }

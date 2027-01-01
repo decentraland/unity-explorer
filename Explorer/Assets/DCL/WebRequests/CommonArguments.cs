@@ -1,5 +1,4 @@
 using CommunicationData.URLHelpers;
-using DCL.Browser;
 using Newtonsoft.Json;
 using System;
 
@@ -7,11 +6,23 @@ namespace DCL.WebRequests
 {
     public readonly struct CommonArguments
     {
+        /// <summary>
+        ///     Restricted requests are limited in both schemes and hosts, see <see cref="SceneUrlPolicy" />
+        /// </summary>
         public enum SchemePolicy : byte
         {
+            /// <summary>
+            ///     No restriction, for the requests the client makes on its own
+            /// </summary>
             Any,
             HttpsOnly,
             HttpOrHttps,
+
+            /// <summary>
+            ///     Requests are limited as with <see cref="HttpsOnly" />. The original address can also be a public http one
+            ///     when it is passed to the media converter instead of being requested.
+            /// </summary>
+            HttpsOrConverted,
         }
 
         /// <summary>
@@ -35,7 +46,9 @@ namespace DCL.WebRequests
             Timeout = timeout;
             RetryPolicy = retryPolicy ?? RetryPolicy.DEFAULT;
             AllowedSchemes = allowedSchemes;
-            ValidateUrl(url.Value);
+
+            if (allowedSchemes != SchemePolicy.HttpsOrConverted || !SceneUrlPolicy.AllowsImage(url.Value, allowedSchemes))
+                ValidateUrl(url.Value);
         }
 
         public static implicit operator CommonArguments(URLAddress url) =>
@@ -44,17 +57,16 @@ namespace DCL.WebRequests
         public static implicit operator CommonArguments(string url) =>
             new (URLAddress.FromString(url));
 
-        /// <summary>Apply the request's scheme restriction to its original and final URLs.</summary>
+        /// <summary>Apply the request's restriction to an address that is about to be requested, redirects included.</summary>
         public void ValidateUrl(string? url)
         {
-            if (AllowedSchemes == SchemePolicy.Any) return;
+            if (AllowedSchemes == SchemePolicy.Any || SceneUrlPolicy.AllowsWebRequest(url, AllowedSchemes)) return;
 
-            if (!ExternalUrlPolicy.IsWebScheme(url)
-                || !Uri.TryCreate(url, UriKind.Absolute, out Uri? uri)
-                || (AllowedSchemes != SchemePolicy.HttpOrHttps && uri.Scheme != Uri.UriSchemeHttps)
-                || string.IsNullOrEmpty(uri.Host))
-                throw new InvalidOperationException("The original request URL or final redirect target does not use a permitted web scheme.");
+            throw new InvalidOperationException("The original request URL or a redirect target does not use a permitted web scheme or host.");
         }
+
+        public CommonArguments RestrictedTo(SchemePolicy allowedSchemes) =>
+            new (URL, RetryPolicy, Timeout, allowedSchemes);
 
         public TimeSpan TotalTimeout() =>
             Timeout == 0

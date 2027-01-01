@@ -1,6 +1,5 @@
 using Cysharp.Threading.Tasks;
 using System;
-using System.Threading;
 using UnityEngine.Networking;
 
 namespace DCL.WebRequests
@@ -14,14 +13,6 @@ namespace DCL.WebRequests
         {
             Type = type;
             SizeInBytes = sizeInBytes;
-        }
-
-        public static async UniTask<WebContentInfo> FetchAsync(string url, CancellationToken ct = default)
-        {
-            var request = UnityWebRequest.Head(url);
-            await request.SendWebRequest().WithCancellation(ct);
-
-            return await FetchAsync(request);
         }
 
         public static UniTask<WebContentInfo> FetchAsync(UnityWebRequest request)

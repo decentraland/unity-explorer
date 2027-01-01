@@ -94,17 +94,19 @@ namespace DCL.WebRequests
             return sb.ToString();
         }
 
-        public TWebRequest InitializedWebRequest(IWeb3IdentityCache web3IdentityCache)
+        public TWebRequest InitializedWebRequest(IWeb3IdentityCache web3IdentityCache, RequestRedirect? redirect = null)
         {
             TWebRequest request = initializeRequest(CommonArguments.URL, ref args);
             UnityWebRequest unityWebRequest = request.UnityWebRequest;
+
+            redirect?.ApplyTo(unityWebRequest);
 
             CertificateHandler? certificateHandler = LocalCertificateValidation.CreateCertificateHandler(unityWebRequest.url);
             if (certificateHandler != null)
                 unityWebRequest.certificateHandler = certificateHandler;
 
             AssignTimeout(unityWebRequest);
-            AssignHeaders(unityWebRequest, web3IdentityCache);
+            AssignHeaders(unityWebRequest, web3IdentityCache, redirect?.IsSameOrigin ?? true);
             AssignDownloadHandler(unityWebRequest);
 
             return request;
@@ -124,11 +126,18 @@ namespace DCL.WebRequests
             return responseCodeIgnores?.Contains(webRequest.responseCode) ?? false;
         }
 
-        private void AssignHeaders(UnityWebRequest unityWebRequest, IWeb3IdentityCache web3IdentityCache)
+        private void AssignHeaders(UnityWebRequest unityWebRequest, IWeb3IdentityCache web3IdentityCache, bool isSameOrigin)
         {
             SignRequest(unityWebRequest, web3IdentityCache);
-            SetHeaders(unityWebRequest);
+            SetHeaders(unityWebRequest, isSameOrigin);
         }
+
+        /// <summary>
+        ///     Headers that are meant only for the origin they were set for.
+        /// </summary>
+        private static bool IsOriginBound(string headerName) =>
+            headerName.Equals("Authorization", StringComparison.OrdinalIgnoreCase)
+            || headerName.Equals("Cookie", StringComparison.OrdinalIgnoreCase);
 
         public readonly PoolExtensions.Scope<Dictionary<string, string>> Headers(out Dictionary<string, string> headers) =>
             headersInfo.AsPooledDictionary(out headers);
@@ -145,7 +154,7 @@ namespace DCL.WebRequests
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        private void SetHeaders(UnityWebRequest unityWebRequest)
+        private void SetHeaders(UnityWebRequest unityWebRequest, bool isSameOrigin)
         {
             IReadOnlyList<WebRequestHeader> info = headersInfo.Value;
             int count = info.Count;
@@ -154,6 +163,9 @@ namespace DCL.WebRequests
             for (var i = 0; i < count; i++)
             {
                 WebRequestHeader header = info[i];
+
+                if (!isSameOrigin && IsOriginBound(header.Name))
+                    continue;
 
                 try { unityWebRequest.SetRequestHeader(header.Name, header.Value); }
                 catch (InvalidOperationException e) { throw new Exception($"Cannot set header: {header.Name} - {header.Value}", e); }

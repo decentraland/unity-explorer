@@ -63,7 +63,8 @@ namespace CrdtEcsBridge.JsModulesImplementation
 
             async UniTask<StreamableLoadingResult<ITypedArray<byte>>> CreateFileRequestAsync(SubIntention intention, IAcquiredBudget budget, IPartitionComponent partition, CancellationToken ct)
             {
-                using DownloadHandler? downloadHandler = await webRequestController.GetAsync(intention.CommonArguments.URL, ct, ReportCategory.JAVASCRIPT).ExposeDownloadHandlerAsync();
+                CommonArguments.SchemePolicy allowedSchemes = SceneUrlPolicy.Narrow(url, sceneData.ContentPolicy);
+                using DownloadHandler? downloadHandler = await webRequestController.GetAsync(new CommonArguments(intention.CommonArguments.URL, allowedSchemes: allowedSchemes), ct, ReportCategory.JAVASCRIPT).ExposeDownloadHandlerAsync();
                 NativeArray<byte>.ReadOnly nativeBytes = downloadHandler.nativeData;
 
                 await DCLTask.SwitchToThreadPool();

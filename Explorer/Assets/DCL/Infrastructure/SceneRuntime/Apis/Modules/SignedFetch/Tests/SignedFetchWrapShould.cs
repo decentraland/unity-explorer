@@ -116,11 +116,13 @@ namespace SceneRuntime.Apis.Modules.SignedFetch.Tests
         [TestCase("relative", "delete")]
         [TestCase("wss://example.invalid", "get")]
         [TestCase("https://", "get")]
+        [TestCase("https://localhost:3000", "get")]
+        [TestCase("https://127.0.0.1", "post")]
         [TestCase("", "get")]
         public void RejectNonHttpsBeforeDispatch(string url, string method)
         {
             // Arrange
-            realmData.IsLocalSceneDevelopment.Returns(false);
+            sceneData.RequestPolicy.Returns(CommonArguments.SchemePolicy.HttpsOnly);
 
             // Act
             Assert.Throws<InvalidOperationException>(() => signedFetchWrap.SignedFetch(url, "", "{}", method));
@@ -135,10 +137,15 @@ namespace SceneRuntime.Apis.Modules.SignedFetch.Tests
         [TestCase("http://example.invalid", false)]
         [TestCase("Http://example.invalid", false)]
         [TestCase("ws://example.invalid", false)]
+        [TestCase("https://localhost:3000", false)]
+        [TestCase("wss://127.0.0.1:3000", false)]
+        [TestCase("file:///unused", true)]
+        [TestCase("http://localhost:8123", true)]
+        [TestCase("ws://127.0.0.1:5147", true)]
         public void RejectDisallowedUrlsBeforeSigningHeaders(string url, bool local)
         {
             // Arrange
-            realmData.IsLocalSceneDevelopment.Returns(local);
+            sceneData.RequestPolicy.Returns(PolicyOf(local));
 
             // Act
             Assert.Throws<InvalidOperationException>(() => signedFetchWrap.GetSignedHeaders(url, "", "{}", "get"));
@@ -152,10 +159,12 @@ namespace SceneRuntime.Apis.Modules.SignedFetch.Tests
         [TestCase("wss://example.invalid", false)]
         [TestCase("http://example.invalid", true)]
         [TestCase("ws://example.invalid", true)]
+        [TestCase("http://localhost:3000/api", true)]
+        [TestCase("ws://127.0.0.1:3000/api", true)]
         public void UseCorrectMetadataWhenInvokingGetSignedHeaders(string url, bool local)
         {
             // Arrange
-            realmData.IsLocalSceneDevelopment.Returns(local);
+            sceneData.RequestPolicy.Returns(PolicyOf(local));
             string body = "";
             string headers = "{}";
             string method = "GET";
@@ -183,14 +192,29 @@ namespace SceneRuntime.Apis.Modules.SignedFetch.Tests
 
         }
 
+        [TestCase("http://localhost:8123", "post")]
+        [TestCase("http://127.0.0.1:5147", "get")]
+        public void RejectReservedPortsBeforeDispatchInLocalPreview(string url, string method)
+        {
+            // Arrange
+            sceneData.RequestPolicy.Returns(CommonArguments.SchemePolicy.HttpOrHttps);
+
+            // Act
+            Assert.Throws<InvalidOperationException>(() => signedFetchWrap.SignedFetch(url, "", "{}", method));
+
+            // Assert
+            Assert.That(webController.ReceivedCalls(), Is.Empty);
+            Assert.That(identityCache.ReceivedCalls(), Is.Empty);
+        }
+
         [Test]
         public void DispatchWithSceneSchemePolicy([Values("get", "post", "put", "delete")] string method, [Values(false, true)] bool local)
         {
             // Arrange
-            realmData.IsLocalSceneDevelopment.Returns(local);
+            sceneData.RequestPolicy.Returns(PolicyOf(local));
             webController.RequestHub.Returns(Substitute.For<IRequestHub>());
             string url = local ? "http://example.invalid" : "https://example.invalid";
-            CommonArguments.SchemePolicy expected = local ? CommonArguments.SchemePolicy.HttpOrHttps : CommonArguments.SchemePolicy.HttpsOnly;
+            CommonArguments.SchemePolicy expected = PolicyOf(local);
 
             // Act
             try { signedFetchWrap.SignedFetch(url, "", "{}", method); }
@@ -216,6 +240,9 @@ namespace SceneRuntime.Apis.Modules.SignedFetch.Tests
                     Arg.Any<FlatFetchResponse<TRequest>>());
             }
         }
+
+        private static CommonArguments.SchemePolicy PolicyOf(bool local) =>
+            local ? CommonArguments.SchemePolicy.HttpOrHttps : CommonArguments.SchemePolicy.HttpsOnly;
 
         private void DoAssertions(SignedFetchWrap.SignatureMetadata metadata)
         {

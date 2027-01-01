@@ -140,7 +140,8 @@ namespace SceneRunner
             );
 
             var sceneData = new SceneData(new SceneNonHashedContent(baseUrl), sceneDefinition, Vector2Int.zero,
-                ParcelMathHelper.UNDEFINED_SCENE_GEOMETRY, Array.Empty<Vector2Int>(), StaticSceneMessages.EMPTY, ISSDescriptor.NONE);
+                ParcelMathHelper.UNDEFINED_SCENE_GEOMETRY, Array.Empty<Vector2Int>(), StaticSceneMessages.EMPTY, ISSDescriptor.NONE,
+                CommonArguments.SchemePolicy.HttpsOnly, CommonArguments.SchemePolicy.Any);
 
             return await CreateSceneAsync(sceneData, new AllowEverythingJsApiPermissionsProvider(), partitionProvider, ct);
         }
@@ -161,7 +162,8 @@ namespace SceneRunner
             var sceneDefinition = new SceneEntityDefinition(directoryName, sceneMetadata);
 
             var sceneData = new SceneData(new SceneNonHashedContent(fullPath), sceneDefinition,
-                Vector2Int.zero, ParcelMathHelper.UNDEFINED_SCENE_GEOMETRY, Array.Empty<Vector2Int>(), StaticSceneMessages.EMPTY, ISSDescriptor.NONE);
+                Vector2Int.zero, ParcelMathHelper.UNDEFINED_SCENE_GEOMETRY, Array.Empty<Vector2Int>(), StaticSceneMessages.EMPTY, ISSDescriptor.NONE,
+                CommonArguments.SchemePolicy.HttpsOnly, CommonArguments.SchemePolicy.Any);
 
             return await CreateSceneAsync(sceneData, new AllowEverythingJsApiPermissionsProvider(), partitionProvider, ct);
         }
@@ -186,7 +188,10 @@ namespace SceneRunner
             // Try to create scene runtime
             SceneRuntimeImpl sceneRuntime;
 
-            try { sceneRuntime = await sceneRuntimeFactory.CreateByPathAsync(deps.SceneCodeUrl, deps.PoolsProvider, sceneData.SceneShortInfo, ct, SceneRuntimeFactory.InstantiationBehavior.SwitchToThreadPool); }
+            // The adapter of SDK6 scenes is embedded into the client
+            CommonArguments.SchemePolicy sceneCodePolicy = sceneData.IsSdk7() ? SceneUrlPolicy.Narrow(deps.SceneCodeUrl, sceneData.ContentPolicy) : CommonArguments.SchemePolicy.Any;
+
+            try { sceneRuntime = await sceneRuntimeFactory.CreateByPathAsync(new CommonArguments(deps.SceneCodeUrl, allowedSchemes: sceneCodePolicy), deps.PoolsProvider, sceneData.SceneShortInfo, ct, SceneRuntimeFactory.InstantiationBehavior.SwitchToThreadPool); }
             catch (Exception e)
             {
                 await ReportExceptionAsync(e, deps, deps.ExceptionsHandler);

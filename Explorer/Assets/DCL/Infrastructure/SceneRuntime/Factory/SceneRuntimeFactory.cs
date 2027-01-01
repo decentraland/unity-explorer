@@ -3,6 +3,7 @@ using CrdtEcsBridge.PoolsProviders;
 using Cysharp.Threading.Tasks;
 using DCL.Diagnostics;
 using DCL.Optimization;
+using DCL.WebRequests;
 using ECS;
 using SceneRuntime.Factory.JsSceneSourceCode;
 using SceneRuntime.Factory.WebSceneSource;
@@ -104,7 +105,7 @@ namespace SceneRuntime.Factory
         ///     Must be called on the main thread
         /// </summary>
         public async UniTask<SceneRuntimeImpl> CreateByPathAsync(
-            URLAddress path,
+            CommonArguments commonArguments,
             IInstancePoolsProvider instancePoolsProvider,
             SceneShortInfo sceneShortInfo,
             CancellationToken ct,
@@ -112,10 +113,10 @@ namespace SceneRuntime.Factory
         {
             await EnsureCalledOnMainThreadAsync();
 
-            if (string.IsNullOrEmpty(path.Value))
-                throw new System.ArgumentException("Scene source URL is empty; the scene has no resolvable main script.", nameof(path));
+            if (string.IsNullOrEmpty(commonArguments.URL.Value))
+                throw new System.ArgumentException("Scene source URL is empty; the scene has no resolvable main script.", nameof(commonArguments));
 
-            string sourceCode = await webJsSources.SceneSourceCodeAsync(path, ct);
+            string sourceCode = await webJsSources.SceneSourceCodeAsync(commonArguments, ct);
             return await CreateBySourceCodeAsync(sourceCode, instancePoolsProvider, sceneShortInfo, ct, instantiationBehavior);
         }
 

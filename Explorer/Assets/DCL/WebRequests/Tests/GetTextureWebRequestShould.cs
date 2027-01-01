@@ -1,6 +1,8 @@
+using CommunicationData.URLHelpers;
 using DCL.Multiplayer.Connections.DecentralandUrls;
 using NSubstitute;
 using NUnit.Framework;
+using System;
 using UnityEngine.Networking;
 
 namespace DCL.WebRequests.Tests
@@ -33,6 +35,25 @@ namespace DCL.WebRequests.Tests
 
             // Assert
             Assert.AreEqual(expectedUrl, request.url);
+        }
+
+        [TestCase(true, true, true)]
+        [TestCase(true, false, false)]
+        [TestCase(false, true, false)]
+        public void RequestPublicHttpImageOnlyFromTheConverter(bool isConverterEnabled, bool useKtx, bool expected)
+        {
+            // Arrange
+            KtxNativeSupport.probeOverride = static () => true;
+            IDecentralandUrlsSource urlsSource = Substitute.For<IDecentralandUrlsSource>();
+            urlsSource.Url(DecentralandUrl.MediaConverter).Returns(CONVERTER_URL_TEMPLATE);
+            var arguments = new CommonArguments(URLAddress.FromString("http://example.com/a.png"), allowedSchemes: CommonArguments.SchemePolicy.HttpsOrConverted);
+
+            // Act
+            using UnityWebRequest request = GetTextureWebRequest.Initialize(arguments.URL, new GetTextureArguments(TextureType.Albedo, useKtx), urlsSource, isConverterEnabled).UnityWebRequest;
+
+            // Assert
+            if (expected) Assert.DoesNotThrow(() => arguments.ValidateUrl(request.url));
+            else Assert.Throws<InvalidOperationException>(() => arguments.ValidateUrl(request.url));
         }
 
         [TestCase(TextureType.NormalMap)]

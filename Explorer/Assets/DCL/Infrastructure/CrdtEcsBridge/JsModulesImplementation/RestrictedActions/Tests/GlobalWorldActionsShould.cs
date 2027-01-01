@@ -10,6 +10,7 @@ using DCL.CharacterMotion.Components;
 using DCL.Diagnostics;
 using DCL.ECSComponents;
 using DCL.Ipfs;
+using DCL.WebRequests;
 using NUnit.Framework;
 using SceneRunner.Scene;
 using System.Collections.Generic;
@@ -24,10 +25,10 @@ namespace CrdtEcsBridge.RestrictedActions.Tests
     [TestFixture]
     public class GlobalWorldActionsShould
     {
-        private World world;
+        private World world = null!;
         private Entity playerEntity;
-        private GlobalWorldActions globalWorldActions;
-        private GameObject playerGameObject;
+        private GlobalWorldActions globalWorldActions = null!;
+        private GameObject playerGameObject = null!;
 
         [SetUp]
         public void SetUp()
@@ -289,6 +290,8 @@ namespace CrdtEcsBridge.RestrictedActions.Tests
             public SceneEntityDefinition SceneEntityDefinition { get; set; } = new ("sceneId", new SceneMetadata());
             public ParcelMathHelper.SceneGeometry Geometry => new (Vector3.zero, new ParcelMathHelper.SceneCircumscribedPlanes(), 0.0f);
             public StaticSceneMessages StaticSceneMessages => StaticSceneMessages.EMPTY;
+            public CommonArguments.SchemePolicy RequestPolicy => CommonArguments.SchemePolicy.HttpsOnly;
+            public CommonArguments.SchemePolicy ContentPolicy => CommonArguments.SchemePolicy.HttpsOnly;
             public bool IsWearableBuilderCollectionPreview { get; set; }
 
             public bool HasRequiredPermission(string permission) => true;
@@ -316,6 +319,7 @@ namespace CrdtEcsBridge.RestrictedActions.Tests
                 result = URLAddress.FromString(url);
                 return true;
             }
+            public bool TryGetImageUrl(string url, out URLAddress result) => TryGetMediaUrl(url, out result);
             public bool TryGetMediaFileHash(string url, out string fileHash) { fileHash = url; return true; }
             public bool IsUrlDomainAllowed(string url) => true;
             public bool IsSdk7() => true;

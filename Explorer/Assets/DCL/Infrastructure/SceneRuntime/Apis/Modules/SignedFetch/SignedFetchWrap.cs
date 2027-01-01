@@ -65,13 +65,11 @@ namespace SceneRuntime.Apis.Modules.SignedFetch
 
         private string GetSignedHeaders(SignedFetchRequest request)
         {
-            if (!Uri.TryCreate(request.url, UriKind.Absolute, out Uri? uri)
-                || string.IsNullOrEmpty(uri.Host)
-                || !(uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == "wss"
-                     || (realmData.IsLocalSceneDevelopment && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == "ws"))))
+            if (!SceneUrlPolicy.AllowsWebRequest(request.url, sceneData.RequestPolicy)
+                && !SceneUrlPolicy.AllowsWebSocket(request.url, sceneData.RequestPolicy))
             {
-                ReportHub.LogWarning(GetReportData(), "Signed headers rejected: the URL scheme is not permitted.");
-                throw new InvalidOperationException("Cannot sign headers for this URL scheme.");
+                ReportHub.LogWarning(GetReportData(), "Signed headers rejected: the URL scheme or host is not permitted.");
+                throw new InvalidOperationException("Cannot sign headers for this URL.");
             }
 
             string? method = request.init?.method?.ToLower();
@@ -143,12 +141,9 @@ namespace SceneRuntime.Apis.Modules.SignedFetch
 
         private object SignedFetch(SignedFetchRequest request)
         {
-            CommonArguments.SchemePolicy policy = realmData.IsLocalSceneDevelopment
-                ? CommonArguments.SchemePolicy.HttpOrHttps
-                : CommonArguments.SchemePolicy.HttpsOnly;
             CommonArguments arguments;
 
-            try { arguments = new CommonArguments(URLAddress.FromString(request.url), allowedSchemes: policy); }
+            try { arguments = new CommonArguments(URLAddress.FromString(request.url), allowedSchemes: sceneData.RequestPolicy); }
             catch (InvalidOperationException e)
             {
                 ReportHub.LogWarning(GetReportData(), $"Signed fetch rejected: {e.Message}");

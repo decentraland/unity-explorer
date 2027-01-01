@@ -2,6 +2,7 @@ using CommunicationData.URLHelpers;
 using Cysharp.Threading.Tasks;
 using DCL.Diagnostics;
 using DCL.WebRequests;
+using SceneRunner.Scene;
 using System;
 using System.Threading;
 using UnityEngine.Networking;
@@ -14,14 +15,16 @@ namespace DCL.SDKComponents.MediaStream
 
         private readonly IWebRequestController webRequestController;
         private readonly IYouTubeUrlResolver youTubeResolver;
+        private readonly ISceneData sceneData;
 
-        public UrlResolverService(IWebRequestController webRequestController)
-            : this(webRequestController, new YouTubeUrlResolver(webRequestController)) { }
+        public UrlResolverService(IWebRequestController webRequestController, ISceneData sceneData)
+            : this(webRequestController, new YouTubeUrlResolver(webRequestController), sceneData) { }
 
-        internal UrlResolverService(IWebRequestController webRequestController, IYouTubeUrlResolver youTubeResolver)
+        internal UrlResolverService(IWebRequestController webRequestController, IYouTubeUrlResolver youTubeResolver, ISceneData sceneData)
         {
             this.webRequestController = webRequestController;
             this.youTubeResolver = youTubeResolver;
+            this.sceneData = sceneData;
         }
 
         public async UniTask<ResolvedMediaUrl> ResolveAsync(string url, ReportData reportData, CancellationToken ct)
@@ -82,7 +85,7 @@ namespace DCL.SDKComponents.MediaStream
         {
             int queryStart = url.IndexOf('?');
             bool hasSignedQuery = queryStart >= 0 && url.StartsWith(VIMEO_EXTERNAL_PREFIX, StringComparison.Ordinal);
-            bool isReachable = !hasSignedQuery && await webRequestController.IsHeadReachableAsync(reportData, URLAddress.FromString(url), ct, 5, true);
+            bool isReachable = !hasSignedQuery && await webRequestController.IsHeadReachableAsync(reportData, URLAddress.FromString(url), ct, 5, true, sceneData.PolicyFor(url));
 
             // Fallback: some servers don't handle HEAD requests correctly
             if (!isReachable)
@@ -93,9 +96,31 @@ namespace DCL.SDKComponents.MediaStream
             return new ResolvedMediaUrl(url, isReachable);
         }
 
-        private static async UniTask<bool> IsGetReachableAsync(string url, CancellationToken ct)
+        private async UniTask<bool> IsGetReachableAsync(string url, CancellationToken ct)
+        {
+            CommonArguments.SchemePolicy allowedSchemes = sceneData.PolicyFor(url);
+            string? address = url;
+
+            for (var i = 0; i <= RequestRedirect.MAX_COUNT && SceneUrlPolicy.AllowsWebRequest(address, allowedSchemes); i++)
+            {
+                (bool isReachable, string? redirectUrl) = await TryGetAsync(address, ct);
+
+                if (isReachable)
+                    return true;
+
+                address = redirectUrl;
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        ///     Waits for the first bytes of the response without following a redirect, which is returned instead.
+        /// </summary>
+        private static async UniTask<(bool isReachable, string? redirectUrl)> TryGetAsync(string url, CancellationToken ct)
         {
             UnityWebRequest request = UnityWebRequest.Get(url);
+            request.redirectLimit = 0;
 
             try
             {
@@ -104,21 +129,22 @@ namespace DCL.SDKComponents.MediaStream
                 catch (InvalidOperationException e)
                 {
                     ReportHub.LogWarning(ReportCategory.MEDIA_STREAM, $"Resource <{url}> is not reachable: {e.Message}");
-                    return false;
+                    return (false, null);
                 }
 
-                while (request.downloadedBytes == 0)
+                while (request.downloadedBytes == 0 && !request.isDone)
                 {
                     if (ct.IsCancellationRequested)
-                        return false;
-
-                    if (!string.IsNullOrEmpty(request.error))
-                        return false;
+                        return (false, null);
 
                     await UniTask.Yield();
                 }
 
-                return true;
+                // A redirect can have a body too, which is not the requested resource
+                if (RequestRedirect.IsRedirectCode(request.responseCode))
+                    return (false, RequestRedirect.TryRead(request, null, out RequestRedirect redirect) ? redirect.Url : null);
+
+                return (request.downloadedBytes > 0, null);
             }
             finally
             {

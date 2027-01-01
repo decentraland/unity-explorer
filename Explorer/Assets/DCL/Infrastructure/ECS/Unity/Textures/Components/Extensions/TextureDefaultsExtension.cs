@@ -138,7 +138,7 @@ namespace ECS.Unity.Textures.Components.Extensions
         }
 
         public static bool TryGetTextureUrl(this Texture self, ISceneData data, out URLAddress url) =>
-            data.TryGetMediaUrl(self.Src, out url);
+            data.TryGetImageUrl(self.Src, out url);
 
         public static bool TryGetTextureFileHash(this Texture self, ISceneData data, out string fileHash) =>
             data.TryGetMediaFileHash(self.Src, out fileHash);

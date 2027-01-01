@@ -11,6 +11,7 @@
    meanwhile: TRUST_WEBGL_SYSTEM_TASKS_SAFETY_FLAG
 */
 
+using DCL.WebRequests;
 using JetBrains.Annotations;
 using Microsoft.ClearScript.JavaScript;
 using SceneRunner.Scene.ExceptionsHandling;
@@ -23,13 +24,13 @@ namespace SceneRuntime.Apis.Modules
     public class WebSocketApiWrapper : JsApiWrapper<IWebSocketApi>
     {
         private readonly IJavaScriptApiExceptionsHandler exceptionsHandler;
-        private readonly bool isLocalSceneDevelopment;
+        private readonly CommonArguments.SchemePolicy allowedSchemes;
 
-        public WebSocketApiWrapper(IWebSocketApi api, IJavaScriptApiExceptionsHandler exceptionsHandler, CancellationTokenSource disposeCts, bool isLocalSceneDevelopment)
+        public WebSocketApiWrapper(IWebSocketApi api, IJavaScriptApiExceptionsHandler exceptionsHandler, CancellationTokenSource disposeCts, CommonArguments.SchemePolicy allowedSchemes)
             : base(api, disposeCts)
         {
             this.exceptionsHandler = exceptionsHandler;
-            this.isLocalSceneDevelopment = isLocalSceneDevelopment;
+            this.allowedSchemes = allowedSchemes;
         }
 
         [PublicAPI("Used by StreamingAssets/Js/Modules/webSocketApi.js")]
@@ -45,9 +46,8 @@ namespace SceneRuntime.Apis.Modules
         {
             try
             {
-                // if we're in isLocalSceneDevelopment mode to allow connecting to unsafe websocket server to the client
-                if (!isLocalSceneDevelopment && !url.ToLower().StartsWith("wss://"))
-                    throw new Exception("Can't start an unsafe ws connection, please upgrade to wss. url=" + url);
+                if (!SceneUrlPolicy.AllowsWebSocket(url, allowedSchemes))
+                    throw new Exception("Can't connect to this address, please use a public wss one, or a local server while previewing the scene from this machine. url=" + url);
 
                 return api.ConnectAsync(websocketId, url, disposeCts.Token).ReportAndRethrowException(exceptionsHandler).ToDisconnectedPromise(this);
             }

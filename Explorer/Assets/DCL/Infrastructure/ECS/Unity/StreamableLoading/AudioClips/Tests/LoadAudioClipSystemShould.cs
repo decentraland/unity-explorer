@@ -1,5 +1,6 @@
 ﻿using Arch.Core;
 using DCL.SDKComponents.AudioSources;
+using DCL.WebRequests;
 using ECS.StreamableLoading.Cache;
 using ECS.StreamableLoading.Common.Components;
 using ECS.StreamableLoading.Tests;
@@ -31,10 +32,10 @@ namespace ECS.StreamableLoading.AudioClips.Tests
             new () { CommonArguments = new CommonLoadingArguments(wrongTypePath) };
 
         protected override LoadAudioClipSystem CreateSystem() =>
-            new (world, cache, TestWebRequestController.INSTANCE);
+            new (world, cache, TestWebRequestController.INSTANCE, CommonArguments.SchemePolicy.Any);
 
         public static LoadAudioClipSystem CreateSystem(World world) =>
-            new (world, Substitute.For<IStreamableCache<AudioClipData, GetAudioClipIntention>>(), TestWebRequestController.INSTANCE);
+            new (world, Substitute.For<IStreamableCache<AudioClipData, GetAudioClipIntention>>(), TestWebRequestController.INSTANCE, CommonArguments.SchemePolicy.Any);
 
         protected override void AssertSuccess(AudioClipData data)
         {

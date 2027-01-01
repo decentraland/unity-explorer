@@ -53,7 +53,7 @@ namespace DCL.SDKComponents.Skybox.Tests
 
             sceneData = Substitute.For<ISceneData>();
 
-            sceneData.TryGetMediaUrl(Arg.Any<string>(), out Arg.Any<URLAddress>())
+            sceneData.TryGetImageUrl(Arg.Any<string>(), out Arg.Any<URLAddress>())
                      .Returns(c =>
                       {
                           c[1] = URLAddress.FromString(c.ArgAt<string>(0));
@@ -278,7 +278,7 @@ namespace DCL.SDKComponents.Skybox.Tests
         public void ReleaseAndKeepDefaultsWhenTheSrcCannotBeResolved()
         {
             // Arrange
-            sceneData.TryGetMediaUrl(SRC_B, out Arg.Any<URLAddress>())
+            sceneData.TryGetImageUrl(SRC_B, out Arg.Any<URLAddress>())
                      .Returns(c =>
                       {
                           c[1] = URLAddress.EMPTY;

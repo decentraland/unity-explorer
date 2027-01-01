@@ -52,23 +52,33 @@ namespace CrdtEcsBridge.JsModulesImplementation
             int timeout,
             IWebRequestController webController,
             CancellationToken ct,
-            bool isLocalSceneDevelopment
+            CommonArguments.SchemePolicy allowedSchemes
         )
         {
             if (!permissionsProvider.CanInvokeFetchAPI()) return default(ISimpleFetchApi.Response);
 
             try
             {
-                // if we're in LocalSceneDevelopment mode to allow connecting to unsafe websocket server to the client
-                if (!isLocalSceneDevelopment && !IsHttps(url))
-                    throw new Exception("Can't make an unsafe http request, please upgrade to https. url=" + url);
+                bool isLocalFile = SceneUrlPolicy.AllowsLocalFile(url, allowedSchemes);
+
+                if (!isLocalFile && !SceneUrlPolicy.AllowsWebRequest(url, allowedSchemes))
+                    throw new Exception("Can't make a request to this address, please use a public https one, or a local server or file while previewing the scene from this machine. url=" + url);
 
                 RequestMethod parsedRequestMethod = ParseRequestMethod(requestMethod);
 
                 if (parsedRequestMethod == RequestMethod.INVALID)
                     throw new ArgumentException("Invalid request method.");
 
-                var commonArguments = new CommonArguments(URLAddress.FromString(url), RetryPolicy.HEADER_REQUIRED, timeout: timeout);
+                if (isLocalFile)
+                {
+                    if (parsedRequestMethod != RequestMethod.GET)
+                        throw new ArgumentException("A local file can be requested only with GET.");
+
+                    // The address is already checked, and a file has no redirects to validate
+                    allowedSchemes = CommonArguments.SchemePolicy.Any;
+                }
+
+                var commonArguments = new CommonArguments(URLAddress.FromString(url), RetryPolicy.HEADER_REQUIRED, timeout: timeout, allowedSchemes: allowedSchemes);
                 WebRequestHeadersInfo webRequestHeaders = HeadersFromJsObject(headers);
 
                 await UniTask.SwitchToMainThread();
@@ -105,14 +115,7 @@ namespace CrdtEcsBridge.JsModulesImplementation
                     default: throw new ArgumentOutOfRangeException();
                 }
 
-                // fetch() is https-only outside local scene development. A request can end on a different URL
-                // scheme than requested after following redirects, so enforce the same policy on the final URL,
-                // not only the initial one, and keep the response consistent with the requested scheme. Covers
-                // the success path of every method; the catch below only returns error text on a failed request.
-                if (ShouldBlockNonHttps(response, isLocalSceneDevelopment))
-                    ReportHub.LogWarning(GetReportData(), $"Dropped fetch response: final URL is not https after redirect: {response.URL}");
-
-                return EnforceHttpsFinalScheme(response, isLocalSceneDevelopment);
+                return response;
             }
             catch (UnityWebRequestException e)
             {
@@ -125,44 +128,25 @@ namespace CrdtEcsBridge.JsModulesImplementation
                     Headers = e.ResponseHeaders,
                 };
             }
+            catch (InvalidOperationException e) when (e is not ObjectDisposedException)
+            {
+                // The request was stopped before it was sent, or before it was repeated at the address of a redirect
+                ReportHub.LogWarning(GetReportData(), $"Fetch rejected: {e.Message}");
+
+                return new ISimpleFetchApi.Response
+                {
+                    Ok = false,
+                    Status = 0,
+                    StatusText = e.Message,
+                    URL = url,
+                    Data = string.Empty,
+                    Type = "error",
+                };
+            }
         }
 
         private ReportData GetReportData() =>
             new (ReportCategory.SCENE_FETCH_REQUEST, sceneShortInfo: sceneShortInfo);
-
-        private static bool IsHttps(string url) =>
-            url.StartsWith("https://", StringComparison.OrdinalIgnoreCase);
-
-        /// <summary>
-        ///     True when the final URL is no longer https (outside local scene development) and the response
-        ///     should be dropped. Local scene development is exempt: it permits non-https by design (see the
-        ///     initial check).
-        /// </summary>
-        internal static bool ShouldBlockNonHttps(ISimpleFetchApi.Response response, bool isLocalSceneDevelopment) =>
-            !isLocalSceneDevelopment && !(!string.IsNullOrEmpty(response.URL) && IsHttps(response.URL));
-
-        /// <summary>
-        ///     Returns the response unchanged when its final URL is still https (or in local scene development),
-        ///     otherwise replaces it with an empty error response so the scene only receives https responses.
-        /// </summary>
-        internal static ISimpleFetchApi.Response EnforceHttpsFinalScheme(ISimpleFetchApi.Response response, bool isLocalSceneDevelopment)
-        {
-            if (!ShouldBlockNonHttps(response, isLocalSceneDevelopment))
-                return response;
-
-            return new ISimpleFetchApi.Response
-            {
-                Ok = false,
-                Status = 0,
-                StatusText = "Blocked non-https redirect",
-                URL = response.URL,
-                Data = string.Empty,
-
-                // Headers intentionally left unset (defaults to null on the struct): a blocked response
-                // carries no headers, and the guard test asserts Headers is null.
-                Type = "error",
-            };
-        }
 
         private static WebRequestHeadersInfo HeadersFromJsObject(object headers)
         {
