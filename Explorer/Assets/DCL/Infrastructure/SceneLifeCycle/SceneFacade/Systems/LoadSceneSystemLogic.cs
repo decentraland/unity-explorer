@@ -42,7 +42,9 @@ namespace ECS.SceneLifeCycle.Systems
 
             ReportHub.LogProductionInfo( $"Loading scene '{definition.GetLogSceneName()}' began");
 
+            // The realm can change while the scene is being loaded
             CommonArguments.SchemePolicy contentPolicy = SceneUrlPolicy.ForContent(realmData);
+            CommonArguments.SchemePolicy requestPolicy = SceneUrlPolicy.ForSceneCode(realmData, ipfsPath.BaseUrl);
 
             if (!SceneUrlPolicy.AllowsContentBase(ipfsPath.BaseUrl.Value, contentPolicy))
                 throw new InvalidOperationException($"Scene '{ipfsPath.EntityId}' can't be loaded from '{ipfsPath.BaseUrl.Value}'");
@@ -59,7 +61,7 @@ namespace ECS.SceneLifeCycle.Systems
             var baseParcel = intention.DefinitionComponent.Definition.metadata.scene.DecodedBase;
             var sceneData = new SceneData(hashedContent, definitionComponent.Definition, baseParcel,
                 definitionComponent.SceneGeometry, definitionComponent.Parcels, new StaticSceneMessages(mainCrdt),
-                intention.ISSDescriptor, SceneUrlPolicy.ForSceneCode(realmData, ipfsPath.BaseUrl), contentPolicy);
+                intention.ISSDescriptor, requestPolicy, contentPolicy);
 
             // Launch at the end of the frame
             await UniTask.SwitchToMainThread(PlayerLoopTiming.LastPostLateUpdate, ct);

@@ -219,6 +219,29 @@ namespace DCL.WebRequests.Tests
             Assert.That(SceneUrlPolicy.ForContent(CreateRealm(realm, true)), Is.EqualTo(expected));
         }
 
+        [Test]
+        public void AllowOnlyPublicAddressesWhileRealmIsNotConfigured([Values] bool wasConfigured)
+        {
+            // Arrange
+            var realmData = new RealmData();
+
+            if (wasConfigured)
+            {
+                IIpfsRealm ipfs = CreateRealm(LOCAL_REALM, true).Ipfs;
+                realmData.Reconfigure(ipfs, ipfs.CatalystBaseUrl, string.Empty, 1, string.Empty, string.Empty, string.Empty, true, WorldManifest.Empty);
+                Assert.That(SceneUrlPolicy.ForSceneCode(realmData, URLDomain.FromString(LOCAL_CONTENT)), Is.EqualTo(CommonArguments.SchemePolicy.HttpOrHttps));
+                realmData.Invalidate();
+            }
+
+            // Act
+            CommonArguments.SchemePolicy contentPolicy = SceneUrlPolicy.ForContent(realmData);
+            CommonArguments.SchemePolicy requestPolicy = SceneUrlPolicy.ForSceneCode(realmData, URLDomain.FromString(LOCAL_CONTENT));
+
+            // Assert
+            Assert.That(contentPolicy, Is.EqualTo(CommonArguments.SchemePolicy.HttpsOnly));
+            Assert.That(requestPolicy, Is.EqualTo(CommonArguments.SchemePolicy.HttpsOnly));
+        }
+
         [TestCase("https://converter.example.com/convert?url={0}", CommonArguments.SchemePolicy.HttpOrHttps, CommonArguments.SchemePolicy.HttpsOnly)]
         [TestCase("https://converter.example.com/convert?url={0}", CommonArguments.SchemePolicy.Any, CommonArguments.SchemePolicy.Any)]
         [TestCase(REMOTE_CONTENT + "hash", CommonArguments.SchemePolicy.HttpsOnly, CommonArguments.SchemePolicy.HttpsOnly)]
@@ -250,6 +273,7 @@ namespace DCL.WebRequests.Tests
             ipfs.CatalystBaseUrl.Returns(URLDomain.FromString(url));
 
             IRealmData realmData = Substitute.For<IRealmData>();
+            realmData.Configured.Returns(true);
             realmData.Ipfs.Returns(ipfs);
             realmData.IsLocalSceneDevelopment.Returns(isLocalSceneDevelopment);
             return realmData;

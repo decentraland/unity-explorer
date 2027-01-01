@@ -92,15 +92,33 @@ namespace DCL.SceneLifeCycle.Tests
             Assert.That(createdSceneData.ContentPolicy, Is.EqualTo(contentPolicy));
         }
 
-        private async UniTask LoadAsync(string realm, string contentBase, bool isLocalSceneDevelopment)
+        [Test]
+        public async Task LoadSceneWhileRealmIsNotConfigured()
+        {
+            // Act
+            await LoadAsync(new RealmData(), REMOTE_CONTENT, false);
+
+            // Assert
+            Assert.That(createdSceneData, Is.Not.Null);
+            Assert.That(createdSceneData!.RequestPolicy, Is.EqualTo(CommonArguments.SchemePolicy.HttpsOnly));
+            Assert.That(createdSceneData.ContentPolicy, Is.EqualTo(CommonArguments.SchemePolicy.HttpsOnly));
+        }
+
+        private UniTask LoadAsync(string realm, string contentBase, bool isLocalSceneDevelopment)
         {
             IIpfsRealm ipfs = Substitute.For<IIpfsRealm>();
             ipfs.CatalystBaseUrl.Returns(URLDomain.FromString(realm));
 
             IRealmData realmData = Substitute.For<IRealmData>();
+            realmData.Configured.Returns(true);
             realmData.Ipfs.Returns(ipfs);
             realmData.IsLocalSceneDevelopment.Returns(isLocalSceneDevelopment);
 
+            return LoadAsync(realmData, contentBase, isLocalSceneDevelopment);
+        }
+
+        private async UniTask LoadAsync(IRealmData realmData, string contentBase, bool isLocalSceneDevelopment)
+        {
             var definition = new SceneEntityDefinition("test-scene", new SceneMetadata
             {
                 scene = new SceneMetadataScene { DecodedBase = Vector2Int.zero, DecodedParcels = new[] { Vector2Int.zero } },

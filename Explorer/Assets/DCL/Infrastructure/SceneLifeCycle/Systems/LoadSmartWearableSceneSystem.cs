@@ -69,7 +69,9 @@ namespace ECS.SceneLifeCycle.Systems
                     new Exception($"sceneMetadata of {wearable.GetName()} is null"));
             }
 
+            // The realm can change while the scene is being loaded
             CommonArguments.SchemePolicy contentPolicy = SceneUrlPolicy.ForContent(realmData);
+            CommonArguments.SchemePolicy requestPolicy = SceneUrlPolicy.ForSceneCode(realmData, sceneContent.ContentBaseUrl);
 
             if (!SceneUrlPolicy.AllowsContentBase(sceneContent.ContentBaseUrl.Value, contentPolicy))
             {
@@ -94,7 +96,7 @@ namespace ECS.SceneLifeCycle.Systems
                 definitionComponent.Parcels,
                 new StaticSceneMessages(crdt),
                 ISSDescriptor.NONE,
-                SceneUrlPolicy.ForSceneCode(realmData, sceneContent.ContentBaseUrl),
+                requestPolicy,
                 contentPolicy);
 
             // Set the flag is we are using the special DTO for builder collection preview

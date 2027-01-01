@@ -41,9 +41,11 @@ namespace DCL.WebRequests
         /// <summary>
         ///     Rules for the files of a scene: they can be served by this machine only when the realm is.
         ///     A realm behind a local gateway can be addressed by a subdomain of localhost.
+        ///     While no realm is configured, only public addresses are available.
         /// </summary>
         public static CommonArguments.SchemePolicy ForContent(IRealmData realmData) =>
-            LoopbackUrls.IsLoopbackWebUrl(realmData.Ipfs.CatalystBaseUrl.Value) || IsLocalhostSubdomain(realmData.Ipfs.CatalystBaseUrl.Value)
+            realmData.Configured
+            && (LoopbackUrls.IsLoopbackWebUrl(realmData.Ipfs.CatalystBaseUrl.Value) || IsLocalhostSubdomain(realmData.Ipfs.CatalystBaseUrl.Value))
                 ? CommonArguments.SchemePolicy.HttpOrHttps
                 : CommonArguments.SchemePolicy.HttpsOnly;
 
@@ -52,7 +54,8 @@ namespace DCL.WebRequests
         ///     from this machine, i.e. in local scene development when both the realm and the scene files are served by it.
         /// </summary>
         public static CommonArguments.SchemePolicy ForSceneCode(IRealmData realmData, URLDomain contentBaseUrl) =>
-            realmData.IsLocalSceneDevelopment
+            realmData.Configured
+            && realmData.IsLocalSceneDevelopment
             && LoopbackUrls.IsLoopbackWebUrl(realmData.Ipfs.CatalystBaseUrl.Value)
             && LoopbackUrls.IsLoopbackWebUrl(contentBaseUrl.Value)
                 ? CommonArguments.SchemePolicy.HttpOrHttps
