@@ -62,12 +62,12 @@ An address that comes from a scene is limited by `CommonArguments.AllowedSchemes
 
 - `ISceneData.RequestPolicy` applies to the addresses picked by the scene code: `HttpOrHttps` in local scene development when the realm and the scene files are served from this machine, `HttpsOnly` otherwise.
 - `fetch` also accepts `file:///` addresses of this machine when `RequestPolicy` is `HttpOrHttps`, with `GET` only (`SceneUrlPolicy.AllowsLocalFile`). The other channels accept web addresses only.
-- `ISceneData.ContentPolicy` applies to the scene files: `HttpOrHttps` when the realm is served from this machine (a `*.localhost` gateway included), `HttpsOnly` otherwise.
+- `ISceneData.ContentPolicy` applies to the scene files: `HttpOrHttps` when the realm is served from this machine (a `*.localhost` gateway included), `HttpsOnly` otherwise. The content base of a scene is either a public `https` address or, with such a realm, an address of this machine.
 - An address resolved with `TryGetMediaUrl` can be either of the two: `ISceneData.PolicyFor(url)` returns the rules of `ContentPolicy` for the addresses under the content base of the scene and `RequestPolicy` for the others.
 - Images are resolved with `TryGetImageUrl`. It also accepts a public `http` address, because the media converter downloads the image and the client requests only the converter. When the converter is not used (`ktx2-conversion` is off, or KTX is not supported by the machine), such an image fails to load. Use `TryGetImageUrl` only for addresses loaded as `TextureData` in the world of the scene, `TryGetMediaUrl` for everything else.
 - `ContentPolicy` is passed through `SceneUrlPolicy.Narrow`: a file with a public `https` address stays limited to public hosts when it is redirected.
 - `WebRequestController` follows the redirects of a restricted request itself and validates every address before anything is sent to it. A refused address results in `InvalidOperationException`.
-- A redirect repeats the method and the body, except that `POST` becomes `GET` on 301 and 302, and every method but `HEAD` becomes `GET` on 303. `Authorization` and `Cookie` headers are not repeated at another origin.
+- A redirect repeats the method and the body, except that `POST` becomes `GET` on 301 and 302, and every method but `HEAD` becomes `GET` on 303. A request that became `GET` stays `GET` for the following redirects. `Authorization` and `Cookie` headers are not repeated once a redirect has led to another origin.
 - A new channel that opens an address on behalf of a scene must pass one of the two policies.
 - A port the client starts listening on must be added to `SceneUrlPolicy` (`ReservePorts` when it is known only at runtime).
 

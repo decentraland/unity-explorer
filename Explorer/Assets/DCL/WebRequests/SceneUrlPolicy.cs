@@ -44,8 +44,7 @@ namespace DCL.WebRequests
         ///     While no realm is configured, only public addresses are available.
         /// </summary>
         public static CommonArguments.SchemePolicy ForContent(IRealmData realmData) =>
-            realmData.Configured
-            && (LoopbackUrls.IsLoopbackWebUrl(realmData.Ipfs.CatalystBaseUrl.Value) || IsLocalhostSubdomain(realmData.Ipfs.CatalystBaseUrl.Value))
+            realmData.Configured && IsServedByThisMachine(realmData.Ipfs.CatalystBaseUrl.Value)
                 ? CommonArguments.SchemePolicy.HttpOrHttps
                 : CommonArguments.SchemePolicy.HttpsOnly;
 
@@ -97,10 +96,12 @@ namespace DCL.WebRequests
         }
 
         /// <summary>
-        ///     Whether the files of a scene can be addressed from <paramref name="url" />. Its host must be followed by a path.
+        ///     Whether the files of a scene can be addressed from <paramref name="url" />: a public https host or, where the local network
+        ///     is available, this machine. The host must be followed by a path.
         /// </summary>
         public static bool AllowsContentBase(string? url, CommonArguments.SchemePolicy policy) =>
             AllowsWebRequest(url, policy)
+            && (IsServedByThisMachine(url) || AllowsWebRequest(url, CommonArguments.SchemePolicy.HttpsOnly))
             && url.IndexOf('/', url.IndexOf("://", StringComparison.Ordinal) + 3) >= 0;
 
         /// <summary>
@@ -139,6 +140,9 @@ namespace DCL.WebRequests
 
         private static bool IsLocal(CommonArguments.SchemePolicy policy) =>
             policy == CommonArguments.SchemePolicy.HttpOrHttps;
+
+        private static bool IsServedByThisMachine(string url) =>
+            LoopbackUrls.IsLoopbackWebUrl(url) || IsLocalhostSubdomain(url);
 
         private static bool IsLocalhostSubdomain(string url) =>
             Uri.TryCreate(url, UriKind.Absolute, out Uri? uri)

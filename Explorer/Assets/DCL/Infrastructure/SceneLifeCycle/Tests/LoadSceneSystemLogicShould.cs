@@ -59,6 +59,7 @@ namespace DCL.SceneLifeCycle.Tests
         [TestCase(REMOTE_REALM, "")]
         [TestCase(LOCAL_REALM, "file:///C:/unused/")]
         [TestCase(LOCAL_REALM, "http://127.0.0.1:8123/")]
+        [TestCase(LOCAL_REALM, "http://192.168.1.10:8000/content/contents/")]
         public async Task RejectContentAddressUnavailableToTheRealm(string realm, string contentBase)
         {
             foreach (bool isLocalSceneDevelopment in new[] { false, true })

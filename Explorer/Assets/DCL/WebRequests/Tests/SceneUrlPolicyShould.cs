@@ -289,7 +289,10 @@ namespace DCL.WebRequests.Tests
         [TestCase("https://realm.example.com", CommonArguments.SchemePolicy.HttpsOnly, false)]
         [TestCase("https://realm.example.com:", CommonArguments.SchemePolicy.HttpsOnly, false)]
         [TestCase("http://localhost:8123/", CommonArguments.SchemePolicy.HttpOrHttps, false)]
-        public void AcceptContentBaseWithTerminatedHost(string url, CommonArguments.SchemePolicy policy, bool expected)
+        [TestCase("http://192.168.1.10:8000/content/contents/", CommonArguments.SchemePolicy.HttpOrHttps, false)]
+        [TestCase("https://192.168.1.10/content/contents/", CommonArguments.SchemePolicy.HttpOrHttps, false)]
+        [TestCase("http://realm.example.com/content/contents/", CommonArguments.SchemePolicy.HttpOrHttps, false)]
+        public void AcceptContentBaseOnPublicHostOrThisMachine(string url, CommonArguments.SchemePolicy policy, bool expected)
         {
             Assert.That(SceneUrlPolicy.AllowsContentBase(url, policy), Is.EqualTo(expected));
         }
