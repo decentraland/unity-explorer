@@ -38,6 +38,25 @@ namespace SceneRunner.Tests
             Assert.That(result.Value, Is.EqualTo(expected ? url : URLAddress.EMPTY.Value));
         }
 
+        [TestCase("http://example.com/image.png", CommonArguments.SchemePolicy.HttpsOnly, true)]
+        [TestCase("https://example.com/image.png", CommonArguments.SchemePolicy.HttpsOnly, true)]
+        [TestCase("http://localhost:3000/image.png", CommonArguments.SchemePolicy.HttpsOnly, false)]
+        [TestCase("http://localhost:3000/image.png", CommonArguments.SchemePolicy.HttpOrHttps, true)]
+        [TestCase("file:///unused.png", CommonArguments.SchemePolicy.HttpOrHttps, false)]
+        [TestCase("missing.png", CommonArguments.SchemePolicy.HttpsOnly, false)]
+        public void ResolveImagesWithPublicHttpAddress(string url, CommonArguments.SchemePolicy policy, bool expected)
+        {
+            // Arrange
+            SceneData sceneData = CreateSceneData(policy);
+
+            // Act
+            bool isResolved = sceneData.TryGetImageUrl(url, out URLAddress result);
+
+            // Assert
+            Assert.That(isResolved, Is.EqualTo(expected));
+            Assert.That(result.Value, Is.EqualTo(expected ? url : URLAddress.EMPTY.Value));
+        }
+
         [TestCase(CONTENT_BASE, CommonArguments.SchemePolicy.HttpOrHttps)]
         [TestCase("https://example.com/contents/", CommonArguments.SchemePolicy.HttpsOnly)]
         public void LimitSceneFilesToTheRulesTheirAddressNeeds(string contentBase, CommonArguments.SchemePolicy expected)
@@ -57,10 +76,13 @@ namespace SceneRunner.Tests
 
             // Act
             bool isResolved = sceneData.TryGetMediaUrl("images/icon.png", out URLAddress result);
+            bool isImageResolved = sceneData.TryGetImageUrl("images/icon.png", out URLAddress image);
 
             // Assert
             Assert.That(isResolved, Is.True);
+            Assert.That(isImageResolved, Is.True);
             Assert.That(result.Value, Is.EqualTo($"{CONTENT_BASE}hash"));
+            Assert.That(image.Value, Is.EqualTo(result.Value));
         }
 
         [TestCase(CONTENT_BASE + "hash", CommonArguments.SchemePolicy.HttpOrHttps)]

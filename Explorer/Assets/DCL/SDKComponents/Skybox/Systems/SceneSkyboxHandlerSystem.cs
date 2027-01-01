@@ -174,7 +174,7 @@ namespace DCL.SDKComponents.Skybox.Systems
             if (string.IsNullOrEmpty(src))
                 return Release(ref slot);
 
-            if (!sceneData.TryGetMediaUrl(src, out URLAddress url))
+            if (!sceneData.TryGetImageUrl(src, out URLAddress url))
             {
                 ReportHub.LogWarning(GetReportData(), $"{nameof(PBSkybox)} texture {src} could not be resolved, keeping the default environment");
                 return Release(ref slot);

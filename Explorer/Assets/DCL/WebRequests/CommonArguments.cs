@@ -17,6 +17,12 @@ namespace DCL.WebRequests
             Any,
             HttpsOnly,
             HttpOrHttps,
+
+            /// <summary>
+            ///     Requests are limited as with <see cref="HttpsOnly" />. The original address can also be a public http one
+            ///     when it is passed to the media converter instead of being requested.
+            /// </summary>
+            HttpsOrConverted,
         }
 
         /// <summary>
@@ -40,7 +46,9 @@ namespace DCL.WebRequests
             Timeout = timeout;
             RetryPolicy = retryPolicy ?? RetryPolicy.DEFAULT;
             AllowedSchemes = allowedSchemes;
-            ValidateUrl(url.Value);
+
+            if (allowedSchemes != SchemePolicy.HttpsOrConverted || !SceneUrlPolicy.AllowsImage(url.Value, allowedSchemes))
+                ValidateUrl(url.Value);
         }
 
         public static implicit operator CommonArguments(URLAddress url) =>
@@ -49,7 +57,7 @@ namespace DCL.WebRequests
         public static implicit operator CommonArguments(string url) =>
             new (URLAddress.FromString(url));
 
-        /// <summary>Apply the request's restriction to its original URL and to every address it is redirected to.</summary>
+        /// <summary>Apply the request's restriction to an address that is about to be requested, redirects included.</summary>
         public void ValidateUrl(string? url)
         {
             if (AllowedSchemes == SchemePolicy.Any || SceneUrlPolicy.AllowsWebRequest(url, AllowedSchemes)) return;

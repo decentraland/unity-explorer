@@ -319,6 +319,7 @@ namespace CrdtEcsBridge.RestrictedActions.Tests
                 result = URLAddress.FromString(url);
                 return true;
             }
+            public bool TryGetImageUrl(string url, out URLAddress result) => TryGetMediaUrl(url, out result);
             public bool TryGetMediaFileHash(string url, out string fileHash) { fileHash = url; return true; }
             public bool IsUrlDomainAllowed(string url) => true;
             public bool IsSdk7() => true;

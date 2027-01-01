@@ -81,7 +81,13 @@ namespace SceneRunner.Scene
         public bool TryGetHash(string name, out string hash) =>
             SceneContent.TryGetHash(name, out hash);
 
-        public bool TryGetMediaUrl(string url, out URLAddress result)
+        public bool TryGetMediaUrl(string url, out URLAddress result) =>
+            TryGetUrl(url, SceneUrlPolicy.AllowsWebRequest(url, RequestPolicy), out result);
+
+        public bool TryGetImageUrl(string url, out URLAddress result) =>
+            TryGetUrl(url, SceneUrlPolicy.AllowsImage(url, RequestPolicy), out result);
+
+        private bool TryGetUrl(string url, bool isAvailable, out URLAddress result)
         {
             if (string.IsNullOrEmpty(url))
             {
@@ -93,7 +99,7 @@ namespace SceneRunner.Scene
             if (TryGetContentUrl(url, out result))
                 return true;
 
-            bool isAllowed = SceneUrlPolicy.AllowsWebRequest(url, RequestPolicy)
+            bool isAllowed = isAvailable
                              && (!CHECK_ALLOWED_MEDIA_HOSTNAMES
                                  || (HasRequiredPermission(ScenePermissionNames.ALLOW_MEDIA_HOSTNAMES) // permission gate
                                      && IsUrlDomainAllowed(url))); // whitelist

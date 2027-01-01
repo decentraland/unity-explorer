@@ -43,8 +43,12 @@ namespace ECS.StreamableLoading.NFTShapes
             string imageUrl = await ImageUrlAsync(intention.CommonArguments, ct);
 
             // The address comes from the metadata of the token
-            if (!SceneUrlPolicy.AllowsWebRequest(imageUrl, CommonArguments.SchemePolicy.HttpsOnly))
-                return new StreamableLoadingResult<NftTypeResult>(GetReportCategory(), new Exception($"Image URL is not a public https address: {imageUrl}"));
+            bool isAllowed = ktxEnabled
+                ? SceneUrlPolicy.AllowsImage(imageUrl, CommonArguments.SchemePolicy.HttpsOnly)
+                : SceneUrlPolicy.AllowsWebRequest(imageUrl, CommonArguments.SchemePolicy.HttpsOnly);
+
+            if (!isAllowed)
+                return new StreamableLoadingResult<NftTypeResult>(GetReportCategory(), new Exception($"Image URL is not an available public address: {imageUrl}"));
 
             string convertUrl = ktxEnabled ? string.Format(urlsSource.Url(DecentralandUrl.MediaConverter), Uri.EscapeDataString(imageUrl)) : imageUrl;
 

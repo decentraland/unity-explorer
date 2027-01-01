@@ -1,12 +1,17 @@
 using Arch.Core;
 using CommunicationData.URLHelpers;
 using Cysharp.Threading.Tasks;
+using DCL.DebugUtilities.UIBindings;
 using DCL.Diagnostics;
 using DCL.Diagnostics.Tests;
 using DCL.Multiplayer.Connections.DecentralandUrls;
 using DCL.Optimization.PerformanceBudgeting;
 using DCL.Profiles;
+using DCL.Time;
+using DCL.Web3.Identities;
 using DCL.WebRequests;
+using DCL.WebRequests.Analytics;
+using DCL.WebRequests.RequestsHub;
 using DCL.WebRequests.Tests;
 using ECS.Prioritization.Components;
 using ECS.StreamableLoading.AudioClips;
@@ -32,6 +37,8 @@ namespace ECS.StreamableLoading.Tests
     /// </summary>
     public class SceneResourceAddressShould
     {
+        private const string PUBLIC_HTTP_IMAGE = "http://example.com/image.png";
+
         private MockedReportScope mockedReportScope = null!;
         private World world = null!;
         private LocalHttpServer content = null!;
@@ -40,6 +47,7 @@ namespace ECS.StreamableLoading.Tests
         [SetUp]
         public void SetUp()
         {
+            KtxNativeSupport.Reset();
             mockedReportScope = new MockedReportScope();
             world = World.Create();
             world.Create(new SceneShortInfo(Vector2Int.zero, "TEST"));
@@ -58,6 +66,9 @@ namespace ECS.StreamableLoading.Tests
                         break;
                     case "/public-nft":
                         LocalHttpServer.Respond(response, "{\"nft\":{\"image_url\":\"https://example.com/image.png\"}}", "application/json");
+                        break;
+                    case "/http-nft":
+                        LocalHttpServer.Respond(response, $"{{\"nft\":{{\"image_url\":\"{PUBLIC_HTTP_IMAGE}\"}}}}", "application/json");
                         break;
                     default:
                         response.ContentType = "image/png";
@@ -79,6 +90,7 @@ namespace ECS.StreamableLoading.Tests
             reserved.Dispose();
             world.Dispose();
             mockedReportScope.Dispose();
+            KtxNativeSupport.Reset();
         }
 
         [Test]
@@ -172,14 +184,71 @@ namespace ECS.StreamableLoading.Tests
         public async Task ApplyContentRulesOnlyToSceneFilesAndLocalConverter(string path, bool isConverterLocal, bool expected)
         {
             // Arrange
+            KtxNativeSupport.probeOverride = static () => true;
             ISceneData sceneData = CreateSceneData(CommonArguments.SchemePolicy.HttpsOnly, CommonArguments.SchemePolicy.HttpOrHttps);
 
             // Act
-            StreamableLoadingResult<TextureData> result = await LoadTextureAsync($"{content.Url}{path}", sceneData, isConverterLocal);
+            StreamableLoadingResult<TextureData> result = await LoadTextureAsync($"{content.Url}{path}", sceneData, isConverterLocal, IWebRequestController.TEST);
 
             // Assert
             Assert.That(result.Succeeded, Is.EqualTo(expected), result.Exception?.ToString());
             Assert.That(content.Requests, Has.Length.EqualTo(expected ? 1 : 0));
+        }
+
+        [Test]
+        public async Task NotRequestPublicHttpImageItself([Values] bool isConverterLocal)
+        {
+            // Arrange
+            KtxNativeSupport.probeOverride = static () => false;
+            ISceneData sceneData = CreateSceneData(CommonArguments.SchemePolicy.HttpsOnly, CommonArguments.SchemePolicy.HttpOrHttps);
+
+            // Act
+            StreamableLoadingResult<TextureData> result = await LoadTextureAsync(PUBLIC_HTTP_IMAGE, sceneData, isConverterLocal, IWebRequestController.TEST);
+
+            // Assert
+            Assert.That(result.Succeeded, Is.False);
+            Assert.That(result.Exception, Is.TypeOf<InvalidOperationException>());
+        }
+
+        [Test]
+        public async Task LoadPublicHttpImageFromConverter()
+        {
+            // Arrange
+            KtxNativeSupport.probeOverride = static () => true;
+            IDecentralandUrlsSource urlsSource = Substitute.For<IDecentralandUrlsSource>();
+            urlsSource.TransformUrl(Arg.Any<string>()).Returns(static call => call.Arg<string>());
+            urlsSource.Url(DecentralandUrl.MediaConverter).Returns($"{content.Url}/convert?url={{0}}");
+            var requestHub = new RequestHub(urlsSource);
+            requestHub.SetKTXEnabled(true);
+            var controller = new WebRequestController(IWebRequestsAnalyticsContainer.TEST, new IWeb3IdentityCache.Default(), requestHub, new WebRequestBudget(1, new ElementBinding<ulong>(1)), new RealmClock());
+            ISceneData sceneData = CreateSceneData(CommonArguments.SchemePolicy.HttpsOnly, CommonArguments.SchemePolicy.HttpOrHttps);
+
+            // Act
+            StreamableLoadingResult<TextureData> result = await LoadTextureAsync(PUBLIC_HTTP_IMAGE, sceneData, true, controller);
+
+            // Assert
+            Assert.That(result.Succeeded, Is.True, result.Exception?.ToString());
+            Assert.That(content.Requests, Has.Length.EqualTo(1));
+            Assert.That(content.Requests[0], Does.StartWith("GET /convert?url=http"));
+        }
+
+        [TestCase(true, 2)]
+        [TestCase(false, 1)]
+        public async Task RequestNftImageWithPublicHttpAddressOnlyFromConverter(bool ktxEnabled, int expectedRequests)
+        {
+            // Arrange
+            IDecentralandUrlsSource urlsSource = Substitute.For<IDecentralandUrlsSource>();
+            urlsSource.Url(DecentralandUrl.MediaConverter).Returns($"{content.Url}/convert?url={{0}}");
+
+            using var system = new LoadNFTTypeSystem(world, Substitute.For<IStreamableCache<NftTypeResult, GetNFTTypeIntention>>(), IWebRequestController.TEST, ktxEnabled, urlsSource,
+                CommonArguments.SchemePolicy.HttpOrHttps);
+
+            // Act
+            StreamableLoadingResult<NftTypeResult> result = await LoadAsync(system, new GetNFTTypeIntention(URLAddress.FromString($"{content.Url}/http-nft")));
+
+            // Assert
+            Assert.That(result.Succeeded, Is.EqualTo(ktxEnabled), result.Exception?.ToString());
+            Assert.That(content.Requests, Has.Length.EqualTo(expectedRequests));
         }
 
         private ISceneData CreateSceneData(CommonArguments.SchemePolicy requestPolicy, CommonArguments.SchemePolicy contentPolicy)
@@ -195,11 +264,11 @@ namespace ECS.StreamableLoading.Tests
         }
 
         private UniTask<StreamableLoadingResult<TextureData>> LoadTextureAsync(string url, CommonArguments.SchemePolicy policy) =>
-            LoadTextureAsync(url, CreateSceneData(policy, policy), false);
+            LoadTextureAsync(url, CreateSceneData(policy, policy), false, IWebRequestController.TEST);
 
-        private async UniTask<StreamableLoadingResult<TextureData>> LoadTextureAsync(string url, ISceneData sceneData, bool isConverterLocal)
+        private async UniTask<StreamableLoadingResult<TextureData>> LoadTextureAsync(string url, ISceneData sceneData, bool isConverterLocal, IWebRequestController controller)
         {
-            using var system = new LoadTextureSystem(world, Substitute.For<IStreamableCache<TextureData, GetTextureIntention>>(), IWebRequestController.TEST,
+            using var system = new LoadTextureSystem(world, Substitute.For<IStreamableCache<TextureData, GetTextureIntention>>(), controller,
                 IDiskCache<TextureData>.Null.INSTANCE, Substitute.For<IProfileRepository>(), sceneData, isConverterLocal);
 
             return await LoadAsync(system, new GetTextureIntention(url, string.Empty, TextureWrapMode.Clamp, FilterMode.Bilinear, TextureType.Albedo, reportSource: "Test"));

@@ -110,6 +110,13 @@ namespace DCL.WebRequests
             IsAllowed(url, "https://", "http://", policy);
 
         /// <summary>
+        ///     Images with a public http address are downloaded by the media converter, so http is accepted under any rules.
+        ///     The request itself needs <see cref="CommonArguments.SchemePolicy.HttpsOrConverted" />.
+        /// </summary>
+        public static bool AllowsImage(string? url, CommonArguments.SchemePolicy policy) =>
+            IsAllowed(url, "https://", "http://", policy);
+
+        /// <summary>
         ///     Adds ports the client listens on to the ones scenes can't address.
         /// </summary>
         public static void ReservePorts(int first, int count)

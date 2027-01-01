@@ -3,6 +3,7 @@ using DCL.Ipfs;
 using ECS;
 using NSubstitute;
 using NUnit.Framework;
+using System;
 
 namespace DCL.WebRequests.Tests
 {
@@ -24,7 +25,33 @@ namespace DCL.WebRequests.Tests
             Assert.That(SceneUrlPolicy.AllowsWebRequest(url, policy), Is.False);
             Assert.That(SceneUrlPolicy.AllowsWebSocket(url, policy), Is.False);
             Assert.That(SceneUrlPolicy.AllowsExternalLink(url, policy), Is.False);
+            Assert.That(SceneUrlPolicy.AllowsImage(url, policy), Is.False);
             Assert.That(SceneUrlPolicy.AllowsContentBase(url, policy), Is.False);
+        }
+
+        [TestCase("http://example.com/a.png", CommonArguments.SchemePolicy.HttpsOnly, true)]
+        [TestCase("https://example.com/a.png", CommonArguments.SchemePolicy.HttpsOnly, true)]
+        [TestCase("http://localhost:3000/a.png", CommonArguments.SchemePolicy.HttpsOnly, false)]
+        [TestCase("http://192.168.1.10/a.png", CommonArguments.SchemePolicy.HttpsOnly, false)]
+        [TestCase("http://user@example.com/a.png", CommonArguments.SchemePolicy.HttpsOnly, false)]
+        [TestCase("http://localhost:3000/a.png", CommonArguments.SchemePolicy.HttpOrHttps, true)]
+        [TestCase("http://localhost:8123/a.png", CommonArguments.SchemePolicy.HttpOrHttps, false)]
+        public void AcceptImagesWithPublicHttpAddress(string url, CommonArguments.SchemePolicy policy, bool expected)
+        {
+            Assert.That(SceneUrlPolicy.AllowsImage(url, policy), Is.EqualTo(expected));
+        }
+
+        [TestCase("http://example.com/a.png", CommonArguments.SchemePolicy.HttpsOrConverted, true)]
+        [TestCase("http://example.com/a.png", CommonArguments.SchemePolicy.HttpsOnly, false)]
+        [TestCase("http://localhost:3000/a.png", CommonArguments.SchemePolicy.HttpsOrConverted, false)]
+        [TestCase("ws://example.com/a.png", CommonArguments.SchemePolicy.HttpsOrConverted, false)]
+        [TestCase("file:///unused.png", CommonArguments.SchemePolicy.HttpsOrConverted, false)]
+        public void AcceptPublicHttpAsOriginalAddressOnlyOfConvertedImages(string url, CommonArguments.SchemePolicy policy, bool expected)
+        {
+            void Create() => _ = new CommonArguments(URLAddress.FromString(url), allowedSchemes: policy);
+
+            if (expected) Assert.DoesNotThrow(Create);
+            else Assert.Throws<InvalidOperationException>(Create);
         }
 
         [Test]

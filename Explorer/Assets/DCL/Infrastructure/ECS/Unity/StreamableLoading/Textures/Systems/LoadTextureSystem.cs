@@ -86,8 +86,10 @@ namespace ECS.StreamableLoading.Textures
         {
             if (sceneData == null) return CommonArguments.SchemePolicy.Any;
 
-            // The converter takes the place of the original address
-            return isConverterLocal ? sceneData.ContentPolicy : sceneData.PolicyFor(url);
+            // The converter takes the place of the original address until KTX turns out to be unsupported
+            CommonArguments.SchemePolicy policy = isConverterLocal && KtxNativeSupport.IsSupported ? sceneData.ContentPolicy : sceneData.PolicyFor(url);
+
+            return policy == CommonArguments.SchemePolicy.HttpsOnly ? CommonArguments.SchemePolicy.HttpsOrConverted : policy;
         }
 
         private async UniTask<Texture2D?> TryResolveAvatarTextureAsync(URLAddress url, GetTextureIntention intention, CancellationToken ct)

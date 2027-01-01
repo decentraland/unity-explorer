@@ -95,6 +95,11 @@ namespace SceneRunner.Scene
         /// <returns></returns>
         bool TryGetMediaUrl(string url, out URLAddress result);
 
+        /// <summary>
+        ///     Same as <see cref="TryGetMediaUrl" />, but for images that can go through the media converter: public http addresses are accepted too.
+        /// </summary>
+        bool TryGetImageUrl(string url, out URLAddress result);
+
         bool TryGetMediaFileHash(string url, out string fileHash);
 
         bool IsUrlDomainAllowed(string url);
@@ -161,6 +166,12 @@ namespace SceneRunner.Scene
             }
 
             public bool TryGetMediaUrl(string url, out URLAddress result)
+            {
+                result = URLAddress.EMPTY;
+                return false;
+            }
+
+            public bool TryGetImageUrl(string url, out URLAddress result)
             {
                 result = URLAddress.EMPTY;
                 return false;
