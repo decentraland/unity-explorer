@@ -15,12 +15,18 @@ namespace DCL.WebRequests
 
         public readonly string Url;
 
-        private readonly long code;
+        /// <summary>
+        ///     Whether the scheme, host and port have been the same since the original address.
+        /// </summary>
+        public readonly bool IsSameOrigin;
 
-        private RequestRedirect(string url, long code)
+        private readonly bool isGet;
+
+        private RequestRedirect(string url, bool isSameOrigin, bool isGet)
         {
             Url = url;
-            this.code = code;
+            IsSameOrigin = isSameOrigin;
+            this.isGet = isGet;
         }
 
         public static bool IsRedirectCode(long code) =>
@@ -29,7 +35,8 @@ namespace DCL.WebRequests
         /// <summary>
         ///     Reads the redirect from a request that finished with <see cref="UnityWebRequest.redirectLimit" /> set to 0.
         /// </summary>
-        public static bool TryRead(UnityWebRequest webRequest, out RequestRedirect redirect)
+        /// <param name="previous">The redirect that led to <paramref name="webRequest" />, or null when it was sent to the original address</param>
+        public static bool TryRead(UnityWebRequest webRequest, RequestRedirect? previous, out RequestRedirect redirect)
         {
             redirect = default(RequestRedirect);
             long code = webRequest.responseCode;
@@ -38,11 +45,16 @@ namespace DCL.WebRequests
                 return false;
 
             string? location = webRequest.GetResponseHeader("Location");
+            var current = new Uri(webRequest.url);
 
-            if (string.IsNullOrEmpty(location) || !Uri.TryCreate(new Uri(webRequest.url), location, out Uri? target))
+            if (string.IsNullOrEmpty(location) || !Uri.TryCreate(current, location, out Uri? target))
                 return false;
 
-            redirect = new RequestRedirect(target.AbsoluteUri, code);
+            bool isSameOrigin = (previous?.IsSameOrigin ?? true)
+                                && Uri.Compare(current, target, UriComponents.SchemeAndServer, UriFormat.Unescaped, StringComparison.OrdinalIgnoreCase) == 0;
+
+            string method = webRequest.method;
+            redirect = new RequestRedirect(target.AbsoluteUri, isSameOrigin, method == UnityWebRequest.kHttpVerbGET || TurnsIntoGet(code, method));
             return true;
         }
 
@@ -53,7 +65,7 @@ namespace DCL.WebRequests
         {
             webRequest.url = Url;
 
-            if (!TurnsIntoGet(webRequest.method))
+            if (!isGet || webRequest.method == UnityWebRequest.kHttpVerbGET)
                 return;
 
             UploadHandler? body = webRequest.uploadHandler;
@@ -65,7 +77,7 @@ namespace DCL.WebRequests
         /// <summary>
         ///     The rules of the fetch standard: in other cases the method and the body are repeated at the new address.
         /// </summary>
-        private bool TurnsIntoGet(string method) =>
+        private static bool TurnsIntoGet(long code, string method) =>
             code switch
             {
                 301 or 302 => method == UnityWebRequest.kHttpVerbPOST,

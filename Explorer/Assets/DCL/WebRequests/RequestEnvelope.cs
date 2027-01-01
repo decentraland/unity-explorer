@@ -99,20 +99,14 @@ namespace DCL.WebRequests
             TWebRequest request = initializeRequest(CommonArguments.URL, ref args);
             UnityWebRequest unityWebRequest = request.UnityWebRequest;
 
-            var isSameOrigin = true;
-
-            if (redirect.HasValue)
-            {
-                isSameOrigin = IsSameOrigin(unityWebRequest.url, redirect.Value.Url);
-                redirect.Value.ApplyTo(unityWebRequest);
-            }
+            redirect?.ApplyTo(unityWebRequest);
 
             CertificateHandler? certificateHandler = LocalCertificateValidation.CreateCertificateHandler(unityWebRequest.url);
             if (certificateHandler != null)
                 unityWebRequest.certificateHandler = certificateHandler;
 
             AssignTimeout(unityWebRequest);
-            AssignHeaders(unityWebRequest, web3IdentityCache, isSameOrigin);
+            AssignHeaders(unityWebRequest, web3IdentityCache, redirect?.IsSameOrigin ?? true);
             AssignDownloadHandler(unityWebRequest);
 
             return request;
@@ -137,9 +131,6 @@ namespace DCL.WebRequests
             SignRequest(unityWebRequest, web3IdentityCache);
             SetHeaders(unityWebRequest, isSameOrigin);
         }
-
-        private static bool IsSameOrigin(string url, string otherUrl) =>
-            Uri.Compare(new Uri(url), new Uri(otherUrl), UriComponents.SchemeAndServer, UriFormat.Unescaped, StringComparison.OrdinalIgnoreCase) == 0;
 
         /// <summary>
         ///     Headers that are meant only for the origin they were set for.

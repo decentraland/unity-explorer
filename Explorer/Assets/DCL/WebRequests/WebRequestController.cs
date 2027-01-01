@@ -120,7 +120,7 @@ namespace DCL.WebRequests
                 }
                 catch (UnityWebRequestException exception)
                 {
-                    if (followRedirects && redirectsCount < RequestRedirect.MAX_COUNT && RequestRedirect.TryRead(wr, out RequestRedirect next))
+                    if (followRedirects && redirectsCount < RequestRedirect.MAX_COUNT && RequestRedirect.TryRead(wr, redirect, out RequestRedirect next))
                     {
                         analyticsContainer.OnRequestFinished(request);
                         analyticsContainer.OnProcessDataFinished(request);

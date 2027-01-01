@@ -142,7 +142,7 @@ namespace DCL.SDKComponents.MediaStream
 
                 // A redirect can have a body too, which is not the requested resource
                 if (RequestRedirect.IsRedirectCode(request.responseCode))
-                    return (false, RequestRedirect.TryRead(request, out RequestRedirect redirect) ? redirect.Url : null);
+                    return (false, RequestRedirect.TryRead(request, null, out RequestRedirect redirect) ? redirect.Url : null);
 
                 return (request.downloadedBytes > 0, null);
             }

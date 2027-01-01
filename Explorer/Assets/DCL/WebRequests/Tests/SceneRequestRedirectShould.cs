@@ -96,6 +96,22 @@ namespace DCL.WebRequests.Tests
             Assert.That(target.Requests, Is.EqualTo(new[] { "GET /next" }));
         }
 
+        [Test]
+        public async Task KeepGetForLaterRedirects([Values(301, 302, 303)] int firstCode, [Values(301, 302, 303, 307, 308)] int secondCode)
+        {
+            // Arrange
+            using LocalHttpServer second = RedirectTo($"{target.Url}/next", secondCode);
+            using LocalHttpServer first = RedirectTo($"{second.Url}/second", firstCode);
+
+            // Act
+            await PostAsync($"{first.Url}/first");
+
+            // Assert
+            Assert.That(first.Requests, Is.EqualTo(new[] { $"POST /first {BODY}" }));
+            Assert.That(second.Requests, Is.EqualTo(new[] { "GET /second" }));
+            Assert.That(target.Requests, Is.EqualTo(new[] { "GET /next" }));
+        }
+
         [TestCase("Authorization", false)]
         [TestCase("authorization", false)]
         [TestCase("Cookie", false)]
@@ -132,6 +148,30 @@ namespace DCL.WebRequests.Tests
 
             // Assert
             Assert.That(text, Is.EqualTo($"[{VALUE}]"));
+        }
+
+        [TestCase("Authorization", "[]")]
+        [TestCase("Cookie", "[]")]
+        [TestCase("X-Test", "[name=value]")]
+        public async Task NotRepeatOriginBoundHeaderAfterReturningFromAnotherOrigin(string header, string expected)
+        {
+            // Arrange
+            const string START = "/start?";
+
+            using var origin = new LocalHttpServer((request, response) =>
+            {
+                if (request.Path.StartsWith(START, StringComparison.Ordinal)) LocalHttpServer.Redirect(response, 302, request.Path.Substring(START.Length));
+                else LocalHttpServer.Respond(response, $"[{request.Headers[header]}]");
+            });
+
+            using LocalHttpServer other = RedirectTo($"{origin.Url}/end", 302);
+
+            // Act
+            string text = await GetWithHeaderAsync($"{origin.Url}{START}{other.Url}/middle", header, "name=value");
+
+            // Assert
+            Assert.That(text, Is.EqualTo(expected));
+            Assert.That(other.Requests, Is.EqualTo(new[] { "GET /middle" }));
         }
 
         [Test]
