@@ -70,6 +70,9 @@ namespace ECS.StreamableLoading.Tests
                     case "/http-nft":
                         LocalHttpServer.Respond(response, $"{{\"nft\":{{\"image_url\":\"{PUBLIC_HTTP_IMAGE}\"}}}}", "application/json");
                         break;
+                    case { } path when path.StartsWith("/convert-video", StringComparison.Ordinal):
+                        response.ContentType = "video/mp4";
+                        break;
                     default:
                         response.ContentType = "image/png";
                         if (request.Method == "HEAD") break;
@@ -249,6 +252,28 @@ namespace ECS.StreamableLoading.Tests
             // Assert
             Assert.That(result.Succeeded, Is.EqualTo(ktxEnabled), result.Exception?.ToString());
             Assert.That(content.Requests, Has.Length.EqualTo(expectedRequests));
+        }
+
+        [TestCase("/public-nft", true)]
+        [TestCase("/http-nft", false)]
+        public async Task AcceptNftVideoOnlyWithPublicHttpsAddress(string path, bool expected)
+        {
+            // Arrange
+            IDecentralandUrlsSource urlsSource = Substitute.For<IDecentralandUrlsSource>();
+            urlsSource.Url(DecentralandUrl.MediaConverter).Returns($"{content.Url}/convert-video?url={{0}}");
+
+            using var system = new LoadNFTTypeSystem(world, Substitute.For<IStreamableCache<NftTypeResult, GetNFTTypeIntention>>(), IWebRequestController.TEST, true, urlsSource,
+                CommonArguments.SchemePolicy.HttpOrHttps);
+
+            // Act
+            StreamableLoadingResult<NftTypeResult> result = await LoadAsync(system, new GetNFTTypeIntention(URLAddress.FromString($"{content.Url}{path}")));
+
+            // Assert
+            Assert.That(result.Succeeded, Is.EqualTo(expected), result.Exception?.ToString());
+            Assert.That(content.Requests, Has.Length.EqualTo(2));
+
+            if (expected)
+                Assert.That(result.Asset.Type, Is.EqualTo(WebContentInfo.ContentType.Video));
         }
 
         private ISceneData CreateSceneData(CommonArguments.SchemePolicy requestPolicy, CommonArguments.SchemePolicy contentPolicy)

@@ -59,6 +59,10 @@ namespace ECS.StreamableLoading.NFTShapes
             if (!ktxEnabled && contentInfo is { Type: WebContentInfo.ContentType.Image, SizeInBytes: > MAX_PREVIEW_SIZE })
                 return new StreamableLoadingResult<NftTypeResult>(GetReportCategory(), new Exception("Image size is too big"));
 
+            // A video is played from its original address
+            if (contentInfo.Type == WebContentInfo.ContentType.Video && !SceneUrlPolicy.AllowsWebRequest(imageUrl, CommonArguments.SchemePolicy.HttpsOnly))
+                return new StreamableLoadingResult<NftTypeResult>(GetReportCategory(), new Exception($"Video URL is not a public https address: {imageUrl}"));
+
             return new StreamableLoadingResult<NftTypeResult>(new NftTypeResult(contentInfo.Type, URLAddress.FromString(imageUrl)));
         }
 
